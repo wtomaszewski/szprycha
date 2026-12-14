@@ -2835,23 +2835,25 @@ export class City extends Scene {
     );
     if (covered) this.updateSpeed(r);
     camera.setVisible(!covered || this.photoPending);
-    this.ground?.update(camera);
-    cullMapChunks(this.mapChunks, camera);
-    this.palaceReflection?.update(camera, at, reduced);
-    this.collectibles?.update(camera);
-    if (this.townHallGoats) {
-      const phase = this.townHallGoats.draw(at, reduced);
-      if (this.game.canvas.dataset.townHall !== phase)
-        this.game.canvas.dataset.townHall = phase;
+    if (camera.visible) {
+      this.ground?.update(camera);
+      cullMapChunks(this.mapChunks, camera);
+      this.palaceReflection?.update(camera, at, reduced);
+      this.collectibles?.update(camera);
+      if (this.townHallGoats) {
+        const phase = this.townHallGoats.draw(at, reduced);
+        if (this.game.canvas.dataset.townHall !== phase)
+          this.game.canvas.dataset.townHall = phase;
+      }
+      this.blocks.update(
+        camera,
+        this.controls.lite,
+        r.x,
+        r.y,
+        night && !this.controls.lite,
+      );
+      this.props.update(camera, this.controls.lite, this.blocks.cameraHeight);
     }
-    this.blocks.update(
-      camera,
-      this.controls.lite,
-      r.x,
-      r.y,
-      night && !this.controls.lite,
-    );
-    this.props.update(camera, this.controls.lite, this.blocks.cameraHeight);
     const scale = 1 / this.world.metersPerPixel;
     const centerX = camera.scrollX + camera.width / 2;
     const centerY = camera.scrollY + camera.height / 2;
@@ -2873,8 +2875,10 @@ export class City extends Scene {
         pose.active &&
         Math.abs(x - centerX) <= halfWidth + art.reach &&
         Math.abs(y - centerY) <= halfHeight + art.reach;
-      art.draw(x, y, visible, pose, at, weather === 'snow', reduced);
+      if (camera.visible)
+        art.draw(x, y, visible, pose, at, weather === 'snow', reduced);
       if (
+        camera.visible &&
         lowLight &&
         visible &&
         (agent.kind === 'car' ||
@@ -2914,6 +2918,11 @@ export class City extends Scene {
         this.environment,
         tramNearby,
       );
+    const time = night ? 'night' : 'day';
+    const canvas = this.game.canvas;
+    if (canvas.dataset.lighting !== time) canvas.dataset.lighting = time;
+    if (canvas.dataset.weather !== weather) canvas.dataset.weather = weather;
+    if (!camera.visible) return sirenVolume;
     if (sirenVolume > 0) {
       const dx = Math.cos(bearing);
       const dy = Math.sin(bearing);
@@ -2962,10 +2971,6 @@ export class City extends Scene {
       reviewing,
       Boolean(this.world.roadGradeAt(r.x / scale, r.y / scale)),
     );
-    const time = night ? 'night' : 'day';
-    const canvas = this.game.canvas;
-    if (canvas.dataset.lighting !== time) canvas.dataset.lighting = time;
-    if (canvas.dataset.weather !== weather) canvas.dataset.weather = weather;
     this.renderEnvironment.time = frame.environment.time;
     this.renderEnvironment.weather = frame.environment.weather;
     this.road.updateLights(

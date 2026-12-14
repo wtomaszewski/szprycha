@@ -114,13 +114,17 @@ function facade(wall: Wall, shade: boolean) {
   box('#333c57', 0, 3, 32, 2);
   box('#566c86', 0, c.canvas.height - 4, 32, 4);
   if (shade) box('#29366f44', 0, 0, 32, c.canvas.height);
-  return c.canvas;
+  return new Uint32Array(c.getImageData(0, 0, 32, c.canvas.height).data.buffer);
 }
 
 export class Streets {
   private readonly ground;
-  private readonly facades = new Map<Wall, HTMLCanvasElement[]>();
-  private floor?: ImageData;
+  private readonly facades = new Map<Wall, Uint32Array[]>();
+  private buffer?: ImageData;
+  private sky?: Uint32Array;
+  private skyAngle = NaN;
+  private readonly skyContext = surface(1, 1);
+  private readonly visible: Wall[] = [];
   private depths = new Float32Array(0);
   constructor(
     world: WorldModel,
@@ -140,37 +144,21 @@ export class Streets {
     far: number,
   ) {
     const { width: w, height: h } = c.canvas;
-    const sky = c.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, '#419fea');
-    sky.addColorStop(1, '#c8f5ed');
-    c.fillStyle = sky;
-    c.fillRect(0, 0, w, horizon);
-    const pan = Math.atan2(f.y, f.x);
-    for (let i = 0; i < 48; i++) {
-      const angle = (i * Math.PI) / 24 - pan;
-      if (Math.cos(angle) < 0.55) continue;
-      const x = Math.floor(w / 2 + focal * Math.tan(angle));
-      const height = Math.round(focal * (0.05 + 0.009 * ((i * 7) % 11)));
-      c.fillStyle = i % 2 ? '#92bfd1' : '#a0cede';
-      c.fillRect(x, horizon - height, Math.ceil(focal * 0.22), height);
-      if (i % 3 === 0) {
-        c.fillStyle = '#ffffffbe';
-        const y = Math.round(horizon * (0.33 + (i % 5) * 0.09));
-        c.fillRect(x, y, Math.round(w / 8), 4);
-        c.fillRect(x + 7, y - 4, Math.round(w / 16), 5);
-      }
-    }
-    if (
-      !this.floor ||
-      this.floor.width !== w ||
-      this.floor.height !== h - horizon
-    ) {
-      this.floor = c.createImageData(w, h - horizon);
+    if (!this.buffer || this.buffer.width !== w || this.buffer.height !== h) {
+      this.buffer = c.createImageData(w, h);
       this.depths = new Float32Array(w);
+      this.sky = undefined;
     }
-    const out = new Uint32Array(this.floor.data.buffer);
+    const pan = Math.atan2(f.y, f.x);
+    if (!this.sky || Math.abs(pan - this.skyAngle) > 1 / focal) {
+      this.skyAngle = pan;
+      this.sky = this.skyline(w, horizon, focal, pan);
+    }
+    // One upload for the entire opaque scene, including the wall columns.
+    const out = new Uint32Array(this.buffer.data.buffer);
+    out.set(this.sky);
     const { width, height, pixels } = this.ground;
-    let index = 0;
+    let index = w * horizon;
     for (let row = 0; row < h - horizon; row++) {
       const depth = Math.min(far, (eye * focal) / (row + 0.5));
       const step = (depth * density) / focal;
@@ -185,14 +173,28 @@ export class Streets {
         v += f.x * step;
       }
     }
-    c.putImageData(this.floor, 0, horizon);
+    // Reject whole blocks before the column loop using the bounding box of the view triangle.
+    const farX = pos.x + far * f.x,
+      farY = pos.y + far * f.y;
+    const rx = (Math.abs(f.y) * far * w) / (2 * focal),
+      ry = (Math.abs(f.x) * far * w) / (2 * focal);
+    this.visible.length = 0;
+    for (const wall of this.walls) {
+      if (
+        wall.x <= Math.max(pos.x, farX + rx) &&
+        wall.x + wall.width >= Math.min(pos.x, farX - rx) &&
+        wall.y <= Math.max(pos.y, farY + ry) &&
+        wall.y + wall.height >= Math.min(pos.y, farY - ry)
+      )
+        this.visible.push(wall);
+    }
     for (let x = 0; x < w; x++) {
       const p = (x + 0.5 - w / 2) / focal;
       const { hit, depth, vertical, u } = castRay(
         pos,
         f.x - p * f.y,
         f.y + p * f.x,
-        this.walls,
+        this.visible,
         far,
       );
       this.depths[x] = depth;
@@ -201,18 +203,46 @@ export class Streets {
       const bottom = Math.ceil(horizon + eye * scale);
       const height = Math.ceil(hit.floors * 3 * scale);
       const texture = this.facades.get(hit)![Number(vertical)]!;
-      c.drawImage(
-        texture,
-        Math.floor(u * 10) & 31,
-        0,
-        1,
-        texture.height,
-        x,
-        bottom - height,
-        1,
-        height,
-      );
+      const texX = Math.floor(u * 10) & 31;
+      const top = bottom - height;
+      const step = texture.length / (32 * height);
+      for (let y = Math.max(0, top); y < bottom && y < h; y++) {
+        const texY = Math.floor((y - top + 0.5) * step);
+        out[y * w + x] = texture[texY * 32 + texX]!;
+      }
     }
+    c.putImageData(this.buffer, 0, 0);
     return this.depths;
+  }
+
+  private skyline(w: number, horizon: number, focal: number, pan: number) {
+    const c = this.skyContext;
+    if (c.canvas.width !== w || c.canvas.height !== horizon) {
+      c.canvas.width = w;
+      c.canvas.height = Math.max(horizon, 1);
+    }
+    const sky = c.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#419fea');
+    sky.addColorStop(1, '#c8f5ed');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, horizon);
+
+    for (let i = 0; i < 48; i++) {
+      const angle = (i * Math.PI) / 24 - pan;
+      if (Math.cos(angle) < 0.55) continue;
+      const x = Math.floor(w / 2 + focal * Math.tan(angle));
+      const height = Math.round(focal * (0.05 + 0.009 * ((i * 7) % 11)));
+      c.fillStyle = i % 2 ? '#92bfd1' : '#a0cede';
+      c.fillRect(x, horizon - height, Math.ceil(focal * 0.22), height);
+      if (i % 3 === 0) {
+        c.fillStyle = '#ffffffbe';
+        const y = Math.round(horizon * (0.33 + (i % 5) * 0.09));
+        c.fillRect(x, y, Math.round(w / 8), 4);
+        c.fillRect(x + 7, y - 4, Math.round(w / 16), 5);
+      }
+    }
+    return new Uint32Array(
+      c.getImageData(0, 0, w, Math.max(1, horizon)).data.buffer,
+    );
   }
 }
