@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
 import pl from '../../i18n/pl.json' with { type: 'json' };
+import { waitForCity } from './city-picker';
 import { readProfile } from './progress-profile';
 
 test('captures the sign from a stop off the roadway in free ride', async ({
@@ -23,6 +24,7 @@ test('captures the sign from a stop off the roadway in free ride', async ({
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
   await page.keyboard.press('Enter');
+  await waitForCity(page);
   await expect(canvas).toHaveAttribute('data-x', '364');
   const camera = page.getByRole('button', { name: pl.m5c.camera });
 
