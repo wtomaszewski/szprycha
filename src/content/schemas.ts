@@ -244,6 +244,10 @@ export const balanceSchema = z.strictObject({
         combo.efekt_od_mnoznika <= combo.max_mnoznik,
       'Combo thresholds must be ordered',
     ),
+  komunikaty: z.strictObject({
+    odstep_lektora_s: z.number().min(15).max(20),
+    odstep_powtorki_s: z.number().min(10),
+  }),
   uwaga_drogowki: z
     .strictObject({
       przyrost_minor: positive.int(),

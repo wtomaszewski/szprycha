@@ -269,21 +269,23 @@ export class MissionSystem {
     )
       return;
     const correct = index === goal.poprawna;
+    let verdict: Verdict | undefined;
     if (!this.evaluatedChoices.has(this.goalIndex)) {
       this.evaluatedChoices.add(this.goalIndex);
       const kind = correct ? 'good' : 'minor';
       this.score.receive(kind);
-      this.verdicts.push({
+      verdict = {
         kind,
         ruleId: goal.regula,
         at: this.elapsedSeconds,
         pos: choice.position,
         evidence: { answer: index },
         feedbackKey: `przepisy.${goal.regula}.feedback`,
-      });
+      };
+      this.verdicts.push(verdict);
     }
     choice.correct = correct;
-    return { correct, ruleId: goal.regula };
+    return { correct, ruleId: goal.regula, verdict };
   }
 
   get shakeLevel() {
@@ -466,7 +468,7 @@ export class MissionSystem {
       (effects.events ??= []).push(forced.event);
       startEvent?.(forced.event, forced.area);
     }
-    if (major || missingHabit) {
+    if (missingHabit) {
       this.goalIndex = this.checkpoint.goalIndex;
       this.choice = undefined;
       this.requiredHabitSeen = false;
@@ -474,9 +476,7 @@ export class MissionSystem {
       return {
         ...effects,
         respawn: this.checkpoint.spawn,
-        ...(missingHabit && {
-          missingHabit: { hintKey: target.goal.wskazowka_powrotu },
-        }),
+        missingHabit: { hintKey: target.goal.wskazowka_powrotu },
       };
     }
 
