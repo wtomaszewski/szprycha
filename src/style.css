@@ -2930,3 +2930,96 @@ html[data-reduced-effects]
     margin: 2px 0;
   }
 }
+
+.control-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  font: var(--reading-small)/1 var(--reading-font);
+  color: var(--ui-text);
+}
+.control-hint button {
+  pointer-events: auto;
+  width: var(--tap-size);
+  padding: 0;
+  font-size: var(--arcade-heading);
+  color: var(--ui-accent);
+}
+.control-hint > div {
+  padding: 5px 8px;
+  background: #1a1c2ce6;
+  border: 1px solid var(--ui-border);
+  overflow: auto;
+  pointer-events: auto;
+  max-height: 40dvh;
+  scrollbar-width: thin;
+}
+.control-hint > div > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.control-hint kbd {
+  font: inherit;
+  color: var(--ui-accent);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 4px;
+  min-width: 1.2em;
+  text-align: center;
+}
+@media (any-pointer: coarse), (max-width: 560px) {
+  .control-hint {
+    bottom: calc(2 * var(--tap-size) + 24px);
+    left: 8px;
+    font-size: calc(0.8 * var(--reading-small));
+  }
+  .control-hint > div {
+    padding: 3px;
+    max-height: min(40dvh, 10em);
+  }
+  .control-hint > div > div {
+    padding: 0;
+    gap: 4px;
+  }
+  .control-hint kbd {
+    padding: 0 2px;
+    line-height: 1;
+    white-space: nowrap;
+    margin-bottom: 1px;
+    border-bottom-width: 1px;
+  }
+}
+@media (max-width: 560px) {
+  .control-hint {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    bottom: calc(2 * var(--tap-size) + var(--orientation-space, 12px) + 12px);
+  }
+  .control-hint > div {
+    box-sizing: border-box;
+    max-width: 40vw;
+    max-height: 30dvh;
+    overflow-wrap: anywhere;
+  }
+  .driving-ui:has(.radio) .control-hint {
+    margin-bottom: calc(var(--tap-size) + var(--reading-small) + 18px);
+  }
+}
+
+@media (max-height: 440px) and (min-width: 561px) {
+  .driving-ui:has(.tutorial-panel) .control-hint {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .driving-ui:has(.tutorial-panel) .control-hint > div {
+    max-width: calc(50vw - 213px);
+    overflow-wrap: anywhere;
+  }
+}

@@ -76,10 +76,6 @@ const effects = {
     ['sine', 0.08, 0.29, 831, 831, 0.32, 2],
     ['sine', 0.2, 0.44, 1245, 1245, 0.34, 3],
   ],
-  phone: [
-    ['sine', 0, 0.15, 660, 660, 0.27, 1.3],
-    ['sine', 0.22, 0.15, 880, 880, 0.27, 1.3],
-  ],
 } satisfies Record<string, Voice[]>;
 
 export type Effect = keyof typeof effects | 'siren';

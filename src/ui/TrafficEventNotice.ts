@@ -1,4 +1,3 @@
-import { audio } from '../audio/GameAudio';
 import { ui } from '../core/presentation';
 import type { TrafficEvents } from '../gameplay/TrafficEvents';
 
@@ -7,49 +6,33 @@ export class TrafficEventNotice {
   private readonly text = document.createElement('p');
   private readonly action = document.createElement('button');
   private displayed?: string;
-  private lastRing?: TrafficEvents['notice'];
 
   constructor(parent: HTMLElement, respond: () => void) {
     this.root.className = 'traffic-event';
     this.text.setAttribute('role', 'status');
     this.action.type = 'button';
+    this.action.textContent = ui.trafficEvents.decline;
     this.action.addEventListener('click', respond);
     this.root.append(this.text, this.action);
     this.root.hidden = true;
     parent.append(this.root);
   }
 
-  update(notice: TrafficEvents['notice'], answeredSafely: boolean) {
+  update(notice: TrafficEvents['notice']) {
     const id = notice?.id;
-    if (
-      id === 'telefon_dzwoni' &&
-      notice !== this.lastRing &&
-      !notice?.answered
-    )
-      audio.play('phone');
-    this.lastRing = notice;
     const text =
-      id === 'telefon_dzwoni' && notice?.answered
-        ? answeredSafely
-          ? ui.trafficEvents.accepted
-          : ui.trafficEvents.phonePutAway
-        : id === 'kolega_podwozka' && notice?.answered
-          ? ui.trafficEvents.declined
-          : id === 'polecenie_oli' && notice?.officerCleared
-            ? ui.trafficEvents.olaRusza
-            : id && ui.trafficEvents[id];
+      id === 'kolega_podwozka' && notice?.answered
+        ? ui.trafficEvents.declined
+        : id === 'polecenie_oli' && notice?.officerCleared
+          ? ui.trafficEvents.olaRusza
+          : id && ui.trafficEvents[id];
     if (this.displayed !== text) {
       this.text.textContent = text ?? '';
       this.displayed = text;
     }
     if (this.root.hidden === Boolean(notice)) this.root.hidden = !notice;
-    const phone = id === 'telefon_dzwoni';
     const offer = id === 'kolega_podwozka';
-    const hidden = !notice || notice.answered || (!phone && !offer);
+    const hidden = !notice || notice.answered || !offer;
     if (this.action.hidden !== hidden) this.action.hidden = hidden;
-    if (!hidden) {
-      const label = phone ? ui.trafficEvents.answer : ui.trafficEvents.decline;
-      if (this.action.textContent !== label) this.action.textContent = label;
-    }
   }
 }
