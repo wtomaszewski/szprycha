@@ -421,29 +421,60 @@ html[data-gamepad-navigation]
   flex-wrap: wrap;
   gap: 6px;
 }
-.drive-notice {
-  margin: 8px;
-  padding: 4px 8px;
-  background: var(--ui-overlay);
-  width: fit-content;
-  max-width: calc(100% - 16px);
-}
 .drive-help {
   font-size: var(--reading-small);
 }
 .drive-notice {
   position: absolute;
-  bottom: 0;
+  bottom: 88px;
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: min(36rem, calc(100% - 24px));
+  padding: 6px 12px;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  border: 2px solid var(--ui-accent);
   text-align: center;
   font-size: var(--reading-small);
-  background: var(--ui-bg);
-  margin: 0;
-  padding: 4px 8px;
 }
-.drive-notice:empty {
-  display: none;
+.drive-notice p {
+  margin: 0;
+}
+.drive-notice button:not([hidden]) {
+  pointer-events: auto;
+  min-height: var(--tap-size);
+  margin-top: 4px;
+}
+.rule-badge:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  background: var(--ui-bg);
+  color: var(--ui-accent);
+  border: 2px solid currentColor;
+  font-size: var(--reading-small);
+}
+.rule-badge.no-sign::before {
+  content: '!';
+  color: var(--ui-bg);
+  background: var(--ui-accent);
+  width: 24px;
+  line-height: 24px;
+  text-align: center;
+  font-weight: bold;
+  border-radius: 50%;
+}
+.rule-badge img {
+  width: 24px;
+  image-rendering: pixelated;
+}
+.rule-edge {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 12px 3px #ffcd7599;
+  pointer-events: none;
 }
 .orientation-warning {
   display: none;
@@ -489,41 +520,17 @@ html[data-gamepad-navigation]
   }
 }
 
-.rule-counts,
-.rule-feedback {
+.rule-counts {
   position: absolute;
   width: max-content;
   margin: 0;
   color: var(--ui-text);
   background: var(--ui-overlay);
-}
-.rule-counts {
-  top: 115px;
+  top: 150px;
   right: 8px;
   padding: 4px 8px;
   border: 1px solid var(--ui-border);
   font-size: var(--reading-small);
-}
-.rule-feedback {
-  bottom: 142px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: min(460px, calc(100% - 32px));
-  padding: 10px 14px;
-  border: 2px solid var(--ui-accent);
-  text-align: center;
-}
-.rule-feedback[data-kind='major'] {
-  border-color: #ff77a8;
-}
-@media (max-height: 500px) {
-  .rule-counts {
-    top: 104px;
-    font-size: var(--reading-small);
-  }
-  .rule-feedback {
-    bottom: 112px;
-  }
 }
 
 .projection-debug:not([hidden]) {
@@ -548,26 +555,6 @@ html[data-gamepad-navigation]
 
 .ride-score.glowing {
   border-color: var(--ui-cyan);
-}
-.progression-radio {
-  position: absolute;
-  bottom: 174px;
-  left: 50%;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 4px 8px;
-  border: 1px solid var(--ui-cyan);
-  background: var(--ui-bg);
-  color: var(--ui-cyan);
-  text-align: center;
-  font-size: var(--reading-small);
-}
-@media (max-height: 500px) {
-  .progression-radio {
-    bottom: 134px;
-  }
 }
 
 .mission-panel {
@@ -630,7 +617,12 @@ html[data-gamepad-navigation]
 }
 .mission-navigation {
   position: absolute;
-  inset: 137px 42px 72px 42px;
+  inset: 137px 42px 112px 42px;
+}
+@media (pointer: fine) {
+  .driving-ui:has(.drive-notice:not([hidden])) .mission-navigation {
+    bottom: calc(116px + 3.5 * var(--reading-small));
+  }
 }
 @media (any-pointer: coarse) {
   .mission-navigation {
@@ -716,6 +708,11 @@ html[data-gamepad-navigation]
 .driving-ui:has(.mission-results[open])
   > :not(.mission-results, .mission-phone[open]) {
   visibility: hidden;
+}
+.mission-results .result-glory + button {
+  margin-bottom: 12px;
+  color: var(--ui-cyan);
+  border-color: currentColor;
 }
 .mission-results h2,
 .mission-results h3 {
@@ -864,12 +861,8 @@ html[data-gamepad-navigation]
 .phone-icon {
   --icon-frame: 11;
 }
-.drive-notice {
-  bottom: 52px;
-}
 @media (max-height: 500px) {
-  .drive-notice:not(:empty) {
-    display: block;
+  .drive-notice {
     max-width: 48%;
   }
 }
@@ -1078,19 +1071,22 @@ html[data-gamepad-navigation]
   color: var(--ui-accent);
 }
 
-.replay-dialog {
-  width: 440px;
-  border-color: var(--ui-accent);
+.game-dialog.replay-dialog {
+  width: min(32rem, var(--dialog-width));
 }
 .replay-dialog::backdrop {
   background: linear-gradient(transparent 55%, #1a1c2c88);
 }
-.replay-dialog h2 {
+.replay-panel select {
+  max-width: 100%;
+  width: 100%;
+  min-height: var(--tap-size);
+  font: inherit;
   color: var(--ui-accent);
-  margin: 0 0 6px;
+  background: var(--ui-bg);
 }
-.replay-dialog p {
-  margin: 3px 0 10px;
+.replay-panel p {
+  margin: 8px 0;
 }
 .replay-actions {
   display: flex;
@@ -1098,47 +1094,14 @@ html[data-gamepad-navigation]
   gap: 8px;
 }
 .replay-actions button {
-  min-height: 44px;
-  padding-inline: 12px;
+  min-height: var(--tap-size);
+  flex: 1 1 auto;
 }
-.replay-playing strong,
-.replay-playing p {
+.replay-playing :is(p, select) {
   display: none;
 }
-.traffic-event {
-  position: fixed;
-  top: 90px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: min(45vw, 400px);
-  pointer-events: none;
-  background: var(--ui-bg);
-  color: var(--ui-text);
-  border: 2px solid var(--ui-accent);
-  padding: 7px 10px;
-}
-.traffic-event[hidden],
-.traffic-event button[hidden] {
-  display: none;
-}
-.traffic-event p {
-  margin: 0;
-}
-.traffic-event button {
-  pointer-events: auto;
-  min-height: 44px;
-  margin-top: 5px;
-}
-
-@media (max-height: 500px) {
-  .traffic-event {
-    top: 54px;
-    left: auto;
-    right: max(90px, calc(env(safe-area-inset-right) + 80px));
-    transform: none;
-    max-width: 34vw;
-  }
+.driving-ui:has(.replay-dialog[open]) > :not(.replay-dialog) {
+  visibility: hidden;
 }
 
 .menu-save-notice {
@@ -1972,8 +1935,7 @@ html[data-gamepad-navigation]
   position: relative;
 }
 
-.radio-station,
-.radio-caption {
+.radio-station {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -1989,15 +1951,6 @@ html[data-gamepad-navigation]
 .radio-station {
   bottom: calc(100% + 6px);
   font-size: var(--reading-small);
-}
-
-.radio-caption {
-  bottom: calc(100% + 31px);
-  margin: 0;
-}
-
-.radio-caption:empty {
-  padding: 0;
 }
 
 .ride-preference {
@@ -2309,7 +2262,11 @@ html[data-reduced-effects]
     bottom: calc(2 * var(--tap-size) + 30px);
   }
   .drive-notice {
-    bottom: calc(2 * var(--tap-size) + 26px);
+    bottom: calc(var(--tap-size) + 24px);
+    z-index: 1;
+  }
+  .driving-ui:has(.drive-notice:not([hidden])) .radio-station {
+    visibility: hidden;
   }
   .game-dialog.mission-results {
     width: min(720px, var(--dialog-width));
@@ -2461,6 +2418,9 @@ html[data-reduced-effects]
     inset: auto;
     grid-area: 2 / 1 / 3 / -1;
     margin: 16px 34px calc(2 * var(--tap-size) + 22px);
+  }
+  .driving-ui:has(.drive-notice:not([hidden])) .mission-navigation {
+    margin-bottom: calc(var(--tap-size) + 64px + 3.5 * var(--reading-small));
   }
 }
 
@@ -3050,5 +3010,28 @@ html[data-reduced-effects]
   .driving-ui:has(.tutorial-panel) .control-hint > div {
     max-width: calc(50vw - 213px);
     overflow-wrap: anywhere;
+  }
+}
+
+/* Reserve the left lane for the expanded controls while a message is visible. */
+.driving-ui:has(.drive-notice:not([hidden])) .control-hint {
+  max-width: calc(26% - 12px);
+  overflow-wrap: anywhere;
+}
+.control-hint button {
+  flex-shrink: 0;
+}
+.driving-ui:has(.control-hint) .drive-notice {
+  max-width: min(36rem, 48%);
+}
+@media (max-width: 560px) {
+  .driving-ui:has(.drive-notice:not([hidden])) .control-hint {
+    max-width: 36%;
+  }
+  .driving-ui:has(.control-hint) .drive-notice {
+    left: auto;
+    right: 8px;
+    transform: none;
+    max-width: calc(64% - 24px);
   }
 }

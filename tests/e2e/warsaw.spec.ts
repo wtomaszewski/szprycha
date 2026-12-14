@@ -307,14 +307,11 @@ for (const [index, id] of ids.entries()) {
     if (id === 'WAW-A1-03') {
       // Enter the passage only after the rider has cleared STOP.
       await routeWithGamepad(page, shortRoutes[id]);
-      const lesson = page.getByRole('dialog', { name: pl.replay.title });
-      await expect(lesson.locator('#replay-feedback')).toContainText(
+      await expect(page.locator('.drive-notice')).toContainText(
         'Białe koło z czerwoną obwódką oznacza zakaz ruchu także dla rowerów',
       );
-      await page.screenshot({
-        path: 'test-results/m4d-skrot-stop-klatka.png',
-      });
-      await lesson.getByRole('button', { name: pl.replay.resume }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await page.screenshot({ path: 'test-results/m4d-skrot.png' });
       await setRideClockRate(page, 4);
     } else if (id === 'WAW-A1-04') {
       await setRideClockRate(page, 2);
@@ -374,13 +371,10 @@ for (const [index, id] of ids.entries()) {
       await routeWithGamepad(page, shortRoutes[id]);
       if (id !== 'WAW-T-02') await setRideClockRate(page, 4);
     }
-    const replay = page.getByRole('dialog', { name: pl.replay.title });
     const control = page.getByRole('dialog', {
       name: pl.progression.questionTitle,
     });
     await expect(async () => {
-      if (await replay.isVisible())
-        await replay.getByRole('button', { name: pl.replay.resume }).click();
       if (await control.isVisible()) {
         const prompt = await control
           .locator('.control-question-prompt')

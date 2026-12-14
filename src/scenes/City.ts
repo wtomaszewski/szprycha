@@ -145,7 +145,7 @@ import { ReplayBuffer, type ReplayFrame } from '../gameplay/ReplayBuffer';
 import { GloryReplay, type GloryClip } from '../gameplay/GloryReplay';
 import { TrafficEvents, propIds } from '../gameplay/TrafficEvents';
 import { ReplayDialog } from '../ui/ReplayDialog';
-import { TrafficEventNotice } from '../ui/TrafficEventNotice';
+import { MissionReplays, type Moment } from '../gameplay/MissionReplays';
 import { EventArt } from '../render/EventArt';
 import { ReplayHighlight } from '../render/ReplayHighlight';
 import type {
@@ -156,7 +156,6 @@ import type { Box } from '../rules/world/WorldModel';
 
 const standardDrivingZoom = 0.75;
 const nativeCanvasZoomArea = 640 * 432;
-const reviewIntroMs = 300;
 
 type RidePose = Omit<CampaignRide, 'after' | 'map'>;
 export type Ride = {
@@ -226,7 +225,6 @@ export class City extends Scene {
   private worldHeight = 0;
   private spawn = { x: 512, y: 1024, heading: -Math.PI / 2 };
   private hudAt = 0;
-  private messageUntil = 0;
   private world!: WorldModel;
   private rules!: RuleEngine;
   private stopListeningForVerdicts?: () => void;
@@ -308,15 +306,13 @@ export class City extends Scene {
   private replayDialog!: ReplayDialog;
   private highlight!: ReplayHighlight;
   private eventArt!: EventArt;
-  private eventNotice!: TrafficEventNotice;
   private trafficEvents!: TrafficEvents;
   private eventObstacles!: Obstacle[];
-  private readonly reviewedMinor = new Set<string>();
+  private replays!: MissionReplays;
   private review?: {
-    verdict: Verdict;
-    elapsed: number;
+    moment: Moment;
     playback?: number;
-    shown: boolean;
+    index: number;
   };
   private readonly reducedMotion = matchMedia(
     '(prefers-reduced-motion: reduce)',
@@ -444,7 +440,6 @@ export class City extends Scene {
     this.obstacles = [];
     this.accumulator = 0;
     this.hudAt = 0;
-    this.messageUntil = 0;
     this.breakMinutes = this.progress.breakMinutes(
       this.content.balans.zdrowe_granie,
     );
@@ -465,7 +460,6 @@ export class City extends Scene {
         this.content.balans.uwaga_drogowki,
         this.content.pytania.pytania,
       );
-      this.reviewedMinor.clear();
     }
     this.resultPresented = false;
     this.failureDialog =
@@ -849,15 +843,6 @@ export class City extends Scene {
       },
     );
     this.phone.button.hidden = !!examRide;
-    this.replayDialog = new ReplayDialog(
-      this.controls.root,
-      () => this.playReplay(),
-      () => this.closeReview(true),
-      () => this.closeReview(false),
-    );
-    this.eventNotice = new TrafficEventNotice(this.controls.root, () =>
-      this.respondToEvent(),
-    );
     this.dialogue = new DialogueWindow(
       this.controls.root,
       this.content.dialogi,
@@ -865,7 +850,22 @@ export class City extends Scene {
     );
     this.feedback = new RuleFeedback(
       this.controls.root,
-      this.content.przepisy.przepisy,
+      this.hud.timerSlot,
+      this.content,
+      () => this.respondToEvent(),
+    );
+    this.replays = new MissionReplays();
+    this.replayDialog = new ReplayDialog(
+      this.replays.moments,
+      this.feedback,
+      (moment) => {
+        if (this.results?.open && !this.review) this.finishResultsAnimation();
+        audio.stopReading('results');
+        audio.stopReading('lesson');
+        this.review = { moment, index: 0 };
+      },
+      () => this.playReplay(),
+      () => this.closeReview(),
     );
     this.questionDialog = new ControlQuestionDialog(
       this.controls.root,
@@ -897,14 +897,7 @@ export class City extends Scene {
       },
     );
     if (tutorial)
-      this.hud.updateProgression(
-        0,
-        1,
-        this.progress.longestSeries,
-        false,
-        0,
-        0,
-      );
+      this.hud.updateProgression(0, 1, this.progress.longestSeries, false, 0);
     else this.updateProgressionHud();
     if (this.mission) {
       this.missionMarker = this.add.graphics().setDepth(8);
@@ -1015,7 +1008,11 @@ export class City extends Scene {
     const lifecycle = new AbortController();
     const { signal } = lifecycle;
     const refreshGlory = () => {
-      if (this.results?.open && this.resultsElapsed === undefined)
+      if (
+        !this.review &&
+        this.results?.open &&
+        this.resultsElapsed === undefined
+      )
         this.drawGlory();
     };
     this.scale.on('resize', refreshGlory);
@@ -1051,6 +1048,8 @@ export class City extends Scene {
       audio.leave();
       this.debug.destroy();
       this.replayDialog.close();
+      this.review = undefined;
+      this.replays.moments.length = 0;
       this.questionDialog.close();
       this.dialogue.destroy();
       this.dailyClientSprites?.destroy();
@@ -1363,7 +1362,6 @@ export class City extends Scene {
       return;
     }
     this.controls.clear();
-    this.controls.notice.textContent = '';
     if (this.results?.open) {
       this.finishResultsAnimation();
       audio.stopReading('results');
@@ -1427,17 +1425,14 @@ export class City extends Scene {
       const dialog = activeDialog();
       if (dialog) gamepadMenu(dialog, justPressed);
     };
-    if (this.failureDialog?.open) {
-      if (justPressed(1)) this.failureDialog.gamepad(justPressed);
+    if (this.review) {
+      if (justPressed(1)) this.closeReview();
       else navigate();
       return true;
     }
-    if (this.review) {
-      if (this.review.shown) {
-        if (justPressed(1) || justPressed(2))
-          this.replayDialog.gamepad(justPressed);
-        else navigate();
-      }
+    if (this.failureDialog?.open) {
+      if (justPressed(1)) this.failureDialog.gamepad(justPressed);
+      else navigate();
       return true;
     }
     if (this.questionDialog.open) {
@@ -1550,15 +1545,8 @@ export class City extends Scene {
   ) {
     const { reason, verdict } = result;
     const reduced = Boolean(this.reducedEffects);
-    const frame = this.replay.frame(this.replay.size - 1)!;
-    const focus = verdict ? this.highlight.focus(verdict) : frame.rider;
-    this.cameras.main.setZoom(
-      this.drivingZoom * (verdict && !reduced ? 1.25 : 1),
-    );
-    this.centerRideCamera(focus.x, focus.y);
-    this.renderFrame(frame, 0, true);
-    if (verdict) this.highlight.draw(verdict, frame, 0, true);
-    this.feedback.reset(this.rules.counts);
+    this.drawFinalFrame(verdict);
+    this.replayDialog.prepare(verdict);
     this.publishRiderPosition(this.rider);
     this.updateDrivingHud(this.rider, this.controls.actions);
     this.updateProgressionHud();
@@ -1577,8 +1565,23 @@ export class City extends Scene {
       tip.text,
       this.progress.store.profile.gentleFailure === true,
       reduced,
+      this.replayDialog.button,
     );
-    audio.read('lesson', tip);
+    this.feedback.lesson(this.rules.at, tip);
+  }
+
+  private drawFinalFrame(verdict?: Verdict) {
+    const frame =
+      this.replays.moments
+        .find((moment) => moment.verdict === verdict)
+        ?.frames.at(-1) ?? this.replay.frame(this.replay.size - 1)!;
+    const focus = verdict ? this.highlight.focus(verdict) : frame.rider;
+    this.cameras.main.setZoom(
+      this.drivingZoom * (verdict && !this.reducedEffects ? 1.25 : 1),
+    );
+    this.centerRideCamera(focus.x, focus.y);
+    this.renderFrame(frame, 0, true);
+    if (verdict) this.highlight.draw(verdict, frame, 0, true);
   }
 
   private presentMissionResult() {
@@ -1586,6 +1589,7 @@ export class City extends Scene {
     const result = mission?.result;
     if (!result || this.resultPresented) return;
     this.resultPresented = true;
+    this.feedback.hide();
     this.rider.speed = 0;
     this.controls.clear();
     this.publishRiderPosition(this.rider);
@@ -1755,7 +1759,7 @@ export class City extends Scene {
       : (definitions.find(({ id }) => id === definition.reguly_cwiczone[0])
           ?.feedback ?? '');
     audio.setActivity(false);
-    audio.stopReading('feedback');
+    this.replayDialog.prepare();
     results.show(
       result,
       translate(definition.tytul, this.dailyOrder?.text),
@@ -1765,6 +1769,7 @@ export class City extends Scene {
       habit,
       tip,
       this.reducedEffects,
+      this.replayDialog.button,
       { storyMessage, storyStep: Boolean(this.dailyOrder?.story) },
     );
     if (result.stars > 0) audio.play('stars');
@@ -1817,14 +1822,15 @@ export class City extends Scene {
 
   private updateProgressionHud() {
     const { multiplier, longest, glowing } = this.series;
-    this.hud.updateProgression(
+    const celebrate = this.hud.updateProgression(
       this.mission?.points ?? this.freeRidePoints,
       multiplier,
       longest,
       glowing,
       this.attention.level,
-      this.time.now,
     );
+    if (celebrate)
+      this.feedback.notice(this.rules.at, { id: '', text: ui.progression.dj });
   }
 
   private showMissionChoice() {
@@ -1844,6 +1850,8 @@ export class City extends Scene {
       },
       (index) => {
         const answer = mission.answerChoice(index);
+        if (answer?.verdict)
+          this.replays.capture(this.replay, [answer.verdict]);
         if (answer)
           this.progress.recordQuizAnswer(
             answer.ruleId,
@@ -1916,14 +1924,9 @@ export class City extends Scene {
 
   private message(line: (typeof voiceNoticeIds)[number] | VoiceLine) {
     const voice = typeof line === 'string' ? localizedVoiceLine(line) : line;
-    const { text } = voice;
-    if (this.controls.notice.textContent !== text) {
-      if (text === ui.driving.collision) audio.play('oops');
-      audio.read('feedback', voice);
-    }
-    this.controls.notice.textContent = text;
-    this.messageUntil = this.time.now + 2600;
+    this.feedback.notice(this.rules.at, voice);
   }
+
   private toggleMode() {
     if (
       (this.tutorial && this.tutorial.step !== 'walk') ||
@@ -1995,7 +1998,6 @@ export class City extends Scene {
     this.trafficEvents.reset(this.rankingRide?.seed);
     this.environment.officerOrders = undefined;
     this.updateRival();
-    this.eventNotice.update(undefined);
     this.citySound.reset();
     this.syncActorObstacles();
     this.resetRules();
@@ -2395,61 +2397,35 @@ export class City extends Scene {
       for (const event of effects.events)
         this.events.emit('mission:forced-event', event);
 
-    const major = this.tickVerdicts.find(({ kind }) => kind === 'major');
-    const minor =
-      !major &&
-      !effects?.respawn &&
-      !this.mission?.result &&
-      !this.mission?.waitingForQuestion &&
-      this.tickVerdicts.find(
-        ({ kind, ruleId }) =>
-          kind === 'minor' && !this.reviewedMinor.has(ruleId),
-      );
-    const lesson = major || minor;
     if (this.tickVerdicts.length) {
       const kind =
-        major?.kind ??
+        this.tickVerdicts.find(({ kind }) => kind === 'major')?.kind ??
         this.tickVerdicts.find(({ kind }) => kind === 'minor')?.kind ??
         'good';
       verdictHaptics(kind, this.progress.store.profile.haptics !== false);
-    }
-    for (const verdict of this.tickVerdicts)
-      this.feedback.receive(
-        verdict,
-        this.rules.counts,
-        verdict === lesson || verdict.kind === 'major',
-      );
-    const failed = this.mission?.result?.status === 'failed' && !this.examRide;
-    if (lesson && !failed) {
-      if (this.mission?.result) this.flushProgress();
-      if (lesson.kind === 'minor') this.reviewedMinor.add(lesson.ruleId);
-      this.review = { verdict: lesson, elapsed: 0, shown: false };
-      audio.setActivity(true, true);
-      audio.stopReading('feedback');
-      audio.play('oops');
-      this.updateProgressionHud();
-      this.controls.clear();
-      return;
+      if (this.mission && !this.examRide)
+        this.replays.capture(this.replay, this.tickVerdicts);
+      this.feedback.showCounts(this.rules.counts);
+      if (!this.mission?.result) {
+        for (const verdict of this.tickVerdicts)
+          this.feedback.receive(verdict, this.rules.at, this.reducedEffects);
+      }
     }
     if (effects?.respawn) {
       this.returnToCheckpoint(effects.respawn);
+      if (!effects.missingHabit) return;
       const hint = localizedVoiceLine(
-        effects.missingHabit?.hintKey ?? 'missionUi.checkpointHint',
+        effects.missingHabit.hintKey ?? 'missionUi.checkpointHint',
       );
       this.checkpointHint = hint.text;
       this.missionInterrupted = true;
-      audio.read('lesson', hint);
+      if (!this.attention.pending) this.feedback.lesson(this.rules.at, hint);
     }
   }
 
-  private returnToCheckpoint(spawn?: MissionSpawn) {
+  private returnToCheckpoint(spawn: MissionSpawn) {
     this.glory?.interrupt(this.rules.at);
-    if (spawn) this.placeRider(spawn);
-    else
-      Object.assign(this.rider, this.spawn, {
-        speed: 0,
-        walking: false,
-      });
+    this.placeRider(spawn);
     this.controls.clear();
     this.controls.setWalking(false);
     this.rulesRider.shoulderCheck!.lastLeftAt = -Infinity;
@@ -2463,74 +2439,53 @@ export class City extends Scene {
 
   private playReplay() {
     const review = this.review;
-    if (!review?.shown) return;
+    if (!review) return;
+    review.index = 0;
     review.playback = review.playback === undefined ? 0 : undefined;
     this.replayDialog.setPlaying(review.playback !== undefined);
   }
 
-  private closeReview(retry: boolean) {
-    const review = this.review;
-    if (!review) return;
+  private closeReview() {
+    if (!this.review) return;
     this.review = undefined;
-    audio.stopReading('lesson');
     this.replayDialog.close();
     this.highlight.clear();
-    this.cameras.main.setZoom(this.drivingZoom);
-    this.controls.clear();
-    if (retry && !this.mission?.result && !this.mission?.waitingForQuestion)
-      this.returnToCheckpoint(this.mission?.rewindCheckpoint());
-    else this.centerRideCamera(this.rider.x, this.rider.y);
-    this.feedback.reset(this.rules.counts);
-    this.renderFrame(this.replay.frame(this.replay.size - 1)!, 0);
-    this.updateDrivingHud(this.rider, this.controls.actions);
-    this.updateMissionHud();
-    if (this.showControlQuestion() || this.showMissionChoice()) return;
-    this.presentMissionResult();
-    if (!this.mission?.result) this.missionHud?.focusEquipment();
+    const result = this.mission?.result;
+    if (result?.status === 'failed') this.drawFinalFrame(result.verdict);
+    else if (this.gloryClip) this.drawGlory();
+    else this.drawFinalFrame();
   }
 
   private updateReview(delta: number) {
     const review = this.review!;
-    const reduced = this.reducedEffects;
-    review.elapsed += Math.min(delta, 100);
-    const intro = reduced ? 1 : Math.min(1, review.elapsed / reviewIntroMs);
-    const camera = this.cameras.main;
-    if (!review.shown && intro >= 1) {
-      review.shown = true;
-      this.feedback.reset(this.rules.counts);
-      const explanation = this.feedback.explanation(review.verdict);
-      audio.read('lesson', explanation);
-      this.replayDialog.show(
-        this.feedback.ruleTitle(review.verdict) ?? review.verdict.ruleId,
-        explanation.text,
-        review.verdict.kind === 'minor',
-        this.replay.size > 1,
-        Boolean(this.mission?.result || this.mission?.waitingForQuestion),
-      );
+    const { verdict, frames } = review.moment;
+    const last = frames.at(-1)!;
+    if (review.playback !== undefined) {
+      const at = frames[0]!.at + review.playback / 1000;
+      while (
+        review.index < frames.length - 1 &&
+        frames[review.index + 1]!.at <= at
+      )
+        review.index++;
+      if (at >= last.at) {
+        review.playback = undefined;
+        this.replayDialog.setPlaying(false);
+      } else review.playback += Math.min(delta, 100);
     }
-    const duration = this.replay.durationMs;
     const playing = review.playback !== undefined;
-    const elapsed = playing
-      ? review.playback!
-      : Math.max(0, duration - ((1 - intro) * reviewIntroMs) / 4);
-    const frame = this.replay.frameAt(elapsed)!;
-    const focus = playing ? frame.rider : this.highlight.focus(review.verdict);
-    camera.setZoom(this.drivingZoom * (playing || reduced ? 1 : 1 + intro / 2));
+    const frame = playing ? frames[review.index]! : last;
+    const focus = playing ? frame.rider : this.highlight.focus(verdict);
+    this.cameras.main.setZoom(
+      this.drivingZoom * (playing || this.reducedEffects ? 1 : 1.5),
+    );
     this.centerRideCamera(focus.x, focus.y);
     this.renderFrame(frame, 0, true);
     this.highlight.draw(
-      review.verdict,
+      verdict,
       frame,
-      playing ? elapsed : review.elapsed,
-      reduced,
+      review.playback ?? 0,
+      this.reducedEffects,
     );
-    if (playing) {
-      review.playback = Math.min(duration, elapsed + Math.min(delta, 100));
-      if (elapsed >= duration) {
-        review.playback = undefined;
-        this.replayDialog.setPlaying(false);
-      }
-    }
   }
 
   update(time: number, delta: number) {
@@ -2539,15 +2494,11 @@ export class City extends Scene {
     this.tutorial?.refresh();
     const quiet = this.controls.paused || this.phone.open || document.hidden;
     audio.setActivity(
-      !quiet &&
-        (!this.mission?.result || this.dialogue.open || Boolean(this.review)),
-      this.dialogue.open ||
-        this.questionDialog.open ||
-        this.missionInterrupted ||
-        Boolean(this.review),
+      !quiet && (!this.mission?.result || this.dialogue.open),
+      this.dialogue.open || this.questionDialog.open || this.missionInterrupted,
     );
     if (this.review) {
-      this.updateReview(delta);
+      if (!document.hidden) this.updateReview(delta);
       return;
     }
     if (this.results?.open) {
@@ -2597,10 +2548,12 @@ export class City extends Scene {
         );
       if (collided && !this.tutorial) {
         const locked = this.districtGates?.near(this.rider.x, this.rider.y);
-        if (locked) {
-          this.controls.notice.textContent = ui.driving.districtLocked;
-          this.messageUntil = time + 2500;
-        } else this.message('driving.collision');
+        if (locked)
+          this.feedback.notice(this.rules.at, {
+            id: '',
+            text: ui.driving.districtLocked,
+          });
+        else this.message('driving.collision');
       }
       const meters =
         this.rankingRide && !walking
@@ -2620,19 +2573,20 @@ export class City extends Scene {
         );
         continue;
       }
+      // A full meter may wait through several verdicts. Ask only at rest
+      // or at the finish, where MissionSystem already waits for the answer.
+      const ask =
+        !this.examRide &&
+        this.attention.pending &&
+        (this.rider.speed === 0 || this.mission?.waitingForQuestion);
       if (
-        this.review ||
-        (!this.examRide && this.attention.pending) ||
+        ask ||
         this.mission?.pendingChoice ||
         this.missionInterrupted ||
         this.mission?.result
       ) {
         this.accumulator = 0;
-        if (
-          !this.review &&
-          !this.showControlQuestion() &&
-          !this.showMissionChoice()
-        )
+        if (!(ask && this.showControlQuestion()) && !this.showMissionChoice())
           this.presentMissionResult();
         break;
       }
@@ -2640,10 +2594,6 @@ export class City extends Scene {
         this.accumulator = 0;
         break;
       }
-    }
-    if (this.review) {
-      this.updateReview(delta);
-      return;
     }
     if (this.results?.open || this.failureDialog?.open) return;
     if (!this.controls.paused) this.updateCampaignGuide();
@@ -2660,8 +2610,12 @@ export class City extends Scene {
           .strokeCircle(target.x, target.y, 13);
       this.tutorial.drawArrow(this.rider, this.world.metersPerPixel);
     } else this.updateProgressionHud();
-    this.feedback.update(this.rules.at);
-    this.eventNotice.update(this.trafficEvents.notice);
+    if (!this.mission?.result && !this.questionDialog.open)
+      this.feedback.update(
+        this.rules.at,
+        this.trafficEvents.notice,
+        sirenVolume > 0,
+      );
     if (
       this.missionHud &&
       (time - this.missionHudAt >= 50 ||
@@ -2687,11 +2641,6 @@ export class City extends Scene {
       );
       this.updateDrivingHud(this.rider, this.controls.actions);
       this.updateHudConditions(this.replay.frame(this.replay.size - 1)!);
-      if (time > this.messageUntil) {
-        const notice = sirenVolume > 0 ? ui.rules.emergencyApproaching : '';
-        if (this.controls.notice.textContent !== notice)
-          this.controls.notice.textContent = notice;
-      }
     }
   }
 

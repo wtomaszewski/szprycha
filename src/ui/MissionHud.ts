@@ -76,7 +76,7 @@ export class MissionHud {
     this.equip.addEventListener('click', equipHelmet);
     this.resume.addEventListener('click', resumeFromCheckpoint);
 
-    timerSlot.append(this.timer);
+    timerSlot.prepend(this.timer);
     parent.append(panel);
     this.arrow = new GoalArrow(parent);
   }

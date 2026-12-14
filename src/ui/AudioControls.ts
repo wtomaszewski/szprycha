@@ -89,9 +89,6 @@ export function radioControls(store: ProgressStore) {
   stationName.className = 'radio-station';
   stationName.setAttribute('aria-live', 'polite');
   stationName.setAttribute('aria-atomic', 'true');
-  const caption = document.createElement('p');
-  caption.className = 'radio-caption';
-  caption.setAttribute('role', 'status');
   const refresh = () => {
     const name = ui.audio.stations[store.profile.audio.station];
     stationName.textContent = name;
@@ -103,12 +100,9 @@ export function radioControls(store: ProgressStore) {
     setAudio(store, 'station', stations[(index + 1) % stations.length]!);
     refresh();
   });
-  audio.setCaption((text) => {
-    caption.textContent = text;
-  });
   refresh();
   const widget = document.createElement('div');
   widget.className = 'radio';
-  widget.append(button, stationName, caption);
+  widget.append(button, stationName);
   return { widget, refresh };
 }

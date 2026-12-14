@@ -22,7 +22,7 @@ Wszystkie wartości liczbowe trzymaj w `content/balans.yaml` (łatwe strojenie).
 | Bonus czasu (tylko jeśli 0 błędów `major`) | do +500, liniowo: pełny przy czasie ≤ `par_s`, 0 przy `limit_s` |
 | Bonus płynności (przesyłka delikatna, pasek wstrząsów < 30%) | +200 |
 | Błąd drobny (`minor`: brak sygnalizacji, jazda chodnikiem bez uprawnienia, brak świateł o zmroku…) | −150, reset combo, Uwaga Drogówki +1 |
-| Błąd poważny (`major`: wjazd na czerwonym, nieustąpienie pieszemu na przejściu, wymuszenie pierwszeństwa z kolizją/near-miss, wjazd na przejazd przy opuszczanych zaporach) | Stop-klatka i lekcja. Domyślnie pierwszy taki werdykt kończy misję (próg `misja.major_do_porazki`). |
+| Błąd poważny (`major`: wjazd na czerwonym, nieustąpienie pieszemu na przejściu, wymuszenie pierwszeństwa z kolizją/near-miss, wjazd na przejazd przy opuszczanych zaporach) | −300 i reset combo. Poniżej progu gracz wraca do punktu kontrolnego bez pauzy, z zachowaniem czasu i kar. Osiągnięcie progu `misja.major_do_porazki` (domyślnie 1) kończy próbę i otwiera okno porażki z powtórką. |
 | Nieudana próba | 0 punktów, 0 gwiazdek. Dobre werdykty z próby nie podnoszą wyniku, rekordu serii ani postępu wyzwań. |
 
 **Gwarancja „skrót się nie opłaca”:** test jednostkowy w `progression/` musi wykazać, że dla każdej misji z oznaczonym skrótem `max(bonus_czasu_ze_skrótem) − kara(błędy na skrócie) < 0` w porównaniu z trasą zgodną z przepisami. Bonus czasu znika przy jakimkolwiek `major` oraz przy naruszeniu zakazu na oznaczonym skrócie. Ta sama zasada obowiązuje Turbo.
@@ -36,7 +36,7 @@ Odpowiednik szału punktowego z GTA2, ale za dobre zachowania.
 
 ## 4. Uwaga Drogówki
 - Licznik 0–3 (ikonki gwizdka w HUD-zie). Każdy `minor` +1. W wolnej jeździe `major` od razu wypełnia licznik.
-- Przy pełnym liczniku gra wstrzymuje jazdę. Sierżant Ola zadaje **pytanie kontrolne** dobrane do reguły z ostatniego werdyktu.
+- Sierżant Ola wybiera **pytanie kontrolne** dotyczące reguły, która wypełniła licznik. Pytanie czeka na postój lub metę. Porażka ma pierwszeństwo. Każdy werdykt, również powtórzony lub wydany w oczekiwaniu na pytanie, trafia do wyniku próby.
   - dobra odpowiedź → licznik 0, +100 pkt „Mądra Głowa”, +15 mastery reguły,
   - zła odpowiedź → wyjaśnienie i koniec próby w kampanii. W wolnej jeździe licznik wraca do 1.
 - Licznik spada o 1 co 60 s czystej jazdy.

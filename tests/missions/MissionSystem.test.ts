@@ -1,6 +1,9 @@
+import { examRoute } from '../../src/gameplay/exam/route';
 import { readContent } from '../../tools/content';
 import { describe, expect, it } from 'vitest';
 import { missionSchema } from '../../src/content/missions';
+import { MissionReplays } from '../../src/gameplay/MissionReplays';
+import { ReplayBuffer } from '../../src/gameplay/ReplayBuffer';
 import { MissionSystem } from '../../src/gameplay/MissionSystem';
 import { RoadAttention } from '../../src/progression/RoadAttention';
 import type { Verdict } from '../../src/rules/types';
@@ -171,6 +174,101 @@ describe('MissionSystem', () => {
     expect(mission.waitingForQuestion).toBe(false);
     mission.step(destination, [good]);
     expect(mission.result?.verdicts).toEqual([good, major]);
+  });
+
+  it('counts an allowed exam major without letting it finish the route faster or earn more points', () => {
+    const license = {
+      ...balans.licencja,
+      przejazd_max_major: 1,
+      przejazdy: {
+        ...balans.licencja.przejazdy,
+        warszawa: { start: start.id, punkty: [checkpoint.id, destination.id] },
+      },
+    };
+    const ride = (violate: boolean) => {
+      const mission = new MissionSystem(examRoute('warszawa', license), world, {
+        ...balans,
+        misja: {
+          ...balans.misja,
+          major_do_porazki: license.przejazd_max_major + 1,
+        },
+      });
+      mission.step(checkpoint, []);
+      if (violate) {
+        const effects = mission.step(destination, [major]);
+        expect(effects?.respawn).toEqual({
+          x: checkpoint.x,
+          y: checkpoint.y,
+          heading: checkpoint.heading,
+        });
+        expect(effects?.missingHabit).toBeUndefined();
+        expect(mission.result).toBeUndefined();
+      }
+      mission.step(checkpoint, []);
+      mission.step(destination, []);
+      expect(mission.result?.status).toBe('completed');
+      return mission.result!;
+    };
+    const clean = ride(false);
+    const retry = ride(true);
+    expect(retry).toMatchObject({
+      verdicts: [major],
+      penaltyPoints: balans.misja.kara_major,
+      timeBonus: 0,
+      timeBonusEligible: false,
+    });
+    expect(retry.elapsedSeconds).toBeGreaterThan(clean.elapsedSeconds);
+    expect(retry.points).toBeLessThan(clean.points);
+  });
+
+  it('keeps every verdict and every mistake across buffer reuse and fails only at the major limit', () => {
+    const mission = new MissionSystem(definition, world, {
+      ...balans,
+      misja: { ...balans.misja, major_do_porazki: 2 },
+    });
+    driveToCheckpoint(mission);
+    const replay = new ReplayBuffer(0);
+    const archive = new MissionReplays();
+    const minor: Verdict = { ...good, kind: 'minor' };
+    const batches = new Map<number, Verdict[]>([
+      [1, [good, minor]],
+      [301, [minor, major]],
+      [302, [minor]],
+      [604, [major]],
+    ]);
+    for (let tick = 0; tick <= 604; tick++) {
+      if (tick === 303) replay.clear();
+      replay.record(
+        tick / 60,
+        { time: 'day', weather: 'clear', visibilityLow: false },
+        { x: tick, y: 0, speed: 5, heading: 0, walking: false },
+        { signal: null, looking: false, bell: false, lights: false },
+        [],
+      );
+      const batch = batches.get(tick) ?? [];
+      const effects = mission.step(checkpoint, batch);
+      if (effects?.respawn) expect(tick).toBe(301);
+      if (mission.result && tick < 604) throw new Error('Interrupted ride');
+      archive.capture(replay, batch);
+    }
+    const all = [...batches.values()].flat();
+    expect(mission.result).toMatchObject({
+      status: 'failed',
+      reason: 'major',
+      verdicts: all,
+      points: 0,
+      stars: 0,
+    });
+    const { moments } = archive;
+    expect(moments.map((m) => m.verdict)).toEqual(
+      all.filter((v) => v.kind !== 'good'),
+    );
+    expect(moments.map((m) => m.frames.at(-1)!.rider.x)).toEqual([
+      1, 301, 301, 302, 604,
+    ]);
+    expect(moments[1]!.frames).toBe(moments[2]!.frames);
+    expect(moments[1]!.frames[0]!.rider.x).toBe(1);
+    expect(moments[1]!.frames[1]).toBe(moments[3]!.frames[1]);
   });
 
   it('fails a fragile delivery at the configured shock threshold', () => {

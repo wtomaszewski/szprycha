@@ -14,6 +14,9 @@ combo:
   efekt_od_mnoznika: 3
   krok_dobrych_nawykow: 3
   max_mnoznik: 5
+komunikaty:
+  odstep_lektora_s: 18
+  odstep_powtorki_s: 10
 uwaga_drogowki:
   przyrost_minor: 1
   po_blednej_odpowiedzi: 1

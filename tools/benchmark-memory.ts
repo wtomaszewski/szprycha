@@ -85,11 +85,6 @@ try {
     );
   };
   const dismissLesson = async () => {
-    const replay = page.getByRole('dialog', { name: pl.replay.title });
-    if (await replay.isVisible())
-      await replay
-        .getByRole('button', { name: pl.replay.retry, exact: true })
-        .click();
     const question = page.getByRole('dialog', {
       name: pl.progression.questionTitle,
     });

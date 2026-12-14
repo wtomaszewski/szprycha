@@ -185,14 +185,44 @@ async function reachStopQuestion(
 
   const canvas = page.locator('canvas');
   const resume = page.getByRole('button', { name: pl.missionUi.continue });
+  const dialogs = await page.evaluateHandle(() => {
+    const opened: string[] = [];
+    document.addEventListener(
+      'beforetoggle',
+      (event) => {
+        if (
+          event.target instanceof HTMLDialogElement &&
+          (event as ToggleEvent).newState === 'open'
+        )
+          opened.push(event.target.className);
+      },
+      true,
+    );
+    return opened;
+  });
+  let stopReadings = 0;
+  page.on('request', (request) => {
+    if (
+      request.resourceType() === 'fetch' &&
+      /przepisy\.ZNAK-STOP\.feedback[^/]*\.ogg$/.test(
+        new URL(request.url()).pathname,
+      )
+    )
+      stopReadings++;
+  });
   await page.keyboard.down(accelerate);
-  const lesson = page.getByRole('dialog', { name: pl.replay.title });
-  await expect(lesson).toBeVisible({ timeout: 10_000 });
-  await page.keyboard.up(accelerate);
-  await expect(lesson).toContainText(/STOP/);
+  const badge = page.locator('.rule-badge[data-rule="ZNAK-STOP"]');
+  await expect(badge).toBeVisible({ timeout: 10_000 });
+  const notice = page.locator('.drive-notice');
+  await expect(notice).toContainText('STOP');
+  const hint = page.locator('#control-hint-list');
+  await expect(hint).toBeVisible();
+  const panel = (await hint.boundingBox())!;
+  expect(panel.x + panel.width).toBeLessThanOrEqual(
+    (await notice.boundingBox())!.x,
+  );
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   if (highlightPath) await page.screenshot({ path: highlightPath });
-  await lesson.getByRole('button', { name: pl.replay.resume }).click();
-  await page.keyboard.down(accelerate);
   await expect(resume).toBeVisible({ timeout: 10_000 });
   await page.keyboard.up(accelerate);
   await expect(
@@ -210,6 +240,8 @@ async function reachStopQuestion(
   await expect(resume).toBeVisible();
   await page.keyboard.up(accelerate);
   await expect(attention).toContainText('2/3');
+  await expect(badge).toContainText('×2');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   if (holdAtCheckpoint) await page.keyboard.down(accelerate);
   const question = questionDialog(page);
   try {
@@ -219,6 +251,8 @@ async function reachStopQuestion(
   } finally {
     await page.keyboard.up(accelerate);
   }
+  expect(await dialogs.jsonValue()).toEqual(['game-dialog control-question']);
+  expect(stopReadings).toBe(1);
   const stop = questionFor('ZNAK-STOP');
   await expect(question).toContainText(stop.pytanie);
   await expect(attention).toContainText('3/3');
@@ -308,6 +342,20 @@ test.describe('Road Attention on the training map', () => {
     await expect(result).toContainText(`${pl.progression.missionSeries} 1`);
     await expect(result).toContainText(`${pl.progression.tokens} +10`);
     await page.screenshot({ path: 'test-results/m5a-wynik.png' });
+    const moments = result.getByRole('button', {
+      name: '3 momenty do obejrzenia',
+    });
+    await moments.click();
+    const replay = page.getByRole('dialog', { name: pl.replay.title });
+    await expect(replay.getByRole('option')).toHaveCount(3);
+    await replay.getByRole('combobox').selectOption('1');
+    await expect(replay.locator('#replay-feedback')).toContainText('STOP');
+    await replay.getByRole('button', { name: pl.replay.play }).click();
+    await expect(
+      replay.getByRole('button', { name: pl.replay.stop }),
+    ).toBeVisible();
+    await replay.getByRole('button', { name: pl.replay.back }).click();
+    await expect(moments).toBeFocused();
   });
 
   test('keeps a direction held while resuming from a checkpoint and a control question', async ({
@@ -351,7 +399,7 @@ test('restarts from the mission spawn after a failed control question at a check
     page,
     'ArrowUp',
   );
-  expect(Number(await canvas.getAttribute('data-y'))).toBeGreaterThan(1199);
+  await expect(canvas).toHaveAttribute('data-y', '1199');
   const wrongAnswer =
     stop.odpowiedzi[(stop.poprawna + 1) % stop.odpowiedzi.length]!;
   await question

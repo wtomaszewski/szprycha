@@ -250,7 +250,7 @@ test('quiz i egzamin: pytania, dostępne nazwy oraz informacja zwrotna', async (
   await audit(page, exam, pl.exam.title);
 });
 
-test('HUD, SzprychaApp, pauza, dialog fabularny i stop-klatka', async ({
+test('HUD, SzprychaApp, pauza, dialog fabularny i sygnał błędu', async ({
   page,
 }) => {
   test.setTimeout(50_000);
@@ -324,15 +324,10 @@ test('HUD, SzprychaApp, pauza, dialog fabularny i stop-klatka', async ({
   await page.keyboard.press('Escape');
   await useKeyboard(page, button(page, pl.missionUi.equip));
   await page.keyboard.down('ArrowUp');
-  const replay = dialog(page, pl.replay.title);
-  await expect(replay).toBeVisible();
+  const badge = page.locator('.rule-badge[data-rule="ZNAK-STOP"]');
+  await expect(badge).toBeVisible();
   await page.keyboard.up('ArrowUp');
-  await audit(page, replay, pl.replay.title);
-  const reason = await replay.locator('#replay-reason').textContent();
-  const tip = await replay.locator('#replay-feedback').textContent();
-  expect(reason).toBeTruthy();
-  expect(tip).toBeTruthy();
-  await expect(replay).toHaveAccessibleDescription(`${reason} ${tip}`);
+  await auditSignal(page, badge, 'ZNAK-STOP');
 });
 
 for (const source of ['system', 'profile'] as const) {
@@ -374,6 +369,18 @@ for (const source of ['system', 'profile'] as const) {
       button(failure, pl.missionFailure.exit),
     );
 
+    await useKeyboard(page, button(failure, pl.replay.play));
+    const replay = dialog(page, pl.replay.title);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await expect(replay.getByRole('combobox')).toBeVisible();
+    await audit(page, replay, pl.replay.title);
+    await expectFocusLoop(
+      page,
+      replay.getByRole('combobox'),
+      button(replay, pl.replay.back),
+    );
+    await page.keyboard.press('Escape');
+    await expect(button(failure, pl.replay.play)).toBeFocused();
     await useKeyboard(page, button(failure, pl.missionFailure.retry));
     await useKeyboard(page, button(story, pl.dialogueUi.skip));
     await useKeyboard(page, button(page, pl.missionUi.equip));
@@ -748,7 +755,7 @@ for (const map of newMaps) {
   });
 }
 
-test('stop-klatka po wjechaniu na tory we Wsi i lesie', async ({ page }) => {
+test('sygnał błędu po wjechaniu na tory we Wsi i lesie', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await startAt(page, 'wies', 1150, 1296, -Math.PI / 2, {
     crossing: 'przejazd-gminny',
@@ -756,29 +763,32 @@ test('stop-klatka po wjechaniu na tory we Wsi i lesie', async ({ page }) => {
   });
   await page.goto('/');
   await chooseCity(page, 'wies');
-  const replay = dialog(page, pl.replay.title);
-  await driveUntil(page, replay);
-  await auditReplay(page, replay, 'MSC-01');
+  const badge = page.locator('.rule-badge');
+  await page.keyboard.down('ArrowUp');
+  try {
+    await auditSignal(page, badge, 'MSC-01');
+  } finally {
+    await page.keyboard.up('ArrowUp');
+  }
 });
 
-test('stop-klatka przy wymijaniu roweru cargo w Łodzi', async ({ page }) => {
+test('sygnał błędu przy wymijaniu roweru cargo w Łodzi', async ({ page }) => {
   const pad = await mockGamepad(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await startAt(page, 'lodz', 1665, 715, 0);
   await page.goto('/');
   await chooseCity(page, 'lodz');
-  const replay = dialog(page, pl.replay.title);
+  const badge = page.locator('.rule-badge');
   // Ride slowly enough to isolate the clearance verdict in the living zone.
   await pad.setAxes(0, -0.25);
   try {
-    await expect(replay).toBeVisible({ timeout: 12_000 });
+    await auditSignal(page, badge, 'MAN-14');
   } finally {
     await pad.setAxes(0, 0);
   }
-  await auditReplay(page, replay, 'MAN-14');
 });
 
-test('stop-klatka na przejściu do wysepki w Poznaniu', async ({ page }) => {
+test('sygnał błędu na przejściu do wysepki w Poznaniu', async ({ page }) => {
   const pad = await mockGamepad(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Begin with the passenger on the zebra and the rider at its edge.
@@ -806,24 +816,25 @@ test('stop-klatka na przejściu do wysepki w Poznaniu', async ({ page }) => {
   await chooseCity(page, 'poznan');
   await expect(page.locator('canvas')).toHaveAttribute('data-y', '604');
   await pad.setAxes(0, -0.2);
-  const replay = dialog(page, pl.replay.title);
+  const badge = page.locator('.rule-badge');
   try {
-    await expect(replay).toBeVisible({ timeout: 12_000 });
+    await auditSignal(page, badge, 'PIER-10');
+    await expect(page.locator('canvas')).not.toHaveAttribute('data-speed', '0');
   } finally {
     await pad.setAxes(0, 0);
   }
-  await auditReplay(page, replay, 'PIER-10');
+  await expect(dialog(page, pl.progression.questionTitle)).toBeVisible();
+  await expect(page.locator('canvas')).toHaveAttribute('data-speed', '0');
 });
 
-async function auditReplay(page: Page, replay: Locator, rule: string) {
+async function auditSignal(page: Page, badge: Locator, rule: string) {
+  await expect(badge).toBeVisible({ timeout: 12_000 });
   const title = await ruleTitle(page, rule);
-  await audit(page, replay, pl.replay.title);
-  const tip = await replay.locator('#replay-feedback').textContent();
-  expect(tip).toBeTruthy();
-  await expect(replay).toHaveAccessibleDescription(`${title} ${tip}`);
-  const first = replay.getByRole('button').first();
-  await expect(first).toBeFocused();
-  await expectFocusLoop(page, first, replay.getByRole('button').last());
+  await expect(badge).toHaveAccessibleName(title);
+  await expect(page.locator('.rule-edge')).toBeHidden();
+  await expect(page.locator('.drive-notice [role=status]')).not.toBeEmpty();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await audit(page, page.getByRole('main'), pl.driving.controls);
 }
 
 async function ruleTitle(page: Page, rule: string) {

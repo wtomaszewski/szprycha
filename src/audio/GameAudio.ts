@@ -25,8 +25,7 @@ class GameAudio {
   private ducked = false;
   private reading = false;
   private tipIndex = 0;
-  private tipTimer?: number;
-  private caption?: (text: string) => void;
+  private radioTip?: (line?: VoiceLine) => void;
   private readonly buffers = new Map<Effect, AudioBuffer>();
   private readonly playing = new Set<AudioBufferSourceNode>();
   private siren?: {
@@ -86,14 +85,14 @@ class GameAudio {
     this.syncRadio();
   }
 
-  setCaption(show?: (text: string) => void) {
+  setRadioTip(show?: (line?: VoiceLine) => void) {
     this.endTip();
-    this.caption = show;
+    this.radioTip = show;
   }
 
   leave() {
     this.setActivity(false);
-    this.setCaption();
+    this.setRadioTip();
     this.stopEffects();
     this.narrator?.stop();
   }
@@ -231,16 +230,11 @@ class GameAudio {
     if (this.ducked) return;
     const tips = ui.audio.tips;
     const { text } = tips[this.tipIndex++ % tips.length]!;
-    const line = localizedVoiceLine(text);
-    this.caption?.(line.text);
-    this.read('radio', line);
-    this.tipTimer = window.setTimeout(() => this.endTip(), 6500);
+    this.radioTip?.(localizedVoiceLine(text));
   }
 
   private endTip() {
-    window.clearTimeout(this.tipTimer);
-    this.tipTimer = undefined;
-    this.caption?.('');
+    this.radioTip?.();
     this.stopReading('radio');
   }
 

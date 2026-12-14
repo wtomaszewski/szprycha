@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
 import pl from '../../i18n/pl.json' with { type: 'json' };
+import { waitForCity } from './city-picker';
 import { readProfile } from './progress-profile';
 
 test('captures the sign from a stop off the roadway in free ride', async ({
@@ -23,15 +24,19 @@ test('captures the sign from a stop off the roadway in free ride', async ({
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
   await page.keyboard.press('Enter');
+  await waitForCity(page);
   await expect(canvas).toHaveAttribute('data-x', '364');
   const camera = page.getByRole('button', { name: pl.m5c.camera });
 
+  const notice = page.locator('.drive-notice [role=status]');
   await camera.click();
-  await expect(page.getByText(pl.m5c.noPhoto)).toBeVisible();
+  await expect(notice).toHaveText(pl.m5c.noPhoto);
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');
   await camera.click();
-  await expect(page.getByText(pl.m5c.photoSaved)).toBeVisible();
+  await expect(notice).toHaveText(pl.driving.walkingHint);
+  await expect(notice).toHaveText(pl.m5c.photoSaved);
+  await expect(notice).toBeVisible();
   await expect
     .poll(async () => (await readProfile(page)).signPhotos['B-20'])
     .toMatch(/^data:image\/png;base64,/);

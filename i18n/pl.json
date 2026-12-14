@@ -354,11 +354,13 @@
     "emergencyApproaching": "Pojazd uprzywilejowany · zjedź na prawo"
   },
   "replay": {
-    "title": "UPS!",
-    "play": "Powtórka",
+    "title": "Powtórki z trasy",
+    "play": "Obejrzyj powtórkę",
     "stop": "Zatrzymaj powtórkę",
-    "retry": "Jeszcze raz",
-    "resume": "Rozumiem"
+    "back": "Wróć do podsumowania",
+    "one": "{count} moment do obejrzenia",
+    "few": "{count} momenty do obejrzenia",
+    "many": "{count} momentów do obejrzenia"
   },
   "missionFailure": {
     "title": "OBLAŁEŚ!",

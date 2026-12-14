@@ -316,13 +316,13 @@ test('F3 toggles both debug tools and the HUD explains the choice of road', asyn
   await expect(overlay).toContainText(pl.rules.debug.emergency);
   await expect(overlay).toContainText(/car-\d+ · (prosto|w lewo|w prawo) ·/);
   await page.keyboard.down('ArrowUp');
-  const lesson = page.getByRole('dialog', { name: pl.replay.title });
+  const lesson = page.locator('.drive-notice');
   await expect(lesson).toContainText(
     'Obok jest droga dla rowerów w Twoim kierunku, więc wybierz ją.',
     { timeout: 15_000 },
   );
   await page.keyboard.up('ArrowUp');
-  await lesson.getByRole('button', { name: pl.replay.resume }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.down('Space');
   await expect(canvas).toHaveAttribute('data-speed', '0');
   await page.keyboard.up('Space');
@@ -335,5 +335,5 @@ test('F3 toggles both debug tools and the HUD explains the choice of road', asyn
   await expect(slider).toBeHidden();
   await page.keyboard.press('KeyR');
   await expect(counter).toContainText('Drobne 0');
-  await expect(page.locator('.rule-feedback')).toBeHidden();
+  await expect(page.locator('.rule-badge')).toBeHidden();
 });
