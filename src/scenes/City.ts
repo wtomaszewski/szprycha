@@ -1,3 +1,5 @@
+import { Approach } from '../render/handlebar/Approach';
+import { HandlebarCamera } from '../render/handlebar/HandlebarCamera';
 import { startScene } from './startScene';
 import { cacheAfterInstall } from '../platform/pwa';
 import proceduralRoutes from 'virtual:procedural-routes';
@@ -216,6 +218,9 @@ export class City extends Scene {
   private riderArt!: RiderArt;
   private controls!: DrivingControls;
   private blocks!: Blocks;
+  private readonly approach = new Approach();
+  private handlebar?: HandlebarCamera;
+  private createHandlebar?: () => HandlebarCamera;
   private props!: CityProps;
   private lighting!: NightLighting;
   private atmosphere!: CityAtmosphere;
@@ -772,6 +777,11 @@ export class City extends Scene {
       examRide ? 'exam' : 'ride',
       pose?.scheme ?? scheme,
     );
+    if (mapId === 'warszawa') {
+      this.controls.handlebarAvailable = true;
+      this.createHandlebar = () =>
+        new HandlebarCamera(this.world, buildings, props, this.agents);
+    }
     this.controls.onQualityChanged = () =>
       this.controls.setLowQuality(this.lowQuality());
     const radio = radioControls(this.progress.store);
@@ -1069,6 +1079,8 @@ export class City extends Scene {
       this.dailyClientSprites?.destroy();
       this.dailyClientSprites = undefined;
       this.phone.close();
+      this.approach.reset();
+      this.createHandlebar = this.handlebar = undefined;
       this.controls.destroy();
       this.examRide = undefined;
       this.collectibles = undefined;
@@ -2055,7 +2067,15 @@ export class City extends Scene {
     this.recordFrame(-FIXED_STEP);
   }
 
+  private resetHandlebar() {
+    this.approach.reset();
+    this.controls.handlebarActive = false;
+    this.handlebar?.hide();
+    this.cameras.main.setVisible(true);
+  }
+
   private resetRules() {
+    this.resetHandlebar();
     this.environment.time = missionTime(
       this.world,
       this.mission?.definition,
@@ -2180,6 +2200,7 @@ export class City extends Scene {
 
   private captureSign(sign: Vec2 & { code: string }) {
     const camera = this.cameras.main;
+    camera.setVisible(true);
     const scale = this.world.metersPerPixel;
     const centerX =
       camera.x + (sign.x / scale - camera.worldView.x) * camera.zoomX;
@@ -2312,7 +2333,8 @@ export class City extends Scene {
     rider.heading = source.heading;
     rider.mode = source.walking ? 'walking_bike' : 'riding';
     rider.signal = this.controls.actions.signal ?? 'none';
-    if (this.controls.actions.looking)
+    // A glance to the right is not a left shoulder check (MAN-03/MAN-07).
+    if (this.controls.actions.looking && this.controls.gaze <= 0)
       rider.shoulderCheck!.lastLeftAt = this.rules.at;
     rider.lights!.front = rider.lights!.rear = this.controls.actions.lights;
     rider.handsOnBar = rider.signal === 'none' ? 2 : 1;
@@ -2435,6 +2457,7 @@ export class City extends Scene {
   }
 
   private returnToCheckpoint(spawn: MissionSpawn) {
+    this.resetHandlebar();
     this.glory?.interrupt(this.rules.at);
     this.placeRider(spawn);
     this.controls.clear();
@@ -2501,6 +2524,10 @@ export class City extends Scene {
 
   update(time: number, delta: number) {
     if (!this.ready) return;
+    if (this.handlebar && !this.progress.store.profile.handlebarView) {
+      this.resetHandlebar();
+      this.handlebar = undefined;
+    }
     const input = this.controls.read();
     this.tutorial?.refresh();
     const quiet = this.controls.paused || this.phone.open || document.hidden;
@@ -2551,7 +2578,9 @@ export class City extends Scene {
       const { x, y, walking } = this.rider;
       this.rankingRide?.step(
         input,
-        this.controls.actions,
+        this.controls.gaze > 0
+          ? { ...this.controls.actions, looking: false }
+          : this.controls.actions,
         walking,
         this.rulesRider.helmet.fastened,
         this.rulesRider.phoneInHand,
@@ -2583,6 +2612,11 @@ export class City extends Scene {
             this.world.metersPerPixel
           : 0;
       this.stepWorld(collided, meters);
+      if (this.createHandlebar && this.progress.store.profile.handlebarView)
+        this.controls.handlebarActive = this.approach.update(
+          this.rules.zones,
+          this.rulesRider,
+        );
       this.accumulator -= FIXED_STEP;
       if (this.tutorial) {
         this.tutorial.ride(
@@ -2680,10 +2714,14 @@ export class City extends Scene {
     if (canvas.dataset.walking !== walking) canvas.dataset.walking = walking;
   }
 
-  private updateDrivingHud(r: Rider, actions: typeof this.controls.actions) {
+  private updateSpeed(r: Rider) {
     const speed = `${Math.round(r.speed * METERS_PER_PIXEL * 3.6)} ${ui.driving.unit}`;
     if (this.controls.speed.textContent !== speed)
       this.controls.speed.textContent = speed;
+  }
+
+  private updateDrivingHud(r: Rider, actions: typeof this.controls.actions) {
+    this.updateSpeed(r);
     const canvas = this.game.canvas;
     const signalReady = String(this.rules.signalReady);
     if (canvas.dataset.signalReady !== signalReady)
@@ -2781,6 +2819,22 @@ export class City extends Scene {
     this.cameraFocus.x += (targetX - this.cameraFocus.x) * blend;
     this.cameraFocus.y += (targetY - this.cameraFocus.y) * blend;
     this.positionRideCamera();
+    if (reviewing) this.resetHandlebar();
+    if (this.controls.handlebarActive)
+      this.handlebar ??= this.createHandlebar?.();
+    const covered = this.handlebar?.draw(
+      this.controls.root,
+      frame,
+      this.environment,
+      this.controls.handlebarActive,
+      this.controls.gaze,
+      delta,
+      this.controls.lite,
+      reduced,
+      night,
+    );
+    if (covered) this.updateSpeed(r);
+    camera.setVisible(!covered || this.photoPending);
     this.ground?.update(camera);
     cullMapChunks(this.mapChunks, camera);
     this.palaceReflection?.update(camera, at, reduced);
