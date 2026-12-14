@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M11a — mniej przerw w jeździe (#190)
+
+Do oceny podczas prób z graczami pozostają odstęp 2 s po zamknięciu okna i limit dwóch losowych zdarzeń na misję. Pytania kontrolne, obowiązkowe decyzje fabularne i zagadki przy znajdźkach mają różne funkcje. Limit jednego pytania dotyczy Uwagi Drogówki.
+
 ## Bank pytań i egzamin teoretyczny (#187)
 
 Nowe pytania do sprawdzenia przez konsultanta wraz z regułami, po których dziedziczą flagę weryfikacji.

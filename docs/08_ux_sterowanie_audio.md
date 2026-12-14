@@ -34,11 +34,11 @@ Przycisk „−” zwija panel do „?”. Gra zapamiętuje wybór lokalnie. Bez
 
 W czasie jazdy na ekranie są dwie ikony menu. Telefon otwiera SzprychaApp po zatrzymaniu. Pauza zawiera zmianę schematu sterowania, powrót na start, wyjście, jakość grafiki i deszcz. Na desktopie pasek skrótów jest dostępny w pauzie, a joystick i przyciski jazdy pojawiają się tylko na urządzeniach z dotykiem. Wskaźniki mają opisy dostępne dla czytników ekranu. Deszcz w pauzie jest ustawieniem oprawy.
 
-### Błędy podczas jazdy i powtórki (#190, część 1)
+### Błędy podczas jazdy i powtórki (#190)
 
-Po błędzie słychać krótki, syntetyzowany sygnał „UPS!”. Na brzegu ekranu pojawia się delikatny błysk, a w prawym górnym rogu ikona z kodem reguły. Ograniczenie ruchu wyłącza błysk. Przy pierwszym błędzie danej reguły w próbie Sierżant Ola podaje wskazówkę. Pasek wyświetla po jednym zdaniu, a nagranie obejmuje pierwsze zdanie. Przy kolejnych wystąpieniach tej samej reguły ikona pokazuje liczbę błędów, np. „×2”. Powrót do punktu kontrolnego zachowuje liczniki. Nowa próba je zeruje.
+Po błędzie słychać krótki, syntetyzowany sygnał „UPS!”. Na brzegu ekranu pojawia się delikatny błysk, a w prawym górnym rogu ikona z kodem reguły. Ograniczenie ruchu wyłącza błysk. Domyślnie przy pierwszym błędzie danej reguły w próbie Sierżant Ola podaje wskazówkę. Pasek wyświetla po jednym zdaniu, a nagranie obejmuje pierwsze zdanie. Przy kolejnych wystąpieniach tej samej reguły ikona pokazuje liczbę błędów, np. „×2”. Powrót do punktu kontrolnego zachowuje liczniki. Nowa próba je zeruje.
 
-Dolny pasek pokazuje jeden komunikat naraz. Wspólna kolejka obsługuje podpowiedzi, ostrzeżenia o kolizji, komentarz DJ-a i porady radiowe. Komunikaty o bieżących zdarzeniach drogowych znikają wraz ze zdarzeniem. Polecenia Oli i zdarzenia wymagające odpowiedzi mają pierwszeństwo. Wartości w sekcji `komunikaty` pliku `content/balans.yaml` liczymy w czasie symulacji.
+Dolny pasek pokazuje jeden komunikat naraz. Wspólna kolejka obsługuje podpowiedzi, ostrzeżenia o kolizji, komentarz DJ-a i porady radiowe. Komunikaty o bieżących zdarzeniach drogowych znikają wraz ze zdarzeniem. Polecenia Oli mają pierwszeństwo. Wartości w sekcji `komunikaty` pliku `content/balans.yaml` liczymy w czasie symulacji.
 
 - `odstep_lektora_s` wynosi 18 s. W tym czasie kolejne podpowiedzi pojawiają się tylko jako tekst. Głos nie odtwarza zaległych komunikatów. Dialogi fabularne, pytania na postoju i prezentacja wyniku mają własne nagrania.
 - `odstep_powtorki_s` wynosi 10 s dla każdego tekstu ostrzeżenia. Kolejne zderzenia z tą samą przeszkodą nie przedłużają wyświetlania komunikatu.
@@ -46,6 +46,28 @@ Dolny pasek pokazuje jeden komunikat naraz. Wspólna kolejka obsługuje podpowie
 Po ukończeniu misji obok „Momentu chwały” pojawia się przycisk z liczbą momentów do obejrzenia, jeśli w próbie były błędy. Lista rozróżnia każde wystąpienie numerem, czasem i nazwą reguły. Gracz wybiera zdarzenie, czyta wskazówkę i może odtworzyć do 5 s jazdy. Esc, B na padzie lub „Wróć do podsumowania” przywraca wynik. Po porażce „Obejrzyj powtórkę” uruchamia zapis błędu w tym samym oknie.
 
 [Podpowiedź w ruchu](screenshots/190-stop1.png) · [Telefon 640 × 360](screenshots/190-telefon.png) · [Kolejny błąd](screenshots/190-stop2.png) · [Wyniki](screenshots/190-wyniki.png) · [Wybór momentu](screenshots/190-momenty.png) · [Porażka](screenshots/190-porazka.png)
+
+### Podpowiedzi
+
+W Ustawieniach i w pauzie otwórz **Dostępność → Podpowiedzi**. Wybór zapisuje się w profilu. W Strefie Rodzica po przejściu bramki można wybrać poziom i zaznaczyć „Zablokuj zmianę podpowiedzi”. Wtedy gracz widzi ustawienie i powód blokady.
+
+| Poziom | Co dzieje się po błędzie |
+| --- | --- |
+| dużo | Pierwsze wyjaśnienie jak w trybie „mało”. Po upływie odstępu `odstep_powtorki_s` może wrócić pierwsze zdanie, bez głosu. |
+| mało (domyślnie) | Wyjaśnienie tylko przy pierwszym błędzie danej reguły. Kolejne błędy zwiększają licznik na ikonie. |
+| tylko na mecie | W czasie jazdy zostają sygnał i ikona. Wyjaśnienia reguł można przeczytać w powtórkach przy wyniku lub porażce. Nie pojawiają się porady radiowe. |
+
+Każdy poziom zachowuje ostrzeżenia, cele, instrukcje przy powrocie do punktu kontrolnego oraz pytania. Każde wystąpienie błędu ma osobny wpis w powtórkach.
+
+[Jazda bez przycisków zdarzenia](screenshots/190-jazda.png) · [Blokada w Strefie Rodzica](screenshots/190-rodzic.png) · [Ustawienia gracza](screenshots/190-podpowiedzi.png)
+
+### Pytania i zdarzenia drogowe
+
+Po zapełnieniu Uwagi Drogówki Ola czeka, aż gracz stanie przy odbiorze lub dostawie albo zatrzyma się na co najmniej 2 s w bezpiecznym miejscu. Nie pyta na skrzyżowaniu, przejściu, przejeździe, wyjeździe z bramy ani na czynnej jezdni lub drodze dla rowerów. Punkt ćwiczeń w Miasteczku bez ruchu AI pozwala na bezpieczny postój. Ruszenie przerywa odliczanie. Po zamknięciu okna lub wznowieniu z punktu kontrolnego muszą upłynąć co najmniej 2 s symulacji, także przy odbiorze i dostawie.
+
+Jeżeli pytanie nadal czeka na mecie, przejazd się kończy, a zegar i punktacja jazdy zatrzymują się. Po wjeździe w ruchu gracz ma 2 s postoju przed pytaniem. Porażka ma pierwszeństwo. Limit jednego pytania kontrolnego na próbę nie obejmuje wyborów fabularnych ani zagadek przy znajdźkach.
+
+Sekcja `zdarzenia_losowe` w `content/balans.yaml` ustala odstęp od początku jazdy i między losowymi zdarzeniami (`odstep_min_s` 60, `odstep_max_s` 90). Ziarno wyznacza odstęp w sekundach symulacji. Zdarzenie czeka na ruch i odpowiednie miejsce. W jednej próbie misji mogą wystąpić najwyżej dwa takie zdarzenia (`limit_na_misje`). Wolna jazda zachowuje odstęp bez limitu liczby zdarzeń. Obowiązkowe sytuacje z misji nadal uruchamiają się przy wyznaczonych punktach. Pasek zdarzeń nie wymaga naciskania przycisków.
 
 ### Liczniki przy światłach (#98)
 
@@ -87,7 +109,11 @@ Ruch AI i losowe zdarzenia są wyłączone na czas ćwiczeń. Nieudana próba da
 [Miasteczko przed zmianą](screenshots/96-miasteczko-przed.png) · [Samouczek na klawiaturze](screenshots/96-miasteczko-po.png) · [Samouczek na dotyku](screenshots/96-dotyk-po.png) · [Menu przed zmianą](screenshots/96-menu-przed.png) · [Pomoc w menu](screenshots/96-pomoc-po.png)
 
 ## Dialogi
-Dymki z portretem 64×64, maks. 2 linijki, tap/klawisz = dalej, przytrzymanie = pomiń całość. Lektor odtwarza pakowane nagrania przez Web Audio i ma przełącznik w ustawieniach. Kwestie bez nagrania są wyświetlane jako napisy. Teksty z `content/dialogi/*.yaml`.
+Jedno dotknięcie wypowiedzi, portretu lub „Pomiń dialog” zamyka całą rozmowę startową i wycisza lektora. „Dalej” przechodzi o jedną planszę, a przytrzymanie pomija dialog. Po rozpoczęciu tej samej misji ponownie zostaje najwyżej jedna plansza. W kampanii przyjęcie oferty przy znaczniku kończy odprawę. Podgląd odrzuconej oferty nie liczy się jako próba.
+
+[Powtórne podejście na telefonie](screenshots/190-powtorka.png)
+
+Dymki mają portret 64×64. Lektor odtwarza pakowane nagrania przez Web Audio i ma przełącznik w ustawieniach. Kwestie bez nagrania są wyświetlane jako napisy. Teksty z `content/dialogi/*.yaml`.
 
 ## Audio
 - **Radio Szprycha FM 2.0** działa podczas jazdy. Przycisk FM przełącza na następną stację, a ustawienia pozwalają wybrać dowolną i zapisują wybór w profilu.
