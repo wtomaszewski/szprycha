@@ -4,7 +4,6 @@ import type { Weather } from '../rules/types';
 export class DrivingHud {
   readonly timerSlot = document.createElement('div');
   private readonly score = document.createElement('div');
-  private readonly radio = document.createElement('p');
   private readonly points = document.createElement('output');
   private readonly combo = document.createElement('output');
   private readonly attention = document.createElement('output');
@@ -14,7 +13,6 @@ export class DrivingHud {
   private lastMultiplier?: number;
   private lastRecord?: number;
   private previousAttention = -1;
-  private radioUntil = 0;
 
   private readonly equipment = document.createElement('span');
   private readonly lights = document.createElement('span');
@@ -92,11 +90,7 @@ export class DrivingHud {
     this.points.setAttribute('aria-live', 'off');
     this.combo.setAttribute('aria-live', 'polite');
     this.combo.setAttribute('aria-atomic', 'true');
-    this.radio.className = 'progression-radio';
-    this.radio.setAttribute('role', 'status');
-    this.radio.hidden = true;
     parent.prepend(left, right);
-    parent.append(this.radio);
   }
 
   updateProgression(
@@ -105,7 +99,6 @@ export class DrivingHud {
     record: number,
     glowing: boolean,
     attention: number,
-    at: number,
   ) {
     const displayedPoints = Math.max(0, points);
     if (displayedPoints !== this.lastPoints) {
@@ -129,15 +122,10 @@ export class DrivingHud {
     }
     if (glowing !== this.wasGlowing) {
       this.score.classList.toggle('glowing', glowing);
-      if (glowing) {
-        this.radio.hidden = false;
-        this.radio.textContent = ui.progression.dj;
-        this.radioUntil = at + 3500;
-      }
       this.wasGlowing = glowing;
+      return glowing;
     }
-    if (!this.radio.hidden && (!glowing || at >= this.radioUntil))
-      this.radio.hidden = true;
+    return false;
   }
 
   updateConditions(

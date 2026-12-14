@@ -66,7 +66,6 @@ export class DrivingControls {
   private abort = new AbortController();
   readonly speed = document.createElement('output');
   readonly mode = document.createElement('span');
-  readonly notice = document.createElement('p');
   private readonly pauseButton: HTMLButtonElement;
   private readonly lightButton: HTMLButtonElement;
   private readonly plac: boolean;
@@ -180,8 +179,6 @@ export class DrivingControls {
     const help = document.createElement('p');
     help.className = 'drive-help';
     help.textContent = plac ? ui.plac.help : ui.driving.help;
-    this.notice.className = 'drive-notice';
-    this.notice.setAttribute('role', 'status');
     if (!plac) help.append(' · ', ui.phone.controls);
     pauseMenu.append(
       heading,
@@ -331,7 +328,6 @@ export class DrivingControls {
     this.root.append(
       this.details,
       quickActions,
-      this.notice,
       touch,
       projection,
       pauseMenu,

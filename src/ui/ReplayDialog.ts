@@ -1,82 +1,115 @@
-import { ui } from '../core/presentation';
+import { missionClock, translate, ui } from '../core/presentation';
+import type { Moment } from '../gameplay/MissionReplays';
+import type { RuleFeedback } from './RuleFeedback';
 
+const labels = ui.replay;
+function momentCount(count: number) {
+  const form = new Intl.PluralRules('pl').select(count);
+  return translate(`replay.${form}`, { count: String(count) });
+}
+
+/** Reuse the open summary dialog, including on failure. No stacked modals. */
 export class ReplayDialog {
-  private readonly dialog = document.createElement('dialog');
-  private readonly reason = document.createElement('p');
+  readonly button = document.createElement('button');
+  private readonly panel = document.createElement('div');
+  private readonly list = document.createElement('select');
   private readonly text = document.createElement('p');
-  private readonly replay = document.createElement('button');
-  private readonly retry = document.createElement('button');
-  private readonly proceed = document.createElement('button');
+  private readonly play = document.createElement('button');
+  private autoplay = false;
+  private restore?: () => void;
 
   constructor(
-    parent: HTMLElement,
-    play: () => void,
-    checkpoint: () => void,
-    resume: () => void,
+    private readonly moments: readonly Moment[],
+    private readonly feedback: RuleFeedback,
+    private readonly select: (moment: Moment) => void,
+    toggle: () => void,
+    private readonly back: () => void,
   ) {
-    const title = document.createElement('h2');
-    title.textContent = ui.replay.title;
-    const speaker = document.createElement('strong');
-    speaker.textContent = ui.dialogi.postacie.sierzant_ola;
+    this.button.type = 'button';
+    this.button.addEventListener('click', () => this.open());
+    this.panel.className = 'replay-panel';
+    this.list.id = 'replay-reason';
+    this.list.setAttribute('aria-label', labels.title);
+    this.list.addEventListener('change', () => this.choose());
+    this.text.id = 'replay-feedback';
+    this.text.setAttribute('role', 'status');
+    this.play.type = 'button';
+    this.play.addEventListener('click', toggle);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = labels.back;
+    close.addEventListener('click', back);
     const actions = document.createElement('div');
     actions.className = 'replay-actions';
-    for (const [button, text, action] of [
-      [this.replay, ui.replay.play, play],
-      [this.retry, ui.replay.retry, checkpoint],
-      [this.proceed, ui.replay.resume, resume],
-    ] as const) {
-      button.type = 'button';
-      button.textContent = text;
-      button.addEventListener('click', action);
-      actions.append(button);
-    }
-    this.dialog.className = 'game-dialog replay-dialog';
-    this.dialog.setAttribute('aria-label', ui.replay.title);
-    this.dialog.setAttribute(
-      'aria-describedby',
-      'replay-reason replay-feedback',
-    );
-    this.reason.id = 'replay-reason';
-    this.text.id = 'replay-feedback';
-    this.dialog.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      if (!this.proceed.hidden) this.proceed.click();
-    });
-    this.dialog.append(title, this.reason, speaker, this.text, actions);
-    parent.append(this.dialog);
+    actions.append(this.play, close);
+    this.panel.append(this.list, this.text, actions);
   }
 
-  show(
-    reason: string,
-    text: string,
-    minor: boolean,
-    canReplay: boolean,
-    exhausted: boolean,
-  ) {
-    this.reason.textContent = reason;
-    this.text.textContent = text;
-    this.replay.hidden = !canReplay;
-    this.retry.textContent = exhausted ? ui.missionUi.result : ui.replay.retry;
-    this.proceed.hidden = !minor;
+  prepare(failure?: Moment['verdict']) {
+    this.autoplay = Boolean(failure);
+    this.button.hidden = !this.moments.length;
+    this.button.textContent = failure
+      ? labels.play
+      : momentCount(this.moments.length);
+    for (const [index, { verdict }] of this.moments.entries()) {
+      const time = missionClock(Math.floor(verdict.at));
+      this.list.add(
+        new Option(
+          `${index + 1}. ${time} · ${this.feedback.ruleTitle(verdict)}`,
+          String(index),
+          false,
+          verdict === failure,
+        ),
+      );
+    }
+  }
+
+  private open() {
+    const dialog = this.button.closest('dialog')!;
+    const cancel = (event: Event) => {
+      event.preventDefault();
+      this.back();
+    };
+    dialog.addEventListener('cancel', cancel);
+    const original = [...dialog.childNodes];
+    const className = dialog.className;
+    const title = dialog.getAttribute('aria-labelledby')!;
+    const description = dialog.getAttribute('aria-describedby');
+    dialog.className = 'game-dialog replay-dialog';
+    dialog.removeAttribute('aria-labelledby');
+    dialog.setAttribute('aria-label', labels.title);
+    dialog.setAttribute('aria-describedby', this.text.id);
+    dialog.replaceChildren(this.panel);
+    this.restore = () => {
+      dialog.removeEventListener('cancel', cancel);
+      dialog.className = className;
+      dialog.removeAttribute('aria-label');
+      dialog.setAttribute('aria-labelledby', title);
+      if (description) dialog.setAttribute('aria-describedby', description);
+      else dialog.removeAttribute('aria-describedby');
+      dialog.replaceChildren(...original);
+      this.button.focus();
+    };
+    this.choose();
+    this.play.focus();
+    if (this.autoplay) this.play.click();
+  }
+
+  private choose() {
+    const moment = this.moments[this.list.selectedIndex]!;
+    this.text.textContent = this.feedback.explanation(moment.verdict).text;
     this.setPlaying(false);
-    this.dialog.showModal();
-    (canReplay ? this.replay : this.retry).focus();
+    this.select(moment);
   }
 
   setPlaying(playing: boolean) {
-    this.dialog.classList.toggle('replay-playing', playing);
-    this.replay.setAttribute('aria-pressed', String(playing));
-    this.replay.textContent = playing ? ui.replay.stop : ui.replay.play;
-  }
-
-  gamepad(pressed: (button: number) => boolean) {
-    if (pressed(0)) (this.replay.hidden ? this.retry : this.replay).click();
-    else if (pressed(1))
-      (this.proceed.hidden ? this.retry : this.proceed).click();
-    else if (pressed(2)) this.retry.click();
+    this.panel.classList.toggle('replay-playing', playing);
+    this.play.setAttribute('aria-pressed', String(playing));
+    this.play.textContent = playing ? labels.stop : labels.play;
   }
 
   close() {
-    this.dialog.close();
+    this.restore?.();
+    this.restore = undefined;
   }
 }

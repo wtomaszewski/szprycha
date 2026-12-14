@@ -43,7 +43,13 @@ export class MissionFailureDialog {
     return this.dialog.open;
   }
 
-  show(reason: string, tip: string, gentle: boolean, reduced: boolean) {
+  show(
+    reason: string,
+    tip: string,
+    gentle: boolean,
+    reduced: boolean,
+    replay: HTMLButtonElement,
+  ) {
     this.title.textContent = gentle
       ? ui.missionUi.failed
       : ui.missionFailure.title;
@@ -51,6 +57,7 @@ export class MissionFailureDialog {
     this.tip.textContent = tip;
     this.dialog.toggleAttribute('data-gentle', gentle);
     this.dialog.toggleAttribute('data-reduced-effects', reduced);
+    this.exit.before(replay);
     this.dialog.showModal();
   }
 

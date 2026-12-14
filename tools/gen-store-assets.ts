@@ -160,7 +160,7 @@ async function captureDevice(
       scene,
       `
       .ride-score, .ride-details > output[title] { display: none; }
-      .radio-station, .radio-caption { visibility: hidden; }
+      .radio-station, .drive-notice { visibility: hidden; }
       ${style}
     `,
     );
@@ -266,10 +266,10 @@ async function captureDevice(
     if (downhill <= startY || !(speed > 0 && speed <= 60))
       throw new Error(`Unexpected descent: y=${downhill}, speed=${speed}`);
     // The training tip overlaps the mission objective on short viewports.
-    await expect(page.locator('.traffic-event')).toHaveText(
+    await expect(page.locator('.drive-notice')).toHaveText(
       pl.trafficEvents.cwiczenie_trasy,
     );
-    await saveCity(storeScenes[5], '.traffic-event { display: none; }');
+    await saveCity(storeScenes[5], '.drive-notice { display: none; }');
     await page.clock.resume();
 
     // MSC-01: wait on the approach, outside the tracks, as a train passes.

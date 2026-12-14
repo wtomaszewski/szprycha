@@ -120,6 +120,7 @@ export class MissionResults {
     habit: string | undefined,
     tip: string,
     reduced: boolean,
+    replay: HTMLButtonElement,
     { storyMessage, storyStep }: { storyMessage?: string; storyStep: boolean },
   ) {
     this.retry.hidden = storyStep;
@@ -197,7 +198,7 @@ export class MissionResults {
     const overview = document.createElement('section');
     overview.append(missionName, highlights);
     if (storyMessage) overview.append(textElement('p', storyMessage));
-    overview.append(glory);
+    overview.append(glory, replay);
     const breakdown = document.createElement('section');
     breakdown.append(textElement('h3', labels.score), scores);
     this.body.replaceChildren(overview, breakdown);
