@@ -2890,3 +2890,148 @@ html[data-reduced-effects]
     margin: 2px 0;
   }
 }
+
+.control-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  font: var(--reading-small)/1 var(--reading-font);
+  color: var(--ui-text);
+}
+.control-hint button {
+  pointer-events: auto;
+  width: var(--tap-size);
+  padding: 0;
+  font-size: var(--arcade-heading);
+  color: var(--ui-accent);
+}
+.control-hint > div {
+  box-sizing: border-box;
+  padding: 5px 8px;
+  background: #1a1c2ce6;
+  border: 1px solid var(--ui-border);
+  overflow: auto;
+  pointer-events: auto;
+  max-height: 40dvh;
+  scrollbar-width: thin;
+}
+.control-hint > div > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.control-hint kbd {
+  font: inherit;
+  color: var(--ui-accent);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 4px;
+  min-width: 1.2em;
+  text-align: center;
+}
+@media (any-pointer: coarse), (max-width: 560px) {
+  .control-hint {
+    top: 104px;
+    bottom: calc(2 * var(--tap-size) + 24px);
+    font-size: calc(0.8 * var(--reading-small));
+  }
+  .control-hint > div {
+    padding: 3px;
+    max-height: min(100%, 40dvh, 10em);
+  }
+  .control-hint > div > div {
+    padding: 0;
+    gap: 4px;
+  }
+  .control-hint kbd {
+    padding: 0 2px;
+    line-height: 1;
+    white-space: nowrap;
+    margin-bottom: 1px;
+    border-bottom-width: 1px;
+  }
+}
+@media (max-width: 560px) {
+  .control-hint {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    bottom: calc(2 * var(--tap-size) + var(--orientation-space, 12px) + 12px);
+  }
+  .control-hint > div {
+    max-width: 40vw;
+    max-height: 30dvh;
+    overflow-wrap: anywhere;
+  }
+  .driving-ui:has(.radio) .control-hint {
+    margin-bottom: calc(var(--tap-size) + var(--reading-small) + 18px);
+  }
+  .driving-ui:has(.mission-panel) .control-hint {
+    margin-bottom: calc(var(--tap-size) + 10px);
+  }
+}
+
+/* Let the mission and lesson text claim their actual height before sizing
+   the scrollable list, including when a larger reading size wraps the text. */
+@media (any-pointer: coarse) and (min-width: 561px),
+  (pointer: coarse) and (orientation: portrait) and (max-width: 560px) {
+  .driving-ui:has(.mission-panel) .control-hint {
+    grid-area: -2 / 1 / -1 / -1;
+    top: 4px;
+    left: 0;
+  }
+}
+@media (max-width: 560px) {
+  .driving-ui:has(.tutorial-panel) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .tutorial-panel {
+    position: relative;
+    inset: auto;
+    margin-top: clamp(60px, 13dvh, 104px);
+  }
+  .driving-ui:has(.tutorial-panel) .control-hint {
+    grid-row: 2;
+    top: 4px;
+  }
+}
+
+@media (max-height: 440px) and (min-width: 561px) {
+  .driving-ui:has(.tutorial-panel) .control-hint {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .driving-ui:has(.tutorial-panel) .control-hint > div {
+    max-width: calc(50vw - 213px);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Reserve the left lane for the expanded controls while a message is visible. */
+.driving-ui:has(.drive-notice:not([hidden])) .control-hint {
+  max-width: calc(26% - 12px);
+  overflow-wrap: anywhere;
+}
+.control-hint button {
+  flex-shrink: 0;
+}
+.driving-ui:has(.control-hint) .drive-notice {
+  max-width: min(36rem, 48%);
+}
+@media (max-width: 560px) {
+  .driving-ui:has(.drive-notice:not([hidden])) .control-hint {
+    max-width: 36%;
+  }
+  .driving-ui:has(.control-hint) .drive-notice {
+    left: auto;
+    right: 8px;
+    transform: none;
+    max-width: calc(64% - 24px);
+  }
+}

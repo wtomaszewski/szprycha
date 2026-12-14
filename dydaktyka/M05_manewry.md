@@ -22,7 +22,7 @@ Sygnalizacja w trakcie skrętu, a nie przed · brak obejrzenia się · skręt w 
 - **Ręka jako kierunkowskaz:** animacja wyciągniętej ręki dobrze widoczna; AI kierowców reaguje (zwalnia, przepuszcza), gdy gracz sygnalizuje → gracz widzi, że to działa.
 - **„Obejrzyj się”:** przycisk na chwilę pokazuje to, co jest za graczem (zawężony stożek widzenia normalnie) — rowerzysta albo auto w martwym polu pojawia się tylko wtedy. Brak obejrzenia się przy pojeździe w martwym polu → „UPS!”.
 - **Zdarzenie „drzwi”:** kierowca otwiera drzwi zaparkowanego auta — przy odstępie > 1 m gracz mija spokojnie, przy mniejszym → stop-klatka.
-- **Pokusy:** kolega prosi o podwózkę (MAN-10), telefon dzwoni (MAN-11) — poprawny wybór = bonus „Mądra Głowa”.
+- **Pokusy:** kolega prosi o podwózkę (MAN-10), pytania o odbieranie telefonu oraz blokada SzprychaApp w ruchu (MAN-11).
 - **Auto stoi przed pasami** (MAN-12): z perspektywy gracza pieszy jest zasłonięty — wychodzi zza auta. Kluczowa sytuacja z prawdziwych wypadków.
 
 ## Linie Sierżant Oli (dodatkowe)

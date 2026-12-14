@@ -213,7 +213,14 @@ async function reachStopQuestion(
   await page.keyboard.down(accelerate);
   const badge = page.locator('.rule-badge[data-rule="ZNAK-STOP"]');
   await expect(badge).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('.drive-notice')).toContainText('STOP');
+  const notice = page.locator('.drive-notice');
+  await expect(notice).toContainText('STOP');
+  const hint = page.locator('#control-hint-list');
+  await expect(hint).toBeVisible();
+  const panel = (await hint.boundingBox())!;
+  expect(panel.x + panel.width).toBeLessThanOrEqual(
+    (await notice.boundingBox())!.x,
+  );
   await expect(page.getByRole('dialog')).toHaveCount(0);
   if (highlightPath) await page.screenshot({ path: highlightPath });
   await expect(resume).toBeVisible({ timeout: 10_000 });

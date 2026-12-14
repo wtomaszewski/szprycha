@@ -20,6 +20,7 @@ import {
   gamepadMenu,
   showGamepadFocus,
 } from './KeyboardGamepad';
+import { ControlHint } from './ControlHint';
 import { audioSettings } from './AudioControls';
 export type InputDevice = 'keyboard' | 'touch' | 'gamepad';
 
@@ -48,9 +49,18 @@ export class DrivingControls {
   previewNight = false;
   onResume?: () => void;
   onPauseOpened?: () => void;
-  device: InputDevice = matchMedia('(pointer: coarse)').matches
+  private readonly hint: ControlHint;
+  private activeDevice: InputDevice = matchMedia('(pointer: coarse)').matches
     ? 'touch'
     : 'keyboard';
+  get device() {
+    return this.activeDevice;
+  }
+  private set device(value: InputDevice) {
+    if (this.activeDevice === value) return;
+    this.activeDevice = value;
+    this.hint.update(value, this.scheme);
+  }
   private readonly preferences = document.createElement('details');
   private readonly soundOptions = document.createElement('details');
   private readonly layoutEditor: HTMLDialogElement;
@@ -87,6 +97,8 @@ export class DrivingControls {
   ) {
     if (initialScheme) this.scheme = initialScheme;
     const plac = (this.plac = area === 'plac');
+    this.hint = new ControlHint(plac, progress.profile.completed.length);
+    this.hint.update(this.device, this.scheme);
     const signal = this.abort.signal;
     const pad = connectedGamepad();
     this.padButtons = pad?.buttons.map((button) => button.pressed) ?? [];
@@ -131,6 +143,7 @@ export class DrivingControls {
     const scheme = button(ui.driving[initialScheme ?? 'classic'], () => {
       this.scheme = this.scheme === 'simple' ? 'classic' : 'simple';
       scheme.textContent = ui.driving[this.scheme];
+      this.hint.update(this.device, this.scheme);
       this.clear();
     });
     scheme.textContent = ui.driving[this.scheme];
@@ -328,6 +341,7 @@ export class DrivingControls {
     this.root.append(
       this.details,
       quickActions,
+      this.hint.root,
       touch,
       projection,
       pauseMenu,

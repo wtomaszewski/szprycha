@@ -126,22 +126,12 @@ describe('traffic encounters', () => {
     expect(door.active).toBe(false);
   });
 
-  it('does not touch the phone until answered, then delegates the rider’s choice to MAN-11', () => {
-    for (const speed of [0, 5]) {
-      const { events, rules } = setup();
-      const player = rider(688, 896, speed);
-      force(events, 'telefon_dzwoni', player);
-      rules.step(player, [], env);
-      expect(rules.recent.some(({ ruleId }) => ruleId === 'MAN-11')).toBe(
-        false,
+  it('excludes incoming calls from random encounters and mission scripts', () => {
+    expect(eventIds).not.toContain('telefon_dzwoni');
+    for (const mission of content.misje)
+      expect(mission.zdarzenia_wymuszone ?? []).not.toContainEqual(
+        expect.objectContaining({ typ: 'telefon_dzwoni' }),
       );
-      expect(events.respond(player)).toBe(true);
-      rules.step(player, [], env);
-      const result = rules.recent.find(({ ruleId }) => ruleId === 'MAN-11');
-      expect(result?.kind).toBe(speed ? 'minor' : 'good');
-      events.resolvePhoneResponse(result?.kind === 'good', speed > 0, player);
-      expect(events.notice?.answered).toBe(true);
-    }
   });
 
   it('lets the rider refuse the lift without taking a passenger', () => {
@@ -149,7 +139,7 @@ describe('traffic encounters', () => {
     const player = rider(688, 896);
     force(events, 'kolega_podwozka', player);
     expect(events.notice?.id).toBe('kolega_podwozka');
-    expect(events.respond(player)).toBe(true);
+    expect(events.respond()).toBe(true);
     expect(events.notice?.answered).toBe(true);
     expect(player.passenger).toBeFalsy();
   });
@@ -191,10 +181,14 @@ describe('traffic encounters', () => {
       return sequence;
     };
     expect(draws(24)).toEqual(draws(24));
-    expect(draws(24)).not.toEqual(draws(9834));
-    const weighted = draws(24, (ids) => Number(ids.includes('MAN-11')));
+    const sequences = [24, 1000, 1700, 2100].map((seed) => draws(seed));
+    expect(sequences.flat()).not.toContain('telefon_dzwoni');
+    expect(
+      new Set(sequences.map((sequence) => sequence.join(','))).size,
+    ).toBeGreaterThan(1);
+    const weighted = draws(24, (ids) => Number(ids.includes('MAN-10')));
     expect(weighted.length).toBeGreaterThan(2);
-    expect(new Set(weighted)).toEqual(new Set(['telefon_dzwoni']));
+    expect(new Set(weighted)).toEqual(new Set(['kolega_podwozka']));
   });
 
   it('starts the tutorial’s forced event on every new attempt despite zero weights and disabled random traffic', () => {
@@ -241,9 +235,9 @@ describe('traffic encounters', () => {
   it('keeps both prompts when a mission triggers two encounters at once', () => {
     const { events } = setup();
     const player = rider(688, 896);
-    force(events, 'telefon_dzwoni', player);
+    force(events, 'kontrola_swiatel', player);
     force(events, 'kolega_podwozka', player);
-    expect(events.notice?.id).toBe('telefon_dzwoni');
+    expect(events.notice?.id).toBe('kontrola_swiatel');
     expect(events.hasPendingForced).toBe(true);
     for (let tick = 0; tick < 360; tick++) events.step(player);
     expect(events.notice?.id).toBe('kolega_podwozka');
@@ -252,7 +246,11 @@ describe('traffic encounters', () => {
   it('guides riders to outstanding event waypoints before letting the mission finish', () => {
     const { events } = setup();
     const definition = content.misje[0]!;
-    const event = { typ: 'telefon_dzwoni', przy: 'workshop', regula: 'MAN-11' };
+    const event = {
+      typ: 'kolega_podwozka',
+      przy: 'workshop',
+      regula: 'MAN-10',
+    };
     const mission = new MissionSystem(
       {
         ...definition,
@@ -278,7 +276,7 @@ describe('traffic encounters', () => {
     });
     player.pos = rider(688, 896).pos;
     expect(step()?.events).toEqual([event]);
-    expect(events.notice?.id).toBe('telefon_dzwoni');
+    expect(events.notice?.id).toBe('kolega_podwozka');
     player.pos = rider(424, 1525).pos;
     step();
     expect(mission.result).toBeUndefined();

@@ -337,6 +337,12 @@ for (const { width, height, insets } of [
             });
             expect(overlapping).toEqual([]);
           }
+          const shortcuts = page.locator('#control-hint-list');
+          await fits(page, shortcuts, insets);
+          const mission = (await page.locator('.mission-panel').boundingBox())!;
+          expect((await shortcuts.boundingBox())!.y).toBeGreaterThanOrEqual(
+            mission.y + mission.height,
+          );
           await shot('hud-noc');
           measurements.push(
             await inkContrast(night, 'Ikona nocy', true),

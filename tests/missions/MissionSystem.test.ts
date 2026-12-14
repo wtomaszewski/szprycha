@@ -1,3 +1,4 @@
+import { examRoute } from '../../src/gameplay/exam/route';
 import { readContent } from '../../tools/content';
 import { describe, expect, it } from 'vitest';
 import { missionSchema } from '../../src/content/missions';
@@ -175,6 +176,51 @@ describe('MissionSystem', () => {
     expect(mission.result?.verdicts).toEqual([good, major]);
   });
 
+  it('counts an allowed exam major without letting it finish the route faster or earn more points', () => {
+    const license = {
+      ...balans.licencja,
+      przejazd_max_major: 1,
+      przejazdy: {
+        ...balans.licencja.przejazdy,
+        warszawa: { start: start.id, punkty: [checkpoint.id, destination.id] },
+      },
+    };
+    const ride = (violate: boolean) => {
+      const mission = new MissionSystem(examRoute('warszawa', license), world, {
+        ...balans,
+        misja: {
+          ...balans.misja,
+          major_do_porazki: license.przejazd_max_major + 1,
+        },
+      });
+      mission.step(checkpoint, []);
+      if (violate) {
+        const effects = mission.step(destination, [major]);
+        expect(effects?.respawn).toEqual({
+          x: checkpoint.x,
+          y: checkpoint.y,
+          heading: checkpoint.heading,
+        });
+        expect(effects?.missingHabit).toBeUndefined();
+        expect(mission.result).toBeUndefined();
+      }
+      mission.step(checkpoint, []);
+      mission.step(destination, []);
+      expect(mission.result?.status).toBe('completed');
+      return mission.result!;
+    };
+    const clean = ride(false);
+    const retry = ride(true);
+    expect(retry).toMatchObject({
+      verdicts: [major],
+      penaltyPoints: balans.misja.kara_major,
+      timeBonus: 0,
+      timeBonusEligible: false,
+    });
+    expect(retry.elapsedSeconds).toBeGreaterThan(clean.elapsedSeconds);
+    expect(retry.points).toBeLessThan(clean.points);
+  });
+
   it('keeps every verdict and every mistake across buffer reuse and fails only at the major limit', () => {
     const mission = new MissionSystem(definition, world, {
       ...balans,
@@ -201,8 +247,8 @@ describe('MissionSystem', () => {
       );
       const batch = batches.get(tick) ?? [];
       const effects = mission.step(checkpoint, batch);
-      if (effects?.respawn || (mission.result && tick < 604))
-        throw new Error('Interrupted ride');
+      if (effects?.respawn) expect(tick).toBe(301);
+      if (mission.result && tick < 604) throw new Error('Interrupted ride');
       archive.capture(replay, batch);
     }
     const all = [...batches.values()].flat();

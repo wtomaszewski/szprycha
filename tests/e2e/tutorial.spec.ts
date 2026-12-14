@@ -254,7 +254,9 @@ test('updates hints when gamepad and keyboard are used and retains the current l
   await page.evaluate(() => window.dispatchEvent(new Event('training-move')));
   await step(page, 'brake');
   await expect(
-    page.getByText(labels.steps.brake.gamepad, { exact: true }),
+    page
+      .getByRole('region', { name: labels.title })
+      .getByText(labels.steps.brake.gamepad, { exact: true }),
   ).toBeVisible();
   await page.evaluate(() =>
     window.dispatchEvent(new Event('training-neutral')),
@@ -263,7 +265,9 @@ test('updates hints when gamepad and keyboard are used and retains the current l
   await step(page, 'look');
   await page.keyboard.up('Space');
   await expect(
-    page.getByText(labels.steps.look.keyboard, { exact: true }),
+    page
+      .getByRole('region', { name: labels.title })
+      .getByText(labels.steps.look.keyboard, { exact: true }),
   ).toBeVisible();
   await expect
     .poll(async () => (await readProfile(page)).tutorial)

@@ -20,7 +20,6 @@ export class RuleFeedback {
   private readonly lines = new Map<string, VoiceLine>();
   private readonly titles = new Map<string, string>();
   private displayed?: ReturnType<RideMessages['update']>;
-  private lastEvent?: TrafficEvents['notice'];
   private badgeUntil = 0;
   private edgeUntil = 0;
 
@@ -47,6 +46,7 @@ export class RuleFeedback {
     this.strip.className = 'drive-notice';
     this.text.setAttribute('role', 'status');
     this.action.type = 'button';
+    this.action.textContent = ui.trafficEvents.decline;
     this.action.addEventListener('click', respond);
     this.strip.append(this.text, this.action);
     corner.append(this.badge);
@@ -114,7 +114,7 @@ export class RuleFeedback {
   }
 
   hide() {
-    this.displayed = this.lastEvent = undefined;
+    this.displayed = undefined;
     this.edgeUntil = -Infinity;
     audio.stopReading('feedback');
     audio.stopReading('radio');
@@ -126,20 +126,10 @@ export class RuleFeedback {
     if (this.counts.textContent !== text) this.counts.textContent = text;
   }
 
-  update(
-    at: number,
-    event: TrafficEvents['notice'],
-    answeredSafely: boolean,
-    siren: boolean,
-  ) {
+  update(at: number, event: TrafficEvents['notice'], siren: boolean) {
     if (!this.badge.hidden && at >= this.badgeUntil) this.badge.hidden = true;
     if (!this.edge.hidden && at >= this.edgeUntil) this.edge.hidden = true;
-    const phone = event?.id === 'telefon_dzwoni';
-    if (phone && event !== this.lastEvent && !event.answered)
-      audio.play('phone');
-    this.lastEvent = event;
-    const actionable =
-      event && !event.answered && (phone || event.id === 'kolega_podwozka');
+    const actionable = event?.id === 'kolega_podwozka' && !event.answered;
     // Keep live controls with their event. Never replay an expired road warning.
     const live = actionable || event?.id === 'polecenie_oli';
     const message = live ? undefined : this.messages.update(at);
@@ -153,15 +143,11 @@ export class RuleFeedback {
     }
     const text =
       message?.line.text ??
-      eventText(event, answeredSafely) ??
+      eventText(event) ??
       (siren ? ui.rules.emergencyApproaching : '');
     if (this.text.textContent !== text) this.text.textContent = text;
     if (this.strip.hidden === Boolean(text)) this.strip.hidden = !text;
     if (this.action.hidden === Boolean(actionable))
       this.action.hidden = !actionable;
-    if (actionable) {
-      const label = phone ? ui.trafficEvents.answer : ui.trafficEvents.decline;
-      if (this.action.textContent !== label) this.action.textContent = label;
-    }
   }
 }

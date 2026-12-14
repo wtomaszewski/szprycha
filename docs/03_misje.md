@@ -18,9 +18,9 @@
 | **Konwój** | Prowadzisz kolumnę rowerów (max 15) | Koordynacja | Jazda w kolumnie, polecenia policjanta |
 
 ## Zdarzenia losowe w wolnej jeździe i misjach
-Pojazd uprzywilejowany na sygnale · pieszy wchodzi na pasy · piłka wypada na jezdnię · drzwi auta otwierają się przed rowerzystą (zachowaj odstęp od zaparkowanych aut) · tramwaj podjeżdża na przystanek bez wysepki · dorożka na Starym Mieście · pawie/gołębie na ścieżce · roboty drogowe (znak A-14, objazd) · kolega proponuje „podwózkę na bagażniku” · telefon dzwoni w trakcie jazdy (odbierz po zatrzymaniu = bonus „Mądra Głowa”) · rowerzysta AI jedzie pod prąd.
+Pojazd uprzywilejowany na sygnale · pieszy wchodzi na pasy · piłka wypada na jezdnię · drzwi auta otwierają się przed rowerzystą (zachowaj odstęp od zaparkowanych aut) · tramwaj podjeżdża na przystanek bez wysepki · dorożka na Starym Mieście · pawie/gołębie na ścieżce · roboty drogowe (znak A-14, objazd) · kolega proponuje „podwózkę na bagażniku” · rowerzysta AI jedzie pod prąd.
 
-M4c udostępnia osiem zdarzeń z `ruleIds` oraz wymuszane ćwiczenie STOP. Pieszy, tramwaj i pojazd uprzywilejowany korzystają z tras i zachowań M3b. Drzwi mają punkt mocowania na zaparkowanym aucie, piłka wtacza się na jezdnię, a rowerzysta pod prąd jest osobno oznaczonym zagrożeniem i hamuje przed graczem. Telefon można odebrać po bezpiecznym zatrzymaniu, a koledze odmówić podwózki. Odpowiedź działa przyciskiem komunikatu, klawiszem G lub przyciskiem Y pada.
+M4c udostępnia siedem zdarzeń z `ruleIds` oraz wymuszane ćwiczenie STOP. Pieszy, tramwaj i pojazd uprzywilejowany korzystają z tras i zachowań M3b. Drzwi mają punkt mocowania na zaparkowanym aucie, piłka wtacza się na jezdnię, a rowerzysta pod prąd jest osobno oznaczonym zagrożeniem i hamuje przed graczem. Regułę MAN-11 ćwiczą pytania w quizie, na egzaminie oraz w Łodzi i Zakopanem. Próba otwarcia SzprychaApp w ruchu wyświetla przypomnienie MAN-11. Koledze można odmówić podwózki. Odpowiedź działa przyciskiem komunikatu, klawiszem G lub przyciskiem Y pada.
 
 | `typ` | `ruleIds` |
 |---|---|
@@ -29,7 +29,6 @@ M4c udostępnia osiem zdarzeń z `ruleIds` oraz wymuszane ćwiczenie STOP. Piesz
 | `pilka_na_jezdni` | `MAN-08` |
 | `drzwi_auta` | `MAN-06` |
 | `tramwaj_bez_wysepki` | `MSC-02` |
-| `telefon_dzwoni` | `MAN-11` |
 | `kolega_podwozka` | `MAN-10` |
 | `rowerzysta_pod_prad` | `MAN-08`, `GDZIE-03` |
 | `cwiczenie_stop` | `ZNAK-STOP` |

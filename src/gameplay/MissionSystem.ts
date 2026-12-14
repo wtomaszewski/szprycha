@@ -468,7 +468,7 @@ export class MissionSystem {
       (effects.events ??= []).push(forced.event);
       startEvent?.(forced.event, forced.area);
     }
-    if (missingHabit) {
+    if (major || missingHabit) {
       this.goalIndex = this.checkpoint.goalIndex;
       this.choice = undefined;
       this.requiredHabitSeen = false;
@@ -476,7 +476,9 @@ export class MissionSystem {
       return {
         ...effects,
         respawn: this.checkpoint.spawn,
-        missingHabit: { hintKey: target.goal.wskazowka_powrotu },
+        missingHabit: missingHabit
+          ? { hintKey: target.goal.wskazowka_powrotu }
+          : undefined,
       };
     }
 
