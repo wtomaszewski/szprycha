@@ -20,7 +20,7 @@
 ## Zdarzenia losowe w wolnej jeździe i misjach
 Pojazd uprzywilejowany na sygnale · pieszy wchodzi na pasy · piłka wypada na jezdnię · drzwi auta otwierają się przed rowerzystą (zachowaj odstęp od zaparkowanych aut) · tramwaj podjeżdża na przystanek bez wysepki · dorożka na Starym Mieście · pawie/gołębie na ścieżce · roboty drogowe (znak A-14, objazd) · kolega proponuje „podwózkę na bagażniku” · rowerzysta AI jedzie pod prąd.
 
-M4c udostępnia siedem zdarzeń z `ruleIds` oraz wymuszane ćwiczenie STOP. Pieszy, tramwaj i pojazd uprzywilejowany korzystają z tras i zachowań M3b. Drzwi mają punkt mocowania na zaparkowanym aucie, piłka wtacza się na jezdnię, a rowerzysta pod prąd jest osobno oznaczonym zagrożeniem i hamuje przed graczem. Regułę MAN-11 ćwiczą pytania w quizie, na egzaminie oraz w Łodzi i Zakopanem. Próba otwarcia SzprychaApp w ruchu wyświetla przypomnienie MAN-11. Koledze można odmówić podwózki. Odpowiedź działa przyciskiem komunikatu, klawiszem G lub przyciskiem Y pada.
+M4c udostępnia siedem zdarzeń z `ruleIds` oraz wymuszane ćwiczenie STOP. Pieszy, tramwaj i pojazd uprzywilejowany korzystają z tras i zachowań M3b. Drzwi mają punkt mocowania na zaparkowanym aucie, piłka wtacza się na jezdnię, a rowerzysta pod prąd jest osobno oznaczonym zagrożeniem i hamuje przed graczem. Regułę MAN-11 ćwiczą pytania w quizie, na egzaminie oraz w Łodzi i Zakopanem. Próba otwarcia SzprychaApp w ruchu wyświetla przypomnienie MAN-11. Kurier automatycznie odmawia podwózki na bagażniku. Komunikat nie wymaga reakcji gracza.
 
 | `typ` | `ruleIds` |
 |---|---|
@@ -33,7 +33,7 @@ M4c udostępnia siedem zdarzeń z `ruleIds` oraz wymuszane ćwiczenie STOP. Pies
 | `rowerzysta_pod_prad` | `MAN-08`, `GDZIE-03` |
 | `cwiczenie_stop` | `ZNAK-STOP` |
 
-Losowanie używa ziarna i stałego kroku symulacji. Rozpatruje tylko zdarzenia pasujące do miejsca, w którym gracz jedzie. Domyślne wagi są równe. Funkcja `EventWeight` przyjmuje `ruleIds` i identyfikator zdarzenia, dzięki czemu M5 może zwiększać szanse na reguły o najniższym mastery. Ziarno i wagi wpływają wyłącznie na losowanie.
+Losowanie używa ziarna i stałego kroku symulacji. Pierwsze i kolejne losowania dzieli 60–90 s od startu lub poprzedniego losowego zdarzenia. W misji obowiązuje limit z sekcji `zdarzenia_losowe` w `content/balans.yaml`. Zdarzenia wymuszone przez scenariusz mają własne wyzwalacze i nie zużywają limitu. Rozpatruje tylko zdarzenia pasujące do miejsca, w którym gracz jedzie. Domyślne wagi są równe. Funkcja `EventWeight` przyjmuje `ruleIds` i identyfikator zdarzenia, dzięki czemu M5 może zwiększać szanse na reguły o najniższym mastery. Ziarno i wagi wpływają wyłącznie na losowanie.
 
 ---
 

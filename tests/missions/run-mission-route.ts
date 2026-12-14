@@ -100,8 +100,9 @@ export function runMissionRoute(
     traffic,
     undefined,
     undefined,
-    definition.ruch_ai !== false,
+    definition.ruch_ai === false ? undefined : settings.zdarzenia_losowe,
     traffic.road.agents,
+    true,
   );
   const mission = new MissionSystem(
     definition,

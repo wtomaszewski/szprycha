@@ -1,3 +1,5 @@
+import { balanceSchema } from '../../src/content/schemas';
+import { TICKS_PER_SECOND } from '../../src/rules/types';
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
@@ -44,7 +46,13 @@ const setup = (
     seed,
     'mission-only',
   );
-  const events = new TrafficEvents(world, traffic, seed, weight, random);
+  const events = new TrafficEvents(
+    world,
+    traffic,
+    seed,
+    weight,
+    random ? balans.zdarzenia_losowe : undefined,
+  );
   const rules = new RuleEngine(world, content, manager);
   return { traffic, events, rules };
 };
@@ -134,13 +142,13 @@ describe('traffic encounters', () => {
       );
   });
 
-  it('lets the rider refuse the lift without taking a passenger', () => {
+  it('declines the lift automatically without taking a passenger', () => {
     const { events } = setup();
     const player = rider(688, 896);
     force(events, 'kolega_podwozka', player);
     expect(events.notice?.id).toBe('kolega_podwozka');
-    expect(events.respond()).toBe(true);
-    expect(events.notice?.answered).toBe(true);
+    for (let tick = 0; tick < 360; tick++) events.step(player);
+    expect(events.notice).toBeUndefined();
     expect(player.passenger).toBeFalsy();
   });
 
@@ -172,7 +180,7 @@ describe('traffic encounters', () => {
       const player = rider(688, 896, 3);
       const sequence: string[] = [];
       let previous;
-      for (let tick = 0; tick < 5400; tick++) {
+      for (let tick = 0; tick < 60 * 360; tick++) {
         events.step(player);
         const notice = events.notice;
         if (notice && notice !== previous) sequence.push(notice.id);
@@ -218,7 +226,6 @@ describe('traffic encounters', () => {
       { startEventRoute: () => clear },
       0,
       () => 0,
-      false,
     );
     const player = rider(900, 1370);
     force(events, 'pojazd_uprzywilejowany', player);
@@ -284,4 +291,62 @@ describe('traffic encounters', () => {
     step();
     expect(mission.result?.status).toBe('completed');
   });
+});
+
+it('schedules the first and later draws on simulation ticks, caps successful draws and resets on retry', () => {
+  const schedule = balans.zdarzenia_losowe;
+  const { traffic } = setup();
+  const events = new TrafficEvents(
+    world,
+    traffic,
+    123,
+    (_, id) => Number(id === 'kolega_podwozka'),
+    schedule,
+    [],
+    true,
+  );
+  const player = rider(688, 896, 3);
+  const run = () => {
+    const starts: number[] = [];
+    let previous;
+    for (
+      let tick = 1;
+      tick <=
+      TICKS_PER_SECOND * schedule.odstep_max_s * (schedule.limit_na_misje + 2);
+      tick++
+    ) {
+      events.step(player);
+      if (events.notice && previous !== events.notice) starts.push(tick);
+      previous = events.notice;
+    }
+    return starts;
+  };
+  const starts = run();
+  expect(starts).toHaveLength(schedule.limit_na_misje);
+  for (const [i, tick] of starts.entries()) {
+    const interval = (tick - (starts[i - 1] ?? 0)) / TICKS_PER_SECOND;
+    expect(interval).toBeGreaterThanOrEqual(60);
+    expect(interval).toBeLessThanOrEqual(90);
+  }
+  force(events, 'cwiczenie_stop', player);
+  expect(events.notice?.source).toBe('forced');
+  events.reset();
+  expect(run()).toEqual(starts);
+});
+
+it('validates the interval and allows disabling random events per mission', () => {
+  const config = balanceSchema.shape.zdarzenia_losowe;
+  for (const invalid of [
+    { odstep_min_s: 59 },
+    { odstep_max_s: 91 },
+    { odstep_min_s: 83, odstep_max_s: 70 },
+    { limit_na_misje: -1 },
+    { limit_na_misje: 1.5 },
+  ])
+    expect(
+      config.safeParse({ ...balans.zdarzenia_losowe, ...invalid }).success,
+    ).toBe(false);
+  expect(
+    config.safeParse({ ...balans.zdarzenia_losowe, limit_na_misje: 0 }).success,
+  ).toBe(true);
 });

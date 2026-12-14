@@ -17,6 +17,10 @@ combo:
 komunikaty:
   odstep_lektora_s: 18
   odstep_powtorki_s: 10
+zdarzenia_losowe:
+  odstep_min_s: 60
+  odstep_max_s: 90
+  limit_na_misje: 2
 uwaga_drogowki:
   przyrost_minor: 1
   po_blednej_odpowiedzi: 1

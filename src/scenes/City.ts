@@ -532,8 +532,9 @@ export class City extends Scene {
             this.progress.eventWeight(ruleId, this.content.balans.mastery),
           0,
         ) / rules.length,
-      ambientTraffic,
+      ambientTraffic ? this.content.balans.zdarzenia_losowe : undefined,
       this.traffic.road.agents,
+      Boolean(definition),
     );
     const tilemap = this.make.tilemap({ key: mapId });
     const scenery = drawMapDecorations(this, tilemap, mapId, definition?.id);
@@ -852,7 +853,6 @@ export class City extends Scene {
       this.controls.root,
       this.hud.timerSlot,
       this.content,
-      () => this.respondToEvent(),
     );
     this.replays = new MissionReplays();
     this.replayDialog = new ReplayDialog(
@@ -1402,10 +1402,6 @@ export class City extends Scene {
         return true;
       }
     }
-    if (event.code === 'KeyG' && !event.repeat && this.respondToEvent()) {
-      event.preventDefault();
-      return true;
-    }
     if (event.altKey || event.ctrlKey || event.metaKey) return false;
     if (event.code === 'KeyP' && !event.repeat && this.takePhoto()) {
       event.preventDefault();
@@ -1439,13 +1435,6 @@ export class City extends Scene {
       this.questionDialog.gamepad(justPressed);
       return true;
     }
-    if (
-      !this.phone.open &&
-      !this.dialogue.open &&
-      justPressed(3) &&
-      this.respondToEvent()
-    )
-      return true;
     if (this.dialogue.open) {
       if (justPressed(1)) this.dialogue.skip();
       else this.dialogue.gamepad(pressed(0), justPressed);
@@ -2057,20 +2046,6 @@ export class City extends Scene {
     this.stopListeningForVerdicts = engine.onVerdict((verdict) => {
       this.tickVerdicts.push(verdict);
     });
-  }
-
-  private respondToEvent() {
-    if (
-      this.controls.paused ||
-      this.review ||
-      this.dialogue.open ||
-      this.questionDialog.open ||
-      this.phone.open ||
-      this.missionInterrupted ||
-      this.mission?.result
-    )
-      return false;
-    return this.trafficEvents.respond();
   }
 
   private placeRider(spawn: MissionSpawn) {

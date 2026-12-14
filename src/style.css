@@ -441,11 +441,6 @@ html[data-gamepad-navigation]
 .drive-notice p {
   margin: 0;
 }
-.drive-notice button:not([hidden]) {
-  pointer-events: auto;
-  min-height: var(--tap-size);
-  margin-top: 4px;
-}
 .rule-badge:not([hidden]) {
   display: flex;
   align-items: center;
