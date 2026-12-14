@@ -63,6 +63,7 @@ const fragment =
 const missions = { most: 'WAW-A1-04', starowka: 'WAW-A1-05' } as const;
 const warsawSpawns: Record<string, { x: number; y: number; heading: number }> =
   {
+    kierownica: { x: 3190, y: 480, heading: 0 },
     most: { x: 2255, y: 352, heading: 0 },
     starowka: { x: 3110, y: 688, heading: 0 },
     stadion: { x: 1880, y: 3475, heading: -Math.PI / 2 },
@@ -261,13 +262,18 @@ async function runTrial(trial: number) {
         await page
           .getByRole('button', { name: new RegExp(pl.driving.full, 'i') })
           .click();
-      if (hideCountdowns) {
+      if (hideCountdowns || fragment === 'kierownica') {
         await page
           .getByText(pl.settings.accessibility, { exact: true })
           .click();
-        await page
-          .getByRole('checkbox', { name: pl.settings.signalCountdowns })
-          .uncheck();
+        if (hideCountdowns)
+          await page
+            .getByRole('checkbox', { name: pl.settings.signalCountdowns })
+            .uncheck();
+        else
+          await page
+            .getByRole('checkbox', { name: pl.settings.handlebarView })
+            .check();
       }
       if (rain)
         await page.getByRole('button', { name: pl.driving.rain }).click();
@@ -299,6 +305,7 @@ async function runTrial(trial: number) {
         mission === 'WAW-A1-04' ? 2255 : 3110,
         { timeout: 60_000 },
       );
+    if (fragment === 'kierownica') await page.waitForSelector('.handlebar');
     const start = Number(await position.getAttribute(axis));
     if (profilePrefix) {
       await cdp.send('Profiler.enable');
@@ -327,6 +334,8 @@ async function runTrial(trial: number) {
     const travelledPx = (end - start) * direction;
     if (
       !frames.length ||
+      (fragment === 'kierownica' &&
+        !(await page.locator('.handlebar').isVisible())) ||
       (!signals && travelledPx < Math.min(120, sampleSeconds * 12)) ||
       (fragment === 'palac' && end < 3584) ||
       (await page.locator('dialog[open]').count())

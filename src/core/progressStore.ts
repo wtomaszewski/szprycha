@@ -159,6 +159,7 @@ const identityProfileSchema = m9ProfileSchema.extend({
   ageBand: z.enum(ageBands).optional(),
   breakMinutes: count.positive().nullable().optional(),
   gentleFailure: z.boolean().optional().catch(undefined),
+  handlebarView: z.boolean().optional().catch(undefined),
   signalCountdowns: z.boolean().optional().catch(undefined),
   examSignalCountdowns: z.boolean().optional().catch(undefined),
   onlineRankings: z.boolean(),

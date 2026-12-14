@@ -73,6 +73,18 @@ export function hintPreference(store: ProgressStore, parent = false) {
   return label;
 }
 
+export function handlebarPreference(store: ProgressStore) {
+  const group = document.createElement('div');
+  const label = preference(store, ui.settings.handlebarView, 'handlebarView');
+  const warning = document.createElement('small');
+  warning.id = 'handlebar-warning';
+  warning.textContent =
+    ui.settings.handlebarWarning + ' ' + ui.settings.handlebarHelp;
+  label.querySelector('input')!.setAttribute('aria-describedby', warning.id);
+  group.append(label, warning);
+  return group;
+}
+
 export function signalCountdownPreference(store: ProgressStore, exam = false) {
   const key = exam ? 'examSignalCountdowns' : 'signalCountdowns';
   return preference(
@@ -92,6 +104,7 @@ function preference(
     | 'reducedEffects'
     | 'reflectiveVest'
     | 'haptics'
+    | 'handlebarView'
     | 'signalCountdowns'
     | 'examSignalCountdowns',
   onEnable?: () => void,

@@ -1,0 +1,326 @@
+import type { ReplayFrame } from '../../gameplay/ReplayBuffer';
+import type { AgentState, EnvState, Vec2 } from '../../rules/types';
+import {
+  lateralOffset,
+  sideVector,
+  type WorldModel,
+} from '../../rules/world/WorldModel';
+import { signIllustration } from '../../ui/SignIllustration';
+import type { Block } from '../projection';
+import {
+  cockpit,
+  instruments,
+  participant,
+  signalFace,
+  surface,
+  tree,
+  streetSign,
+  crossingFace,
+} from './art';
+import { project } from './projection';
+import { eye, Streets } from './Streets';
+
+type Image = HTMLCanvasElement | HTMLImageElement;
+interface Sprite {
+  depth: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  bottom: number;
+  image: Image;
+}
+
+// Separate presentation layer. The only time input here is for easing the camera.
+export class HandlebarCamera {
+  private readonly ctx = surface(1, 1);
+  private readonly streets: Streets;
+  private readonly bar = cockpit();
+  private readonly sprites = new Map<string, Image>();
+  private readonly trees: Vec2[];
+  private fade = 0;
+  private yaw = 0;
+
+  constructor(
+    private world: WorldModel,
+    buildings: Block[],
+    props: readonly (Vec2 & { kind: string })[],
+    private agents: readonly AgentState[],
+  ) {
+    const m = world.metersPerPixel;
+    this.streets = new Streets(
+      world,
+      buildings.map((b) => ({
+        ...b,
+        x: b.x * m,
+        y: b.y * m,
+        width: b.width * m,
+        height: b.height * m,
+      })),
+    );
+    this.trees = props
+      .filter((p) => p.kind === 'tree')
+      .map((p) => ({ x: p.x * m, y: p.y * m }));
+    for (const { code } of world.signs) {
+      if (this.sprites.has(code)) continue;
+      const image = signIllustration(code, '');
+      this.sprites.set(code, image ?? streetSign(code));
+    }
+    const plate = signIllustration('T-22', '');
+    if (plate) this.sprites.set('T-22', plate);
+    const canvas = this.ctx.canvas;
+    canvas.className = 'handlebar';
+    canvas.setAttribute('aria-hidden', 'true');
+  }
+
+  hide() {
+    this.fade = this.yaw = 0;
+    this.ctx.canvas.remove();
+  }
+
+  private image(key: string, create: () => Image) {
+    let image = this.sprites.get(key);
+    if (!image) this.sprites.set(key, (image = create()));
+    return image;
+  }
+
+  draw(
+    root: HTMLElement,
+    frame: ReplayFrame,
+    env: EnvState,
+    active: boolean,
+    gaze: number,
+    delta: number,
+    lite: boolean,
+    reduced: boolean,
+    night: boolean,
+  ) {
+    const c = this.ctx,
+      canvas = c.canvas;
+    this.fade = Math.min(
+      1,
+      Math.max(0, this.fade + (active ? 1 : -1) * (reduced ? 1 : delta / 300)),
+    );
+    if (!this.fade) {
+      this.hide();
+      return false;
+    }
+    if (!canvas.isConnected) root.prepend(canvas);
+    const opacity = this.fade * this.fade * (3 - 2 * this.fade);
+    if (canvas.style.opacity !== String(opacity))
+      canvas.style.opacity = String(opacity);
+    const w = lite ? 256 : 400;
+    const h = Math.max(
+      1,
+      Math.round((w * root.clientHeight) / Math.max(1, root.clientWidth)),
+    );
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      c.imageSmoothingEnabled = false;
+    }
+    const { rider, at } = frame;
+    this.yaw +=
+      (gaze * 1.35 - this.yaw) * (reduced ? 1 : 1 - Math.exp(-delta / 85));
+    const angle = rider.heading + this.yaw;
+    const f = { x: Math.cos(angle), y: Math.sin(angle) };
+    const m = this.world.metersPerPixel;
+    const pos = { x: rider.x * m, y: rider.y * m };
+    const horizon = Math.round(h * 0.44),
+      focal = w * 0.53,
+      far = lite ? 32 : 52;
+    const depths = this.streets.draw(c, pos, f, focal, horizon, far);
+    const queue: Sprite[] = [];
+    const add = (
+      point: Vec2,
+      image: Image,
+      width: number,
+      height: number,
+      lift = 0,
+    ) => {
+      const p = project(pos, f, point, focal);
+      if (!p || p.depth >= far) return;
+      const size = Math.ceil(width * p.scale);
+      const x = Math.round(w / 2 + p.offset - size / 2);
+      if (x >= w || x + size <= 0) return;
+      const bottom = Math.round(horizon + eye * p.scale);
+      queue.push({
+        depth: p.depth,
+        x,
+        y: Math.round(bottom - (height + lift) * p.scale),
+        w: size,
+        h: Math.ceil(height * p.scale),
+        bottom,
+        image,
+      });
+    };
+    const foliage = this.image('tree', tree);
+    for (const point of this.trees) add(point, foliage, 3, 4.5);
+    const actor = (point: Vec2, kind: AgentState['kind'], heading: number) => {
+      const cos = Math.cos(heading - angle);
+      const side = Math.abs(cos) < 0.7;
+      const back = cos > 0;
+      const sprite = this.image(kind + side + back, () =>
+        participant(kind, side, back),
+      );
+      const long = kind === 'tram' || kind === 'bus';
+      const width =
+        kind === 'pedestrian'
+          ? 0.7
+          : kind === 'cyclist'
+            ? side
+              ? 1.8
+              : 1
+            : long
+              ? side
+                ? 12
+                : 2.4
+              : side
+                ? 4.5
+                : 1.9;
+      add(point, sprite, width, long ? 3 : 1.7);
+    };
+    frame.actors.forEach((pose, i) => {
+      if (pose.active) actor(pose, this.agents[i]!.kind, pose.heading);
+    });
+    for (const car of this.world.parkedCars)
+      actor(
+        { x: car.x + car.width / 2, y: car.y + car.height / 2 },
+        'car',
+        car.width > car.height ? 0 : Math.PI / 2,
+      );
+    frame.props.forEach((p, i) => {
+      if (!p.active) return;
+      if (i === 2) actor(p, 'cyclist', p.heading);
+      else
+        add(
+          p,
+          this.image('prop' + i, () => {
+            const ctx = surface(12, 12);
+            ctx.fillStyle = i === 0 ? '#ef7d57' : '#ffcd75';
+            if (i === 0) {
+              ctx.beginPath();
+              ctx.arc(6, 6, 6, 0, Math.PI * 2);
+              ctx.fill();
+            } else ctx.fillRect(0, 0, 12, 12);
+            return ctx.canvas;
+          }),
+          i === 0 ? 0.35 : 1,
+          i === 0 ? 0.35 : 1,
+        );
+    });
+    for (const sign of this.world.signs) {
+      const normal = sideVector[sign.facing];
+      if ((pos.x - sign.x) * normal.x + (pos.y - sign.y) * normal.y <= 0)
+        continue;
+      const face = this.sprites.get(sign.code);
+      if (face && (!(face instanceof HTMLImageElement) || face.naturalWidth))
+        add(sign, face, 1.05, 1.05, 1.65);
+      if (sign.exceptBicycles) {
+        const plate = this.sprites.get('T-22');
+        if (plate instanceof HTMLImageElement && plate.naturalWidth)
+          add(sign, plate, 0.8, 0.8, 0.88);
+      }
+    }
+    for (const crossing of this.world.crossings) {
+      const light = crossing.signal;
+      if (!light) continue;
+      const phase = this.world.crossingPhase(crossing, at, env);
+      const face = this.image(crossing.kind + phase, () =>
+        crossingFace(phase, crossing.kind === 'pedestrian'),
+      );
+      add(light, face, 0.6, 0.6, 1.8);
+      if (light.twoWay || crossing.kind === 'pedestrian')
+        add(
+          {
+            x:
+              crossing.axis === 'x'
+                ? 2 * crossing.x + crossing.width - light.x
+                : light.x,
+            y:
+              crossing.axis === 'y'
+                ? 2 * crossing.y + crossing.height - light.y
+                : light.y,
+          },
+          face,
+          0.6,
+          0.6,
+          1.8,
+        );
+    }
+    for (const lane of this.world.lanes) {
+      const light = lane.mainSignal;
+      if (
+        !light ||
+        lane.type === 'tram' ||
+        (light.x - pos.x) * lane.forward.x +
+          (light.y - pos.y) * lane.forward.y <=
+          0
+      )
+        continue;
+      const phase = this.world.phase(lane, at, env);
+      const image = this.image(phase + lane.arrow?.direction, () =>
+        signalFace(phase, lane.arrow?.direction),
+      );
+      // Tiled sometimes anchors the lamp at the lane centre. Put its post on the verge.
+      const offset = Math.max(
+        0,
+        lane.width / 2 + 0.3 - lateralOffset(lane, light),
+      );
+      add(
+        {
+          x: light.x - lane.forward.y * offset,
+          y: light.y + lane.forward.x * offset,
+        },
+        image,
+        0.94,
+        1.4,
+        1.65,
+      );
+    }
+    queue.sort((a, b) => b.depth - a.depth);
+    for (const sprite of queue) {
+      const { x, y, w: width, h: height, bottom, image, depth } = sprite;
+      // Clip individual spans, so a car can emerge gradually from behind a corner.
+      const end = Math.min(w, x + width);
+      let left = Math.max(x, 0);
+      while (left < end) {
+        while (left < end && depths[left]! < depth) left++;
+        let right = left;
+        while (right < end && depths[right]! >= depth) right++;
+        if (right === left) break;
+        c.save();
+        c.beginPath();
+        c.rect(left, 0, right - left, h);
+        c.clip();
+        if (y + height < bottom) {
+          c.fillStyle = '#333c57';
+          c.fillRect(
+            x + Math.floor(width / 2),
+            y + height - 1,
+            Math.max(1, Math.round(width / 12)),
+            bottom - y - height + 1,
+          );
+        } else {
+          c.fillStyle = '#1a1c2c66';
+          c.fillRect(x, bottom - 1, width, Math.ceil(height / 15));
+        }
+        c.drawImage(image, x, y, width, height);
+        c.restore();
+        left = right;
+      }
+    }
+    if (night || env.visibilityLow) {
+      c.fillStyle = night ? '#191c46a0' : '#c0cbdc55';
+      c.fillRect(0, 0, w, h);
+    }
+    const scale = Math.min(w / 320, h / 170);
+    c.save();
+    c.translate(Math.round(w / 2 - 160 * scale), Math.round(h - 66 * scale));
+    c.scale(scale, scale);
+    c.drawImage(this.bar, 0, 0);
+    instruments(c, Math.round(rider.speed * m * 3.6), frame.actions.signal);
+    c.restore();
+    return this.fade === 1;
+  }
+}

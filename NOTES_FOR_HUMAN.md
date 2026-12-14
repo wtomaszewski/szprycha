@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M11b — widok z kierownicy (#191)
+
+Wojtku, przed rozszerzeniem na inne mapy oceń komfort przejścia, czytelność świateł i sterowanie przy skręcie na warszawskiej Pradze i pod Zamkiem. Do potwierdzenia pozostaje cel 50 FPS na fizycznym Androidzie średniej klasy. Pomiar w Chromium z ograniczeniem CPU 4× służy do porównań.
+
 ## M11a — mniej przerw w jeździe (#190)
 
 Do oceny podczas prób z graczami pozostają odstęp 2 s po zamknięciu okna i limit dwóch losowych zdarzeń na misję. Pytania kontrolne, obowiązkowe decyzje fabularne i zagadki przy znajdźkach mają różne funkcje. Limit jednego pytania dotyczy Uwagi Drogówki.

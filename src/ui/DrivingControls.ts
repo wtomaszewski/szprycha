@@ -5,6 +5,7 @@ import { graphicsQualities, type ProgressStore } from '../core/progressStore';
 import {
   accessibilityPreferences,
   ridePreference,
+  handlebarPreference,
   hintPreference,
   signalCountdownPreference,
 } from './RidePreferences';
@@ -47,6 +48,11 @@ export class DrivingControls {
     bell: false,
     lights: false,
   };
+  handlebarAvailable = false;
+  handlebarActive = false;
+  gaze = 0;
+  private drag?: { id: number; start: number; offset: number };
+  private readonly lookKeys = new Set<string>();
   previewNight = false;
   onResume?: () => void;
   onPauseOpened?: () => void;
@@ -105,6 +111,40 @@ export class DrivingControls {
     this.padButtons = pad?.buttons.map((button) => button.pressed) ?? [];
     this.root.className = plac ? 'driving-ui driving-plac' : 'driving-ui';
     this.root.tabIndex = -1;
+    this.root.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (
+          !this.handlebarActive ||
+          this.drag ||
+          e.button !== 0 ||
+          !(e.target instanceof HTMLCanvasElement)
+        )
+          return;
+        this.drag = { id: e.pointerId, start: e.clientX, offset: 0 };
+        e.target.setPointerCapture(e.pointerId);
+      },
+      { signal },
+    );
+    this.root.addEventListener(
+      'pointermove',
+      (e) => {
+        if (this.drag?.id !== e.pointerId) return;
+        const dx = e.clientX - this.drag.start;
+        this.drag.offset =
+          Math.abs(dx) < 8
+            ? 0
+            : Math.max(-1, Math.min(1, dx / (innerWidth * 0.18)));
+      },
+      { signal },
+    );
+    this.root.addEventListener(
+      'lostpointercapture',
+      (e) => {
+        if (this.drag?.id === e.pointerId) this.drag = undefined;
+      },
+      { signal },
+    );
     this.root.setAttribute('aria-label', ui.driving.controls);
     const { quickActions, pauseMenu } = this;
     quickActions.className = 'ride-quick-actions';
@@ -416,6 +456,16 @@ export class DrivingControls {
         )
           e.target.blur();
         if (e.code === 'Tab') this.pointerButton = undefined;
+        // Keep the meaning of a held key across the camera transition.
+        if (
+          this.lookKeys.has(e.code) ||
+          (this.handlebarActive &&
+            !this.keys.has(e.code) &&
+            (e.code === 'ArrowLeft' || e.code === 'ArrowRight'))
+        ) {
+          this.lookKeys.add(e.code);
+          return;
+        }
         this.keys.add(e.code);
         if (e.repeat) return;
         if (!plac && e.code === 'KeyL') lights.click();
@@ -424,9 +474,16 @@ export class DrivingControls {
       },
       { signal },
     );
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code), {
-      signal,
-    });
+    window.addEventListener(
+      'keyup',
+      (e) => {
+        this.keys.delete(e.code);
+        this.lookKeys.delete(e.code);
+      },
+      {
+        signal,
+      },
+    );
     window.addEventListener(
       'blur',
       () => {
@@ -493,6 +550,8 @@ export class DrivingControls {
           hintPreference(this.progress),
           signalCountdownPreference(this.progress, this.area === 'exam'),
         );
+      if (this.handlebarAvailable)
+        this.preferences.append(handlebarPreference(this.progress));
       const summary = document.createElement('summary');
       summary.textContent = ui.audio.settings;
       this.soundOptions.open = false;
@@ -530,6 +589,9 @@ export class DrivingControls {
     this.x = 0;
     this.y = 0;
     this.touchKeys.clear();
+    this.lookKeys.clear();
+    this.drag = undefined;
+    this.gaze = 0;
   }
   read(): DriveInput {
     const pad = connectedGamepad();
@@ -596,6 +658,15 @@ export class DrivingControls {
       this.actions.bell ||= !this.plac && !!pad.buttons[2]?.pressed;
       if (!this.plac && justPressed(12)) this.setLights(!this.actions.lights);
     }
+    if (!this.handlebarActive) this.drag = undefined;
+    this.gaze = this.handlebarActive
+      ? this.actions.looking
+        ? -1
+        : this.drag?.offset ||
+          Number(this.lookKeys.has('ArrowRight')) -
+            Number(this.lookKeys.has('ArrowLeft'))
+      : 0;
+    this.actions.looking ||= this.gaze !== 0;
     if (this.plac && this.scheme === 'classic' && y > 0.1)
       brakePressure = Math.max(brakePressure, y);
     return { x, y, brake, scheme: this.scheme, brakePressure };

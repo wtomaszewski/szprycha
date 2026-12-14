@@ -150,6 +150,23 @@ Tab i Shift+Tab przechodzą między elementami interfejsu. Enter i Spacja urucha
 - Wszystkie informacje dźwiękowe mają odpowiednik wizualny (ikona syreny przy krawędzi ekranu z kierunkiem).
 - Brak migających efektów > 3 Hz (bezpieczeństwo fotosensytywne). Systemowe ograniczenie ruchu zatrzymuje animacje dekoracyjne deszczu, dymu, gołębi, konfetti i śladu. Stan ruchu drogowego oraz informacje w HUD pozostają dostępne.
 
+## Widok z kierownicy przy skrzyżowaniach (#191)
+
+Prototyp działa tylko na mapie Warszawy. Domyślnie jest wyłączony. Przełącznik jest w Ustawieniach oraz w sekcji dostępności w pauzie podczas jazdy po Warszawie. Zmiana perspektywy może wywołać objawy choroby lokomocyjnej. W razie dyskomfortu zatrzymaj grę i wyłącz tę opcję. „Mniej efektów” i systemowe ograniczenie ruchu pomijają animację przejścia i obrotu głowy.
+
+- Jadąc po pasie prowadzącym do skrzyżowania, zwolnij do 3,5 m/s (12,6 km/h) lub zatrzymaj się do 10 m przed wlotem. Obraz zmienia się przez 0,3 s. To progi kamery, bez wpływu na ocenę prędkości.
+- Przytrzymaj strzałkę w lewo lub w prawo albo przeciągnij po obrazie ulicy. Puść, żeby spojrzeć przed siebie. Kieruj przez A/D lub joystick. Strzałka trzymana już w chwili przejścia zachowuje swoją funkcję do puszczenia. C, przycisk rozglądania i Y na padzie nadal sprawdzają lewą stronę.
+- Oba kierunki ustawiają `looking`. Tylko spojrzenie w lewo aktualizuje czas sprawdzenia lewego ramienia. Dotychczasowe detektory MAN-03 i MAN-07 oceniają je przy właściwym manewrze. Samo obracanie głowy nie daje punktów.
+- Można przyspieszyć po wjeździe. Powrót następuje po wyjechaniu 0,65 m poza obrys lub porzuceniu wlotu (utrata pasa albo odjazd dalej niż 12 m) na co najmniej 0,2 s. Prowadzenie roweru i powtórki korzystają z widoku z góry.
+
+Raycaster odczytuje geometrię mapy, pozycje uczestników z klatki powtórki i fazy świateł z modelu świata. Renderuje 400 kolumn do 52 m, w trybie `lite` 256 kolumn do 32 m. Pomiar na buildzie produkcyjnym można powtórzyć przy działającym podglądzie poleceniem `BENCH_URL=http://127.0.0.1:4173 BENCH_MAP=warszawa BENCH_FRAGMENT=kierownica BENCH_RENDERER=canvas BENCH_VIEWPORT=844x390 BENCH_SECONDS=6 BENCH_RUNS=3 npm run benchmark:driving`. Dla niższej jakości dodaj `BENCH_QUALITY=lite`. Aby nagrać profil CPU w osobnej próbie, zamień `BENCH_RUNS=3` na `BENCH_PROFILE=widok`. Plik `.cpuprofile` otwiera się w DevTools.
+
+Na trasie pod Zamkiem 14.12.2026 w Chromium 156 headless na Linuksie (Canvas, dotyk, DPR 1, CPU 4×) po sekundzie rozgrzewki mierzyliśmy odstępy między klatkami przez 6 s. Pełna jakość dała 47,2 / 55,7 / 50,7 FPS, a `lite` 57,7 / 55,5 / 57,7 FPS. Mediana czasu p95 wyniosła odpowiednio 33,3 i 16,8 ms. W pierwszej pełnej próbie jedna przerwa trwała 500 ms. Cel 50 FPS na fizycznym Androidzie średniej klasy wymaga potwierdzenia. [Pomiary i osobne profile CPU dla obu trybów](media/191-devtools.zip)
+
+Ograniczenia prototypu obejmują płaskie sylwetki, uproszczone fasady, pogodę i oświetlenie. Kamera reaguje na wloty rozpoznane przez silnik, więc sam przejazd obok skrzyżowania po osobnej drodze rowerowej jej nie uruchamia. Przed włączeniem na kolejnych mapach potrzebne są ocena komfortu przez Wojtka, pomiar na fizycznym Androidzie oraz sprawdzenie widoczności znaków, przejazdów, torów i nachylonych dróg w każdym mieście. Kolejny krok to pilotaż we Wrocławiu z testami skrętów przy tramwajach.
+
+[Ustawienia i ostrzeżenie](screenshots/191-ustawienia.png) · [Praga](screenshots/191-praga.png) · [Widok na telefonie w trybie lite](screenshots/191-zamek-lite.png) · [Nagranie przejazdu i rozglądania](screenshots/191-przejazd.gif)
+
 ## Wydajność i platformy
 Docelowo 60 FPS na: Chromebook szkolny, Android średniej klasy sprzed 3–4 lat, iPad 9. generacji. Menu i dialogi działają w obu orientacjach. Podczas jazdy w pionie gra podpowiada obrót urządzenia, pozostawiając sterowanie dostępne.
 Przy 740×390 px i DPR 1 canvas 640×360 px zostawia czarne pasy po bokach, aby zachować całkowitą skalę pixel-artu.

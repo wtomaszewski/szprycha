@@ -2589,6 +2589,9 @@
       "finish": "tylko na mecie"
     },
     "hintsLocked": "Ustawienie zablokowane w Strefie Rodzica",
+    "handlebarView": "Widok z kierownicy przy skrzyżowaniach",
+    "handlebarWarning": "Tylko Warszawa. Zmiana widoku może wywołać objawy choroby lokomocyjnej. W razie dyskomfortu wyłącz tę opcję.",
+    "handlebarHelp": "Rozglądaj się strzałkami w lewo i w prawo lub przeciągnij po jezdni. Kieruj klawiszami A i D albo joystickiem.",
     "signalCountdowns": "Pokaż liczniki przy światłach",
     "equipment": "Wyposażenie",
     "reflectiveVest": "Załóż kamizelkę odblaskową"

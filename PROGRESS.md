@@ -16,6 +16,10 @@ Stan na 14.12.2026.
 | M9     | PWA, Capacitor, Android/iOS                 | Ukończony (M9a–M9c). PWA offline, układ mobilny oraz projekty Android i iOS.                 |
 | M10    | Rankingi online i panel klasy (opcjonalnie) | Ukończony technicznie                                                                        |
 
+## M11b — widok z kierownicy (#191)
+
+Warszawa ma opcjonalną kamerę przy skrzyżowaniach, rozglądanie i wariant `lite`. Domyślnie działa dotychczasowy widok z góry. [Sterowanie i ograniczenia](docs/08_ux_sterowanie_audio.md#widok-z-kierownicy-przy-skrzyżowaniach-191). Rozszerzenie na inne mapy czeka na ocenę prototypu.
+
 ## M11a — mniej przerw w jeździe (#190)
 
 - Pytania Drogówki czekają na postój. Losowe zdarzenia mają odstęp i limit z balansu. Rozmowy startowe można pominąć jednym dotknięciem, a powrót do misji skraca odprawę.
