@@ -45,6 +45,7 @@ export class DialogueWindow {
   private lines: readonly DisplayedLine[] = [];
   private client?: DailyClient;
   private index = 0;
+  private opening = false;
   private done?: () => void;
   private decline?: () => void;
   private hold?: number;
@@ -100,6 +101,9 @@ export class DialogueWindow {
     });
     this.nextButton.addEventListener('click', () => this.advance());
     this.skipButton.addEventListener('click', () => this.finish());
+    line.addEventListener('click', () => {
+      if (this.open && this.opening && !this.decline) this.finish();
+    });
     this.acceptButton.addEventListener('click', () => this.finish());
     this.declineButton.addEventListener('click', () => this.skip());
     this.voiceButton.addEventListener('click', () => {
@@ -174,13 +178,21 @@ export class DialogueWindow {
   show(
     lines: readonly DisplayedLine[],
     done: () => void,
-    client?: DailyClient,
-    decline?: () => void,
+    {
+      client,
+      decline,
+      opening = false,
+    }: {
+      client?: DailyClient;
+      decline?: () => void;
+      opening?: boolean;
+    } = {},
   ) {
     if (!lines.length) {
       done();
       return;
     }
+    this.opening = opening;
     this.lines = lines;
     this.client = client;
     this.index = 0;

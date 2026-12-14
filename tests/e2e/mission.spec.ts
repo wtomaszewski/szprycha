@@ -247,10 +247,16 @@ async function reachStopQuestion(
   try {
     await resume.click();
     if (!holdAtCheckpoint) await page.keyboard.down(accelerate);
-    await expect(question).toBeVisible();
+    await expect(attention).toContainText('3/3');
+    await expect(resume).toBeVisible();
+    await expect(question).toBeHidden();
   } finally {
     await page.keyboard.up(accelerate);
   }
+  await resume.click();
+  await expect(question).toBeHidden();
+  await expect(canvas).toHaveAttribute('data-speed', '0');
+  await expect(question).toBeVisible({ timeout: 8000 });
   expect(await dialogs.jsonValue()).toEqual(['game-dialog control-question']);
   expect(stopReadings).toBe(1);
   const stop = questionFor('ZNAK-STOP');
@@ -324,10 +330,7 @@ test.describe('Road Attention on the training map', () => {
       .getByRole('button', { name: pl.progression.continue })
       .click();
     await expect(question).toBeHidden();
-    await page.keyboard.down('ArrowUp');
-    await expect(resume).toBeVisible();
-    await page.keyboard.up('ArrowUp');
-    await resume.click();
+    await expect(resume).toBeHidden();
 
     await driveTo(page, 'ArrowUp', 'y', 1218, true);
     await expect(canvas).toHaveAttribute('data-stop-ready', 'true');
@@ -604,6 +607,29 @@ test.describe('touch dialogue controls', () => {
     await expect(question.getByRole('status')).toHaveText(
       `${pl.progression.wiseHead} +100`,
     );
+  });
+
+  test('skips the opening with one tap and shows just one card on retry', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await chooseCity(page, 'warszawa', 'campaign');
+    await dialogue(page).locator('.dialogue-text').tap();
+    await expect(dialogue(page)).toBeHidden();
+    await page.keyboard.down('ArrowDown');
+    await expect(failure(page)).toBeVisible();
+    await page.keyboard.up('ArrowDown');
+    await failure(page)
+      .getByRole('button', { name: pl.missionFailure.retry })
+      .tap();
+    await expect(dialogue(page)).toContainText(
+      pl.dialogi['WAW-T-01'].powitanie,
+    );
+    await page.screenshot({ path: test.info().outputPath('retry.png') });
+    await dialogue(page)
+      .getByRole('button', { name: pl.dialogueUi.next })
+      .tap();
+    await expect(dialogue(page)).toBeHidden();
   });
 
   test('opens the phone and skips the dialogue with a long press', async ({

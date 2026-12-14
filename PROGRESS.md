@@ -1,6 +1,6 @@
 # Postęp projektu
 
-Stan na 26.11.2026.
+Stan na 14.12.2026.
 
 | Kamień | Zakres                                      | Status                                                                                       |
 | ------ | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -15,6 +15,11 @@ Stan na 26.11.2026.
 | M8     | Audio i szlif                               | Ukończony. M8a (#71), M8b (#72) i M8c (#73) w `main`.                                        |
 | M9     | PWA, Capacitor, Android/iOS                 | Ukończony (M9a–M9c). PWA offline, układ mobilny oraz projekty Android i iOS.                 |
 | M10    | Rankingi online i panel klasy (opcjonalnie) | Ukończony technicznie                                                                        |
+
+## M11a — mniej przerw w jeździe (#190)
+
+- Pytania Drogówki czekają na postój. Losowe zdarzenia mają odstęp i limit z balansu. Rozmowy startowe można pominąć jednym dotknięciem, a powrót do misji skraca odprawę.
+- Gracz wybiera poziom podpowiedzi, rodzic może go zablokować. Wynik i powtórki zachowują błędy na każdym poziomie. [Zasady i zrzuty](docs/08_ux_sterowanie_audio.md#podpowiedzi)
 
 ## Bank pytań i egzamin teoretyczny (#187)
 

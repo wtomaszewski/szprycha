@@ -442,3 +442,42 @@ describe('MissionSystem', () => {
     expect(run()).toEqual(first);
   });
 });
+
+it('keeps scoring every verdict after one question without blocking delivery on a second full meter', () => {
+  const attention = new RoadAttention(
+    balans.uwaga_drogowki,
+    pytania.pytania,
+    true,
+  );
+  const mission = new MissionSystem(definition, world, balans);
+  const minor = { ...good, kind: 'minor' } as const;
+  const batch = [minor, minor, minor];
+  attention.step(batch, true);
+  mission.step(pickup, batch);
+  expect(mission.atServicePoint(pickup)).toBe(true);
+  mission.step(pickup, []);
+  expect(mission.atServicePoint(pickup)).toBe(true);
+  const answer = attention.answer(attention.pending!.poprawna)!;
+  mission.answerQuestion(answer.points);
+  mission.step(checkpoint, [good]);
+  expect(mission.atServicePoint(checkpoint)).toBe(false);
+  attention.step(batch, true);
+  expect(attention.level).toBe(balans.uwaga_drogowki.max);
+  expect(attention.pending).toBeUndefined();
+  expect(mission.atServicePoint(destination)).toBe(true);
+  mission.step(
+    destination,
+    batch,
+    undefined,
+    undefined,
+    undefined,
+    0,
+    !!attention.pending,
+  );
+  expect(mission.result).toMatchObject({
+    status: 'completed',
+    verdicts: [...batch, good, ...batch],
+    questionPoints: answer.points,
+  });
+  expect(mission.waitingForQuestion).toBe(false);
+});

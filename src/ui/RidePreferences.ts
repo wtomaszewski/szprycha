@@ -1,6 +1,7 @@
 import { hasHaptics } from '../platform/haptics';
 import { ui } from '../core/presentation';
 import {
+  hintLevels,
   showSignalCountdowns,
   type ProgressProfile,
   type ProgressStore,
@@ -45,6 +46,31 @@ export function accessibilityPreferences(
 
 export function ridePreference(store: ProgressStore, key: 'reflectiveVest') {
   return preference(store, ui.settings[key], key);
+}
+
+export function hintPreference(store: ProgressStore, parent = false) {
+  const label = document.createElement('label');
+  label.className = parent ? 'parent-zone-setting' : 'ride-preference';
+  const select = document.createElement('select');
+  for (const level of hintLevels)
+    select.add(new Option(ui.settings.hintLevels[level], level));
+  select.value = store.profile.hints ?? 'few';
+  select.disabled = !parent && !!store.profile.hintsLocked;
+  select.addEventListener('change', () => {
+    const value = hintLevels.find((level) => level === select.value);
+    if (!value) return;
+    store.change((profile) => {
+      if (parent || !profile.hintsLocked) profile.hints = value;
+    });
+    select.value = store.profile.hints ?? 'few';
+  });
+  label.append(ui.settings.hints, select);
+  if (select.disabled) {
+    const note = document.createElement('small');
+    note.textContent = ui.settings.hintsLocked;
+    label.append(note);
+  }
+  return label;
 }
 
 export function signalCountdownPreference(store: ProgressStore, exam = false) {

@@ -1,3 +1,4 @@
+import type { GameContent } from '../content/schemas';
 import type { ForcedMissionEvent } from '../content/missions';
 import type { ReplayProp } from './ReplayBuffer';
 import type { RoadHazard } from '../rules/detectors/MAN-08';
@@ -325,7 +326,6 @@ interface Encounter {
   id: TrafficEventId;
   source: 'forced' | 'random';
   endsAt: number;
-  answered: boolean;
   officer?: {
     lane: Lane;
     stoppedTicks: number;
@@ -373,14 +373,16 @@ export class TrafficEvents {
   private state = 0;
   private tick = 0;
   private nextRandom = 0;
+  private randomCount = 0;
 
   constructor(
     private readonly world: WorldModel,
     private readonly routes: EventRouteLauncher,
     private readonly seed = DEFAULT_EVENT_SEED,
     private readonly weight: EventWeight = () => 1,
-    private readonly randomEnabled = true,
+    private readonly schedule?: GameContent['balans']['zdarzenia_losowe'],
     private readonly roadUsers: readonly AgentState[] = [],
+    private readonly inMission = false,
   ) {
     this.reset();
   }
@@ -410,7 +412,8 @@ export class TrafficEvents {
   reset(seed = this.seed) {
     this.state = seed >>> 0;
     this.tick = 0;
-    this.nextRandom = 4 * TICKS_PER_SECOND;
+    this.randomCount = 0;
+    this.scheduleDraw();
     this.pending.length = 0;
     this.hazards.length = 0;
     this.active = undefined;
@@ -430,14 +433,18 @@ export class TrafficEvents {
       this.pending.push({ id, site });
   }
 
-  respond() {
-    const encounter = this.notice;
-    if (!encounter || encounter.answered) return false;
-    if (encounter.id === 'kolega_podwozka') {
-      encounter.answered = true;
-      return true;
-    }
-    return false;
+  private random() {
+    this.state = (Math.imul(1664525, this.state) + 1013904223) >>> 0;
+    return this.state / 0x1_0000_0000;
+  }
+
+  private scheduleDraw() {
+    if (!this.schedule) return;
+    const { odstep_min_s, odstep_max_s } = this.schedule;
+    const seconds =
+      odstep_min_s +
+      Math.floor(this.random() * (odstep_max_s - odstep_min_s + 1));
+    this.nextRandom = this.tick + seconds * TICKS_PER_SECOND;
   }
 
   step(player: RiderState) {
@@ -468,7 +475,8 @@ export class TrafficEvents {
     if (next && this.start(next.id, next.site, 'forced', player))
       this.pending.shift();
     if (
-      this.randomEnabled &&
+      this.schedule &&
+      (!this.inMission || this.randomCount < this.schedule.limit_na_misje) &&
       !this.active &&
       this.pending.length === 0 &&
       this.tick >= this.nextRandom
@@ -491,13 +499,14 @@ export class TrafficEvents {
         candidates.push({ id, site, weight });
       }
     }
-    this.state = (Math.imul(1664525, this.state) + 1013904223) >>> 0;
-    let draw = (this.state / 0x1_0000_0000) * total;
+    let draw = this.random() * total;
     for (const { id, site, weight } of candidates) {
       draw -= weight;
       if (draw < 0) {
-        if (this.start(id, site, 'random', player))
-          this.nextRandom = this.tick + 18 * TICKS_PER_SECOND;
+        if (this.start(id, site, 'random', player)) {
+          this.randomCount++;
+          this.scheduleDraw();
+        }
         break;
       }
     }
@@ -543,7 +552,6 @@ export class TrafficEvents {
       id,
       source,
       endsAt: this.tick + noticeTicks,
-      answered: false,
       officer:
         site.type === 'officer'
           ? {

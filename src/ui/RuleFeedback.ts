@@ -1,6 +1,7 @@
 import { ruleFeedbackLine, type VoiceLine } from '../audio/voiceLines';
 import { audio } from '../audio/GameAudio';
 import type { GameContent } from '../content/schemas';
+import type { HintLevel } from '../core/progressStore';
 import { ui } from '../core/presentation';
 import { RideMessages } from '../gameplay/RideMessages';
 import type { TrafficEvents } from '../gameplay/TrafficEvents';
@@ -15,7 +16,6 @@ export class RuleFeedback {
   private readonly edge = document.createElement('div');
   private readonly strip = document.createElement('div');
   private readonly text = document.createElement('p');
-  private readonly action = document.createElement('button');
   private readonly messages: RideMessages;
   private readonly lines = new Map<string, VoiceLine>();
   private readonly titles = new Map<string, string>();
@@ -27,7 +27,6 @@ export class RuleFeedback {
     parent: HTMLElement,
     corner: HTMLElement,
     private readonly content: GameContent,
-    respond: () => void,
   ) {
     this.messages = new RideMessages(content.balans.komunikaty);
     for (const { id, tytul, feedback } of content.przepisy.przepisy) {
@@ -45,13 +44,15 @@ export class RuleFeedback {
     this.edge.setAttribute('aria-hidden', 'true');
     this.strip.className = 'drive-notice';
     this.text.setAttribute('role', 'status');
-    this.action.type = 'button';
-    this.action.textContent = ui.trafficEvents.decline;
-    this.action.addEventListener('click', respond);
-    this.strip.append(this.text, this.action);
+    this.strip.append(this.text);
     corner.append(this.badge);
     parent.append(this.counts, this.strip, this.edge);
     audio.setRadioTip((line) => this.messages.radio(line));
+  }
+
+  setHints(level?: HintLevel) {
+    this.messages.setHints(level);
+    if (level === 'finish') audio.stopReading('radio');
   }
 
   setDebugVisible(visible: boolean) {
@@ -85,7 +86,7 @@ export class RuleFeedback {
   receive(verdict: Verdict, at: number, reduced: boolean) {
     if (verdict.kind === 'good') return;
     const { ruleId } = verdict;
-    const count = this.messages.error(ruleId, this.explanation(verdict));
+    const count = this.messages.error(ruleId, this.explanation(verdict), at);
     let icon: HTMLImageElement | undefined;
     for (const sign of this.content.znaki.znaki) {
       if (!sign.reguly.includes(ruleId)) continue;
@@ -129,9 +130,7 @@ export class RuleFeedback {
   update(at: number, event: TrafficEvents['notice'], siren: boolean) {
     if (!this.badge.hidden && at >= this.badgeUntil) this.badge.hidden = true;
     if (!this.edge.hidden && at >= this.edgeUntil) this.edge.hidden = true;
-    const actionable = event?.id === 'kolega_podwozka' && !event.answered;
-    // Keep live controls with their event. Never replay an expired road warning.
-    const live = actionable || event?.id === 'polecenie_oli';
+    const live = event?.id === 'polecenie_oli';
     const message = live ? undefined : this.messages.update(at);
     if (!live && message !== this.displayed) {
       this.displayed = message;
@@ -147,7 +146,5 @@ export class RuleFeedback {
       (siren ? ui.rules.emergencyApproaching : '');
     if (this.text.textContent !== text) this.text.textContent = text;
     if (this.strip.hidden === Boolean(text)) this.strip.hidden = !text;
-    if (this.action.hidden === Boolean(actionable))
-      this.action.hidden = !actionable;
   }
 }

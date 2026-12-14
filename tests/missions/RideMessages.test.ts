@@ -99,3 +99,35 @@ it('shows the full first explanation one sentence at a time with a single record
   });
   expect(messages.update(23)).toBeUndefined();
 });
+
+it('repeats only text in many mode, with a cooldown from display and no extra voice', () => {
+  const messages = new RideMessages(balance);
+  messages.setHints('many');
+  messages.error('stop', stop, 0);
+  expect(messages.update(4)?.speak).toBe(true);
+  messages.error('stop', stop, 13.99);
+  expect(messages.update(13.99)).toBeUndefined();
+  messages.error('stop', stop, 14);
+  messages.error('stop', stop, 32);
+  expect(messages.update(32)).toMatchObject({
+    line: { text: stop.text },
+    speak: false,
+  });
+  expect(messages.update(36)).toBeUndefined();
+  expect(messages.lesson(40, stop)).toBe(false);
+});
+
+it('removes queued tips at the finish-only setting without losing counts or safety notices', () => {
+  const messages = new RideMessages(balance);
+  messages.error('stop', stop);
+  messages.radio(slow);
+  messages.setHints('finish');
+  expect(messages.error('stop', stop, 20)).toBe(2);
+  messages.radio(slow);
+  expect(messages.update(22)).toBeUndefined();
+  expect(messages.notice(23, collision)).toBe(true);
+  expect(messages.update(23)?.line).toBe(collision);
+  messages.setHints('few');
+  messages.error('another', slow, 48);
+  expect(messages.update(48)?.speak).toBe(true);
+});

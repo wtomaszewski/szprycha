@@ -134,6 +134,7 @@ import { RuleFeedback } from '../ui/RuleFeedback';
 import { DrivingHud } from '../ui/DrivingHud';
 import { GoalArrow } from '../ui/GoalArrow';
 import { ControlQuestionDialog } from '../ui/ControlQuestionDialog';
+import { QuestionStop, safeQuestionStop } from '../gameplay/QuestionStop';
 import { RoadAttention } from '../progression/RoadAttention';
 import { SafetySeries } from '../progression/SafetySeries';
 import { MissionHud } from '../ui/MissionHud';
@@ -260,6 +261,7 @@ export class City extends Scene {
   private tutorialMarker?: GameObjects.Graphics;
   private series!: SafetySeries;
   private attention!: RoadAttention;
+  private readonly questionStop = new QuestionStop();
   private questionDialog!: ControlQuestionDialog;
   private city!: PlayableCity;
   private mapId!: MapId;
@@ -459,6 +461,7 @@ export class City extends Scene {
       this.attention = new RoadAttention(
         this.content.balans.uwaga_drogowki,
         this.content.pytania.pytania,
+        Boolean(definition),
       );
     }
     this.resultPresented = false;
@@ -532,8 +535,9 @@ export class City extends Scene {
             this.progress.eventWeight(ruleId, this.content.balans.mastery),
           0,
         ) / rules.length,
-      ambientTraffic,
+      ambientTraffic ? this.content.balans.zdarzenia_losowe : undefined,
       this.traffic.road.agents,
+      Boolean(definition),
     );
     const tilemap = this.make.tilemap({ key: mapId });
     const scenery = drawMapDecorations(this, tilemap, mapId, definition?.id);
@@ -773,6 +777,7 @@ export class City extends Scene {
     const radio = radioControls(this.progress.store);
     this.controls.quickActions.append(radio.widget);
     this.controls.onResume = () => {
+      this.feedback.setHints(this.progress.store.profile.hints);
       radio.refresh();
       this.tutorial?.focusNext();
     };
@@ -852,8 +857,8 @@ export class City extends Scene {
       this.controls.root,
       this.hud.timerSlot,
       this.content,
-      () => this.respondToEvent(),
     );
+    this.feedback.setHints(this.progress.store.profile.hints);
     this.replays = new MissionReplays();
     this.replayDialog = new ReplayDialog(
       this.replays.moments,
@@ -1007,6 +1012,15 @@ export class City extends Scene {
     }
     const lifecycle = new AbortController();
     const { signal } = lifecycle;
+    this.questionStop.interrupt();
+    document.addEventListener(
+      'beforetoggle',
+      (event) => {
+        if (event.target instanceof HTMLDialogElement)
+          this.questionStop.interrupt();
+      },
+      { capture: true, signal },
+    );
     const refreshGlory = () => {
       if (
         !this.review &&
@@ -1275,7 +1289,7 @@ export class City extends Scene {
     this.accumulator = 0;
     this.controls.clear();
     const { mission } = target;
-    const lines = missionLines(this.content.dialogi, mission.dialog_start);
+    const lines = this.progress.opening(mission, this.content.dialogi, 'offer');
     const briefing = lines.some(
       ({ postac }) => postac === mission.zleceniodawca,
     )
@@ -1297,8 +1311,7 @@ export class City extends Scene {
           pose: this.campaignPosition(mission.id),
           briefed: true,
         } satisfies Ride),
-      undefined,
-      () => this.controls.focus(),
+      { decline: () => this.controls.focus() },
     );
   }
 
@@ -1402,10 +1415,6 @@ export class City extends Scene {
         return true;
       }
     }
-    if (event.code === 'KeyG' && !event.repeat && this.respondToEvent()) {
-      event.preventDefault();
-      return true;
-    }
     if (event.altKey || event.ctrlKey || event.metaKey) return false;
     if (event.code === 'KeyP' && !event.repeat && this.takePhoto()) {
       event.preventDefault();
@@ -1439,13 +1448,6 @@ export class City extends Scene {
       this.questionDialog.gamepad(justPressed);
       return true;
     }
-    if (
-      !this.phone.open &&
-      !this.dialogue.open &&
-      justPressed(3) &&
-      this.respondToEvent()
-    )
-      return true;
     if (this.dialogue.open) {
       if (justPressed(1)) this.dialogue.skip();
       else this.dialogue.gamepad(pressed(0), justPressed);
@@ -1493,6 +1495,7 @@ export class City extends Scene {
           },
         ],
         () => this.controls.focus(),
+        { opening: true },
       );
       return;
     }
@@ -1500,7 +1503,7 @@ export class City extends Scene {
     const lines = this.progress.opening(
       this.mission.definition,
       this.content.dialogi,
-      briefed,
+      briefed ? 'accepted' : 'start',
     );
     const order = this.dailyOrder;
     this.dialogue.show(
@@ -1523,7 +1526,7 @@ export class City extends Scene {
           ]
         : lines,
       () => this.missionHud?.focusEquipment(),
-      order?.client,
+      { client: order?.client, opening: true },
     );
   }
 
@@ -1702,7 +1705,7 @@ export class City extends Scene {
           : missionLines(this.content.dialogi, definition.dialog_koniec),
         () =>
           this.showResults(result, definition, tokens, unlocked, storyMessage),
-        order?.client,
+        { client: order?.client },
       );
     }
   }
@@ -1911,8 +1914,25 @@ export class City extends Scene {
   private showControlQuestion() {
     if (this.examRide || this.mission?.result) return false;
     const question = this.attention.pending;
-    if (!question) return false;
-    this.rider.speed = 0;
+    const { pos } = this.rulesRider;
+    const stopped = this.rider.speed === 0;
+    const finished = this.mission?.waitingForQuestion;
+    const ready = this.questionStop.step(
+      this.rider.speed,
+      !!question && stopped && !!this.mission?.atServicePoint(pos),
+      !!question &&
+        stopped &&
+        (finished ||
+          (!this.rules.unsafeForReplay &&
+            !this.activeAgents.some((agent) => agent.protectiveBrake) &&
+            safeQuestionStop(
+              this.world,
+              this.rules.zones,
+              pos,
+              !!this.mission?.atTrainingCheckpoint(pos),
+            ))),
+    );
+    if (!question || !ready || activeDialog()) return false;
     this.controls.clear();
     this.publishRiderPosition(this.rider);
     this.updateDrivingHud(this.rider, this.controls.actions);
@@ -2057,20 +2077,6 @@ export class City extends Scene {
     this.stopListeningForVerdicts = engine.onVerdict((verdict) => {
       this.tickVerdicts.push(verdict);
     });
-  }
-
-  private respondToEvent() {
-    if (
-      this.controls.paused ||
-      this.review ||
-      this.dialogue.open ||
-      this.questionDialog.open ||
-      this.phone.open ||
-      this.missionInterrupted ||
-      this.mission?.result
-    )
-      return false;
-    return this.trafficEvents.respond();
   }
 
   private placeRider(spawn: MissionSpawn) {
@@ -2418,8 +2424,13 @@ export class City extends Scene {
         effects.missingHabit.hintKey ?? 'missionUi.checkpointHint',
       );
       this.checkpointHint = hint.text;
+      this.questionStop.interrupt();
       this.missionInterrupted = true;
-      if (!this.attention.pending) this.feedback.lesson(this.rules.at, hint);
+      if (
+        !this.attention.pending &&
+        this.progress.store.profile.hints !== 'finish'
+      )
+        this.feedback.lesson(this.rules.at, hint);
     }
   }
 
@@ -2515,6 +2526,7 @@ export class City extends Scene {
       document.hidden
     ) {
       this.accumulator = 0;
+      this.questionStop.interrupt();
       audio.updateSiren(0);
       if (this.controls.paused) audio.stopReading('feedback');
       return;
@@ -2526,6 +2538,16 @@ export class City extends Scene {
       showBreakReminder(this.controls.root);
     this.accumulator += seconds;
     while (this.accumulator >= FIXED_STEP) {
+      // The finish freezes scoring and the world. Only the quiet interval
+      // before a pending question continues to advance in fixed steps.
+      if (this.mission?.waitingForQuestion) {
+        this.accumulator -= FIXED_STEP;
+        if (this.showControlQuestion()) {
+          this.accumulator = 0;
+          break;
+        }
+        continue;
+      }
       const { x, y, walking } = this.rider;
       this.rankingRide?.step(
         input,
@@ -2573,24 +2595,25 @@ export class City extends Scene {
         );
         continue;
       }
-      // A full meter may wait through several verdicts. Ask only at rest
-      // or at the finish, where MissionSystem already waits for the answer.
-      const ask =
-        !this.examRide &&
-        this.attention.pending &&
-        (this.rider.speed === 0 || this.mission?.waitingForQuestion);
-      if (
-        ask ||
-        this.mission?.pendingChoice ||
-        this.missionInterrupted ||
-        this.mission?.result
-      ) {
+      if (this.mission?.result || this.missionInterrupted) {
         this.accumulator = 0;
-        if (!(ask && this.showControlQuestion()) && !this.showMissionChoice())
-          this.presentMissionResult();
+        this.presentMissionResult();
         break;
       }
-      if (this.showCollectibleQuestion()) {
+      if (this.mission?.waitingForQuestion) {
+        // A rolling finish is not a stationary pickup or delivery.
+        if (this.rider.speed !== 0) this.questionStop.interrupt();
+        this.rider.speed = 0;
+        this.controls.clear();
+        this.updateMissionHud();
+        this.accumulator = 0;
+        break;
+      }
+      if (
+        this.showMissionChoice() ||
+        this.showCollectibleQuestion() ||
+        this.showControlQuestion()
+      ) {
         this.accumulator = 0;
         break;
       }

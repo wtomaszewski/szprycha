@@ -1,3 +1,4 @@
+import type { HintLevel } from '../core/progressStore';
 import type { VoiceLine } from '../audio/voiceLines';
 import type { GameContent } from '../content/schemas';
 
@@ -7,6 +8,7 @@ type Message = {
   line: VoiceLine;
   source: 'rule' | 'notice' | 'radio';
   speak?: boolean;
+  repeatKey?: string;
 };
 
 /** All deadlines use the rule engine's simulation time, in seconds. */
@@ -19,7 +21,18 @@ export class RideMessages {
   private until = 0;
   private nextVoice = 0;
 
+  private hints: HintLevel = 'few';
+
   constructor(private readonly balance: GameContent['balans']['komunikaty']) {}
+
+  setHints(level: HintLevel = 'few') {
+    this.hints = level;
+    if (level !== 'finish') return;
+    this.radio();
+    if (this.current?.source === 'rule') this.current = undefined;
+    for (let i = this.pending.length - 1; i >= 0; i--)
+      if (this.pending[i]!.source === 'rule') this.pending.splice(i, 1);
+  }
 
   reset() {
     this.occurrences.clear();
@@ -30,9 +43,10 @@ export class RideMessages {
     this.nextVoice = 0;
   }
 
-  error(ruleId: string, line: VoiceLine) {
+  error(ruleId: string, line: VoiceLine, at = 0) {
     const count = (this.occurrences.get(ruleId) ?? 0) + 1;
     this.occurrences.set(ruleId, count);
+    if (this.hints === 'finish') return count;
     if (count === 1) {
       this.lessons.add(line.id);
       // One sentence per caption. Only the first has a voice recording.
@@ -40,7 +54,22 @@ export class RideMessages {
         this.pending.push({
           source: 'rule',
           line: { id: index === 0 ? line.id : '', text: segment.trim() },
+          repeatKey: index === 0 ? line.text : undefined,
         });
+      this.nextNotice.set(line.text, Infinity);
+    } else if (
+      this.hints === 'many' &&
+      at >= (this.nextNotice.get(line.text) ?? 0)
+    ) {
+      const first = sentences.segment(line.text).containing(0);
+      if (first) {
+        this.pending.push({
+          source: 'rule',
+          line: { id: '', text: first.segment.trim() },
+          repeatKey: line.text,
+        });
+        this.nextNotice.set(line.text, Infinity);
+      }
     }
     return count;
   }
@@ -56,7 +85,8 @@ export class RideMessages {
     const index = this.pending.findIndex((item) => item.source === 'radio');
     if (index >= 0) this.pending.splice(index, 1);
     if (this.current?.source === 'radio') this.current = undefined;
-    if (line) this.pending.push({ source: 'radio', line });
+    if (line && this.hints !== 'finish')
+      this.pending.push({ source: 'radio', line });
   }
 
   // Hints at a checkpoint or failure share the ride's voice budget.
@@ -77,8 +107,8 @@ export class RideMessages {
     const next = (this.current = this.pending.shift());
     if (!next) return;
     this.until = at + (next.source === 'radio' ? 6.5 : 3);
-    if (next.source === 'notice')
-      this.nextNotice.set(next.line.text, at + this.balance.odstep_powtorki_s);
+    const key = next.source === 'notice' ? next.line.text : next.repeatKey;
+    if (key) this.nextNotice.set(key, at + this.balance.odstep_powtorki_s);
     // Never read a stale hint after the text has left the strip.
     next.speak = Boolean(next.line.id) && this.claimVoice(at);
     return next;

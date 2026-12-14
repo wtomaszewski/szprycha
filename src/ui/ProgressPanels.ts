@@ -4,6 +4,7 @@ import type { MissionProgress } from '../gameplay/MissionProgress';
 import {
   accessibilityPreferences,
   ridePreference,
+  hintPreference,
   signalCountdownPreference,
 } from './RidePreferences';
 import { audioSettings } from './AudioControls';
@@ -47,6 +48,7 @@ export function progressPanels(
   const settings = () => [
     heading(ui.settings.accessibility),
     ...accessibilityPreferences(progress.store),
+    hintPreference(progress.store),
     signalCountdownPreference(progress.store),
     editor.open,
     audioSettings(progress.store),

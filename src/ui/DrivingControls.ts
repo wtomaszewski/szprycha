@@ -5,6 +5,7 @@ import { graphicsQualities, type ProgressStore } from '../core/progressStore';
 import {
   accessibilityPreferences,
   ridePreference,
+  hintPreference,
   signalCountdownPreference,
 } from './RidePreferences';
 import {
@@ -489,6 +490,7 @@ export class DrivingControls {
       if (!this.plac)
         this.preferences.append(
           ridePreference(this.progress, 'reflectiveVest'),
+          hintPreference(this.progress),
           signalCountdownPreference(this.progress, this.area === 'exam'),
         );
       const summary = document.createElement('summary');

@@ -248,6 +248,16 @@ export const balanceSchema = z.strictObject({
     odstep_lektora_s: z.number().min(15).max(20),
     odstep_powtorki_s: z.number().min(10),
   }),
+  zdarzenia_losowe: z
+    .strictObject({
+      odstep_min_s: z.int().min(60).max(90),
+      odstep_max_s: z.int().min(60).max(90),
+      limit_na_misje: count,
+    })
+    .refine(
+      ({ odstep_min_s, odstep_max_s }) => odstep_min_s <= odstep_max_s,
+      'Invalid event interval',
+    ),
   uwaga_drogowki: z
     .strictObject({
       przyrost_minor: positive.int(),
