@@ -774,6 +774,7 @@ export class City extends Scene {
     const radio = radioControls(this.progress.store);
     this.controls.quickActions.append(radio.widget);
     this.controls.onResume = () => {
+      this.feedback.setHints(this.progress.store.profile.hints);
       radio.refresh();
       this.tutorial?.focusNext();
     };
@@ -854,6 +855,7 @@ export class City extends Scene {
       this.hud.timerSlot,
       this.content,
     );
+    this.feedback.setHints(this.progress.store.profile.hints);
     this.replays = new MissionReplays();
     this.replayDialog = new ReplayDialog(
       this.replays.moments,
@@ -2394,7 +2396,11 @@ export class City extends Scene {
       );
       this.checkpointHint = hint.text;
       this.missionInterrupted = true;
-      if (!this.attention.pending) this.feedback.lesson(this.rules.at, hint);
+      if (
+        !this.attention.pending &&
+        this.progress.store.profile.hints !== 'finish'
+      )
+        this.feedback.lesson(this.rules.at, hint);
     }
   }
 

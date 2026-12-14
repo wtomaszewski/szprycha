@@ -1,6 +1,7 @@
 import { ruleFeedbackLine, type VoiceLine } from '../audio/voiceLines';
 import { audio } from '../audio/GameAudio';
 import type { GameContent } from '../content/schemas';
+import type { HintLevel } from '../core/progressStore';
 import { ui } from '../core/presentation';
 import { RideMessages } from '../gameplay/RideMessages';
 import type { TrafficEvents } from '../gameplay/TrafficEvents';
@@ -49,6 +50,11 @@ export class RuleFeedback {
     audio.setRadioTip((line) => this.messages.radio(line));
   }
 
+  setHints(level?: HintLevel) {
+    this.messages.setHints(level);
+    if (level === 'finish') audio.stopReading('radio');
+  }
+
   setDebugVisible(visible: boolean) {
     this.counts.hidden = !visible;
   }
@@ -80,7 +86,7 @@ export class RuleFeedback {
   receive(verdict: Verdict, at: number, reduced: boolean) {
     if (verdict.kind === 'good') return;
     const { ruleId } = verdict;
-    const count = this.messages.error(ruleId, this.explanation(verdict));
+    const count = this.messages.error(ruleId, this.explanation(verdict), at);
     let icon: HTMLImageElement | undefined;
     for (const sign of this.content.znaki.znaki) {
       if (!sign.reguly.includes(ruleId)) continue;

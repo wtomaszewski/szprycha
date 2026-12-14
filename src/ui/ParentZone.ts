@@ -5,6 +5,7 @@ import { ui } from '../core/presentation';
 import type { MissionProgress } from '../gameplay/MissionProgress';
 import { parentZoneConfig } from '../platform/parentZoneConfig';
 import { ageBands } from '../rules/types';
+import { hintPreference } from './RidePreferences';
 import { classMembership } from './ClassMembership';
 
 const labels = ui.parentZone;
@@ -211,9 +212,29 @@ function settings(
   gentleLabel.className = 'parent-zone-toggle';
   gentleLabel.append(gentle, labels.gentleFailure);
 
+  const lock = document.createElement('input');
+  lock.type = 'checkbox';
+  lock.checked = store.profile.hintsLocked === true;
+  lock.addEventListener('change', () => {
+    const checked = lock.checked;
+    store.change((profile) => {
+      profile.hintsLocked = checked;
+    });
+  });
+  const lockLabel = document.createElement('label');
+  lockLabel.className = 'parent-zone-toggle';
+  lockLabel.append(lock, labels.lockHints);
+
   const preferences = document.createElement('div');
   preferences.className = 'parent-zone-preferences';
-  preferences.append(ageLabel, ageHelp, breakLabel, gentleLabel);
+  preferences.append(
+    ageLabel,
+    ageHelp,
+    breakLabel,
+    gentleLabel,
+    hintPreference(store, true),
+    lockLabel,
+  );
   const parts: HTMLElement[] = [identity, preferences];
 
   const client = progress.rankings;

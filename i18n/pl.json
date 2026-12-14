@@ -2581,6 +2581,13 @@
     "accessibility": "Dostępność",
     "reducedEffects": "Mniej efektów",
     "haptics": "Wibracje po błędzie i dobrym nawyku",
+    "hints": "Podpowiedzi",
+    "hintLevels": {
+      "many": "dużo",
+      "few": "mało",
+      "finish": "tylko na mecie"
+    },
+    "hintsLocked": "Ustawienie zablokowane w Strefie Rodzica",
     "signalCountdowns": "Pokaż liczniki przy światłach",
     "equipment": "Wyposażenie",
     "reflectiveVest": "Załóż kamizelkę odblaskową"
@@ -2654,6 +2661,7 @@
     },
     "breakReminder": "Przypomnienie o przerwie",
     "breakOff": "Wyłączone",
+    "lockHints": "Zablokuj zmianę podpowiedzi",
     "gentleFailure": "Łagodniejszy napis po nieudanej próbie",
     "rankings": "Rankingi online",
     "rankingsHelp": "Po włączeniu gra wysyła kwalifikujące się wyniki, losowy identyfikator, wygenerowany nick i awatar. Wyłączenie zatrzymuje wysyłkę i czyści kolejkę. Dane z serwera usuwa się osobno.",

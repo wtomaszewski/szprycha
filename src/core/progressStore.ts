@@ -208,6 +208,9 @@ const campaignRideSchema = z.strictObject({
   scheme: z.enum(['simple', 'classic']).optional(),
 });
 
+export const hintLevels = ['many', 'few', 'finish'] as const;
+export type HintLevel = (typeof hintLevels)[number];
+
 const profileVersion = 12;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
@@ -218,6 +221,8 @@ const profileSchema = krakowProfileSchema.extend({
   rogale: z.array(id).optional(),
   szpulki: z.array(id).optional(),
   swierki: z.array(id).optional(),
+  hints: z.enum(hintLevels).optional().catch(undefined),
+  hintsLocked: z.boolean().optional().catch(undefined),
   campaignRides: z
     .partialRecord(campaignCity, campaignRideSchema)
     .optional()
