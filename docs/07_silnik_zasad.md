@@ -134,13 +134,11 @@ Przepuszczenie tramwaju, przepuszczenie pasażera oraz ułatwienie przejazdu poj
 
 ## 7. Stop-klatka i feedback
 
-Gdy błąd kończy próbę w kampanii, gra wstrzymuje jazdę, AI, zdarzenia i zegar, po czym pokazuje ostatnią klatkę, przyczynę i podświetlenie z werdyktu. Gdy jazdę można kontynuować, stop-klatka „UPS!” pokazuje spowolnioną końcówkę zdarzenia, a następnie zwiększa zoom do ×1,5. Obrys znaku, strefy lub uczestnika ruchu pulsuje z częstotliwością 2 Hz. Przy ograniczonym ruchu gra pomija spowolnienie i zoom oraz wyświetla stały obrys.
+Podczas jazdy werdykty trafiają do systemów punktacji i postępu niezależnie od tego, czy gracz widział już wskazówkę. Za sygnał, tekst i odstępy lektora odpowiada interfejs [opisany w docs/08](08_ux_sterowanie_audio.md). Próg porażki ustala system misji.
 
-Sierżant Ola podaje jedno zdanie `feedback` z `content/przepisy.yaml` wskazane przez `feedbackKey`. Dymek mieści najwyżej 140 znaków. „Powtórka” odtwarza historię w zwykłym tempie i ponownie zatrzymuje się na zdarzeniu. W dialogu „UPS!” przycisk „Jeszcze raz” przenosi do checkpointu misji lub startu w wolnej jeździe, a „Rozumiem” wznawia jazdę po drobnym błędzie. Po porażce „Jeszcze raz od początku” uruchamia nową próbę misji.
+`MissionReplays` zachowuje dla każdego błędu w misji werdykt oraz kopię początku, końca i co czwartej klatki z bufora. Nakładające się odcinki współdzielą kopie. Powrót do punktu kontrolnego nie usuwa zapisanych momentów. Przy odtwarzaniu z podsumowania lub okna porażki obrys znaku, strefy lub uczestnika ruchu pulsuje z częstotliwością 2 Hz. Przy ograniczonym ruchu gra pomija zoom i wyświetla stały obrys.
 
 `ReplayBuffer` jest niezależny od Phasera. Wstępnie przydziela 301 próbek na 300 odstępów po 1/60 s. Zapisuje pozycję, kierunek i prędkość gracza i agentów oraz stan potrzebny do prezentacji, w tym aktywność agentów, światła, akcje gracza i obiekty zdarzeń. Renderer czyta próbki w kolejności czasu i podczas powtórki pomija krok symulacji. Historia krótsza niż 5 s odtwarza dostępny odcinek. Przeniesienie roweru zaczyna nową historię w miejscu odrodzenia.
-
-Powtórkę można uruchomić z klawiatury lub dotykiem. Na padzie A uruchamia lub zatrzymuje powtórkę, B zamyka lekcję, a X wybiera „Jeszcze raz”. Na ekranie nieudanej próby A ponawia misję, a B wraca do menu.
 
 ## 8. Testy scenariuszowe (`tests/rules/*.yaml`)
 

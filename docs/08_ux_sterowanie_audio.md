@@ -29,6 +29,19 @@ Na tabletach przyciski większe (min. 56 dp), układ konfigurowalny (przeciągni
 
 W czasie jazdy na ekranie są dwie ikony menu. Telefon otwiera SzprychaApp po zatrzymaniu. Pauza zawiera zmianę schematu sterowania, powrót na start, wyjście, jakość grafiki i deszcz. Na desktopie pasek skrótów jest dostępny w pauzie, a joystick i przyciski jazdy pojawiają się tylko na urządzeniach z dotykiem. Wskaźniki mają opisy dostępne dla czytników ekranu. Deszcz w pauzie jest ustawieniem oprawy.
 
+### Błędy podczas jazdy i powtórki (#190, część 1)
+
+Po błędzie słychać krótki, syntetyzowany sygnał „UPS!”. Na brzegu ekranu pojawia się delikatny błysk, a w prawym górnym rogu ikona z kodem reguły. Ograniczenie ruchu wyłącza błysk. Przy pierwszym błędzie danej reguły w próbie Sierżant Ola podaje wskazówkę. Pasek wyświetla po jednym zdaniu, a nagranie obejmuje pierwsze zdanie. Przy kolejnych wystąpieniach tej samej reguły ikona pokazuje liczbę błędów, np. „×2”. Powrót do punktu kontrolnego zachowuje liczniki. Nowa próba je zeruje.
+
+Dolny pasek pokazuje jeden komunikat naraz. Wspólna kolejka obsługuje podpowiedzi, ostrzeżenia o kolizji, komentarz DJ-a i porady radiowe. Komunikaty o bieżących zdarzeniach drogowych znikają wraz ze zdarzeniem. Polecenia Oli i zdarzenia wymagające odpowiedzi mają pierwszeństwo. Wartości w sekcji `komunikaty` pliku `content/balans.yaml` liczymy w czasie symulacji.
+
+- `odstep_lektora_s` wynosi 18 s. W tym czasie kolejne podpowiedzi pojawiają się tylko jako tekst. Głos nie odtwarza zaległych komunikatów. Dialogi fabularne, pytania na postoju i prezentacja wyniku mają własne nagrania.
+- `odstep_powtorki_s` wynosi 10 s dla każdego tekstu ostrzeżenia. Kolejne zderzenia z tą samą przeszkodą nie przedłużają wyświetlania komunikatu.
+
+Po ukończeniu misji obok „Momentu chwały” pojawia się przycisk z liczbą momentów do obejrzenia, jeśli w próbie były błędy. Lista rozróżnia każde wystąpienie numerem, czasem i nazwą reguły. Gracz wybiera zdarzenie, czyta wskazówkę i może odtworzyć do 5 s jazdy. Esc, B na padzie lub „Wróć do podsumowania” przywraca wynik. Po porażce „Obejrzyj powtórkę” uruchamia zapis błędu w tym samym oknie.
+
+[Podpowiedź w ruchu](screenshots/190-stop1.png) · [Telefon 640 × 360](screenshots/190-telefon.png) · [Kolejny błąd](screenshots/190-stop2.png) · [Wyniki](screenshots/190-wyniki.png) · [Wybór momentu](screenshots/190-momenty.png) · [Porażka](screenshots/190-porazka.png)
+
 ### Liczniki przy światłach (#98)
 
 Pikselowe wyświetlacze przy S-1, S-2, S-6 i światłach dla pieszych pokazują czas do najbliższej zmiany lampy, zaokrąglony w górę do pełnych sekund. Włączona strzałka S-2 ma osobne odliczanie do zgaśnięcia, a główne czerwone światło dalej odlicza czas do zielonego. Na głównej osi i na przejazdach z S-6 odliczanie czerwonego zaczyna się od 8. Na jezdni główny licznik pokazuje czas do zielonego także wtedy, gdy świecą jednocześnie czerwone i żółte. Cyfry mają stały wygląd podczas całej fazy. Album Znaków przypomina, że liczniki występują tylko na części skrzyżowań i zawsze obowiązuje sygnał świetlny.
@@ -52,7 +65,7 @@ Po zatrzymaniu na znaczniku pojawia się zapowiedź i przycisk „Przyjmij misj�
 
 ### Nieudana próba misji (#97)
 
-Poważny błąd, koniec czasu, nadmierne wstrząsy przesyłki, przegrany wyścig lub błędna odpowiedź przy pełnej Uwadze Drogówki zatrzymują próbę. Pieczątce „OBLAŁEŚ!” towarzyszy krótki dżingiel syntezatora regulowany głośnością efektów. Na stop-klatce Sierżant Ola pokazuje przyczynę i podpowiada, co zrobić w następnej próbie. Przyciski pozwalają zacząć misję od początku lub wrócić do menu.
+Osiągnięcie progu poważnych błędów, koniec czasu, nadmierne wstrząsy przesyłki, przegrany wyścig lub błędna odpowiedź przy pełnej Uwadze Drogówki zatrzymują próbę. Pieczątce „OBLAŁEŚ!” towarzyszy krótki dżingiel syntezatora regulowany głośnością efektów. Na stop-klatce Sierżant Ola pokazuje przyczynę i podpowiada, co zrobić w następnej próbie. Przyciski pozwalają zacząć misję od początku lub wrócić do menu.
 
 Opcja „Łagodniejszy napis po nieudanej próbie” w Strefie Rodzica zmienia pieczątkę na „Spróbuj jeszcze raz”. Przy systemowym lub włączonym w grze ograniczeniu efektów pieczątka jest statyczna.
 
