@@ -242,7 +242,7 @@ test('unlocks audio with a gesture, saves channel levels and station, and rides 
   );
   await radio.click();
   await expect(radio).toHaveAccessibleName(new RegExp(pl.audio.stations.talk));
-  await expect(page.locator('.radio-caption')).toHaveText(
+  await expect(page.locator('.drive-notice p')).toHaveText(
     pl.audio.tipText.stop,
   );
   await expect
@@ -310,7 +310,7 @@ test('plays dialogue recordings with captions and ducks the radio', async ({
   });
   await radio.click();
   await radio.click();
-  await expect(page.locator('.radio-caption')).toHaveText(
+  await expect(page.locator('.drive-notice p')).toHaveText(
     pl.audio.tipText.stop,
   );
   await expect

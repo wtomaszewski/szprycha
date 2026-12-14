@@ -26,12 +26,15 @@ test('captures the sign from a stop off the roadway in free ride', async ({
   await expect(canvas).toHaveAttribute('data-x', '364');
   const camera = page.getByRole('button', { name: pl.m5c.camera });
 
+  const notice = page.locator('.drive-notice [role=status]');
   await camera.click();
-  await expect(page.getByText(pl.m5c.noPhoto)).toBeVisible();
+  await expect(notice).toHaveText(pl.m5c.noPhoto);
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');
   await camera.click();
-  await expect(page.getByText(pl.m5c.photoSaved)).toBeVisible();
+  await expect(notice).toHaveText(pl.driving.walkingHint);
+  await expect(notice).toHaveText(pl.m5c.photoSaved);
+  await expect(notice).toBeVisible();
   await expect
     .poll(async () => (await readProfile(page)).signPhotos['B-20'])
     .toMatch(/^data:image\/png;base64,/);
