@@ -606,6 +606,29 @@ test.describe('touch dialogue controls', () => {
     );
   });
 
+  test('skips the opening with one tap and shows just one card on retry', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await chooseCity(page, 'warszawa', 'campaign');
+    await dialogue(page).locator('.dialogue-text').tap();
+    await expect(dialogue(page)).toBeHidden();
+    await page.keyboard.down('ArrowDown');
+    await expect(failure(page)).toBeVisible();
+    await page.keyboard.up('ArrowDown');
+    await failure(page)
+      .getByRole('button', { name: pl.missionFailure.retry })
+      .tap();
+    await expect(dialogue(page)).toContainText(
+      pl.dialogi['WAW-T-01'].powitanie,
+    );
+    await page.screenshot({ path: test.info().outputPath('retry.png') });
+    await dialogue(page)
+      .getByRole('button', { name: pl.dialogueUi.next })
+      .tap();
+    await expect(dialogue(page)).toBeHidden();
+  });
+
   test('opens the phone and skips the dialogue with a long press', async ({
     page,
   }) => {

@@ -433,8 +433,14 @@ export class MissionProgress {
   opening(
     mission: MissionDefinition,
     content: Dialogues,
-    briefed = false,
+    mode: 'start' | 'offer' | 'accepted' = 'start',
   ): DialogueLine[] {
+    const script = missionLines(content, mission.dialog_start);
+    const { completed, startedMissions } = this.store.profile;
+    const repeat =
+      completed.includes(mission.id) || startedMissions?.includes(mission.id);
+    if (repeat) return mode === 'accepted' ? [] : script.slice(0, 1);
+
     const lines: DialogueLine[] = [];
     const newRules: string[] = [];
     for (const ruleId of mission.reguly_cwiczone) {
@@ -449,14 +455,18 @@ export class MissionProgress {
       lines.push({ postac: 'sierzant_ola', emocja, tekst, lektor });
       newRules.push(ruleId);
     }
-    if (newRules.length)
+    // An offer can be declined. Record its script and tips only on acceptance.
+    if (mode === 'offer') return [...script, ...lines];
+    // Procedural orders have a single client card and a new ID every day.
+    const remember = mission.dialog_start !== undefined;
+    if (newRules.length || remember)
       this.store.change((profile) => {
+        if (remember && !profile.startedMissions?.includes(mission.id))
+          (profile.startedMissions ??= []).push(mission.id);
         for (const id of newRules)
           if (!profile.introduced.includes(id)) profile.introduced.push(id);
       });
-    return briefed
-      ? lines
-      : [...lines, ...missionLines(content, mission.dialog_start)];
+    return mode === 'accepted' ? [] : [...lines, ...script];
   }
 }
 

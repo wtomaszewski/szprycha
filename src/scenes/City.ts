@@ -1277,7 +1277,7 @@ export class City extends Scene {
     this.accumulator = 0;
     this.controls.clear();
     const { mission } = target;
-    const lines = missionLines(this.content.dialogi, mission.dialog_start);
+    const lines = this.progress.opening(mission, this.content.dialogi, 'offer');
     const briefing = lines.some(
       ({ postac }) => postac === mission.zleceniodawca,
     )
@@ -1299,8 +1299,7 @@ export class City extends Scene {
           pose: this.campaignPosition(mission.id),
           briefed: true,
         } satisfies Ride),
-      undefined,
-      () => this.controls.focus(),
+      { decline: () => this.controls.focus() },
     );
   }
 
@@ -1484,6 +1483,7 @@ export class City extends Scene {
           },
         ],
         () => this.controls.focus(),
+        { opening: true },
       );
       return;
     }
@@ -1491,7 +1491,7 @@ export class City extends Scene {
     const lines = this.progress.opening(
       this.mission.definition,
       this.content.dialogi,
-      briefed,
+      briefed ? 'accepted' : 'start',
     );
     const order = this.dailyOrder;
     this.dialogue.show(
@@ -1514,7 +1514,7 @@ export class City extends Scene {
           ]
         : lines,
       () => this.missionHud?.focusEquipment(),
-      order?.client,
+      { client: order?.client, opening: true },
     );
   }
 
@@ -1693,7 +1693,7 @@ export class City extends Scene {
           : missionLines(this.content.dialogi, definition.dialog_koniec),
         () =>
           this.showResults(result, definition, tokens, unlocked, storyMessage),
-        order?.client,
+        { client: order?.client },
       );
     }
   }

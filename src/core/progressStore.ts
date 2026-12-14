@@ -223,6 +223,7 @@ const profileSchema = krakowProfileSchema.extend({
   swierki: z.array(id).optional(),
   hints: z.enum(hintLevels).optional().catch(undefined),
   hintsLocked: z.boolean().optional().catch(undefined),
+  startedMissions: z.array(id).optional().catch(undefined),
   campaignRides: z
     .partialRecord(campaignCity, campaignRideSchema)
     .optional()

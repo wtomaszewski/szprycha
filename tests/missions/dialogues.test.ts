@@ -125,3 +125,27 @@ describe('SzprychaApp', () => {
     expect(progress.isAvailable(order, world)).toBe(false);
   });
 });
+
+it('shortens a multi-card script even after abandoning the attempt and reopening the profile', async () => {
+  const factory = new IDBFactory();
+  const progress = new MissionProgress(await ProgressStore.open(factory));
+  const mission = content.misje[0]!;
+  const dialogi = structuredClone(content.dialogi);
+  const lines = missionLines(dialogi, mission.dialog_start);
+  lines.push(...missionLines(dialogi, mission.dialog_koniec));
+  expect(progress.opening(mission, dialogi).length).toBeGreaterThan(1);
+  await progress.store.flush();
+  const next = new MissionProgress(await ProgressStore.open(factory));
+  expect(next.opening(mission, dialogi)).toEqual(lines.slice(0, 1));
+  expect(next.opening(mission, dialogi, 'accepted')).toEqual([]);
+});
+
+it('includes introductions in the offer, without marking a declined offer or stacking windows on acceptance', () => {
+  const progress = new MissionProgress();
+  const mission = content.misje[0]!;
+  const offer = progress.opening(mission, content.dialogi, 'offer');
+  expect(offer.map(({ tekst }) => tekst)).toContain('dialogi.reguly.KASK-01');
+  expect(progress.opening(mission, content.dialogi, 'offer')).toEqual(offer);
+  expect(progress.opening(mission, content.dialogi, 'accepted')).toEqual([]);
+  expect(progress.opening(mission, content.dialogi)).toHaveLength(1);
+});
