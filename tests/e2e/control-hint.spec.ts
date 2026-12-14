@@ -28,22 +28,27 @@ test('control hint follows the active device and scheme and remembers collapse',
   ]) {
     await page.setViewportSize(viewport);
     const overlaps = await hint.evaluate((element) => {
-      const box = element.getBoundingClientRect();
-      return [
-        ...document.querySelectorAll(
-          '.touch-actions button, .joystick, .ride-quick-actions button, .ride-hud-left, .ride-hud-right',
-        ),
-      ].some((target) => {
-        const rect = target.getBoundingClientRect();
-        return (
-          rect.left < box.right &&
-          rect.right > box.left &&
-          rect.top < box.bottom &&
-          rect.bottom > box.top
-        );
+      const controls = document.querySelectorAll(
+        '.touch-actions button, .joystick, .ride-quick-actions button, .ride-hud-left, .ride-hud-right',
+      );
+      // In portrait the list is wider than its toggle. Check the two visible
+      // rectangles separately so the empty space next to the toggle stays usable.
+      return [...element.children].flatMap((child) => {
+        const box = child.getBoundingClientRect();
+        return [...controls]
+          .filter((target) => {
+            const rect = target.getBoundingClientRect();
+            return (
+              rect.left < box.right &&
+              rect.right > box.left &&
+              rect.top < box.bottom &&
+              rect.bottom > box.top
+            );
+          })
+          .map((target) => target.className);
       });
     });
-    expect(overlaps).toBe(false);
+    expect(overlaps).toEqual([]);
   }
   await page.keyboard.press('KeyC');
   await expect(hint).toContainText('WASD');
