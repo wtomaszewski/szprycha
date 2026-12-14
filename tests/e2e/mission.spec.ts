@@ -247,10 +247,16 @@ async function reachStopQuestion(
   try {
     await resume.click();
     if (!holdAtCheckpoint) await page.keyboard.down(accelerate);
-    await expect(question).toBeVisible();
+    await expect(attention).toContainText('3/3');
+    await expect(resume).toBeVisible();
+    await expect(question).toBeHidden();
   } finally {
     await page.keyboard.up(accelerate);
   }
+  await resume.click();
+  await expect(question).toBeHidden();
+  await expect(canvas).toHaveAttribute('data-speed', '0');
+  await expect(question).toBeVisible({ timeout: 8000 });
   expect(await dialogs.jsonValue()).toEqual(['game-dialog control-question']);
   expect(stopReadings).toBe(1);
   const stop = questionFor('ZNAK-STOP');
@@ -324,10 +330,7 @@ test.describe('Road Attention on the training map', () => {
       .getByRole('button', { name: pl.progression.continue })
       .click();
     await expect(question).toBeHidden();
-    await page.keyboard.down('ArrowUp');
-    await expect(resume).toBeVisible();
-    await page.keyboard.up('ArrowUp');
-    await resume.click();
+    await expect(resume).toBeHidden();
 
     await driveTo(page, 'ArrowUp', 'y', 1218, true);
     await expect(canvas).toHaveAttribute('data-stop-ready', 'true');

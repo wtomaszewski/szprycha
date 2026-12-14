@@ -111,7 +111,9 @@ export class MissionHud {
       this.displayedTitle = title;
     }
     const preparing = mission.preparingBike;
-    setHidden(this.instruction, !target);
+    setHidden(this.instruction, !target && !mission.waitingForQuestion);
+    if (mission.waitingForQuestion)
+      setText(this.instruction, ui.missionUi.finishQuestion);
     setHidden(this.equip, !!result || helmetFastened);
     setHidden(this.lights, !preparing || lightsOn);
     setHidden(this.vest, !mission.preparingVest || vestWorn);
@@ -120,7 +122,7 @@ export class MissionHud {
       this.timer,
       !!result || mission.definition.premia_czasowa === false,
     );
-    setHidden(this.arrow.root, !!result || preparing);
+    setHidden(this.arrow.root, !target || preparing);
     setHidden(this.parcel, !!result || shakeLevel === undefined);
     if (shakeLevel !== undefined && this.shocks.value !== shakeLevel)
       this.shocks.value = shakeLevel;

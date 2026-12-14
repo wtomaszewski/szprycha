@@ -134,6 +134,7 @@ import { RuleFeedback } from '../ui/RuleFeedback';
 import { DrivingHud } from '../ui/DrivingHud';
 import { GoalArrow } from '../ui/GoalArrow';
 import { ControlQuestionDialog } from '../ui/ControlQuestionDialog';
+import { QuestionStop, safeQuestionStop } from '../gameplay/QuestionStop';
 import { RoadAttention } from '../progression/RoadAttention';
 import { SafetySeries } from '../progression/SafetySeries';
 import { MissionHud } from '../ui/MissionHud';
@@ -260,6 +261,7 @@ export class City extends Scene {
   private tutorialMarker?: GameObjects.Graphics;
   private series!: SafetySeries;
   private attention!: RoadAttention;
+  private readonly questionStop = new QuestionStop();
   private questionDialog!: ControlQuestionDialog;
   private city!: PlayableCity;
   private mapId!: MapId;
@@ -459,6 +461,7 @@ export class City extends Scene {
       this.attention = new RoadAttention(
         this.content.balans.uwaga_drogowki,
         this.content.pytania.pytania,
+        Boolean(definition),
       );
     }
     this.resultPresented = false;
@@ -1009,6 +1012,15 @@ export class City extends Scene {
     }
     const lifecycle = new AbortController();
     const { signal } = lifecycle;
+    this.questionStop.interrupt();
+    document.addEventListener(
+      'beforetoggle',
+      (event) => {
+        if (event.target instanceof HTMLDialogElement)
+          this.questionStop.interrupt();
+      },
+      { capture: true, signal },
+    );
     const refreshGlory = () => {
       if (
         !this.review &&
@@ -1902,8 +1914,25 @@ export class City extends Scene {
   private showControlQuestion() {
     if (this.examRide || this.mission?.result) return false;
     const question = this.attention.pending;
-    if (!question) return false;
-    this.rider.speed = 0;
+    const { pos } = this.rulesRider;
+    const stopped = this.rider.speed === 0;
+    const finished = this.mission?.waitingForQuestion;
+    const ready = this.questionStop.step(
+      this.rider.speed,
+      !!question && stopped && !!this.mission?.atServicePoint(pos),
+      !!question &&
+        stopped &&
+        (finished ||
+          (!this.rules.unsafeForReplay &&
+            !this.activeAgents.some((agent) => agent.protectiveBrake) &&
+            safeQuestionStop(
+              this.world,
+              this.rules.zones,
+              pos,
+              !!this.mission?.atTrainingCheckpoint(pos),
+            ))),
+    );
+    if (!question || !ready || activeDialog()) return false;
     this.controls.clear();
     this.publishRiderPosition(this.rider);
     this.updateDrivingHud(this.rider, this.controls.actions);
@@ -2395,6 +2424,7 @@ export class City extends Scene {
         effects.missingHabit.hintKey ?? 'missionUi.checkpointHint',
       );
       this.checkpointHint = hint.text;
+      this.questionStop.interrupt();
       this.missionInterrupted = true;
       if (
         !this.attention.pending &&
@@ -2496,6 +2526,7 @@ export class City extends Scene {
       document.hidden
     ) {
       this.accumulator = 0;
+      this.questionStop.interrupt();
       audio.updateSiren(0);
       if (this.controls.paused) audio.stopReading('feedback');
       return;
@@ -2507,6 +2538,16 @@ export class City extends Scene {
       showBreakReminder(this.controls.root);
     this.accumulator += seconds;
     while (this.accumulator >= FIXED_STEP) {
+      // The finish freezes scoring and the world. Only the quiet interval
+      // before a pending question continues to advance in fixed steps.
+      if (this.mission?.waitingForQuestion) {
+        this.accumulator -= FIXED_STEP;
+        if (this.showControlQuestion()) {
+          this.accumulator = 0;
+          break;
+        }
+        continue;
+      }
       const { x, y, walking } = this.rider;
       this.rankingRide?.step(
         input,
@@ -2554,24 +2595,25 @@ export class City extends Scene {
         );
         continue;
       }
-      // A full meter may wait through several verdicts. Ask only at rest
-      // or at the finish, where MissionSystem already waits for the answer.
-      const ask =
-        !this.examRide &&
-        this.attention.pending &&
-        (this.rider.speed === 0 || this.mission?.waitingForQuestion);
-      if (
-        ask ||
-        this.mission?.pendingChoice ||
-        this.missionInterrupted ||
-        this.mission?.result
-      ) {
+      if (this.mission?.result || this.missionInterrupted) {
         this.accumulator = 0;
-        if (!(ask && this.showControlQuestion()) && !this.showMissionChoice())
-          this.presentMissionResult();
+        this.presentMissionResult();
         break;
       }
-      if (this.showCollectibleQuestion()) {
+      if (this.mission?.waitingForQuestion) {
+        // A rolling finish is not a stationary pickup or delivery.
+        if (this.rider.speed !== 0) this.questionStop.interrupt();
+        this.rider.speed = 0;
+        this.controls.clear();
+        this.updateMissionHud();
+        this.accumulator = 0;
+        break;
+      }
+      if (
+        this.showMissionChoice() ||
+        this.showCollectibleQuestion() ||
+        this.showControlQuestion()
+      ) {
         this.accumulator = 0;
         break;
       }

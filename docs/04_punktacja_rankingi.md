@@ -36,10 +36,10 @@ Odpowiednik szału punktowego z GTA2, ale za dobre zachowania.
 
 ## 4. Uwaga Drogówki
 - Licznik 0–3 (ikonki gwizdka w HUD-zie). Każdy `minor` +1. W wolnej jeździe `major` od razu wypełnia licznik.
-- Sierżant Ola wybiera **pytanie kontrolne** dotyczące reguły, która wypełniła licznik. Pytanie czeka na postój lub metę. Porażka ma pierwszeństwo. Każdy werdykt, również powtórzony lub wydany w oczekiwaniu na pytanie, trafia do wyniku próby.
+- Sierżant Ola wybiera **pytanie kontrolne** dotyczące reguły, która wypełniła licznik. Pytanie czeka na [bezpieczny postój lub metę](08_ux_sterowanie_audio.md#pytania-i-zdarzenia-drogowe). Porażka ma pierwszeństwo. W jednej próbie misji Ola zadaje najwyżej jedno pytanie kontrolne. Ponowne zapełnienie licznika nie daje kolejnej szansy na premię i nie blokuje wyniku. Każdy werdykt, również powtórzony lub wydany w oczekiwaniu na pytanie, trafia do wyniku próby.
   - dobra odpowiedź → licznik 0, +100 pkt „Mądra Głowa”, +15 mastery reguły,
   - zła odpowiedź → wyjaśnienie i koniec próby w kampanii. W wolnej jeździe licznik wraca do 1.
-- Licznik spada o 1 co 60 s czystej jazdy.
+- Licznik spada o 1 co 60 s czystej jazdy, o ile pytanie nie czeka na odpowiedź. Poziom podpowiedzi nie zmienia punktów, kar, progu `major_do_porazki` ani postępu w opanowaniu reguł.
 
 ## 5. Mastery (opanowanie przepisów)
 Dla każdej reguły `ruleId`:

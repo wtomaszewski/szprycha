@@ -7,6 +7,7 @@ export class RoadAttention {
   level = 0;
   pending?: ControlQuestion;
   private cleanTicks = 0;
+  private answered = false;
   private pendingRule = '';
   private readonly decayTicks: number;
   private readonly byRule = new Map<string, ControlQuestion[]>();
@@ -15,6 +16,7 @@ export class RoadAttention {
   constructor(
     private readonly balance: GameContent['balans']['uwaga_drogowki'],
     questions: readonly ControlQuestion[],
+    private readonly inMission = false,
   ) {
     this.decayTicks = Math.ceil(balance.spadek_co_s * TICKS_PER_SECOND);
     for (const question of questions) {
@@ -39,7 +41,10 @@ export class RoadAttention {
               this.balance.max,
               this.level + this.balance.przyrost_minor,
             );
-      if (this.level === this.balance.max) {
+      if (
+        this.level === this.balance.max &&
+        !(this.inMission && this.answered)
+      ) {
         const questions = this.byRule.get(ruleId);
         if (!questions?.length)
           throw new Error(`No control question for ${ruleId}`);
@@ -68,6 +73,7 @@ export class RoadAttention {
       return;
     const correct = index === question.poprawna;
     this.level = correct ? 0 : this.balance.po_blednej_odpowiedzi;
+    this.answered = true;
     this.pending = undefined;
     return {
       ruleId: this.pendingRule,

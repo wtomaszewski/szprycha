@@ -823,8 +823,10 @@ test('sygnał błędu na przejściu do wysepki w Poznaniu', async ({ page }) => 
   } finally {
     await pad.setAxes(0, 0);
   }
-  await expect(dialog(page, pl.progression.questionTitle)).toBeVisible();
   await expect(page.locator('canvas')).toHaveAttribute('data-speed', '0');
+  // A zebra is not a safe place for a Road Attention question.
+  await page.waitForTimeout(2200);
+  await expect(dialog(page, pl.progression.questionTitle)).toBeHidden();
 });
 
 async function auditSignal(page: Page, badge: Locator, rule: string) {

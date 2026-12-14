@@ -342,6 +342,28 @@ export class MissionSystem {
     return this.outcome?.points ?? this.score.points;
   }
 
+  atServicePoint(position: Vec2) {
+    // Pickup and delivery can advance the goal on the very tick the rider stops.
+    for (let i = Math.max(0, this.goalIndex - 1); i <= this.goalIndex; i++) {
+      const target = this.goals[i];
+      if (
+        target &&
+        (target.goal.typ === 'odbierz' || target.goal.typ === 'oddaj') &&
+        reachedMissionPoint(target.area, position)
+      )
+        return true;
+    }
+    return false;
+  }
+
+  atTrainingCheckpoint(position: Vec2) {
+    return (
+      this.definition.mapa === 'miasteczko' &&
+      this.definition.ruch_ai === false &&
+      this.checkpoints.some((area) => reachedMissionPoint(area, position))
+    );
+  }
+
   get waitingForQuestion() {
     return this.completionPending;
   }

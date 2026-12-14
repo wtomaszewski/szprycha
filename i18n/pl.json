@@ -482,6 +482,7 @@
     "eventWaypoint": "Jedź do zaznaczonego miejsca, by rozpocząć zdarzenie.",
     "checkpointHint": "Wróć i wykonaj instrukcję bieżącego celu.",
     "continue": "Jedź dalej od punktu kontrolnego",
+    "finishQuestion": "Meta! Za chwilę Ola zada Ci pytanie.",
     "result": "Wynik misji",
     "completed": "Misja ukończona",
     "failed": "Spróbuj jeszcze raz",
