@@ -52,7 +52,6 @@ it('generates distinct, bounded effects and reproduces seeded samples exactly', 
     'missionFailed',
     'stars',
     'unlock',
-    'phone',
   ];
   const unique = new Set<string>();
   for (const name of names) {

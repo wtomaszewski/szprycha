@@ -19,6 +19,11 @@ Dwa schematy (wybór w ustawieniach; domyślnie „Proste” na dotyku, „Klasy
 
 Na tabletach przyciski większe (min. 56 dp), układ konfigurowalny (przeciągnij przyciski). Haptyka (Capacitor) przy błędzie i dobrym nawyku.
 
+## Podpowiedź sterowania
+W lewym dolnym rogu miasta, placu i samouczka panel pokazuje klawisze, symbole dotykowe lub przyciski pada. Zmienia się po użyciu innego urządzenia i po zmianie schematu w pauzie. Na placu pomija niedostępne światła i dzwonek. Na małym ekranie listę można przewijać. Rozmiar tekstu zmienia się z ustawieniami dostępności.
+
+Przycisk „−” zwija panel do „?”. Gra zapamiętuje wybór lokalnie. Bez zapisanego wyboru panel rozwija się do ukończenia trzeciej misji. SzprychaApp pozostaje zablokowana podczas jazdy (MAN-11). Nie ma przychodzących połączeń ani ich dźwięku.
+
 ## HUD
 - Lewy górny: punkty misji + mnożnik Serii (×1…×5).
 - Prawy górny: Uwaga Drogówki (0–3 gwizdki), timer misji.

@@ -61,7 +61,6 @@ export const eventRules = {
   pilka_na_jezdni: ['MAN-08'],
   drzwi_auta: ['MAN-06'],
   tramwaj_bez_wysepki: ['MSC-02'],
-  telefon_dzwoni: ['MAN-11'],
   kolega_podwozka: ['MAN-10'],
   rowerzysta_pod_prad: ['MAN-08', 'GDZIE-03'],
 } as const;
@@ -431,27 +430,14 @@ export class TrafficEvents {
       this.pending.push({ id, site });
   }
 
-  respond(player: RiderState) {
+  respond() {
     const encounter = this.notice;
     if (!encounter || encounter.answered) return false;
-    if (encounter.id === 'telefon_dzwoni') {
-      player.phoneInHand = true;
-      return true;
-    }
     if (encounter.id === 'kolega_podwozka') {
       encounter.answered = true;
       return true;
     }
     return false;
-  }
-
-  resolvePhoneResponse(
-    accepted: boolean,
-    wasMoving: boolean,
-    player: RiderState,
-  ) {
-    if (!player.phoneInHand || (!accepted && !wasMoving)) return;
-    if (this.active?.id === 'telefon_dzwoni') this.active.answered = true;
   }
 
   step(player: RiderState) {

@@ -311,7 +311,6 @@ export class City extends Scene {
   private eventNotice!: TrafficEventNotice;
   private trafficEvents!: TrafficEvents;
   private eventObstacles!: Obstacle[];
-  private phoneAnsweredSafely = false;
   private readonly reviewedMinor = new Set<string>();
   private review?: {
     verdict: Verdict;
@@ -501,7 +500,6 @@ export class City extends Scene {
       this.content.balans.silnik.przyczepnosc[this.environment.weather];
     const ambientTraffic = !tutorial && definition?.ruch_ai !== false;
     this.review = undefined;
-    this.phoneAnsweredSafely = false;
     this.missionInterrupted = false;
     this.checkpointHint = undefined;
     this.missionHud = undefined;
@@ -1997,8 +1995,7 @@ export class City extends Scene {
     this.trafficEvents.reset(this.rankingRide?.seed);
     this.environment.officerOrders = undefined;
     this.updateRival();
-    this.phoneAnsweredSafely = false;
-    this.eventNotice.update(undefined, false);
+    this.eventNotice.update(undefined);
     this.citySound.reset();
     this.syncActorObstacles();
     this.resetRules();
@@ -2043,7 +2040,6 @@ export class City extends Scene {
       0,
     );
     this.rulesRider.shoulderCheck!.lastLeftAt = -Infinity;
-    this.rulesRider.phoneInHand = false;
     this.stopListeningForVerdicts?.();
     this.rules = new RuleEngine(
       this.world,
@@ -2058,8 +2054,6 @@ export class City extends Scene {
     const engine = this.rules;
     this.stopListeningForVerdicts = engine.onVerdict((verdict) => {
       this.tickVerdicts.push(verdict);
-      if (verdict.ruleId === 'MAN-11' && verdict.kind === 'good')
-        this.phoneAnsweredSafely = true;
     });
   }
 
@@ -2074,10 +2068,7 @@ export class City extends Scene {
       this.mission?.result
     )
       return false;
-    const response = this.trafficEvents.respond(this.rulesRider);
-    if (response && this.rulesRider.phoneInHand)
-      this.phoneAnsweredSafely = false;
-    return response;
+    return this.trafficEvents.respond();
   }
 
   private placeRider(spawn: MissionSpawn) {
@@ -2342,12 +2333,6 @@ export class City extends Scene {
       this.recordFrame();
       return;
     }
-    this.trafficEvents.resolvePhoneResponse(
-      this.phoneAnsweredSafely,
-      rider.speed > 0.1 && rider.mode === 'riding',
-      rider,
-    );
-    rider.phoneInHand = false;
     if (!this.examRide) {
       for (const verdict of this.tickVerdicts)
         this.series.receive(verdict.kind);
@@ -2676,10 +2661,7 @@ export class City extends Scene {
       this.tutorial.drawArrow(this.rider, this.world.metersPerPixel);
     } else this.updateProgressionHud();
     this.feedback.update(this.rules.at);
-    this.eventNotice.update(
-      this.trafficEvents.notice,
-      this.phoneAnsweredSafely,
-    );
+    this.eventNotice.update(this.trafficEvents.notice);
     if (
       this.missionHud &&
       (time - this.missionHudAt >= 50 ||

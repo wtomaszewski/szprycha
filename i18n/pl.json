@@ -196,6 +196,15 @@
     "reset": "Przywróć domyślny układ",
     "done": "Gotowe"
   },
+  "controlHint": {
+    "title": "Podpowiedź sterowania",
+    "direction": "Kierunek",
+    "forward": "Jedź",
+    "turn": "Skręć",
+    "signals": "Sygnalizuj",
+    "space": "Spacja",
+    "stick": "Lewa gałka"
+  },
   "driving": {
     "cameraHeight": "Wysokość kamery 2.5D",
     "title": "Miasteczko ruchu",
@@ -381,13 +390,9 @@
     "pilka_na_jezdni": "Piłka na drodze. Zwolnij i przygotuj się do zatrzymania.",
     "drzwi_auta": "Uwaga, otwierają się drzwi auta!",
     "tramwaj_bez_wysepki": "Tramwaj podjeżdża na przystanek bez wysepki",
-    "telefon_dzwoni": "Telefon dzwoni!",
     "kolega_podwozka": "Kolega pyta: „Podwieziesz mnie na bagażniku?”",
     "rowerzysta_pod_prad": "Rowerzysta jedzie pod prąd. Zwolnij i zachowaj odstęp.",
-    "answer": "Odbierz (G / Y)",
     "decline": "Odmów (G / Y)",
-    "phonePutAway": "Telefon odłożony.",
-    "accepted": "Połączenie odebrane po zatrzymaniu.",
     "declined": "Jedziesz dalej bez pasażera.",
     "kontrola_swiatel": "Próba o zmroku. Sprawdź, czy świecą obie lampy.",
     "pojazd_na_skrzyzowaniu": "Samochód zbliża się do skrzyżowania.",
