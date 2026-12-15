@@ -94,7 +94,7 @@ test('all three cameras in lite mode produce the same ride and verdicts on fixed
       }, frames);
     await tick(24);
     const view = page.locator('.handlebar');
-    if (enabled) await expect(view).toHaveAttribute('width', '256');
+    if (enabled) await expect(view).toHaveAttribute('width', '320');
     else await expect(view).toHaveCount(0);
     if (enabled) await page.keyboard.down('ArrowRight');
     expect((await tick(8)).checked).toBe(-Infinity);

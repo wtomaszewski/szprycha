@@ -17,10 +17,12 @@ import {
   streetSign,
   crossingFace,
 } from './art';
+import { artGrid, spriteScale } from './grid';
 import { project } from './projection';
 import { Streets } from './Streets';
 
 type Image = HTMLCanvasElement | HTMLImageElement;
+type Variants = (width: number, height: number) => HTMLCanvasElement;
 interface Sprite {
   depth: number;
   x: number;
@@ -37,7 +39,14 @@ export class HandlebarCamera {
   private readonly streets: Streets;
   private readonly bar = cockpit();
   private readonly sprites = new Map<string, Image>();
+  private readonly variants = new Map<string, Variants>();
   private readonly trees: Vec2[];
+  private viewport?: {
+    width: number;
+    height: number;
+    dpr: number;
+    lite: boolean;
+  };
   private readonly position = { x: 0, y: 0 };
   private fade = 0;
   private yaw = 0;
@@ -85,6 +94,22 @@ export class HandlebarCamera {
     return image;
   }
 
+  // Only rasterise larger variants once they enter the field of view.
+  private sizes(key: string, draw: (scale: number) => HTMLCanvasElement) {
+    let pick = this.variants.get(key);
+    if (!pick) {
+      const base = draw(1);
+      const cache: HTMLCanvasElement[] = [];
+      cache[1] = base;
+      pick = (w, h) => {
+        const scale = spriteScale(Math.max(w / base.width, h / base.height));
+        return (cache[scale] ??= draw(scale));
+      };
+      this.variants.set(key, pick);
+    }
+    return pick;
+  }
+
   draw(
     root: HTMLElement,
     frame: ReplayFrame,
@@ -114,16 +139,29 @@ export class HandlebarCamera {
     const opacity = this.fade * this.fade * (3 - 2 * this.fade);
     if (canvas.style.opacity !== String(opacity))
       canvas.style.opacity = String(opacity);
-    const w = lite ? 256 : 400;
-    const h = Math.max(
-      1,
-      Math.round((w * root.clientHeight) / Math.max(1, root.clientWidth)),
-    );
-    if (canvas.width !== w || canvas.height !== h) {
+    const width = root.clientWidth,
+      height = root.clientHeight,
+      dpr = window.devicePixelRatio;
+    const previous = this.viewport;
+    if (
+      !previous ||
+      previous.width !== width ||
+      previous.height !== height ||
+      previous.dpr !== dpr ||
+      previous.lite !== lite
+    ) {
+      this.viewport = { width, height, dpr, lite };
+      const { w, h, scale, left, top } = artGrid(width, height, dpr, lite);
       canvas.width = w;
       canvas.height = h;
       c.imageSmoothingEnabled = false;
+      canvas.style.width = `${(w * scale) / dpr}px`;
+      canvas.style.height = `${(h * scale) / dpr}px`;
+      canvas.style.left = `${left}px`;
+      canvas.style.top = `${top}px`;
+      canvas.style.boxShadow = `0 0 0 ${scale / dpr}px #1a1c2c`;
     }
+    const { width: w, height: h } = canvas;
     const { rider, at } = frame;
     this.yaw +=
       (gaze * 1.35 - this.yaw) * (reduced ? 1 : 1 - Math.exp(-delta / 85));
@@ -141,35 +179,44 @@ export class HandlebarCamera {
     const queue: Sprite[] = [];
     const add = (
       point: Vec2,
-      image: Image,
+      image: Image | Variants,
       width: number,
       height: number,
       lift = 0,
     ) => {
       const p = project(pos, f, point, focal);
       if (!p || p.depth >= far) return;
-      const size = Math.ceil(width * p.scale);
-      const x = Math.round(w / 2 + p.offset - size / 2);
+      // Snap each edge from the same continuous projection. Rounding the
+      // baseline and then subtracting a rounded height makes the top jitter.
+      const centre = w / 2 + p.offset;
+      const half = (width * p.scale) / 2;
+      const x = Math.round(centre - half);
+      const size = Math.max(1, Math.round(centre + half) - x);
       if (x >= w || x + size <= 0) return;
       const bottom = Math.round(horizon + eye * p.scale);
+      const y = Math.round(horizon + (eye - lift - height) * p.scale);
+      const spriteHeight = Math.max(
+        1,
+        Math.round(horizon + (eye - lift) * p.scale) - y,
+      );
       queue.push({
         depth: p.depth,
         x,
-        y: Math.round(bottom - (height + lift) * p.scale),
+        y,
         w: size,
-        h: Math.ceil(height * p.scale),
+        h: spriteHeight,
         bottom,
-        image,
+        image: typeof image === 'function' ? image(size, spriteHeight) : image,
       });
     };
-    const foliage = this.image('tree', tree);
+    const foliage = this.sizes('tree', tree);
     for (const point of this.trees) add(point, foliage, 3, 4.5);
     const actor = (point: Vec2, kind: AgentState['kind'], heading: number) => {
       const cos = Math.cos(heading - angle);
       const side = Math.abs(cos) < 0.7;
       const back = cos > 0;
-      const sprite = this.image(kind + side + back, () =>
-        participant(kind, side, back),
+      const sprite = this.sizes(kind + side + back, (scale) =>
+        participant(kind, side, back, scale),
       );
       const long = kind === 'tram' || kind === 'bus';
       const width =
@@ -234,8 +281,8 @@ export class HandlebarCamera {
       const light = crossing.signal;
       if (!light) continue;
       const phase = this.world.crossingPhase(crossing, at, env);
-      const face = this.image(crossing.kind + phase, () =>
-        crossingFace(phase, crossing.kind === 'pedestrian'),
+      const face = this.sizes(crossing.kind + phase, (scale) =>
+        crossingFace(phase, crossing.kind === 'pedestrian', scale),
       );
       add(light, face, 0.6, 0.6, 1.8);
       if (light.twoWay || crossing.kind === 'pedestrian')
@@ -267,8 +314,8 @@ export class HandlebarCamera {
       )
         continue;
       const phase = this.world.phase(lane, at, env);
-      const image = this.image(phase + lane.arrow?.direction, () =>
-        signalFace(phase, lane.arrow?.direction),
+      const image = this.sizes(phase + lane.arrow?.direction, (scale) =>
+        signalFace(phase, lane.arrow?.direction, scale),
       );
       // Tiled sometimes anchors the lamp at the lane centre. Put its post on the verge.
       const offset = Math.max(
@@ -322,7 +369,10 @@ export class HandlebarCamera {
       c.fillStyle = night ? '#191c46a0' : '#c0cbdc55';
       c.fillRect(0, 0, w, h);
     }
-    const scale = Math.min(w / 320, h / 170);
+    const scale = Math.max(
+      1,
+      Math.min(Math.floor(w / 288), Math.round(Math.min(w / 320, h / 170))),
+    );
     c.save();
     c.translate(
       Math.round(w / 2 - 160 * scale),

@@ -1,19 +1,20 @@
 import type { WorldModel } from '../../rules/world/WorldModel';
 import type { Vec2 } from '../../rules/types';
-import { surface } from './art';
+import { facade, facadeDensity, mipmaps, surface } from './art';
+import { mipLevel } from './grid';
 import { castRay, frameWall, type Wall } from './projection';
 
-const density = 8;
+const density = 16;
 
 // Bake semantic layers once in metres. Only the visible scanlines are sampled.
 function pavement(world: WorldModel) {
   const c = surface(
-    Math.ceil(world.width * density),
-    Math.ceil(world.height * density),
+    Math.ceil((world.width * density) / 8) * 8,
+    Math.ceil((world.height * density) / 8) * 8,
   );
   c.scale(density, density);
   c.fillStyle = '#73ba68';
-  c.fillRect(0, 0, world.width, world.height);
+  c.fillRect(0, 0, c.canvas.width / density, c.canvas.height / density);
   for (const z of [...world.zones].reverse()) {
     const { x, y, width: w, height: h } = z;
     const road = z.kind === 'roadway';
@@ -72,53 +73,15 @@ function pavement(world: WorldModel) {
       }
     }
   }
-  const { width, height } = c.canvas;
-  const pixels = new Uint32Array(
-    c.getImageData(0, 0, width, height).data.buffer,
-  );
-  return { pixels, width, height };
-}
-
-function facade(wall: Wall, shade: boolean) {
-  const c = surface(32, 32 * wall.floors);
-  const base =
-    wall.wall === 'brick'
-      ? '#bd664f'
-      : wall.wall === 'glass'
-        ? '#53a5bc'
-        : wall.wall === 'sand'
-          ? '#e8c39e'
-          : '#f0dca8';
-  const box = (color: string, x: number, y: number, w: number, h: number) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
-  for (let i = 0; i < wall.floors; i++) {
-    const y = i * 32;
-    box(base, 0, y, 32, 32);
-    box('#ffffff55', 0, y, 32, 2);
-    box('#1a1c2c44', 0, y + 2, 32, 2);
-    for (const x of [3, 19]) {
-      box('#333c57', x, y + 8, 11, 17);
-      box('#566c86', x + 1, y + 10, 9, 14);
-      box('#94bfcf', x + 1, y + 10, 9, 6);
-      box('#c0cbdc', x + 1, y + 10, 3, 4);
-      box('#333c57', x + 5, y + 9, 1, 16);
-      box('#333c57', x, y + 14, 11, 1);
-      box('#f4f4f4', x - 1, y + 25, 13, 2);
-      box('#1a1c2c55', x, y + 27, 12, 2);
-    }
-  }
-  box('#833d47', 0, 0, 32, 3);
-  box('#333c57', 0, 3, 32, 2);
-  box('#566c86', 0, c.canvas.height - 4, 32, 4);
-  if (shade) box('#29366f44', 0, 0, 32, c.canvas.height);
-  return new Uint32Array(c.getImageData(0, 0, 32, c.canvas.height).data.buffer);
+  return mipmaps(c, density, 3);
 }
 
 export class Streets {
   private readonly ground;
-  private readonly facades = new Map<Wall, Uint32Array[]>();
+  private readonly facades = new Map<
+    Wall['wall'],
+    ReturnType<typeof facade>[]
+  >();
   private buffer?: ImageData;
   private sky?: Uint32Array;
   private skyAngle = NaN;
@@ -130,8 +93,9 @@ export class Streets {
     private walls: Wall[],
   ) {
     this.ground = pavement(world);
-    for (const wall of walls)
-      this.facades.set(wall, [facade(wall, false), facade(wall, true)]);
+    for (const { wall } of walls)
+      if (!this.facades.has(wall))
+        this.facades.set(wall, [facade(wall, false), facade(wall, true)]);
   }
 
   draw(
@@ -163,18 +127,37 @@ export class Streets {
     // One upload for the entire opaque scene, including the wall columns.
     const out = new Uint32Array(this.buffer.data.buffer);
     out.set(this.sky);
-    const { width, height, pixels } = this.ground;
+
     let index = w * horizon;
     for (let row = 0; row < h - horizon; row++) {
       const depth = Math.min(far, (eye * focal) / (row + 0.5));
-      const step = (depth * density) / focal;
-      let u = (pos.x + f.x * depth) * density + (f.y * step * w) / 2;
-      let v = (pos.y + f.y * depth) * density - (f.x * step * w) / 2;
+      // The footprint stretches along the road towards the horizon.
+      // Two samples along that axis keep thin lateral details legible.
+      const span = (depth * depth) / (eye * focal);
+      const split = span * density > 1;
+      const footprint = Math.max(depth / focal, span / 2);
+      const level = mipLevel(footprint * density, this.ground.length - 1);
+      const { width, height, pixels, density: rate } = this.ground[level]!;
+      const step = (depth * rate) / focal;
+      let u = (pos.x + f.x * depth) * rate + (f.y * step * (w - 1)) / 2;
+      let v = (pos.y + f.y * depth) * rate - (f.x * step * (w - 1)) / 2;
+      const du = (f.x * span * rate) / 4,
+        dv = (f.y * span * rate) / 4;
       for (let x = 0; x < w; x++) {
-        out[index++] =
-          u >= 0 && u < width && v >= 0 && v < height
-            ? pixels[(v | 0) * width + (u | 0)]!
-            : pixels[0]!;
+        if (u < 0 || u >= width || v < 0 || v >= height)
+          out[index++] = pixels[0]!;
+        else if (
+          split &&
+          u >= Math.abs(du) &&
+          u < width - Math.abs(du) &&
+          v >= Math.abs(dv) &&
+          v < height - Math.abs(dv)
+        ) {
+          const a = pixels[((v - dv) | 0) * width + ((u - du) | 0)]!;
+          const b = pixels[((v + dv) | 0) * width + ((u + du) | 0)]!;
+          // Average four packed bytes without carrying across channels.
+          out[index++] = (a & b) + (((a ^ b) & 0xfefefefe) >>> 1);
+        } else out[index++] = pixels[(v | 0) * width + (u | 0)]!;
         u -= f.y * step;
         v += f.x * step;
       }
@@ -206,15 +189,28 @@ export class Streets {
       this.depths[x] = depth;
       if (!hit) continue;
       const scale = focal / depth;
-      const bottom = Math.ceil(horizon + eye * scale);
-      const height = Math.ceil(hit.floors * 3 * scale);
-      const texture = this.facades.get(hit)![Number(vertical)]!;
-      const texX = Math.floor(u * 10) & 31;
-      const top = bottom - height;
-      const step = texture.length / (32 * height);
-      for (let y = Math.max(0, top); y < bottom && y < h; y++) {
-        const texY = Math.floor((y - top + 0.5) * step);
-        out[y * w + x] = texture[texY * 32 + texX]!;
+      const bottom = horizon + eye * scale;
+      const top = bottom - hit.floors * 3 * scale;
+      const levels = this.facades.get(hit.wall)![Number(vertical)]!;
+      // Grazing rays cover more of the wall along its horizontal axis.
+      // Limit the bias to 1 / 0.36. Including nearest-level rounding
+      // (at most sqrt(2)) keeps a texel below four vertical pixels.
+      const normal = Math.abs(vertical ? f.x - p * f.y : f.y + p * f.x);
+      const level = mipLevel(
+        facadeDensity / (scale * Math.max(0.36, Math.min(1, normal))),
+        levels.length - 1,
+      );
+      const texture = levels[level]!;
+      const texX =
+        Math.floor((u - (vertical ? hit.y : hit.x)) * texture.density) &
+        (texture.width - 1);
+      const step = texture.density / scale;
+      const end = Math.min(h, Math.round(bottom));
+      // Round the silhouette once, but sample from the continuous projection.
+      // Independently rounding height and bottom makes sills jump by a pixel.
+      for (let y = Math.max(0, Math.round(top)); y < end; y++) {
+        const texY = Math.floor((y + 0.5 - top) * step) % texture.height;
+        out[y * w + x] = texture.pixels[texY * texture.width + texX]!;
       }
     }
     c.putImageData(this.buffer, 0, 0);

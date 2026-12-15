@@ -1,6 +1,6 @@
 # Postęp projektu
 
-Stan na 14.12.2026.
+Stan na 15.12.2026.
 
 | Kamień | Zakres                                      | Status                                                                                       |
 | ------ | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@ Stan na 14.12.2026.
 
 ## M11b — widok z kierownicy (#191)
 
-Warszawa ma opcjonalną kamerę przy skrzyżowaniach, rozglądanie i wariant `lite`. Domyślnie działa dotychczasowy widok z góry. [Sterowanie i ograniczenia](docs/08_ux_sterowanie_audio.md#widok-z-kierownicy-przy-skrzyżowaniach-191). Rozszerzenie na inne mapy czeka na ocenę prototypu.
+Widok z kierownicy działa na wszystkich mapach jazdy, stale lub przy skrzyżowaniach (#196). W #202 kamera dobiera całkowitą skalę do rozmiaru ekranu i DPR. Nawierzchnie i elewacje mają stałą gęstość tekstur i mipmapy, a uczestnicy ruchu, drzewa i sygnalizatory mają kilka rozmiarów. [Sterowanie i pomiary](docs/08_ux_sterowanie_audio.md#kamera-podczas-jazdy-191-196) · [Zrzuty przed i po](docs/screenshots/202)
 
 ## M11a — mniej przerw w jeździe (#190)
 
