@@ -150,7 +150,8 @@ export function runMissionRoute(
           kind:
             name === 'blocks' ||
             box.properties?.some(
-              ({ name, value }) => name === 'kind' && value === 'wall',
+              ({ name, value }) =>
+                name === 'kind' && (value === 'wall' || value === 'water'),
             )
               ? 'wall'
               : 'curb',
@@ -216,14 +217,16 @@ export function runMissionRoute(
     for (const { agent, parts } of dynamic)
       placeTrafficObstacles(parts, agent, scale);
     collision =
-      stepRider(
-        rider,
-        drive,
-        obstacles,
-        map.width * map.tilewidth,
-        map.height * map.tileheight,
-        FIXED_STEP,
-        rider.walking ? undefined : tuning,
+      Boolean(
+        stepRider(
+          rider,
+          drive,
+          obstacles,
+          map.width * map.tilewidth,
+          map.height * map.tileheight,
+          FIXED_STEP,
+          rider.walking ? undefined : tuning,
+        ),
       ) || collision;
     player.pos.x = rider.x * scale;
     player.pos.y = rider.y * scale;
