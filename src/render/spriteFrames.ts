@@ -52,6 +52,7 @@ export const spriteSheets = {
       (riderPoses * helmetColors.length * riderDirections) / riderColumns,
     ),
   ],
+  'rider-water': [32, 32, 16, helmetColors.length],
   'rider-lights': [32, 32, riderDirections, 32],
   'traffic-cyclist': [
     32,
