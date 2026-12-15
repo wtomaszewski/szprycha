@@ -64,7 +64,7 @@ test('control hint follows the active device and scheme and remembers collapse',
   await page.locator('.touch-actions .brake').tap();
   await expect(hint).toContainText('✥');
   await toggle.tap();
-  await expect(toggle).toHaveText('?');
+  await expect(toggle).toHaveText(pl.controlHint.title + ' +');
   await ride();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.tap();

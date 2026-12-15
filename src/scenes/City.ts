@@ -219,6 +219,7 @@ export class City extends Scene {
   private controls!: DrivingControls;
   private blocks!: Blocks;
   private readonly approach = new Approach();
+  private handlebarIntroduced = false;
   private handlebar?: HandlebarCamera;
   private createHandlebar?: () => HandlebarCamera;
   private props!: CityProps;
@@ -777,11 +778,8 @@ export class City extends Scene {
       examRide ? 'exam' : 'ride',
       pose?.scheme ?? scheme,
     );
-    if (mapId === 'warszawa') {
-      this.controls.handlebarAvailable = true;
-      this.createHandlebar = () =>
-        new HandlebarCamera(this.world, buildings, props, this.agents);
-    }
+    this.createHandlebar = () =>
+      new HandlebarCamera(this.world, buildings, props, this.agents);
     this.controls.onQualityChanged = () =>
       this.controls.setLowQuality(this.lowQuality());
     const radio = radioControls(this.progress.store);
@@ -1291,6 +1289,7 @@ export class City extends Scene {
     this.campaignArrow?.draw(
       target.center.x - position.x,
       target.center.y - position.y,
+      this.controls.handlebarActive ? this.rider.heading : undefined,
     );
     if (!reachedMissionPoint(target.point, position)) {
       target.offered = false;
@@ -2280,6 +2279,7 @@ export class City extends Scene {
       this.missionInterrupted,
       this.checkpointHint,
       this.rider.speed,
+      this.controls.handlebarActive ? this.rider.heading : undefined,
     );
   }
 
@@ -2524,11 +2524,13 @@ export class City extends Scene {
 
   update(time: number, delta: number) {
     if (!this.ready) return;
-    if (this.handlebar && !this.progress.store.profile.handlebarView) {
+    const input = this.controls.read();
+    const cameraMode = this.progress.store.profile.cameraMode ?? 'overhead';
+    if (cameraMode === 'always') this.approach.reset();
+    if (this.handlebar && cameraMode === 'overhead') {
       this.resetHandlebar();
       this.handlebar = undefined;
     }
-    const input = this.controls.read();
     this.tutorial?.refresh();
     const quiet = this.controls.paused || this.phone.open || document.hidden;
     audio.setActivity(
@@ -2612,11 +2614,20 @@ export class City extends Scene {
             this.world.metersPerPixel
           : 0;
       this.stepWorld(collided, meters);
-      if (this.createHandlebar && this.progress.store.profile.handlebarView)
+      if (cameraMode === 'intersections') {
         this.controls.handlebarActive = this.approach.update(
           this.rules.zones,
           this.rulesRider,
+          this.world,
         );
+      } else {
+        this.controls.handlebarActive =
+          cameraMode === 'always' && !this.rider.walking;
+      }
+      if (this.controls.handlebarActive && !this.handlebarIntroduced) {
+        this.handlebarIntroduced = true;
+        this.message({ id: '', text: ui.driving.handlebarIntro });
+      }
       this.accumulator -= FIXED_STEP;
       if (this.tutorial) {
         this.tutorial.ride(

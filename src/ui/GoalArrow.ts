@@ -44,9 +44,18 @@ export class GoalArrow {
     this.root.remove();
   }
 
-  draw(dx: number, dy: number) {
+  draw(dx: number, dy: number, heading?: number) {
     const { width, height } = this.navigationSize;
     if (width === 0 || height === 0) return;
+    // Keep spoken compass directions absolute. In the cockpit, straight ahead is up.
+    const compass = Math.atan2(dy, dx);
+    if (heading !== undefined) {
+      const cos = Math.cos(heading),
+        sin = Math.sin(heading);
+      const forward = dx * cos + dy * sin;
+      dx = dy * cos - dx * sin;
+      dy = -forward;
+    }
     const magnitude = Math.max(Math.abs(dx) / width, Math.abs(dy) / height);
     const x = magnitude === 0 ? width : (width + dx / magnitude) / 2;
     const y = magnitude === 0 ? height / 2 : (height + dy / magnitude) / 2;
@@ -62,7 +71,7 @@ export class GoalArrow {
     }
     const directions = ui.missionUi.compass;
     const sector =
-      (Math.round(angle / (Math.PI / 4)) + directions.length) %
+      (Math.round(compass / (Math.PI / 4)) + directions.length) %
       directions.length;
     const direction = meters === 0 ? ui.missionUi.atGoal : directions[sector]!;
     if (distanceChanged || this.displayedDirection !== direction) {

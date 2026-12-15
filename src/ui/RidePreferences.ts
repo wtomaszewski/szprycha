@@ -1,6 +1,7 @@
 import { hasHaptics } from '../platform/haptics';
 import { ui } from '../core/presentation';
 import {
+  cameraModes,
   hintLevels,
   showSignalCountdowns,
   type ProgressProfile,
@@ -75,12 +76,25 @@ export function hintPreference(store: ProgressStore, parent = false) {
 
 export function handlebarPreference(store: ProgressStore) {
   const group = document.createElement('div');
-  const label = preference(store, ui.settings.handlebarView, 'handlebarView');
+  const label = document.createElement('label');
+  label.className = 'ride-preference';
+  const select = document.createElement('select');
+  for (const mode of cameraModes)
+    select.add(new Option(ui.settings.cameraModes[mode], mode));
+  select.value = store.profile.cameraMode ?? 'overhead';
+  select.addEventListener('change', () => {
+    const mode = cameraModes.find((mode) => mode === select.value);
+    if (mode)
+      store.change((profile) => {
+        profile.cameraMode = mode;
+      });
+  });
+  label.append(ui.settings.camera, select);
   const warning = document.createElement('small');
   warning.id = 'handlebar-warning';
   warning.textContent =
     ui.settings.handlebarWarning + ' ' + ui.settings.handlebarHelp;
-  label.querySelector('input')!.setAttribute('aria-describedby', warning.id);
+  select.setAttribute('aria-describedby', warning.id);
   group.append(label, warning);
   return group;
 }
@@ -104,7 +118,6 @@ function preference(
     | 'reducedEffects'
     | 'reflectiveVest'
     | 'haptics'
-    | 'handlebarView'
     | 'signalCountdowns'
     | 'examSignalCountdowns',
   onEnable?: () => void,
