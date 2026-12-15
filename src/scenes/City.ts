@@ -2624,7 +2624,8 @@ export class City extends Scene {
             180,
           );
       if (collided && !this.tutorial) {
-        const locked = this.districtGates?.near(this.rider.x, this.rider.y);
+        // Check the contact side before a bounce or rescue moves the rider away.
+        const locked = this.districtGates?.near(x, y);
         if (locked)
           this.feedback.notice(this.rules.at, {
             id: '',
