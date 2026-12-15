@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Approach } from '../src/render/handlebar/Approach';
 import { castRay, project } from '../src/render/handlebar/projection';
+import { ZoneTracker } from '../src/rules/world/ZoneTracker';
 import { WorldModel } from '../src/rules/world/WorldModel';
 
 const world = new WorldModel(
@@ -12,45 +13,91 @@ const lane = world.getLane('stop-W')!;
 const rider = (distance: number, speed = 2) => ({
   pos: { x: lane.end.x - distance, y: lane.end.y },
   speed,
+  heading: 0,
   mode: 'riding' as const,
 });
 describe('handlebar camera on a Warsaw approach', () => {
-  it('only enters on a slow approach in the correct direction', () => {
+  it('enters at normal speed on an inbound lane', () => {
     const a = new Approach();
     expect(world.approachAt(rider(10).pos, 0)).toBe(lane);
     expect(
-      a.update({ lane: world.approachAt(rider(10).pos, Math.PI) }, rider(10)),
+      a.update(
+        { lane: world.approachAt(rider(10).pos, Math.PI) },
+        rider(10),
+        world,
+      ),
     ).toBe(false);
-    expect(a.update({ lane }, rider(10.01))).toBe(false);
-    expect(a.update({ lane }, rider(10, 3.51))).toBe(false);
-    expect(a.update({ lane }, rider(10, 3.5))).toBe(true);
-    expect(a.update({ lane }, rider(10.1, 4))).toBe(true);
-    expect(a.update({ lane }, rider(3, 0))).toBe(true);
-    expect(a.update({ lane }, { ...rider(3), mode: 'walking_bike' })).toBe(
-      false,
-    );
+    expect(a.update({ lane }, rider(18.01), world)).toBe(false);
+    expect(a.update({ lane }, rider(18, 7), world)).toBe(true);
+    expect(a.update({ lane }, rider(18.1, 7), world)).toBe(true);
+    expect(a.update({ lane }, rider(3, 0), world)).toBe(true);
+    expect(
+      a.update({ lane }, { ...rider(3), mode: 'walking_bike' }, world),
+    ).toBe(false);
+  });
+  it('follows the bridge path and the offset cycle crossing through Zamek', () => {
+    const a = new Approach();
+    const zone = world.zones.find((z) => z.id === 'ddr-most')!;
+    const crossing = world.crossings.find(
+      (c) => c.id === 'przejazd-przy-moscie',
+    )!;
+    const ride = (x: number) => ({ ...rider(0, 7), pos: { x, y: 16 } });
+    expect(a.update({ zone }, ride(144), world)).toBe(true);
+    for (let i = 0; i < 60; i++)
+      expect(a.update({ crossing }, ride(159 + i / 10), world)).toBe(true);
+    for (let i = 0; i < 12; i++) a.update({}, ride(166), world);
+    expect(a.update({}, ride(167), world)).toBe(false);
+  });
+  it('activates on every Warsaw approach, including curved roundabout lanes and the southern cycle path', () => {
+    const tracker = new ZoneTracker(world);
+    for (const entry of world.lanes) {
+      if (entry.type !== 'car') continue;
+      const state = rider(0, 7);
+      state.heading = entry.path.place(entry.length - 5, state.pos);
+      tracker.update({
+        ...state,
+        id: 'player',
+        signal: 'none',
+        helmet: { worn: true, fastened: true },
+        ageBand: '10to15',
+      });
+      if (entry.id === 'rondo-S-S') {
+        expect(tracker.zone?.kind).toBe('bike_path');
+        expect(tracker.lane).toBeUndefined();
+      }
+      expect(new Approach().update(tracker, state, world), entry.id).toBe(true);
+    }
+  });
+  it('waits for the bend on the long eastern approach to the roundabout', () => {
+    const east = world.getLane('rondo-E-E')!;
+    const state = rider(0, 7);
+    state.heading = east.path.place(5, state.pos);
+    expect(new Approach().update({ lane: east }, state, world)).toBe(false);
   });
   it('keeps the view through lost lane samples, acceleration and edge jitter', () => {
     const a = new Approach();
-    expect(a.update({ lane }, rider(8))).toBe(true);
-    for (let i = 0; i < 11; i++) expect(a.update({}, rider(0.1))).toBe(true);
+    expect(a.update({ lane }, rider(8), world)).toBe(true);
+    for (let i = 0; i < 11; i++)
+      expect(a.update({}, rider(0.1), world)).toBe(true);
     const { intersection } = lane;
-    expect(a.update({ intersection }, rider(-2, 6))).toBe(true);
+    expect(a.update({ intersection }, rider(-2, 6), world)).toBe(true);
     const outside = rider(-intersection.width - 1);
-    for (let i = 0; i < 11; i++) expect(a.update({}, outside)).toBe(true);
-    expect(a.update({}, rider(-intersection.width - 0.1))).toBe(true);
-    for (let i = 0; i < 11; i++) expect(a.update({}, outside)).toBe(true);
-    expect(a.update({}, outside)).toBe(false);
-    expect(a.update({ intersection }, rider(-2))).toBe(false);
+    for (let i = 0; i < 11; i++)
+      expect(a.update({}, outside, world)).toBe(true);
+    expect(a.update({}, rider(-intersection.width - 0.1), world)).toBe(true);
+    for (let i = 0; i < 11; i++)
+      expect(a.update({}, outside, world)).toBe(true);
+    expect(a.update({}, outside, world)).toBe(false);
+    expect(a.update({ intersection }, rider(-2), world)).toBe(false);
   });
   it('releases an abandoned approach and requires a fresh entry', () => {
     const a = new Approach();
-    a.update({ lane }, rider(8));
-    for (let i = 0; i < 12; i++) a.update({ lane }, rider(12.1));
-    expect(a.update({ lane }, rider(11))).toBe(false);
-    expect(a.update({ lane }, rider(9))).toBe(true);
+    a.update({ lane }, rider(8), world);
+    for (let i = 0; i < 12; i++) a.update({ lane }, rider(20.1), world);
+    expect(a.update({ lane }, rider(19), world)).toBe(false);
+    expect(a.update({ lane }, rider(9), world)).toBe(true);
     a.reset();
-    expect(a.update({}, rider(9))).toBe(false);
+    expect(a.update({}, rider(9), world)).toBe(false);
   });
 });
 
