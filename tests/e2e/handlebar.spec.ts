@@ -1,3 +1,4 @@
+import { mockGamepad } from './helpers/gamepad';
 import { fixedSceneTicks } from './helpers/fixed-scene-ticks';
 import { seedProgress } from './helpers/profile';
 import type { Rider } from '../../src/gameplay/bicycle';
@@ -16,8 +17,8 @@ test('Warsaw camera is opt-in, looks both ways without steering and can be disab
   await chooseCity(page, 'warszawa');
   const view = page.locator('.handlebar');
   const game = page.locator('canvas[data-map]');
-  const setting = page.getByRole('checkbox', {
-    name: pl.settings.handlebarView,
+  const setting = page.getByRole('combobox', {
+    name: pl.settings.camera,
   });
   const pause = async () => {
     await page.keyboard.press('Escape');
@@ -25,16 +26,16 @@ test('Warsaw camera is opt-in, looks both ways without steering and can be disab
   };
   await expect(view).toHaveCount(0);
   await pause();
-  await expect(setting).not.toBeChecked();
+  await expect(setting).toHaveValue('overhead');
   await expect(setting).toHaveAccessibleDescription(
     new RegExp('choroby lokomocyjnej'),
   );
-  await setting.check();
+  await setting.selectOption('intersections');
   await page.keyboard.press('Escape');
   await expect(view).toHaveCSS('opacity', '1');
   await expect
-    .poll(async () => (await readProfile(page)).handlebarView)
-    .toBe(true);
+    .poll(async () => (await readProfile(page)).cameraMode)
+    .toBe('intersections');
   for (const key of ['ArrowLeft', 'ArrowRight']) {
     await page.keyboard.down(key);
     await expect(game).toHaveAttribute('data-actions', /"looking":true/);
@@ -50,20 +51,21 @@ test('Warsaw camera is opt-in, looks both ways without steering and can be disab
   await expect(game).toHaveAttribute('data-x', '840');
   await expect(game).toHaveAttribute('data-y', '480');
   await pause();
-  await setting.uncheck();
+  await setting.selectOption('overhead');
   await page.keyboard.press('Escape');
   await expect(view).toHaveCount(0);
 });
 
-test('lite and overhead cameras produce the same ride and verdicts on fixed ticks', async ({
+test('all three cameras in lite mode produce the same ride and verdicts on fixed ticks', async ({
   page,
   baseURL,
 }) => {
   test.setTimeout(60_000);
   await startAt(page, 'warszawa', 840, 480);
-  async function ride(enabled: boolean) {
+  async function ride(cameraMode: 'overhead' | 'intersections' | 'always') {
+    const enabled = cameraMode !== 'overhead';
     await seedProgress(page, baseURL, {
-      handlebarView: enabled,
+      cameraMode,
       graphicsQuality: 'lite',
     });
     await page.goto('/');
@@ -107,28 +109,116 @@ test('lite and overhead cameras produce the same ride and verdicts on fixed tick
     const end = await tick(225);
     await page.keyboard.up('KeyW');
     expect(end.pose.x).toBeGreaterThan(1152);
-    await expect(view).toHaveCount(0);
+    await expect(view).toHaveCount(cameraMode === 'always' ? 1 : 0);
     return { glance, end };
   }
-  expect(await ride(true)).toEqual(await ride(false));
+  const overhead = await ride('overhead');
+  expect(await ride('intersections')).toEqual(overhead);
+  expect(await ride('always')).toEqual(overhead);
 });
 
-test('the preference does not enable the camera on the training map', async ({
+test('V saves the camera across reloads in Wrocław', async ({ page }) => {
+  const view = page.locator('.handlebar');
+  await page.goto('/');
+  await chooseCity(page, 'wroclaw');
+  await expect(page.locator('#control-hint-list')).toContainText('V');
+  await page.keyboard.press('KeyV');
+  await expect(view).toHaveCSS('opacity', '1');
+  await expect
+    .poll(async () => (await readProfile(page)).cameraMode)
+    .toBe('always');
+  await page.reload();
+  await chooseCity(page, 'wroclaw');
+  await expect(view).toHaveCSS('opacity', '1');
+  await page.keyboard.press('KeyV');
+  await expect(view).toHaveCount(0);
+});
+
+test.describe('touch and gamepad', () => {
+  test.use({ hasTouch: true, viewport: { width: 844, height: 390 } });
+  test('camera button and R3 toggle the training ride', async ({ page }) => {
+    const pad = await mockGamepad(page);
+    await page.goto('/');
+    await page.locator('canvas[data-scene="MainMenu"]').waitFor();
+    await page.keyboard.press('Enter');
+    await page.locator('.touch-camera').tap();
+    const view = page.locator('.handlebar');
+    await expect(view).toHaveCSS('opacity', '1');
+    await pad.tap(11);
+    await expect(view).toHaveCount(0);
+    await expect(page.locator('#control-hint-list')).toContainText('R3');
+  });
+});
+
+test('W from the Warsaw spawn switches perspective through Bazar and back', async ({
   page,
   baseURL,
 }) => {
-  await seedProgress(page, baseURL, { handlebarView: true });
+  const legacy = {
+    handlebarView: true,
+    completed: ['WAW-T-01', 'WAW-T-02', 'WAW-A1-01'],
+  };
+  await seedProgress(page, baseURL, legacy);
   await page.goto('/');
   await page.locator('canvas[data-scene="MainMenu"]').waitFor();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('canvas[data-map]')).toHaveAttribute(
-    'data-map',
-    'miasteczko',
+  expect((await readProfile(page)).cameraMode).toBe('intersections');
+  const game = await fixedSceneTicks(page, ['City']);
+  await chooseCity(page, 'warszawa');
+  const view = page.locator('.handlebar');
+  const hint = page.locator('#control-hint-list');
+  await expect(hint).toBeVisible();
+  await expect(view).toHaveCount(0);
+  await page.keyboard.down('KeyW');
+  const drive = (x: number) =>
+    game.evaluate((game, x) => {
+      const scene = game.scene.getScene('City');
+      const canvas =
+        document.querySelector<HTMLCanvasElement>('canvas[data-map]')!;
+      for (let i = 0; i < 360 && Number(canvas.dataset.x ?? 0) < x; i++)
+        scene.tickForTest((i * 1000) / 60, 1000 / 60);
+      return Number(canvas.dataset.x);
+    }, x);
+  expect(await drive(840)).toBeGreaterThanOrEqual(840);
+  await expect(view).toHaveCSS('opacity', '1');
+  await expect(hint).toContainText(pl.controlHint.pan);
+  await expect(page.locator('.drive-notice')).toContainText(
+    pl.driving.handlebarIntro,
   );
-  await page.keyboard.press('Escape');
-  await page.getByText(pl.settings.accessibility, { exact: true }).click();
-  await expect(
-    page.getByRole('checkbox', { name: pl.settings.handlebarView }),
-  ).toHaveCount(0);
-  await expect(page.locator('.handlebar')).toHaveCount(0);
+  expect(await drive(1100)).toBeGreaterThanOrEqual(1100);
+  await expect(view).toHaveCSS('opacity', '1');
+  expect(await drive(1255)).toBeGreaterThanOrEqual(1255);
+  await page.keyboard.up('KeyW');
+  await expect(view).toHaveCount(0);
+  await expect(hint).not.toContainText(pl.controlHint.pan);
+});
+
+test('always stays visible from Warsaw spawn through Bazar to the roundabout', async ({
+  page,
+  baseURL,
+}) => {
+  await seedProgress(page, baseURL, {
+    cameraMode: 'always',
+    graphicsQuality: 'lite',
+  });
+  await page.goto('/');
+  await page.locator('canvas[data-scene="MainMenu"]').waitFor();
+  const game = await fixedSceneTicks(page, ['City']);
+  await chooseCity(page, 'warszawa');
+  await page.keyboard.down('KeyW');
+  const end = await game.evaluate((game) => {
+    const scene = game.scene.getScene('City');
+    const canvas =
+      document.querySelector<HTMLCanvasElement>('canvas[data-map]')!;
+    for (let i = 0; i < 560; i++) {
+      scene.tickForTest((i * 1000) / 60, 1000 / 60);
+      if (
+        i >= 24 &&
+        document.querySelector<HTMLElement>('.handlebar')?.style.opacity !== '1'
+      )
+        throw Error('Camera disappeared at ' + canvas.dataset.x);
+    }
+    return Number(canvas.dataset.x);
+  });
+  await page.keyboard.up('KeyW');
+  expect(end).toBeGreaterThan(1648);
 });

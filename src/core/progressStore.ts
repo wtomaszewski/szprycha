@@ -151,6 +151,8 @@ const m9ProfileSchema = m8cProfileSchema.extend({
   haptics: z.boolean().optional().catch(undefined),
 });
 
+export const cameraModes = ['overhead', 'intersections', 'always'] as const;
+
 const identityProfileSchema = m9ProfileSchema.extend({
   version: z.literal(9),
   profileId: z.uuidv4(),
@@ -159,7 +161,7 @@ const identityProfileSchema = m9ProfileSchema.extend({
   ageBand: z.enum(ageBands).optional(),
   breakMinutes: count.positive().nullable().optional(),
   gentleFailure: z.boolean().optional().catch(undefined),
-  handlebarView: z.boolean().optional().catch(undefined),
+  cameraMode: z.enum(cameraModes).optional().catch(undefined),
   signalCountdowns: z.boolean().optional().catch(undefined),
   examSignalCountdowns: z.boolean().optional().catch(undefined),
   onlineRankings: z.boolean(),
@@ -407,6 +409,13 @@ function decodeProfile(
   profile: ProgressProfile;
   reset: boolean;
 } {
+  if (raw && typeof raw === 'object' && 'handlebarView' in raw) {
+    const { handlebarView, ...rest } = raw;
+    raw = {
+      cameraMode: handlebarView === true ? 'intersections' : 'overhead',
+      ...rest,
+    };
+  }
   const current = profileSchema.safeParse(raw);
   if (current.success) return { profile: current.data, reset: false };
   const krakow = krakowProfileSchema.safeParse(raw);

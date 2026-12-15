@@ -48,8 +48,24 @@ export class DrivingControls {
     bell: false,
     lights: false,
   };
-  handlebarAvailable = false;
-  handlebarActive = false;
+  private switchCamera() {
+    const mode =
+      this.progress.profile.cameraMode === 'always' || this.handlebarActive
+        ? 'overhead'
+        : 'always';
+    this.progress.change((profile) => {
+      profile.cameraMode = mode;
+    });
+  }
+  private activeView = false;
+  get handlebarActive() {
+    return this.activeView;
+  }
+  set handlebarActive(active: boolean) {
+    if (active === this.activeView) return;
+    this.activeView = active;
+    this.hint.update(this.device, this.scheme, active);
+  }
   gaze = 0;
   private drag?: { id: number; start: number; offset: number };
   private readonly lookKeys = new Set<string>();
@@ -66,7 +82,7 @@ export class DrivingControls {
   private set device(value: InputDevice) {
     if (this.activeDevice === value) return;
     this.activeDevice = value;
-    this.hint.update(value, this.scheme);
+    this.hint.update(value, this.scheme, this.handlebarActive);
   }
   private readonly preferences = document.createElement('details');
   private readonly soundOptions = document.createElement('details');
@@ -104,8 +120,8 @@ export class DrivingControls {
   ) {
     if (initialScheme) this.scheme = initialScheme;
     const plac = (this.plac = area === 'plac');
-    this.hint = new ControlHint(plac, progress.profile.completed.length);
-    this.hint.update(this.device, this.scheme);
+    this.hint = new ControlHint(plac);
+    this.hint.update(this.device, this.scheme, this.handlebarActive);
     const signal = this.abort.signal;
     const pad = connectedGamepad();
     this.padButtons = pad?.buttons.map((button) => button.pressed) ?? [];
@@ -184,7 +200,7 @@ export class DrivingControls {
     const scheme = button(ui.driving[initialScheme ?? 'classic'], () => {
       this.scheme = this.scheme === 'simple' ? 'classic' : 'simple';
       scheme.textContent = ui.driving[this.scheme];
-      this.hint.update(this.device, this.scheme);
+      this.hint.update(this.device, this.scheme, this.handlebarActive);
       this.clear();
     });
     scheme.textContent = ui.driving[this.scheme];
@@ -289,6 +305,12 @@ export class DrivingControls {
     const actions = document.createElement('div');
     actions.className = 'touch-actions';
     actions.append(stick);
+    if (!plac) {
+      const camera = button('V', () => this.switchCamera(), actions);
+      camera.className = 'touch-camera';
+      camera.setAttribute('aria-label', ui.settings.camera);
+      camera.title = ui.settings.camera;
+    }
     touch.append(actions);
     const buttons = new Map<TouchAction, HTMLButtonElement>();
     const actionButton = (
@@ -468,6 +490,8 @@ export class DrivingControls {
         }
         this.keys.add(e.code);
         if (e.repeat) return;
+        if (!plac && e.code === 'KeyV' && !e.altKey && !e.ctrlKey && !e.metaKey)
+          this.switchCamera();
         if (!plac && e.code === 'KeyL') lights.click();
         if (e.code === 'KeyX') toggle();
         if (e.code === 'KeyR') reset?.();
@@ -549,9 +573,9 @@ export class DrivingControls {
           ridePreference(this.progress, 'reflectiveVest'),
           hintPreference(this.progress),
           signalCountdownPreference(this.progress, this.area === 'exam'),
+          handlebarPreference(this.progress),
         );
-      if (this.handlebarAvailable)
-        this.preferences.append(handlebarPreference(this.progress));
+
       const summary = document.createElement('summary');
       summary.textContent = ui.audio.settings;
       this.soundOptions.open = false;
@@ -648,6 +672,7 @@ export class DrivingControls {
       );
       brake ||= !!pad.buttons[1]?.pressed || !!pad.buttons[7]?.pressed;
       if (this.plac) brake ||= brakePressure > 0.05;
+      if (!this.plac && justPressed(11)) this.switchCamera();
       if (justPressed(0)) this.toggle();
       if (justPressed(9)) {
         this.togglePause();

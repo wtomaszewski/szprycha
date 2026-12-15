@@ -102,6 +102,7 @@ export class MissionHud {
     interrupted: boolean,
     checkpointHint: string | undefined,
     speed: number,
+    heading?: number,
   ) {
     const { target, result, remainingSeconds, elapsedSeconds, shakeLevel } =
       mission;
@@ -157,6 +158,7 @@ export class MissionHud {
     this.arrow.draw(
       target.position.x - position.x,
       target.position.y - position.y,
+      heading,
     );
   }
 }

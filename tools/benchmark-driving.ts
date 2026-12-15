@@ -272,8 +272,8 @@ async function runTrial(trial: number) {
             .uncheck();
         else
           await page
-            .getByRole('checkbox', { name: pl.settings.handlebarView })
-            .check();
+            .getByRole('combobox', { name: pl.settings.camera })
+            .selectOption('always');
       }
       if (rain)
         await page.getByRole('button', { name: pl.driving.rain }).click();

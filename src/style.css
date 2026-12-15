@@ -2171,6 +2171,10 @@ html[data-gamepad-navigation]
   background: var(--ui-overlay);
   font-size: 32px;
 }
+.touch-camera {
+  grid-area: 1 / 2;
+  color: var(--ui-accent);
+}
 .touch-actions [data-slot='0'] {
   grid-area: 2 / 2;
 }
@@ -2223,6 +2227,7 @@ html[data-gamepad-navigation]
   accent-color: var(--ui-accent);
 }
 .ride-preference select {
+  max-width: 100%;
   color: inherit;
   background: var(--ui-panel);
 }
@@ -2898,9 +2903,10 @@ html[data-reduced-effects]
 }
 .control-hint button {
   pointer-events: auto;
-  width: var(--tap-size);
-  padding: 0;
-  font-size: var(--arcade-heading);
+  min-height: var(--tap-size);
+  padding: 0 8px;
+  font: bold 1em var(--reading-font);
+  white-space: nowrap;
   color: var(--ui-accent);
 }
 .control-hint > div {
@@ -2920,6 +2926,7 @@ html[data-reduced-effects]
   padding: 2px 0;
 }
 .control-hint kbd {
+  white-space: nowrap;
   font: inherit;
   color: var(--ui-accent);
   background: var(--ui-panel);
@@ -2937,6 +2944,8 @@ html[data-reduced-effects]
     font-size: calc(0.8 * var(--reading-small));
   }
   .control-hint > div {
+    max-width: 24vw;
+    overflow-wrap: anywhere;
     padding: 3px;
     max-height: min(100%, 40dvh, 10em);
   }
@@ -2947,7 +2956,6 @@ html[data-reduced-effects]
   .control-hint kbd {
     padding: 0 2px;
     line-height: 1;
-    white-space: nowrap;
     margin-bottom: 1px;
     border-bottom-width: 1px;
   }
@@ -3012,6 +3020,12 @@ html[data-reduced-effects]
 .driving-ui:has(.drive-notice:not([hidden])) .control-hint {
   max-width: calc(26% - 12px);
   overflow-wrap: anywhere;
+}
+@media (min-width: 561px) and (max-width: 1100px) {
+  .driving-ui:has(.drive-notice:not([hidden])) .control-hint {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
 }
 .control-hint button {
   flex-shrink: 0;

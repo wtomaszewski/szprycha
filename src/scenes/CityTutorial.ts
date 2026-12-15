@@ -113,6 +113,7 @@ export class CityTutorial {
       this.arrow.draw(
         (this.target.x - rider.x) * metersPerPixel,
         (this.target.y - rider.y) * metersPerPixel,
+        this.controls.handlebarActive ? rider.heading : undefined,
       );
   }
 

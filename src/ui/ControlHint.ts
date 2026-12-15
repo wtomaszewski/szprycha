@@ -10,10 +10,7 @@ export class ControlHint {
   readonly root = document.createElement('aside');
   private readonly list = document.createElement('div');
 
-  constructor(
-    private readonly plac: boolean,
-    completed: number,
-  ) {
+  constructor(private readonly plac: boolean) {
     this.root.className = 'control-hint';
     this.root.setAttribute('aria-label', labels.title);
     const toggle = document.createElement('button');
@@ -24,7 +21,7 @@ export class ControlHint {
     this.root.append(toggle, this.list);
     const expand = (open: boolean) => {
       this.list.hidden = !open;
-      toggle.textContent = open ? '−' : '?';
+      toggle.textContent = labels.title + (open ? ' −' : ' +');
       toggle.setAttribute('aria-expanded', String(open));
     };
     let saved = null;
@@ -33,7 +30,7 @@ export class ControlHint {
     } catch {
       /* Storage may be disabled. */
     }
-    expand(saved === null ? completed < 3 : saved === 'true');
+    expand(saved !== 'false');
     toggle.addEventListener('click', () => {
       expand(Boolean(this.list.hidden));
       try {
@@ -44,7 +41,7 @@ export class ControlHint {
     });
   }
 
-  update(device: InputDevice, scheme: Scheme) {
+  update(device: InputDevice, scheme: Scheme, handlebar: boolean) {
     const row = (key: string, label: string) => {
       const item = document.createElement('div');
       const badge = document.createElement('kbd');
@@ -56,6 +53,8 @@ export class ControlHint {
       ({ keyboard, touch, gamepad })[device];
     this.list.replaceChildren();
     this.list.scrollTop = 0;
+    if (!this.plac) row(key('V', 'V', 'R3'), ui.settings.camera);
+    if (handlebar) row('← →', labels.pan);
     if (scheme === 'simple') {
       row(key('WASD', '✥', labels.stick), labels.direction);
     } else {

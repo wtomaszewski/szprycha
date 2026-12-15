@@ -197,7 +197,8 @@
     "done": "Gotowe"
   },
   "controlHint": {
-    "title": "Podpowiedź sterowania",
+    "title": "Sterowanie",
+    "pan": "Przeciągnij, by się rozejrzeć",
     "direction": "Kierunek",
     "forward": "Jedź",
     "turn": "Skręć",
@@ -206,6 +207,7 @@
     "stick": "Lewa gałka"
   },
   "driving": {
+    "handlebarIntro": "Widok z kierownicy — rozejrzyj się strzałkami w lewo i w prawo lub przeciągnij po ekranie.",
     "cameraHeight": "Wysokość kamery 2.5D",
     "title": "Miasteczko ruchu",
     "controls": "Sterowanie jazdą",
@@ -2589,8 +2591,13 @@
       "finish": "tylko na mecie"
     },
     "hintsLocked": "Ustawienie zablokowane w Strefie Rodzica",
-    "handlebarView": "Widok z kierownicy przy skrzyżowaniach",
-    "handlebarWarning": "Tylko Warszawa. Zmiana widoku może wywołać objawy choroby lokomocyjnej. W razie dyskomfortu wyłącz tę opcję.",
+    "camera": "Kamera",
+    "cameraModes": {
+      "overhead": "Z góry",
+      "intersections": "Z kierownicy przy skrzyżowaniach",
+      "always": "Z kierownicy — zawsze"
+    },
+    "handlebarWarning": "Zmiana widoku może wywołać objawy choroby lokomocyjnej. W razie dyskomfortu wyłącz tę opcję.",
     "handlebarHelp": "Rozglądaj się strzałkami w lewo i w prawo lub przeciągnij po jezdni. Kieruj klawiszami A i D albo joystickiem.",
     "signalCountdowns": "Pokaż liczniki przy światłach",
     "equipment": "Wyposażenie",

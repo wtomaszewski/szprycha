@@ -22,7 +22,7 @@ Na tabletach przyciski większe (min. 56 dp), układ konfigurowalny (przeciągni
 ## Podpowiedź sterowania
 W lewym dolnym rogu miasta, placu i samouczka panel pokazuje klawisze, symbole dotykowe lub przyciski pada. Zmienia się po użyciu innego urządzenia i po zmianie schematu w pauzie. Na placu pomija niedostępne światła i dzwonek. Na małym ekranie listę można przewijać. Rozmiar tekstu zmienia się z ustawieniami dostępności.
 
-Przycisk „−” zwija panel do „?”. Gra zapamiętuje wybór lokalnie. Bez zapisanego wyboru panel rozwija się do ukończenia trzeciej misji. SzprychaApp pozostaje zablokowana podczas jazdy (MAN-11). Nie ma przychodzących połączeń ani ich dźwięku.
+Panel jest domyślnie rozwinięty niezależnie od postępów. Przycisk „Sterowanie” zwija i rozwija listę. Gra zapamiętuje wybór lokalnie. SzprychaApp pozostaje zablokowana podczas jazdy (MAN-11). Nie ma przychodzących połączeń ani ich dźwięku.
 
 ## HUD
 - Lewy górny: punkty misji + mnożnik Serii (×1…×5).
@@ -150,16 +150,18 @@ Tab i Shift+Tab przechodzą między elementami interfejsu. Enter i Spacja urucha
 - Wszystkie informacje dźwiękowe mają odpowiednik wizualny (ikona syreny przy krawędzi ekranu z kierunkiem).
 - Brak migających efektów > 3 Hz (bezpieczeństwo fotosensytywne). Systemowe ograniczenie ruchu zatrzymuje animacje dekoracyjne deszczu, dymu, gołębi, konfetti i śladu. Stan ruchu drogowego oraz informacje w HUD pozostają dostępne.
 
-## Widok z kierownicy przy skrzyżowaniach (#191)
+## Kamera podczas jazdy (#191, #196)
 
-Prototyp działa tylko na mapie Warszawy. Domyślnie jest wyłączony. Przełącznik jest w Ustawieniach oraz w sekcji dostępności w pauzie podczas jazdy po Warszawie. Zmiana perspektywy może wywołać objawy choroby lokomocyjnej. W razie dyskomfortu zatrzymaj grę i wyłącz tę opcję. „Mniej efektów” i systemowe ograniczenie ruchu pomijają animację przejścia i obrotu głowy.
+W Ustawieniach i w sekcji dostępności w pauzie wybierz tryb kamery. Zmiana perspektywy może wywołać objawy choroby lokomocyjnej. W razie dyskomfortu zatrzymaj grę i wybierz „Z góry”.
 
-- Jadąc po pasie prowadzącym do skrzyżowania, zwolnij do 3,5 m/s (12,6 km/h) lub zatrzymaj się do 10 m przed wlotem. Obraz zmienia się przez 0,3 s. To progi kamery, bez wpływu na ocenę prędkości.
+- „Z góry” to widok domyślny. Na placu manewrowym pozostaje aktywny, żeby było widać granice toru.
+- „Z kierownicy przy skrzyżowaniach” włącza się do 18 m przed wlotem bez konieczności hamowania, także na drodze dla rowerów i przejeździe rowerowym. Poprzedni wybór widoku z kierownicy przechodzi na ten tryb. Powrót następuje po wyjechaniu 0,65 m poza obrys lub porzuceniu wlotu (utrata pasa albo odjazd dalej niż 20 m) na co najmniej 0,2 s.
+- „Z kierownicy — zawsze” pozostaje aktywny między skrzyżowaniami na wszystkich mapach jazdy, także w kampanii i na trasie egzaminu. Strzałka celu pokazuje kierunek względem roweru. Prowadzenie roweru i powtórki korzystają z widoku z góry.
+- Klawisz V, ekranowy przycisk V lub wciśnięcie prawej gałki pada (R3) przełącza między widokiem z góry a stałym widokiem z kierownicy. Gra zapisuje wybór w profilu.
 - Przytrzymaj strzałkę w lewo lub w prawo albo przeciągnij po obrazie ulicy. Puść, żeby spojrzeć przed siebie. Kieruj przez A/D lub joystick. Strzałka trzymana już w chwili przejścia zachowuje swoją funkcję do puszczenia. C, przycisk rozglądania i Y na padzie nadal sprawdzają lewą stronę.
 - Oba kierunki ustawiają `looking`. Tylko spojrzenie w lewo aktualizuje czas sprawdzenia lewego ramienia. Dotychczasowe detektory MAN-03 i MAN-07 oceniają je przy właściwym manewrze. Samo obracanie głowy nie daje punktów.
-- Można przyspieszyć po wjeździe. Powrót następuje po wyjechaniu 0,65 m poza obrys lub porzuceniu wlotu (utrata pasa albo odjazd dalej niż 12 m) na co najmniej 0,2 s. Prowadzenie roweru i powtórki korzystają z widoku z góry.
 
-Raycaster odczytuje geometrię mapy, pozycje uczestników z klatki powtórki i fazy świateł z modelu świata. Renderuje 400 kolumn do 52 m, w trybie `lite` 256 kolumn do 32 m. Pomiar na buildzie produkcyjnym można powtórzyć przy działającym podglądzie poleceniem `BENCH_URL=http://127.0.0.1:4173 BENCH_MAP=warszawa BENCH_FRAGMENT=kierownica BENCH_RENDERER=canvas BENCH_VIEWPORT=844x390 BENCH_SECONDS=6 BENCH_RUNS=3 npm run benchmark:driving`. Dla niższej jakości dodaj `BENCH_QUALITY=lite`. Aby nagrać profil CPU w osobnej próbie, zamień `BENCH_RUNS=3` na `BENCH_PROFILE=widok`. Plik `.cpuprofile` otwiera się w DevTools.
+Raycaster odczytuje geometrię mapy, pozycje uczestników z klatki powtórki i fazy świateł z modelu świata. Renderuje 400 kolumn do 52 m, w trybie `lite` 256 kolumn do 32 m. Pomiar trybu „zawsze” na buildzie produkcyjnym można powtórzyć przy działającym podglądzie poleceniem `BENCH_URL=http://127.0.0.1:4173 BENCH_MAP=warszawa BENCH_FRAGMENT=kierownica BENCH_RENDERER=canvas BENCH_VIEWPORT=844x390 BENCH_SECONDS=6 BENCH_RUNS=3 npm run benchmark:driving`. Dla niższej jakości dodaj `BENCH_QUALITY=lite`. Aby nagrać profil CPU w osobnej próbie, zamień `BENCH_RUNS=3` na `BENCH_PROFILE=widok`. Plik `.cpuprofile` otwiera się w DevTools.
 
 Na trasie pod Zamkiem 14.12.2026 w Chromium 156 headless na Linuksie (Canvas, dotyk, DPR 1, CPU 4×) po sekundzie rozgrzewki mierzyliśmy odstępy między klatkami przez 6 s. Pełna jakość dała 47,2 / 55,7 / 50,7 FPS, a `lite` 57,7 / 55,5 / 57,7 FPS. Mediana czasu p95 wyniosła odpowiednio 33,3 i 16,8 ms. W pierwszej pełnej próbie jedna przerwa trwała 500 ms. Cel 50 FPS na fizycznym Androidzie średniej klasy wymaga potwierdzenia. [Pomiary i osobne profile CPU dla obu trybów](media/191-devtools.zip)
 
