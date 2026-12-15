@@ -3060,3 +3060,17 @@ html[data-reduced-effects]
     clip-path: inset(50%);
   }
 }
+
+.camera-notice:not(:empty) {
+  position: absolute;
+  z-index: 5;
+  top: 35%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #192944;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  pointer-events: none;
+}

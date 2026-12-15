@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Approach } from '../src/render/handlebar/Approach';
-import { castRay, project } from '../src/render/handlebar/projection';
+import {
+  castRay,
+  frameWall,
+  project,
+} from '../src/render/handlebar/projection';
 import { ZoneTracker } from '../src/rules/world/ZoneTracker';
 import { WorldModel } from '../src/rules/world/WorldModel';
 
@@ -139,4 +143,15 @@ describe('perpendicular ray and billboard projection', () => {
     expect(project(pos, f, { x: 1, y: 0 }, 100)).toBeUndefined();
     expect(project(pos, f, { x: 0, y: -1 }, 100)).toBeUndefined();
   });
+});
+
+it('frames a close facade without moving the camera into a building behind the rider', () => {
+  const front = { x: 0.42, y: -2, width: 4, height: 4, floors: 2 };
+  const behind = { ...front, x: -5 };
+  const pos = { x: 0, y: 0 };
+  frameWall(pos, { x: 1, y: 0 }, [front], 3.2);
+  expect(front.x - pos.x).toBeCloseTo(3.2);
+  pos.x = 0;
+  frameWall(pos, { x: 1, y: 0 }, [front, behind], 3.2);
+  expect(pos.x).toBeCloseTo(-0.7);
 });

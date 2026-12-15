@@ -48,14 +48,20 @@ export class DrivingControls {
     bell: false,
     lights: false,
   };
+  private readonly cameraNotice = document.createElement('output');
+  private cameraTimeout?: number;
   private switchCamera() {
     const mode =
-      this.progress.profile.cameraMode === 'always' || this.handlebarActive
-        ? 'overhead'
-        : 'always';
+      this.progress.profile.cameraMode === 'always' ? 'overhead' : 'always';
     this.progress.change((profile) => {
       profile.cameraMode = mode;
     });
+    this.cameraNotice.textContent = ui.driving.cameraNotice[mode];
+    window.clearTimeout(this.cameraTimeout);
+    this.cameraTimeout = window.setTimeout(
+      () => (this.cameraNotice.textContent = ''),
+      2000,
+    );
   }
   private activeView = false;
   get handlebarActive() {
@@ -401,7 +407,9 @@ export class DrivingControls {
       projection,
     );
     previewNight.setAttribute('aria-pressed', 'false');
+    this.cameraNotice.className = 'camera-notice';
     this.root.append(
+      this.cameraNotice,
       this.details,
       quickActions,
       this.hint.root,
@@ -568,13 +576,17 @@ export class DrivingControls {
         preferenceTitle,
         ...accessibilityPreferences(this.progress),
       );
-      if (!this.plac)
+      if (!this.plac) {
         this.preferences.append(
           ridePreference(this.progress, 'reflectiveVest'),
           hintPreference(this.progress),
           signalCountdownPreference(this.progress, this.area === 'exam'),
-          handlebarPreference(this.progress),
         );
+        this.pauseMenu.querySelector('.pause-camera')?.remove();
+        const camera = handlebarPreference(this.progress);
+        camera.className = 'pause-camera';
+        this.preferences.before(camera);
+      }
 
       const summary = document.createElement('summary');
       summary.textContent = ui.audio.settings;
@@ -703,6 +715,7 @@ export class DrivingControls {
     this.toggleLabel.setAttribute('aria-label', label);
   }
   destroy() {
+    window.clearTimeout(this.cameraTimeout);
     this.abort.abort();
     this.root.remove();
   }

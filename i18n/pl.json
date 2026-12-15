@@ -198,6 +198,7 @@
   },
   "controlHint": {
     "title": "Sterowanie",
+    "lookAround": "Rozejrzyj się",
     "pan": "Przeciągnij, by się rozejrzeć",
     "direction": "Kierunek",
     "forward": "Jedź",
@@ -207,6 +208,10 @@
     "stick": "Lewa gałka"
   },
   "driving": {
+    "cameraNotice": {
+      "always": "Widok z kierownicy: zawsze",
+      "overhead": "Widok z góry"
+    },
     "handlebarIntro": "Widok z kierownicy — rozejrzyj się strzałkami w lewo i w prawo lub przeciągnij po ekranie.",
     "cameraHeight": "Wysokość kamery 2.5D",
     "title": "Miasteczko ruchu",
