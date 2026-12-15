@@ -38,6 +38,7 @@ export class HandlebarCamera {
   private readonly bar = cockpit();
   private readonly sprites = new Map<string, Image>();
   private readonly trees: Vec2[];
+  private readonly position = { x: 0, y: 0 };
   private fade = 0;
   private yaw = 0;
 
@@ -129,7 +130,9 @@ export class HandlebarCamera {
     const angle = rider.heading + this.yaw;
     const f = { x: Math.cos(angle), y: Math.sin(angle) };
     const m = this.world.metersPerPixel;
-    const pos = { x: rider.x * m, y: rider.y * m };
+    const pos = this.position;
+    pos.x = rider.x * m;
+    pos.y = rider.y * m;
     const horizon = Math.round(h * 0.44),
       focal = w * 0.53,
       far = lite ? 32 : 52;

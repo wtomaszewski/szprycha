@@ -76,7 +76,17 @@ export function recoveryPoint(
       point.y = y * scale;
       const zone = zones?.find((z) => contains(z, point));
       const direction = zone?.direction && sideVector[zone.direction];
-      const facing = rescue ? ray.angle : heading;
+      let facing = heading;
+      if (rescue && zone?.kind === 'roadway') {
+        const axis = zone.width > zone.height ? 0 : Math.PI / 2;
+        const alignment = Math.cos(heading - axis);
+        const reverse =
+          Math.abs(alignment) < 1e-9
+            ? rightEdgeDistance(zone, point, axis) >
+              rightEdgeDistance(zone, point, axis + Math.PI)
+            : alignment < 0;
+        facing = axis + (reverse ? Math.PI : 0);
+      }
       const lane = world?.approachAt(point, facing, zone);
       if (
         (lane &&
@@ -88,7 +98,7 @@ export function recoveryPoint(
         !free(x, y, radius) ||
         protectedAreas.some((b) => contains(b, point, 0.05)) ||
         !trafficClear(point, agents) ||
-        (zone !== start && (!rescue || !zone || !rideable.has(zone.kind))) ||
+        (zone !== start && (!zone || !rideable.has(zone.kind))) ||
         (zone &&
           (world?.accessByZone.has(zone) ||
             zone.parallelBikeInfra ||

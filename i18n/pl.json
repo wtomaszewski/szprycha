@@ -198,6 +198,7 @@
   },
   "controlHint": {
     "title": "Sterowanie",
+    "lookAround": "Rozejrzyj się",
     "pan": "Przeciągnij, by się rozejrzeć",
     "direction": "Kierunek",
     "forward": "Jedź",

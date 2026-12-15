@@ -2121,6 +2121,7 @@ export class City extends Scene {
   private resetRules() {
     this.rider.blockedSeconds = 0;
     this.rider.lastBounce = undefined;
+    this.rider.rebound = undefined;
     this.resetHandlebar();
     this.environment.time = missionTime(
       this.world,
@@ -2151,6 +2152,7 @@ export class City extends Scene {
     Object.assign(this.rider, {
       blockedSeconds: 0,
       lastBounce: undefined,
+      rebound: undefined,
       x: spawn.x / scale,
       y: spawn.y / scale,
       heading: spawn.heading,
@@ -2416,6 +2418,9 @@ export class City extends Scene {
         pickupRadius
       ) {
         this.water = undefined;
+        this.rider.blockedSeconds = 0;
+        this.rider.lastBounce = undefined;
+        this.rider.rebound = undefined;
         this.rider.speed = 0;
         this.controls.clear();
         this.controls.setWalking(true);
@@ -2468,7 +2473,7 @@ export class City extends Scene {
       if (!('active' in agent) || agent.active) this.activeAgents.push(agent);
     if (cyclist) this.activeAgents.push(cyclist);
     this.tickVerdicts.length = 0;
-    if (collided && source.impact) this.rules.relocate(rider);
+    if (source.impact) this.rules.relocate(rider);
     else
       this.rules.step(
         rider,

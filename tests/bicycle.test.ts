@@ -94,8 +94,23 @@ for (const scheme of ['simple', 'classic'] as const) {
     const r = { ...contact(), speed: 100 };
     expect(stepRider(r, forward, [east], 500, 500)).toBe(true);
     expect(r.impact).toBe('bounce');
+    expect(r.x).toBe(200);
+    for (let i = 0; i < 18; i++) {
+      const before = r.x;
+      stepRider(r, forward, [east], 500, 500);
+      expect(before - r.x).toBeGreaterThan(0);
+      expect(before - r.x).toBeLessThan(4);
+    }
+    expect(Math.abs(r.heading)).toBeCloseTo(Math.PI / 6);
+    expect(r.x).toBeCloseTo(168);
+    for (let i = 0; i < 24; i++) stepRider(r, forward, [east], 500, 500);
     expect(r.x).toBeCloseTo(168);
     expect(r.speed).toBe(0);
+    for (let i = 0; i < 120; i++) {
+      stepRider(r, forward, [east], 500, 500);
+      expect(r.x).toBeLessThan(180);
+    }
+    expect(r.y).not.toBe(200);
   });
   it(scheme + ' leaves a two-wall corner within three seconds', () => {
     const r = { ...contact(), heading: Math.PI / 4 };
@@ -108,14 +123,14 @@ for (const scheme of ['simple', 'classic'] as const) {
     expect(r.y).toBeLessThan(200);
     expect(canRide(r, [east, south])).toBe(true);
   });
-  it(scheme + ' rescues deterministically after two continuous seconds', () => {
+  it(scheme + ' rescues deterministically after one continuous second', () => {
     function run() {
       const r = contact();
-      for (let i = 0; i < 119; i++) stepRider(r, forward, [east], 500, 500);
+      for (let i = 0; i < 59; i++) stepRider(r, forward, [east], 500, 500);
       expect(r.x).toBe(200);
       stepRider(r, forward, [east], 500, 500);
       expect(r.impact).toBe('rescue');
-      expect(Math.cos(r.heading)).toBeCloseTo(-1);
+      expect(Math.cos(r.heading)).toBeCloseTo(1);
       expect(r.x).toBeLessThan(190);
       return r;
     }
@@ -158,7 +173,7 @@ function recoveryWorld(rail = false) {
 }
 it('finds the nearest path within five metres and avoids approaching traffic', () => {
   const world = recoveryWorld();
-  const r = { ...contact(), blockedSeconds: 119 / 60 };
+  const r = { ...contact(), blockedSeconds: 59 / 60 };
   const safe = { ...r };
   stepRider(safe, drive, [east], 500, 500, 1 / 60, { world });
   expect(safe.x).toBeLessThan(125);
@@ -186,4 +201,39 @@ it('neither a bounce nor a rescue can skip a one-pixel rail crossing', () => {
     expect(r.impact).toBeUndefined();
     expect(r.x).toBe(200);
   }
+});
+
+it('allows steering and braking while acceleration is suppressed', () => {
+  const r = { ...contact(), speed: 100 };
+  for (let i = 0; i < 19; i++) stepRider(r, drive, [east], 500, 500);
+  const angle = r.heading;
+  for (let i = 0; i < 24; i++)
+    stepRider(r, { ...drive, x: 1, brake: i < 5 }, [east], 500, 500);
+  expect(r.speed).toBe(0);
+  expect(r.heading - angle).toBeCloseTo(2.4 * 0.4);
+});
+it.each(['wall', 'water'] as const)(
+  'cannot rescue across a closed gate or water (%s)',
+  (kind) => {
+    const r = { ...contact(), blockedSeconds: 59 / 60 };
+    const barrier = { ...east, x: 155, width: 1, kind };
+    stepRider(r, drive, [east, barrier], 500, 500, 1 / 60, {
+      world: recoveryWorld(),
+    });
+    expect(r.x).toBe(200);
+    expect(r.impact).toBeUndefined();
+  },
+);
+it('falls into open water even at 45 degrees and clears wall contact', () => {
+  const r = {
+    ...contact(),
+    heading: Math.PI / 4,
+    speed: 130,
+    blockedSeconds: 0.9,
+  };
+  expect(
+    stepRider(r, drive, [{ ...east, kind: 'water' }], 500, 500),
+  ).toMatchObject({ kind: 'fellInWater' });
+  expect(r.blockedSeconds).toBe(0);
+  expect(r.lastBounce).toBeUndefined();
 });

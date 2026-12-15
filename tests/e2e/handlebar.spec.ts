@@ -185,7 +185,7 @@ test('W from the Warsaw spawn switches perspective through Bazar and back', asyn
     }, x);
   expect(await drive(840)).toBeGreaterThanOrEqual(840);
   await expect(view).toHaveCSS('opacity', '1');
-  await expect(hint).toContainText(pl.controlHint.pan);
+  await expect(hint).toContainText(pl.controlHint.lookAround);
   await expect(page.locator('.drive-notice')).toContainText(
     pl.driving.handlebarIntro,
   );
@@ -194,7 +194,7 @@ test('W from the Warsaw spawn switches perspective through Bazar and back', asyn
   expect(await drive(1255)).toBeGreaterThanOrEqual(1255);
   await page.keyboard.up('KeyW');
   await expect(view).toHaveCount(0);
-  await expect(hint).not.toContainText(pl.controlHint.pan);
+  await expect(hint).not.toContainText(pl.controlHint.lookAround);
 });
 
 test('always stays visible from Warsaw spawn through Bazar to the roundabout', async ({
@@ -288,4 +288,91 @@ test('always covers mission start, pause, riding and walking for 60 seconds', as
   expect(Math.hypot(end.x - walk.x, end.y - walk.y)).toBeGreaterThan(1);
   await page.keyboard.up('KeyW');
   await page.keyboard.up('KeyA');
+});
+
+test('held Up rebounds from the Warsaw tenement and keeps the camera outside', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(60000);
+  await startAt(page, 'warszawa', 910, 480, -Math.PI / 2);
+  await seedProgress(page, baseURL, {
+    cameraMode: 'always',
+    graphicsQuality: 'lite',
+  });
+  await page.goto('/');
+  await page.locator('canvas[data-scene="MainMenu"]').waitFor();
+  const game = await fixedSceneTicks<{
+    sys: {
+      settings: { key: string };
+      sceneUpdate(time: number, delta: number): void;
+    };
+    tickForTest(time: number, delta: number): void;
+    rider: Rider;
+    controls: { handlebarActive: boolean };
+    handlebar: {
+      position: { x: number; y: number };
+      streets: {
+        walls: Array<{ x: number; y: number; width: number; height: number }>;
+      };
+    };
+    world: { metersPerPixel: number };
+  }>(page, ['City']);
+  await chooseCity(page, 'warszawa');
+  await page.keyboard.down('ArrowUp');
+  const result = await game.evaluate((game) => {
+    const scene = game.scene.getScene('City');
+    const scale = scene.world.metersPerPixel;
+    const walls = scene.handlebar.streets.walls;
+    const building = walls.find(
+      (w) =>
+        Math.abs(w.x / scale - 844) < 0.01 &&
+        Math.abs(w.y / scale - 262) < 0.01,
+    )!;
+    let impact = -1,
+      start = 0,
+      recoil = 0,
+      minimum = Infinity,
+      largestStep = 0;
+    for (let i = 0; i < 420; i++) {
+      const before = scene.rider.y;
+      scene.tickForTest((i * 1000) / 60, 1000 / 60);
+      const { x, y } = scene.handlebar.position;
+      if (
+        !scene.controls.handlebarActive ||
+        walls.some(
+          (w) =>
+            x >= w.x && x <= w.x + w.width && y >= w.y && y <= w.y + w.height,
+        )
+      )
+        throw Error('Camera lost or inside building at frame ' + i);
+      const rx = scene.rider.x * scale - building.x,
+        ry = scene.rider.y * scale - building.y;
+      const gap = Math.hypot(
+        Math.max(-rx, rx - building.width, 0),
+        Math.max(-ry, ry - building.height, 0),
+      );
+      if (impact < 0 && scene.rider.impact === 'bounce') {
+        impact = i;
+        start = gap;
+      }
+      if (impact < 0) continue;
+      if (i - impact <= 18)
+        largestStep = Math.max(
+          largestStep,
+          Math.abs(scene.rider.y - before) * scale,
+        );
+      if (i - impact === 18) recoil = gap - start;
+      if (i - impact >= 60) minimum = Math.min(minimum, gap);
+      if (i - impact === 180) return { impact, minimum, largestStep, recoil };
+    }
+    throw Error(
+      'Missing impact or incomplete observation: ' +
+        JSON.stringify(scene.rider),
+    );
+  });
+  await page.keyboard.up('ArrowUp');
+  expect(result.minimum).toBeGreaterThanOrEqual(1);
+  expect(result.largestStep).toBeLessThan(0.2);
+  expect(result.recoil).toBeGreaterThanOrEqual(1.4);
 });

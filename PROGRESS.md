@@ -411,5 +411,5 @@ Na kolejną prośbę użytkownika kamera miasta ma zoom 0,75: widoczny obszar je
 ### #198 — Stała kamera i kolizje ze ścianami
 
 - Kamera „Z kierownicy — zawsze” pozostaje aktywna również przy prowadzeniu roweru, starcie misji i powrocie do punktu kontrolnego. V pokazuje wybrany tryb, a ustawienie „Kamera” jest dostępne bezpośrednio w pauzie. Profil v13 przenosi włączone `handlebarView` do `always`.
-- Ukośne uderzenie pozwala jechać wzdłuż ściany. Po czołowym uderzeniu rower cofa się do 1,5 m, jeśli miejsce jest bezpieczne. W miejscu można skręcać z pełną szybkością.
-- Po 2 s blokady gra szuka wolnej drogi lub ścieżki do 5 m od roweru. Gdy nie ma bezpiecznego przejścia, ponawia próbę po 0,5 s. Wymuszone przesunięcia nie dodają dystansu rankingowego ani ocen manewru.
+- Ukośne uderzenie pozwala jechać wzdłuż ściany. Po czołowym uderzeniu rower w 0,3 s cofa się do 1,5 m, jeśli miejsce jest bezpieczne. Przez kolejne 0,4 s można skręcać, ale rower nie przyspiesza. Kamera odsuwa się od fasady. W miejscu można skręcać z pełną szybkością.
+- Po 1 s blokady gra szuka wolnej drogi lub ścieżki do 5 m od roweru, bez zawracania. Gdy nie ma bezpiecznego przejścia, ponawia próbę po 0,25 s. Wymuszone przesunięcia nie dodają dystansu rankingowego ani ocen manewru.

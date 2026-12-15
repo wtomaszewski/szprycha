@@ -33,8 +33,9 @@ export interface RiderState {
 export interface Rider {
   actions?: RiderState;
   blockedSeconds?: number;
-  lastBounce?: { x: number; y: number };
-  impact?: 'bounce' | 'rescue';
+  lastBounce?: { normal: number; wall?: Obstacle; x: number; y: number };
+  rebound?: { elapsed: number; dx: number; dy: number; turn: number };
+  impact?: 'bounce' | 'rescue' | 'rebound';
   x: number;
   y: number;
   heading: number;
@@ -96,6 +97,27 @@ export function stepRider(
 ): boolean | WaterEntry {
   r.impact = undefined;
   const magnitude = Math.min(1, Math.hypot(input.x, input.y));
+  const rebound = r.rebound;
+  if (rebound && rebound.elapsed < 0.3) {
+    // Ease out over 18 ticks. Recheck traffic obstacles as the world moves.
+    const before = 1 - rebound.elapsed / 0.3;
+    rebound.elapsed = Math.min(0.3, rebound.elapsed + dt);
+    const after = 1 - rebound.elapsed / 0.3;
+    const fraction = before * before - after * after;
+    const x = r.x + fraction * rebound.dx,
+      y = r.y + fraction * rebound.dy;
+    if (
+      !obstacles.some(
+        (o) => o.kind !== 'curb' && overlaps(x, y, RIDER_RADIUS, o),
+      )
+    ) {
+      r.x = x;
+      r.y = y;
+      r.heading += fraction * rebound.turn;
+    } else rebound.elapsed = 0.3;
+    r.impact = 'rebound';
+    return false;
+  }
   const limit = r.walking ? 32 : (tuning?.maxSpeed ?? MAX_RIDING_SPEED);
   let target = 0;
   if (input.scheme === 'simple') {
@@ -105,7 +127,12 @@ export function stepRider(
         Math.sin(desired - r.heading),
         Math.cos(desired - r.heading),
       );
-      r.heading += Math.max(-3.6 * dt, Math.min(3.6 * dt, difference));
+      // Holding the original direction must not steer away the rebound turn.
+      if (
+        !r.lastBounce ||
+        Math.cos(desired - r.lastBounce.normal) > -Math.cos(Math.PI / 36)
+      )
+        r.heading += Math.max(-3.6 * dt, Math.min(3.6 * dt, difference));
       target = limit * magnitude * Math.max(0.2, Math.cos(difference));
     }
   } else {
@@ -117,9 +144,35 @@ export function stepRider(
       (r.speed < 5 ? 1 : Math.max(0.35, Math.min(1, r.speed / 35)));
   }
   const brake = input.brake || (input.scheme === 'classic' && input.y > 0.1);
-  const direction = r.heading + (tuning?.driftAngle ?? 0);
+  if (rebound) {
+    rebound.elapsed += dt;
+    if (rebound.elapsed >= 0.7 - 1e-9) r.rebound = undefined;
+    return false;
+  }
+  let direction = r.heading + (tuning?.driftAngle ?? 0);
   const world = tuning?.world;
   const scale = world?.metersPerPixel ?? METERS_PER_PIXEL;
+  const driving = target > 0 && !brake;
+  if (!driving) r.blockedSeconds = 0;
+  // A held accelerator may carry the rider along the wall, never straight back into it.
+  const contact = r.lastBounce;
+  if (contact) {
+    const toward = Math.cos(direction - contact.normal);
+    if (
+      (!driving && r.speed === 0) ||
+      toward >= 0 ||
+      (contact.wall
+        ? !overlaps(r.x, r.y, 2.5 / scale, contact.wall)
+        : Math.hypot(contact.x - r.x, contact.y - r.y) * scale > 2.5)
+    ) {
+      r.lastBounce = undefined;
+    } else {
+      const tangent = contact.normal + Math.PI / 2;
+      const along = Math.cos(direction - tangent);
+      direction = tangent + (along < 0 ? Math.PI : 0);
+      target *= Math.abs(along) < 0.01 ? 0 : Math.abs(along);
+    }
+  }
   const road = r.walking
     ? undefined
     : world?.roadGradeAt(r.x * scale, r.y * scale);
@@ -144,14 +197,6 @@ export function stepRider(
   const dx = (Math.cos(direction) * travel) / steps,
     dy = (Math.sin(direction) * travel) / steps;
 
-  const driving = target > 0 && !brake;
-  if (!driving) r.blockedSeconds = 0;
-  if (
-    !driving ||
-    (r.lastBounce &&
-      Math.hypot(r.lastBounce.x - r.x, r.lastBounce.y - r.y) * scale > 2)
-  )
-    r.lastBounce = undefined;
   let sliding = false;
   let moveX = dx,
     moveY = dy;
@@ -166,8 +211,9 @@ export function stepRider(
     }
     const edgeX = x < RIDER_RADIUS || x > width - RIDER_RADIUS;
     const edgeY = y < RIDER_RADIUS || y > height - RIDER_RADIUS;
+    if (r.walking) wall ??= water;
     if (!wall && !edgeX && !edgeY) {
-      if (water && !r.walking) {
+      if (water) {
         r.speed = 0;
         r.blockedSeconds = 0;
         r.lastBounce = undefined;
@@ -177,10 +223,6 @@ export function stepRider(
           y: Math.max(water.y, Math.min(y, water.y + water.height)),
           heading: direction,
         };
-      }
-      if (water) {
-        r.speed = 0;
-        return true;
       }
       r.x = x;
       r.y = y;
@@ -210,15 +252,15 @@ export function stepRider(
       }
     }
     const bounce =
-      !water &&
-      !r.lastBounce &&
+      (!r.lastBounce || r.lastBounce.wall !== wall) &&
       r.speed >= 5 &&
       !sliding &&
       Math.abs(projection) < Math.sin((25 * Math.PI) / 180);
     r.speed = 0;
     if (driving) r.blockedSeconds = (r.blockedSeconds ?? 0) + dt;
-    const rescue = (r.blockedSeconds ?? 0) >= 2 - 1e-9;
+    const rescue = (r.blockedSeconds ?? 0) >= 1 - 1e-9;
     if (bounce || rescue) {
+      const turn = ((projection >= -1e-6 ? -1 : 1) * Math.PI) / 6;
       const destination = recoveryPoint(
         r,
         normal,
@@ -228,14 +270,21 @@ export function stepRider(
         world,
         tuning?.agents ?? [],
         rescue,
-        r.heading,
+        rescue ? r.heading : r.heading + turn,
       );
       if (destination) {
-        r.lastBounce = rescue ? undefined : { x: r.x, y: r.y };
-        Object.assign(r, destination);
+        r.lastBounce = { normal, wall, x: r.x, y: r.y };
+        if (rescue) Object.assign(r, destination);
+        else
+          r.rebound = {
+            elapsed: 0,
+            dx: destination.x - r.x,
+            dy: destination.y - r.y,
+            turn,
+          };
         r.impact = rescue ? 'rescue' : 'bounce';
         r.blockedSeconds = 0;
-      } else if (rescue) r.blockedSeconds = 1.5;
+      } else if (rescue) r.blockedSeconds = 0.75;
     }
     return true;
   }

@@ -1,7 +1,7 @@
 import type { WorldModel } from '../../rules/world/WorldModel';
 import type { Vec2 } from '../../rules/types';
 import { surface } from './art';
-import { castRay, type Wall } from './projection';
+import { castRay, frameWall, type Wall } from './projection';
 
 const density = 8;
 
@@ -149,6 +149,12 @@ export class Streets {
       this.depths = new Float32Array(w);
       this.sky = undefined;
     }
+    frameWall(
+      pos,
+      f,
+      this.walls,
+      Math.min(4, (eye * focal) / Math.max(1, h * 0.42)),
+    );
     const pan = Math.atan2(f.y, f.x);
     if (!this.sky || Math.abs(pan - this.skyAngle) > 1 / focal) {
       this.skyAngle = pan;
