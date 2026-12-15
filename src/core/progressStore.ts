@@ -214,7 +214,7 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 12;
+const profileVersion = 13;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
   selectedCity: campaignCity.optional(),
@@ -412,10 +412,12 @@ function decodeProfile(
   if (raw && typeof raw === 'object' && 'handlebarView' in raw) {
     const { handlebarView, ...rest } = raw;
     raw = {
-      cameraMode: handlebarView === true ? 'intersections' : 'overhead',
+      cameraMode: handlebarView === true ? 'always' : 'overhead',
       ...rest,
     };
   }
+  if (raw && typeof raw === 'object' && 'version' in raw && raw.version === 12)
+    raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
   if (current.success) return { profile: current.data, reset: false };
   const krakow = krakowProfileSchema.safeParse(raw);

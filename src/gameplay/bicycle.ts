@@ -1,3 +1,5 @@
+import { recoveryPoint } from './wallRecovery.ts';
+import type { AgentState } from '../rules/types';
 import {
   BRAKE_DECELERATION,
   advanceBicycleSpeed,
@@ -23,6 +25,9 @@ export interface RiderState {
 }
 export interface Rider {
   actions?: RiderState;
+  blockedSeconds?: number;
+  lastBounce?: { x: number; y: number };
+  impact?: 'bounce' | 'rescue';
   x: number;
   y: number;
   heading: number;
@@ -42,6 +47,7 @@ export interface RiderTuning {
   brakeForce: number;
   driftAngle: number;
   world: WorldModel;
+  agents: readonly AgentState[];
 }
 export const METERS_PER_PIXEL = 1.5 / 32;
 export const FIXED_STEP = 1 / 60;
@@ -81,6 +87,7 @@ export function stepRider(
   dt = FIXED_STEP,
   tuning?: Partial<RiderTuning>,
 ): boolean {
+  r.impact = undefined;
   const magnitude = Math.min(1, Math.hypot(input.x, input.y));
   const limit = r.walking ? 32 : (tuning?.maxSpeed ?? MAX_RIDING_SPEED);
   let target = 0;
@@ -96,7 +103,11 @@ export function stepRider(
     }
   } else {
     target = Math.max(0, -input.y) * limit;
-    r.heading += input.x * 2.4 * dt * Math.max(0.35, Math.min(1, r.speed / 35));
+    r.heading +=
+      input.x *
+      2.4 *
+      dt *
+      (r.speed < 5 ? 1 : Math.max(0.35, Math.min(1, r.speed / 35)));
   }
   const brake = input.brake || (input.scheme === 'classic' && input.y > 0.1);
   const direction = r.heading + (tuning?.driftAngle ?? 0);
@@ -111,7 +122,7 @@ export function stepRider(
     target,
     brake,
     dt,
-    tuning?.brakeForce ?? BRAKE_DECELERATION,
+    r.walking ? BRAKE_DECELERATION : (tuning?.brakeForce ?? BRAKE_DECELERATION),
     acceleration,
   );
   const onCurb =
@@ -125,23 +136,98 @@ export function stepRider(
   const steps = Math.max(1, Math.ceil(travel / 2));
   const dx = (Math.cos(direction) * travel) / steps,
     dy = (Math.sin(direction) * travel) / steps;
+
+  const driving = target > 0 && !brake;
+  if (!driving) r.blockedSeconds = 0;
+  if (
+    !driving ||
+    (r.lastBounce &&
+      Math.hypot(r.lastBounce.x - r.x, r.lastBounce.y - r.y) * scale > 2)
+  )
+    r.lastBounce = undefined;
+  let sliding = false;
+  let moveX = dx,
+    moveY = dy;
   for (let i = 0; i < steps; i++) {
-    const x = r.x + dx,
-      y = r.y + dy;
-    if (
-      x < RIDER_RADIUS ||
-      y < RIDER_RADIUS ||
-      x > width - RIDER_RADIUS ||
-      y > height - RIDER_RADIUS ||
-      obstacles.some(
-        (o) => o.kind === 'wall' && overlaps(x, y, RIDER_RADIUS, o),
-      )
-    ) {
-      r.speed = 0;
-      return true;
+    const x = r.x + moveX,
+      y = r.y + moveY;
+    const wall = obstacles.find(
+      (o) => o.kind === 'wall' && overlaps(x, y, RIDER_RADIUS, o),
+    );
+    const edgeX = x < RIDER_RADIUS || x > width - RIDER_RADIUS;
+    const edgeY = y < RIDER_RADIUS || y > height - RIDER_RADIUS;
+    if (!wall && !edgeX && !edgeY) {
+      r.x = x;
+      r.y = y;
+      continue;
     }
-    r.x = x;
-    r.y = y;
+    const free = (px: number, py: number, radius: number) =>
+      px >= radius &&
+      py >= radius &&
+      px <= width - radius &&
+      py <= height - radius &&
+      !obstacles.some((o) => o.kind === 'wall' && overlaps(px, py, radius, o));
+    const normal = wall
+      ? wallNormal(wall, r.x, r.y)
+      : Math.atan2(edgeY ? -dy : 0, edgeX ? -dx : 0);
+    const tangent = normal + Math.PI / 2;
+    const projection = Math.cos(direction - tangent);
+    if (!sliding && Math.abs(projection) >= Math.sin((25 * Math.PI) / 180)) {
+      moveX = (Math.cos(tangent) * projection * travel) / steps;
+      moveY = (Math.sin(tangent) * projection * travel) / steps;
+      if (free(r.x + moveX, r.y + moveY, RIDER_RADIUS)) {
+        sliding = true;
+        r.x += moveX;
+        r.y += moveY;
+        r.heading = Math.atan2(moveY, moveX);
+        r.speed *= Math.abs(projection);
+        continue;
+      }
+    }
+    const bounce =
+      !r.lastBounce &&
+      r.speed >= 5 &&
+      !sliding &&
+      Math.abs(projection) < Math.sin((25 * Math.PI) / 180);
+    r.speed = 0;
+    if (driving) r.blockedSeconds = (r.blockedSeconds ?? 0) + dt;
+    const rescue = (r.blockedSeconds ?? 0) >= 2 - 1e-9;
+    if (bounce || rescue) {
+      const destination = recoveryPoint(
+        r,
+        normal,
+        scale,
+        free,
+        RIDER_RADIUS,
+        world,
+        tuning?.agents ?? [],
+        rescue,
+        r.heading,
+      );
+      if (destination) {
+        r.lastBounce = rescue ? undefined : { x: r.x, y: r.y };
+        Object.assign(r, destination);
+        r.impact = rescue ? 'rescue' : 'bounce';
+        r.blockedSeconds = 0;
+      } else if (rescue) r.blockedSeconds = 1.5;
+    }
+    return true;
   }
-  return false;
+  r.blockedSeconds = 0;
+  return sliding;
+}
+
+// Closest point on the rectangle in its local axes, rotated back to map space.
+function wallNormal(wall: Obstacle, x: number, y: number) {
+  const cos = wall.rotation?.cos ?? 1,
+    sin = wall.rotation?.sin ?? 0;
+  const w = wall.width / 2,
+    h = wall.height / 2;
+  const dx = x - wall.x - w,
+    dy = y - wall.y - h;
+  const u = dx * cos + dy * sin,
+    v = dy * cos - dx * sin;
+  const nx = u - Math.max(-w, Math.min(w, u)),
+    ny = v - Math.max(-h, Math.min(h, v));
+  return Math.atan2(nx * sin + ny * cos, nx * cos - ny * sin);
 }

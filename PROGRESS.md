@@ -407,3 +407,9 @@ Na kolejną prośbę użytkownika kamera miasta ma zoom 0,75: widoczny obszar je
 - Rodzic zatwierdza dołączenie kodem w Strefie Rodzica. Członkowie widzą wygenerowane nicki, XP i opanowanie modułów. Rodzic może opuścić klasę także po wyłączeniu synchronizacji. Gra działa offline, a udział jest domyślnie wyłączony.
 - Po resecie ranking klasy liczy przyrost względem ostatnich zsynchronizowanych wartości. Postęp w grze i rankingi publiczne działają dalej według własnych zasad.
 - Do wydania pozostały decyzje o hostingu, domenach, obsłudze e-maili nauczycieli, deklaracjach sklepowych i publikacji dokumentów prawnych. [Lista dla wydawcy](NOTES_FOR_HUMAN.md#m10d--przed-wydaniem-panelu-nauczyciela-wojtek)
+
+### #198 — Stała kamera i kolizje ze ścianami
+
+- Kamera „Z kierownicy — zawsze” pozostaje aktywna również przy prowadzeniu roweru, starcie misji i powrocie do punktu kontrolnego. V pokazuje wybrany tryb, a ustawienie „Kamera” jest dostępne bezpośrednio w pauzie. Profil v13 przenosi włączone `handlebarView` do `always`.
+- Ukośne uderzenie pozwala jechać wzdłuż ściany. Po czołowym uderzeniu rower cofa się do 1,5 m, jeśli miejsce jest bezpieczne. W miejscu można skręcać z pełną szybkością.
+- Po 2 s blokady gra szuka wolnej drogi lub ścieżki do 5 m od roweru. Gdy nie ma bezpiecznego przejścia, ponawia próbę po 0,5 s. Wymuszone przesunięcia nie dodają dystansu rankingowego ani ocen manewru.

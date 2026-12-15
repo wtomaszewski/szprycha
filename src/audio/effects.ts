@@ -20,6 +20,10 @@ const effects = {
   bell: bell(1150, 1817),
   bellBright: bell(1490, 2374),
   bellLow: bell(890, 1428),
+  bump: [
+    ['sine', 0, 0.12, 145, 48, 0.28, 3],
+    ['noise', 0, 0.045, 0, 0, 0.12, 3],
+  ],
   brake: [
     ['noise', 0, 0.28, 0, 0, 0.23, 2],
     ['triangle', 0.01, 0.23, 515, 265, 0.17, 2],

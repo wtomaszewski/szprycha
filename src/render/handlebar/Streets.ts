@@ -4,7 +4,6 @@ import { surface } from './art';
 import { castRay, type Wall } from './projection';
 
 const density = 8;
-export const eye = 1.45;
 
 // Bake semantic layers once in metres. Only the visible scanlines are sampled.
 function pavement(world: WorldModel) {
@@ -142,6 +141,7 @@ export class Streets {
     focal: number,
     horizon: number,
     far: number,
+    eye: number,
   ) {
     const { width: w, height: h } = c.canvas;
     if (!this.buffer || this.buffer.width !== w || this.buffer.height !== h) {

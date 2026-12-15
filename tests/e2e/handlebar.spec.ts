@@ -22,7 +22,6 @@ test('Warsaw camera is opt-in, looks both ways without steering and can be disab
   });
   const pause = async () => {
     await page.keyboard.press('Escape');
-    await page.getByText(pl.settings.accessibility, { exact: true }).click();
   };
   await expect(view).toHaveCount(0);
   await pause();
@@ -123,6 +122,9 @@ test('V saves the camera across reloads in Wrocław', async ({ page }) => {
   await chooseCity(page, 'wroclaw');
   await expect(page.locator('#control-hint-list')).toContainText('V');
   await page.keyboard.press('KeyV');
+  await expect(page.locator('.camera-notice')).toHaveText(
+    pl.driving.cameraNotice.always,
+  );
   await expect(view).toHaveCSS('opacity', '1');
   await expect
     .poll(async () => (await readProfile(page)).cameraMode)
@@ -131,6 +133,9 @@ test('V saves the camera across reloads in Wrocław', async ({ page }) => {
   await chooseCity(page, 'wroclaw');
   await expect(view).toHaveCSS('opacity', '1');
   await page.keyboard.press('KeyV');
+  await expect(page.locator('.camera-notice')).toHaveText(
+    pl.driving.cameraNotice.overhead,
+  );
   await expect(view).toHaveCount(0);
 });
 
@@ -155,7 +160,7 @@ test('W from the Warsaw spawn switches perspective through Bazar and back', asyn
   baseURL,
 }) => {
   const legacy = {
-    handlebarView: true,
+    cameraMode: 'intersections' as const,
     completed: ['WAW-T-01', 'WAW-T-02', 'WAW-A1-01'],
   };
   await seedProgress(page, baseURL, legacy);
@@ -221,4 +226,66 @@ test('always stays visible from Warsaw spawn through Bazar to the roundabout', a
   });
   await page.keyboard.up('KeyW');
   expect(end).toBeGreaterThan(1648);
+});
+
+test('always covers mission start, pause, riding and walking for 60 seconds', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(90000);
+  await seedProgress(page, baseURL, {
+    cameraMode: 'always',
+    graphicsQuality: 'lite',
+  });
+  await page.goto('/');
+  await page.locator('canvas[data-scene="MainMenu"]').waitFor();
+  const game = await fixedSceneTicks<{
+    sys: {
+      settings: { key: string };
+      sceneUpdate(time: number, delta: number): void;
+    };
+    tickForTest(time: number, delta: number): void;
+    controls: { handlebarActive: boolean };
+    rider: Rider;
+    rules: { at: number };
+  }>(page, ['City']);
+  await chooseCity(page, 'warszawa', 'campaign');
+  const tick = (frames: number) =>
+    game.evaluate((game, frames) => {
+      const scene = game.scene.getScene('City');
+      for (let i = 0; i <= frames; i++) {
+        if (i) scene.tickForTest((i * 1000) / 60, 1000 / 60);
+        if (
+          !scene.controls.handlebarActive ||
+          document.querySelector<HTMLElement>('.handlebar')?.style.opacity !==
+            '1'
+        )
+          throw Error('Lost camera at ' + scene.rules.at);
+      }
+      return { ...scene.rider, at: scene.rules.at };
+    }, frames);
+  const start = await tick(1);
+  await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
+  await page.getByRole('button', { name: pl.missionUi.equip }).click();
+  await page.keyboard.down('KeyW');
+  expect((await tick(45)).speed).toBeGreaterThan(0);
+  await page.keyboard.up('KeyW');
+  await tick(100);
+  await page.keyboard.press('KeyX');
+  await page.keyboard.press('Escape');
+  await tick(2);
+  await expect(
+    page.getByRole('combobox', { name: pl.settings.camera }),
+  ).toHaveValue('always');
+  await page.screenshot({ path: 'test-results/198-pause.png' });
+  await page.keyboard.press('Escape');
+  const walk = await tick(1);
+  expect(walk.walking).toBe(true);
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('KeyA');
+  const end = await tick(3500);
+  expect(end.at - start.at).toBeGreaterThanOrEqual(60);
+  expect(Math.hypot(end.x - walk.x, end.y - walk.y)).toBeGreaterThan(1);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('KeyA');
 });

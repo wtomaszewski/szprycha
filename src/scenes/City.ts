@@ -214,6 +214,7 @@ export class City extends Scene {
   private readonly ridingTuning = {
     brakeForce: BRAKE_DECELERATION,
     world: undefined as WorldModel | undefined,
+    agents: [] as AgentState[],
   };
   private riderArt!: RiderArt;
   private controls!: DrivingControls;
@@ -497,6 +498,8 @@ export class City extends Scene {
     this.mission = definition ? this.createMission(definition) : undefined;
     Object.assign(this.environment, missionEnvironment(this.world, definition));
     Object.assign(this.renderEnvironment, this.environment);
+    this.activeAgents.length = 0;
+    this.ridingTuning.agents = this.activeAgents;
     this.ridingTuning.world = this.world;
     this.ridingTuning.brakeForce =
       BRAKE_DECELERATION *
@@ -2066,14 +2069,18 @@ export class City extends Scene {
     this.recordFrame(-FIXED_STEP);
   }
 
-  private resetHandlebar() {
+  private resetHandlebar(reviewing = false) {
     this.approach.reset();
-    this.controls.handlebarActive = false;
+    this.controls.handlebarActive =
+      !reviewing && this.progress.store.profile.cameraMode === 'always';
+    if (this.controls.handlebarActive) return;
     this.handlebar?.hide();
     this.cameras.main.setVisible(true);
   }
 
   private resetRules() {
+    this.rider.blockedSeconds = 0;
+    this.rider.lastBounce = undefined;
     this.resetHandlebar();
     this.environment.time = missionTime(
       this.world,
@@ -2101,6 +2108,8 @@ export class City extends Scene {
   private placeRider(spawn: MissionSpawn) {
     const scale = this.world.metersPerPixel;
     Object.assign(this.rider, {
+      blockedSeconds: 0,
+      lastBounce: undefined,
       x: spawn.x / scale,
       y: spawn.y / scale,
       heading: spawn.heading,
@@ -2353,12 +2362,14 @@ export class City extends Scene {
       if (!('active' in agent) || agent.active) this.activeAgents.push(agent);
     if (cyclist) this.activeAgents.push(cyclist);
     this.tickVerdicts.length = 0;
-    this.rules.step(
-      rider,
-      this.activeAgents,
-      this.environment,
-      this.trafficEvents.hazards,
-    );
+    if (collided && source.impact) this.rules.relocate(rider);
+    else
+      this.rules.step(
+        rider,
+        this.activeAgents,
+        this.environment,
+        this.trafficEvents.hazards,
+      );
     if (this.tutorial) {
       this.recordFrame();
       return;
@@ -2526,7 +2537,13 @@ export class City extends Scene {
     if (!this.ready) return;
     const input = this.controls.read();
     const cameraMode = this.progress.store.profile.cameraMode ?? 'overhead';
-    if (cameraMode === 'always') this.approach.reset();
+    if (
+      cameraMode === 'always' &&
+      !this.review &&
+      !this.results?.open &&
+      !this.mission?.result
+    )
+      this.resetHandlebar();
     if (this.handlebar && cameraMode === 'overhead') {
       this.resetHandlebar();
       this.handlebar = undefined;
@@ -2597,8 +2614,15 @@ export class City extends Scene {
           this.worldWidth,
           this.worldHeight,
           FIXED_STEP,
-          this.rider.walking ? undefined : this.ridingTuning,
+          this.ridingTuning,
         );
+      if (collided && this.rider.impact === 'bounce') audio.play('bump');
+      if (collided && this.rider.impact === 'rescue' && !this.reducedEffects)
+        for (const view of [this.game.canvas, this.controls.root])
+          view.animate(
+            [{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }],
+            180,
+          );
       if (collided && !this.tutorial) {
         const locked = this.districtGates?.near(this.rider.x, this.rider.y);
         if (locked)
@@ -2609,7 +2633,7 @@ export class City extends Scene {
         else this.message('driving.collision');
       }
       const meters =
-        this.rankingRide && !walking
+        this.rankingRide && !walking && !this.rider.impact
           ? Math.hypot(this.rider.x - x, this.rider.y - y) *
             this.world.metersPerPixel
           : 0;
@@ -2621,8 +2645,7 @@ export class City extends Scene {
           this.world,
         );
       } else {
-        this.controls.handlebarActive =
-          cameraMode === 'always' && !this.rider.walking;
+        this.controls.handlebarActive = cameraMode === 'always';
       }
       if (this.controls.handlebarActive && !this.handlebarIntroduced) {
         this.handlebarIntroduced = true;
@@ -2830,7 +2853,7 @@ export class City extends Scene {
     this.cameraFocus.x += (targetX - this.cameraFocus.x) * blend;
     this.cameraFocus.y += (targetY - this.cameraFocus.y) * blend;
     this.positionRideCamera();
-    if (reviewing) this.resetHandlebar();
+    if (reviewing) this.resetHandlebar(true);
     if (this.controls.handlebarActive)
       this.handlebar ??= this.createHandlebar?.();
     const covered = this.handlebar?.draw(
@@ -2843,6 +2866,7 @@ export class City extends Scene {
       this.controls.lite,
       reduced,
       night,
+      this.progress.store.profile.cameraMode === 'always',
     );
     if (covered) this.updateSpeed(r);
     camera.setVisible(!covered || this.photoPending);
