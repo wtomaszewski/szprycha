@@ -597,7 +597,7 @@ export function newWarsawDistricts(
     terrain,
     collisions: [
       rect('staw-palacowy', pond.x, pond.y, pond.width, pond.height, {
-        kind: 'wall',
+        kind: 'water',
       }),
     ],
   };

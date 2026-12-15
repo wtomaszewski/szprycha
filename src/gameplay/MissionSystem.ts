@@ -41,6 +41,7 @@ export type MissionResult = Outcome & {
   timeBonusEligible: boolean;
   timeBonusEnabled?: false;
   illegalShortcut: boolean;
+  fellInWater?: true;
   points: number;
   completionPoints: number;
   habitPoints: number;
@@ -101,6 +102,7 @@ export class MissionSystem {
   private readonly photos = new Set<string>();
   private choice?: { position: Vec2; correct: boolean };
   private readonly evaluatedChoices = new Set<number>();
+  private fellInWater = false;
   private previousSpeed = 0;
   private shocks = 0;
   private readonly failureConditions: ReadonlySet<Failure>;
@@ -396,10 +398,12 @@ export class MissionSystem {
     speed = 0,
     questionPending = false,
     collectibleFound = false,
+    recoveringBike = false,
   ): TickEffects | undefined {
     const target = this.goalTarget;
     if (!target) return;
 
+    this.fellInWater ||= recoveringBike;
     this.ticks++;
     this.race?.step();
     if (
@@ -462,6 +466,8 @@ export class MissionSystem {
       this.finish({ status: 'failed', reason: 'wstrzasy_paczki' });
       return;
     }
+    // Time, the race and failure conditions still run during a water fall.
+    if (recoveringBike) return;
     const atTarget = this.preparingBike
       ? Boolean(
           equipment?.helmet &&
@@ -554,6 +560,7 @@ export class MissionSystem {
     const allowsTimeBonus =
       this.definition.premia_czasowa !== false &&
       !illegalShortcut &&
+      !this.fellInWater &&
       (!this.options.cleanTimeBonus || this.score.minor === 0);
     const { smoothBonus, ...score } = this.score.result(
       this.definition,
@@ -599,6 +606,7 @@ export class MissionSystem {
       }),
       ...(this.photos.size > 0 && { photos: this.photos.size }),
       illegalShortcut,
+      ...(this.fellInWater && { fellInWater: true }),
       ...(this.definition.premia_czasowa === false && {
         timeBonusEnabled: false,
       }),

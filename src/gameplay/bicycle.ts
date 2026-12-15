@@ -14,9 +14,16 @@ export interface Obstacle {
   y: number;
   width: number;
   height: number;
-  kind: 'wall' | 'curb';
+  kind: 'wall' | 'curb' | 'water';
   rotation?: { cos: number; sin: number };
 }
+export interface WaterEntry {
+  kind: 'fellInWater';
+  x: number;
+  y: number;
+  heading: number;
+}
+
 export interface RiderState {
   signal: 'left' | 'right' | null;
   looking: boolean;
@@ -74,7 +81,7 @@ export function overlaps(x: number, y: number, radius: number, o: Obstacle) {
 }
 export function canRide(r: Rider, obstacles: readonly Obstacle[]) {
   return !obstacles.some(
-    (o) => o.kind === 'wall' && overlaps(r.x, r.y, RIDER_RADIUS, o),
+    (o) => o.kind !== 'curb' && overlaps(r.x, r.y, RIDER_RADIUS, o),
   );
 }
 /** Fixed-step kinematics, independent of Phaser. Speed in px/s; heading clockwise from +X. */
@@ -86,7 +93,7 @@ export function stepRider(
   height: number,
   dt = FIXED_STEP,
   tuning?: Partial<RiderTuning>,
-): boolean {
+): boolean | WaterEntry {
   r.impact = undefined;
   const magnitude = Math.min(1, Math.hypot(input.x, input.y));
   const limit = r.walking ? 32 : (tuning?.maxSpeed ?? MAX_RIDING_SPEED);
@@ -151,12 +158,30 @@ export function stepRider(
   for (let i = 0; i < steps; i++) {
     const x = r.x + moveX,
       y = r.y + moveY;
-    const wall = obstacles.find(
-      (o) => o.kind === 'wall' && overlaps(x, y, RIDER_RADIUS, o),
-    );
+    let water: Obstacle | undefined, wall: Obstacle | undefined;
+    for (const o of obstacles) {
+      if (o.kind === 'curb' || !overlaps(x, y, RIDER_RADIUS, o)) continue;
+      if (o.kind === 'water') water = o;
+      else wall ??= o;
+    }
     const edgeX = x < RIDER_RADIUS || x > width - RIDER_RADIUS;
     const edgeY = y < RIDER_RADIUS || y > height - RIDER_RADIUS;
     if (!wall && !edgeX && !edgeY) {
+      if (water && !r.walking) {
+        r.speed = 0;
+        r.blockedSeconds = 0;
+        r.lastBounce = undefined;
+        return {
+          kind: 'fellInWater',
+          x: Math.max(water.x, Math.min(x, water.x + water.width)),
+          y: Math.max(water.y, Math.min(y, water.y + water.height)),
+          heading: direction,
+        };
+      }
+      if (water) {
+        r.speed = 0;
+        return true;
+      }
       r.x = x;
       r.y = y;
       continue;
@@ -166,7 +191,7 @@ export function stepRider(
       py >= radius &&
       px <= width - radius &&
       py <= height - radius &&
-      !obstacles.some((o) => o.kind === 'wall' && overlaps(px, py, radius, o));
+      !obstacles.some((o) => o.kind !== 'curb' && overlaps(px, py, radius, o));
     const normal = wall
       ? wallNormal(wall, r.x, r.y)
       : Math.atan2(edgeY ? -dy : 0, edgeX ? -dx : 0);
@@ -185,6 +210,7 @@ export function stepRider(
       }
     }
     const bounce =
+      !water &&
       !r.lastBounce &&
       r.speed >= 5 &&
       !sliding &&

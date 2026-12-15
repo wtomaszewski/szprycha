@@ -54,7 +54,17 @@ import {
   stepRider,
   type Obstacle,
   type Rider,
+  type WaterEntry,
 } from '../gameplay/bicycle';
+import {
+  advanceWater,
+  fallTicks,
+  pickupRadius,
+  planWaterFall,
+  skipAfter,
+  swimming,
+  type WaterFrame,
+} from '../gameplay/water';
 import {
   createTrafficObstacles,
   placeTrafficObstacles,
@@ -228,6 +238,9 @@ export class City extends Scene {
   private atmosphere!: CityAtmosphere;
   private hud!: DrivingHud;
   private obstacles: Obstacle[] = [];
+  private water?: WaterFrame;
+  private waterAt = 0;
+  private skipWater = false;
   private accumulator = 0;
   private worldWidth = 0;
   private worldHeight = 0;
@@ -447,6 +460,7 @@ export class City extends Scene {
     this.examRide = examRide;
     this.sys.settings.data = {};
     this.obstacles = [];
+    this.water = undefined;
     this.accumulator = 0;
     this.hudAt = 0;
     this.breakMinutes = this.progress.breakMinutes(
@@ -603,19 +617,17 @@ export class City extends Scene {
       });
     }
     for (const o of tilemap.getObjectLayer('collisions')?.objects ?? []) {
-      const curb: Obstacle = {
+      const kind = o.properties?.find(
+        (p: { name: string }) => p.name === 'kind',
+      )?.value;
+      const obstacle: Obstacle = {
         x: o.x ?? 0,
         y: o.y ?? 0,
         width: o.width ?? 0,
         height: o.height ?? 0,
-        kind: o.properties?.some(
-          (p: { name: string; value: unknown }) =>
-            p.name === 'kind' && p.value === 'wall',
-        )
-          ? 'wall'
-          : 'curb',
+        kind: kind === 'water' || kind === 'wall' ? kind : 'curb',
       };
-      this.obstacles.push(curb);
+      this.obstacles.push(obstacle);
     }
     for (const car of this.world.parkedCars) {
       const scale = 1 / this.world.metersPerPixel;
@@ -1023,6 +1035,22 @@ export class City extends Scene {
     }
     const lifecycle = new AbortController();
     const { signal } = lifecycle;
+    const skip = (event: KeyboardEvent | PointerEvent) => {
+      if (
+        !this.water ||
+        !swimming(this.water) ||
+        this.controls.paused ||
+        this.review ||
+        this.mission?.result
+      )
+        return;
+      if (event instanceof KeyboardEvent && event.repeat) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (this.water.tick >= skipAfter) this.skipWater = true;
+    };
+    window.addEventListener('keydown', skip, { capture: true, signal });
+    window.addEventListener('pointerdown', skip, { capture: true, signal });
     this.questionStop.interrupt();
     document.addEventListener(
       'beforetoggle',
@@ -1360,7 +1388,7 @@ export class City extends Scene {
   }
 
   private togglePhone() {
-    if (this.examRide) return;
+    if (this.water || this.examRide) return;
     if (this.phone.open) {
       this.phone.close();
       return;
@@ -1590,7 +1618,7 @@ export class City extends Scene {
   private drawFinalFrame(verdict?: Verdict) {
     const frame =
       this.replays.moments
-        .find((moment) => moment.verdict === verdict)
+        .find((moment) => verdict && moment.verdict === verdict)
         ?.frames.at(-1) ?? this.replay.frame(this.replay.size - 1)!;
     const focus = verdict ? this.highlight.focus(verdict) : frame.rider;
     this.cameras.main.setZoom(
@@ -1659,12 +1687,16 @@ export class City extends Scene {
           !progress.isAvailable(order, content),
       );
       const order = this.dailyOrder;
-      const clean = !result.verdicts.some(({ kind }) => kind !== 'good');
+      const clean =
+        !result.fellInWater &&
+        !result.verdicts.some(({ kind }) => kind !== 'good');
       // Quiz answers can affect the score, but do not count as traffic violations.
-      const legal = !result.verdicts.some(
-        ({ kind, evidence }) =>
-          kind !== 'good' && !Object.hasOwn(evidence, 'answer'),
-      );
+      const legal =
+        !result.fellInWater &&
+        !result.verdicts.some(
+          ({ kind, evidence }) =>
+            kind !== 'good' && !Object.hasOwn(evidence, 'answer'),
+        );
       const daily =
         order && (this.city === 'warszawa' || this.city === 'wroclaw')
           ? progress.completeDailyOrder(
@@ -1971,6 +2003,11 @@ export class City extends Scene {
       this.missionInterrupted
     )
       return;
+    if (this.water) {
+      if (!swimming(this.water))
+        this.message({ id: '', text: ui.driving.findBike });
+      return;
+    }
     if (this.rider.speed > 5) {
       this.message('driving.slowDown');
       return;
@@ -2024,6 +2061,7 @@ export class City extends Scene {
     }
     this.finishFreeRide();
     this.startRankingRide(false);
+    this.water = undefined;
     Object.assign(this.rider, this.spawn, {
       speed: 0,
       walking: false,
@@ -2072,7 +2110,9 @@ export class City extends Scene {
   private resetHandlebar(reviewing = false) {
     this.approach.reset();
     this.controls.handlebarActive =
-      !reviewing && this.progress.store.profile.cameraMode === 'always';
+      !reviewing &&
+      !this.water &&
+      this.progress.store.profile.cameraMode === 'always';
     if (this.controls.handlebarActive) return;
     this.handlebar?.hide();
     this.cameras.main.setVisible(true);
@@ -2106,6 +2146,7 @@ export class City extends Scene {
   }
 
   private placeRider(spawn: MissionSpawn) {
+    this.water = undefined;
     const scale = this.world.metersPerPixel;
     Object.assign(this.rider, {
       blockedSeconds: 0,
@@ -2160,6 +2201,7 @@ export class City extends Scene {
   private takePhoto(showHint = false) {
     if (
       this.tutorial ||
+      this.water ||
       this.photoPending ||
       this.dialogue.open ||
       this.review ||
@@ -2329,7 +2371,71 @@ export class City extends Scene {
       this.trafficEvents.props,
       this.rules.signal === 'none' ? null : this.rules.signal,
       this.progress.store.profile.reflectiveVest,
+      this.water,
     );
+  }
+
+  private enterWater(entry: WaterEntry) {
+    const scale = this.world.metersPerPixel;
+    const roads: Obstacle[] = this.world.zones
+      .filter((z) => z.kind === 'roadway')
+      .map(({ x, y, width, height }) => ({
+        x: x / scale,
+        y: y / scale,
+        width: width / scale,
+        height: height / scale,
+        kind: 'wall',
+      }));
+    const plan = planWaterFall(
+      entry,
+      this.rider,
+      this.obstacles,
+      this.worldWidth,
+      this.worldHeight,
+      roads,
+      Boolean(this.reducedEffects),
+    );
+    if (!plan) return;
+    this.water = { plan, tick: 0 };
+    this.waterAt = this.rules.at + FIXED_STEP;
+    this.skipWater = false;
+    this.resetHandlebar();
+    this.controls.clear();
+    this.rider.walking = true;
+    this.controls.setWalking(true);
+    this.controls.mode.textContent = ui.driving.waterTitle;
+    this.questionStop.interrupt();
+  }
+
+  private recoverBike() {
+    const water = this.water!;
+    const { plan } = water;
+    if (!swimming(water)) {
+      if (
+        Math.hypot(this.rider.x - plan.bike.x, this.rider.y - plan.bike.y) <=
+        pickupRadius
+      ) {
+        this.water = undefined;
+        this.rider.speed = 0;
+        this.controls.clear();
+        this.controls.setWalking(true);
+      }
+      return;
+    }
+    this.water = advanceWater(water, this.skipWater);
+    const duration = fallTicks(plan.reduced);
+    if (this.water.tick === Math.ceil(duration * 0.16)) audio.play('splash');
+    if (this.water.tick === Math.ceil(duration * 0.28)) audio.play('sputter');
+    if (swimming(this.water)) return;
+    Object.assign(this.rider, plan.shore, {
+      heading: Math.atan2(
+        plan.bike.y - plan.shore.y,
+        plan.bike.x - plan.shore.x,
+      ),
+    });
+    this.controls.clear();
+    this.controls.mode.textContent = ui.driving.findBike;
+    this.message({ id: '', text: ui.driving.waterHint });
   }
 
   private stepWorld(collided: boolean, meters: number) {
@@ -2370,6 +2476,12 @@ export class City extends Scene {
         this.environment,
         this.trafficEvents.hazards,
       );
+    // A forced dismount and the return to the bike earn no habits or rewards.
+    if (this.water) {
+      for (let i = this.tickVerdicts.length - 1; i >= 0; i--)
+        if (this.tickVerdicts[i]!.kind === 'good')
+          this.tickVerdicts.splice(i, 1);
+    }
     if (this.tutorial) {
       this.recordFrame();
       return;
@@ -2387,7 +2499,7 @@ export class City extends Scene {
           this.content.balans.mastery,
         );
       }
-      this.attention.step(this.tickVerdicts, rider.speed > 0);
+      this.attention.step(this.tickVerdicts, !this.water && rider.speed > 0);
     }
     const collectible = this.mission?.collectibleTarget;
     const effects = this.mission?.step(
@@ -2407,6 +2519,7 @@ export class City extends Scene {
       source.walking &&
         collectible !== undefined &&
         this.collectibles?.has(collectible),
+      Boolean(this.water),
     );
     this.rankingRide?.road(
       this.tickVerdicts,
@@ -2519,18 +2632,21 @@ export class City extends Scene {
     }
     const playing = review.playback !== undefined;
     const frame = playing ? frames[review.index]! : last;
-    const focus = playing ? frame.rider : this.highlight.focus(verdict);
+    const focus =
+      playing || !verdict ? frame.rider : this.highlight.focus(verdict);
     this.cameras.main.setZoom(
       this.drivingZoom * (playing || this.reducedEffects ? 1 : 1.5),
     );
     this.centerRideCamera(focus.x, focus.y);
     this.renderFrame(frame, 0, true);
-    this.highlight.draw(
-      verdict,
-      frame,
-      review.playback ?? 0,
-      this.reducedEffects,
-    );
+    if (!verdict) this.highlight.clear();
+    else
+      this.highlight.draw(
+        verdict,
+        frame,
+        review.playback ?? 0,
+        this.reducedEffects,
+      );
   }
 
   update(time: number, delta: number) {
@@ -2539,6 +2655,7 @@ export class City extends Scene {
     const cameraMode = this.progress.store.profile.cameraMode ?? 'overhead';
     if (
       cameraMode === 'always' &&
+      !this.water &&
       !this.review &&
       !this.results?.open &&
       !this.mission?.result
@@ -2578,7 +2695,8 @@ export class City extends Scene {
       return;
     }
     this.measureGraphicsQuality();
-    this.citySound.input(this.rider, input, this.controls.actions.bell);
+    if (!swimming(this.water))
+      this.citySound.input(this.rider, input, this.controls.actions.bell);
     const seconds = Math.min(delta / 1000, 0.1);
     if (this.progress.playFor(seconds, this.breakMinutes))
       showBreakReminder(this.controls.root);
@@ -2604,7 +2722,9 @@ export class City extends Scene {
         this.rulesRider.helmet.fastened,
         this.rulesRider.phoneInHand,
       );
-      const collided =
+      const wasSwimming = swimming(this.water);
+      const hit =
+        !wasSwimming &&
         (!this.tutorial || this.tutorial.canRide) &&
         !this.mission?.preparingBike &&
         stepRider(
@@ -2616,6 +2736,9 @@ export class City extends Scene {
           FIXED_STEP,
           this.ridingTuning,
         );
+      if (this.water) this.recoverBike();
+      else if (typeof hit === 'object') this.enterWater(hit);
+      const collided = Boolean(hit) || !!this.water;
       if (collided && this.rider.impact === 'bounce') audio.play('bump');
       if (collided && this.rider.impact === 'rescue' && !this.reducedEffects)
         for (const view of [this.game.canvas, this.controls.root])
@@ -2623,7 +2746,7 @@ export class City extends Scene {
             [{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }],
             180,
           );
-      if (collided && !this.tutorial) {
+      if (hit && !this.water && !this.tutorial) {
         // Check the contact side before a bounce or rescue moves the rider away.
         const locked = this.districtGates?.near(x, y);
         if (locked)
@@ -2639,7 +2762,16 @@ export class City extends Scene {
             this.world.metersPerPixel
           : 0;
       this.stepWorld(collided, meters);
-      if (cameraMode === 'intersections') {
+      if (this.water) {
+        this.controls.handlebarActive = false;
+        if (
+          this.mission &&
+          !this.examRide &&
+          ((wasSwimming && !swimming(this.water)) ||
+            (swimming(this.water) && this.mission.result))
+        )
+          this.replays.captureWater(this.replay, this.waterAt);
+      } else if (cameraMode === 'intersections') {
         this.controls.handlebarActive = this.approach.update(
           this.rules.zones,
           this.rulesRider,
@@ -2669,6 +2801,7 @@ export class City extends Scene {
         this.presentMissionResult();
         break;
       }
+      if (this.water) continue;
       if (this.mission?.waitingForQuestion) {
         // A rolling finish is not a stationary pickup or delivery.
         if (this.rider.speed !== 0) this.questionStop.interrupt();
@@ -2844,7 +2977,12 @@ export class City extends Scene {
     const reduced = this.reducedEffects;
     const camera = this.cameras.main,
       look = r.speed * 0.5;
-    if (!reviewing) {
+    const water = frame.water;
+    if (water && !water.plan.reduced && swimming(water)) {
+      const t = water.tick / fallTicks(false);
+      const zoom = this.drivingZoom * (1 + Math.min(1, t * 6, (1 - t) * 7));
+      camera.setZoom(zoom);
+    } else if (!reviewing) {
       const zoom = this.drivingZoom;
       if (camera.zoom !== zoom) camera.setZoom(zoom);
     }
@@ -2979,7 +3117,7 @@ export class City extends Scene {
       camera,
       night,
       lowLight,
-      frame.actions.lights,
+      !frame.water && frame.actions.lights,
       r,
       reflected,
       at,

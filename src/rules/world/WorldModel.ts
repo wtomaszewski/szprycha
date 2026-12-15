@@ -385,9 +385,11 @@ export class WorldModel {
     this.height = map.height * map.tileheight * scale;
     this.walls = [
       ...layer('blocks'),
-      ...layer('collisions').filter(
-        (object) => properties(object).kind === 'wall',
-      ),
+      // Route proofs must never use the player's fall animation as a crossing.
+      ...layer('collisions').filter((object) => {
+        const { kind } = properties(object);
+        return kind === 'wall' || kind === 'water';
+      }),
       ...layer('parked_cars'),
     ].map(box);
     this.districts = layer('districts').map((object) => {

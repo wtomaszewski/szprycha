@@ -1,4 +1,5 @@
 import type { GameObjects, Scene } from 'phaser';
+import { WaterArt } from './WaterArt';
 import { sceneDepth } from './effectFrames';
 import type { ReplayFrame } from '../gameplay/ReplayBuffer';
 import {
@@ -16,6 +17,7 @@ export class RiderArt {
   private readonly lights: GameObjects.Image;
   private readonly effects: GameObjects.Graphics;
   private readonly helmet: number;
+  private water?: WaterArt;
   private hadEffects = false;
 
   constructor(
@@ -41,6 +43,7 @@ export class RiderArt {
       | 'actions'
       | 'dismountAt'
       | 'rider'
+      | 'water'
       | 'riderStride'
       | 'signalReach'
       | 'glance'
@@ -48,6 +51,18 @@ export class RiderArt {
     >,
     reflected: boolean,
   ) {
+    if (frame.water) {
+      this.water ??= new WaterArt(this.image.scene, this.helmet);
+      this.image.setVisible(false);
+      this.lights.setVisible(false);
+      this.effects.clear();
+      this.water.draw(frame.water, frame);
+      return;
+    }
+    if (!this.image.visible) {
+      this.water?.hide();
+      this.image.setVisible(true);
+    }
     const { rider, actions, at } = frame;
     const x = Math.round(rider.x);
     const y = Math.round(rider.y);

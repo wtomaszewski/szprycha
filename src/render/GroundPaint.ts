@@ -157,7 +157,7 @@ export function paintRoad(
         overlaps(x, y, width, height) &&
         !properties?.some(
           ({ name, value }: { name: string; value: unknown }) =>
-            name === 'kind' && value === 'wall',
+            name === 'kind' && (value === 'wall' || value === 'water'),
         )
       )
         ctx.fillRect(x, y, width, height);
