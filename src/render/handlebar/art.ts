@@ -110,6 +110,20 @@ export function cockpit() {
   return c.canvas;
 }
 
+// Five rows of three bits per speedometer digit.
+const digits = [
+  [7, 5, 5, 5, 7],
+  [2, 6, 2, 2, 7],
+  [7, 1, 7, 4, 7],
+  [7, 1, 7, 1, 7],
+  [5, 5, 7, 1, 1],
+  [7, 4, 7, 1, 7],
+  [7, 4, 7, 5, 7],
+  [7, 1, 1, 1, 1],
+  [7, 5, 7, 5, 7],
+  [7, 5, 7, 1, 7],
+];
+
 export function instruments(
   c: CanvasRenderingContext2D,
   speed: number,
@@ -119,8 +133,15 @@ export function instruments(
   c.translate(0, -11);
   c.textAlign = 'center';
   c.fillStyle = ink;
-  c.font = 'bold 11px monospace';
-  c.fillText(String(speed), 160, 38);
+  const value = String(Math.max(0, speed));
+  let left = 161 - value.length * 4;
+  for (const digit of value) {
+    const rows = digits[Number(digit)]!;
+    for (let y = 0; y < 5; y++)
+      for (let x = 0; x < 3; x++)
+        if (rows[y]! & (4 >> x)) box(ink, left + x * 2, 29 + y * 2, 2, 2);
+    left += 8;
+  }
   c.font = '6px monospace';
   c.fillText(ui.driving.unit, 160, 44);
   if (signal) {
@@ -138,17 +159,33 @@ export function instruments(
   }
 }
 
+// Rasterise contours directly on the selected grid. Each scanline uses
+// integral endpoints, including for the larger wheel and foliage silhouettes.
+function spriteArt(w: number, h: number, scale: number) {
+  const c = surface(w * scale, h * scale);
+  c.scale(scale, scale);
+  const box = brush(c);
+  function oval(color: string, x: number, y: number, rx: number, ry = rx) {
+    for (let i = 0; i < 2 * ry * scale; i++) {
+      const dy = (i + 0.5) / (ry * scale) - 1;
+      const span = Math.round(rx * scale * Math.sqrt(1 - dy * dy)) / scale;
+      box(color, x - span, y - ry + i / scale, span * 2, 1 / scale);
+    }
+  }
+  return { c, box, oval };
+}
+
 export function participant(
   kind: AgentState['kind'],
   side: boolean,
   back: boolean,
+  scale: number,
 ) {
   const person = kind === 'pedestrian',
     bike = kind === 'cyclist';
   const long = kind === 'tram' || kind === 'bus';
   const w = person ? 12 : bike ? 26 : side ? (long ? 104 : 54) : 26;
-  const c = surface(w, 24),
-    box = brush(c);
+  const { c, box, oval } = spriteArt(w, 24, scale);
   if (person || bike) {
     const x = Math.floor(w / 2);
     for (const d of [-1, 1]) {
@@ -157,11 +194,17 @@ export function participant(
       box('#3b5dc9', leg - 1, 16, 2, 6);
       if (bike && side) box(steel, leg - 1, 17, 2, 5);
     }
-    box(ink, x - 5, 7, 10, 10);
+    oval(ink, x, 10, 5, 4);
+    box(ink, x - 5, 10, 10, 7);
     box(person ? '#ef7d57' : '#38b764', x - 4, 8, 8, 8);
-    box(ink, x - 4, 0, 8, 8);
+    oval(ink, x, 4, 4);
     box('#e8c39e', x - 3, 2, 6, 5);
-    box(bike ? gold : dark, x - 4, 1, 8, back ? 6 : 3);
+    oval(bike ? gold : dark, x, back ? 4 : 3, 4, back ? 4 : 3);
+    if (scale >= 2) {
+      if (!back) for (const offset of [-2, 1]) box(ink, x + offset, 5, 1, 1);
+      box(gold, x - 3, 14, 6, 0.5);
+      for (const d of [-1, 1]) oval('#e8c39e', x + 4 * d, 15, 1, 1);
+    }
     box(back ? dark : white, x - 3, 10, 6, 3);
     if (bike) {
       box(ink, x - 1, 14, 2, 10);
@@ -193,15 +236,37 @@ export function participant(
       for (let x = 14; x < w - 10; x += 10) box(ink, x, top + 2, 2, 10 - top);
     box(dark, 2, 17, w - 4, 2);
     for (const x of [2, w - 7]) box(back ? red : gold, x, 13, 5, 3);
-    if (!side) box(white, 10, 16, 6, 2);
+    if (side) {
+      for (const x of [6, w - 6]) {
+        oval(ink, x, 20, 4);
+        oval(steel, x, 20, 2);
+        oval(dark, x, 20, 1);
+      }
+    } else box(white, 10, 16, 6, 2);
+    if (scale >= 2) {
+      box('#ffffff88', 1, 12, w - 2, 0.5);
+      box(steel, 2, 19, w - 4, 0.5);
+      for (let x = start + 2; x < w - start - 4; x += 10) {
+        for (let i = 0; i < 4 * scale; i++)
+          box('#ffffff88', x + i / scale, top + 6 - i / scale, 1, 1 / scale);
+      }
+      if (!side) {
+        box(ink, 9, 13, 8, 2);
+        box(steel, 10, 13.5, 6, 0.5);
+        for (const x of [2, w - 7]) box(white, x + 0.5, 13.5, 3, 0.5);
+      }
+    }
     if (kind === 'emergency') box('#41a6f6', w / 2 - 5, 1, 10, 3);
   }
   return c.canvas;
 }
 
-export function signalFace(phase: SignalPhase, arrow?: 'left' | 'right') {
-  const c = surface(20, 30),
-    box = brush(c);
+export function signalFace(
+  phase: SignalPhase,
+  arrow: 'left' | 'right' | undefined,
+  scale: number,
+) {
+  const { c, box, oval } = spriteArt(20, 30, scale);
   box(ink, 1, 0, 11, 30);
   box(dark, 2, 1, 9, 28);
   const lamps = [
@@ -211,8 +276,9 @@ export function signalFace(phase: SignalPhase, arrow?: 'left' | 'right') {
   ];
   for (let i = 0; i < 3; i++) {
     const color = lamps[i] ? [red, gold, '#a7f070'][i]! : ink;
-    box(color, 3, 3 + i * 9, 7, 5);
-    box(color, 4, 2 + i * 9, 5, 7);
+    oval(ink, 6, 6 + i * 9, 4);
+    oval(color, 6, 6 + i * 9, 3);
+    if (scale >= 2 && lamps[i]) oval(white, 5, 5 + i * 9, 1, 0.5);
   }
   if (arrow && phase === 'arrow') {
     box(ink, 12, 20, 8, 9);
@@ -225,20 +291,36 @@ export function signalFace(phase: SignalPhase, arrow?: 'left' | 'right') {
   return c.canvas;
 }
 
-export function tree() {
-  const c = surface(32, 44),
-    box = brush(c);
-  box('#5a3a2e', 14, 14, 4, 30);
-  for (const [x, y, w] of [
-    [4, 10, 23],
-    [9, 1, 16],
-    [0, 17, 18],
-    [17, 14, 15],
-    [9, 19, 16],
+export function tree(scale: number) {
+  const { c, box, oval } = spriteArt(32, 44, scale);
+  box('#5a3a2e', 14, 17, 4, 27);
+  box('#b86f50', 15, 28, 2, 15);
+  for (let i = 0; i < 8 * scale; i++) {
+    const d = i / scale;
+    box('#5a3a2e', 14 - d, 34 - d, 2, 1 / scale);
+    box('#5a3a2e', 16 + d, 32 - d, 2, 1 / scale);
+  }
+  for (const [x, y, r] of [
+    [16, 13, 10],
+    [9, 17, 8],
+    [24, 18, 8],
+    [17, 22, 9],
+    [7, 23, 7],
+    [24, 24, 6],
+    [16, 8, 8],
+    [9, 12, 6],
+    [21, 14, 7],
+    [14, 19, 6],
   ] as const) {
-    box('#257179', x, y + 3, w, 13);
-    box('#38b764', x + 1, y + 1, w - 3, 11);
-    box('#a7f070', x + 3, y, w - 7, 4);
+    oval('#257179', x, y + 1, r, r - 1);
+    oval('#38b764', x, y - 1, r - 1, r - 2);
+    oval('#79d565', x - 1, y - 3, r - 3, 2);
+    oval('#a7f070', x - 2, y - 4, 2, 1);
+    if (scale >= 2) {
+      oval('#a7f070', x + 1, y - 3, 1, 1);
+      oval('#257179', x + 2, y, 1, 0.5);
+      oval('#257179', x, y + 1, 0.5, 0.5);
+    }
   }
   return c.canvas;
 }
@@ -356,14 +438,17 @@ export function streetSign(code: string) {
   return c.canvas;
 }
 
-export function crossingFace(phase: SignalPhase, pedestrian: boolean) {
-  const c = surface(20, 20),
-    box = brush(c);
+export function crossingFace(
+  phase: SignalPhase,
+  pedestrian: boolean,
+  scale: number,
+) {
+  const { c, box, oval } = spriteArt(20, 20, scale);
   const color = phase === 'red' ? red : '#a7f070';
   box(ink, 0, 0, 20, 20);
   if (phase === 'off') return c.canvas;
   if (pedestrian) {
-    box(color, 8, 2, 4, 4);
+    oval(color, 10, 4, 2);
     box(color, 8, 7, 4, 7);
     box(color, 4, 8, 12, 2);
     box(color, 6, 13, 3, 5);
@@ -383,4 +468,106 @@ export function crossingFace(phase: SignalPhase, pedestrian: boolean) {
     box(color, 8, 5, 5, 2);
   }
   return c.canvas;
+}
+
+// Downsample opaque art once. Each 2:1 draw averages four neighbours, while
+// rendering only needs a single packed colour lookup at the selected level.
+export function mipmaps(
+  c: CanvasRenderingContext2D,
+  density: number,
+  last: number,
+) {
+  const levels = [];
+  for (let i = 0; i <= last; i++) {
+    const { width, height } = c.canvas;
+    const pixels = new Uint32Array(
+      c.getImageData(0, 0, width, height).data.buffer,
+    );
+    levels.push({ width, height, density, pixels });
+    if (i === last) break;
+    const next = surface(width / 2, height / 2);
+    next.imageSmoothingEnabled = true;
+    next.drawImage(c.canvas, 0, 0, width / 2, height / 2);
+    c = next;
+    density /= 2;
+  }
+  return levels;
+}
+
+// One 2 m bay by one 3 m storey, shared across every floor of this material.
+// At 256 texels/m even a 1:1 view from half a metre stays below 4 px/texel.
+export const facadeDensity = 256;
+export function facade(material: string | undefined, shade: boolean) {
+  const c = surface(2 * facadeDensity, 3 * facadeDensity);
+  const box = brush(c);
+  c.scale(facadeDensity / 64, facadeDensity / 64);
+  const brick = material === 'brick';
+  const base = brick
+    ? '#b65b49'
+    : material === 'glass'
+      ? '#53a5bc'
+      : material === 'sand'
+        ? '#e8c39e'
+        : '#f0dca8';
+  box(base, 0, 0, 128, 192);
+  const course = brick ? 8 : 24;
+  for (let y = 0; y < 192; y += course) {
+    box('#1a1c2c26', 0, y, 128, 1);
+    box('#ffffff24', 0, y + 1, 128, 1);
+    const length = course * 2;
+    for (let x = ((y / course) % 2) * course - length; x < 128; x += length) {
+      box('#1a1c2c29', x, y, 1, course);
+      if (brick) {
+        const tint = (x + length) * 7 + y * 13;
+        box(
+          tint % 5 < 2 ? '#ffcd751c' : '#5a3a2e19',
+          x + 1,
+          y + 2,
+          length - 1,
+          course - 2,
+        );
+        box('#ffcd7555', x + 2, y + 2, 3 + (tint % 9), 0.5);
+      }
+    }
+  }
+  // Cornice, recessed lintel and stepped stone surround.
+  box(dark, 0, 0, 128, 4);
+  box('#fff1cd', 0, 4, 128, 4);
+  box('#b89b83', 0, 8, 128, 3);
+  box('#1a1c2c40', 0, 11, 128, 5);
+  box('#1a1c2c44', 22, 40, 89, 126);
+  box('#f0dca8', 20, 38, 88, 120);
+  box('#fff1cd', 17, 34, 94, 5);
+  box('#8b6d5c', 20, 39, 88, 3);
+  box('#b89b83', 23, 46, 82, 110);
+  box(dark, 26, 48, 76, 108);
+  for (const x of [30, 66]) {
+    for (const [y, h] of [
+      [53, 31],
+      [89, 62],
+    ] as const) {
+      box('#566c86', x, y, 32, h);
+      box('#80b5cb', x, y, 32, h * 0.5);
+      box('#a0cede', x, y, 32, 8);
+      // Reflections of the opposite skyline, with stepped glints in the glass.
+      for (let i = 0; i < 8; i++) {
+        const rise = (i * 17 + x + y) % 9;
+        box('#566c86', x + i * 4, y + Math.floor(h / 2) - rise, 4, rise + 1);
+      }
+      for (let i = 0; i < 16; i++) {
+        box('#ffffff55', x + 2 + i, y + 18 - i, 1, 5);
+        box('#ffffff55', x + 11 + i, y + 18 - i, 1, 1);
+      }
+      box('#29366f66', x, y, 32, 3);
+      box('#29366f66', x, y + 3, 2, h - 3);
+      box(steel, x, y + h, 32, 1);
+    }
+    box('#c0cbdc', x - 1, 152, 34, 1);
+  }
+  box('#1a1c2c55', 17, 162, 94, 7);
+  box('#8b6d5c', 16, 159, 96, 5);
+  box(white, 15, 155, 98, 4);
+  box('#c0cbdc', 15, 159, 98, 2);
+  if (shade) box('#29366f44', 0, 0, 128, 192);
+  return mipmaps(c, facadeDensity, 4);
 }
