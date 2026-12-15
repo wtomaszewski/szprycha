@@ -1,3 +1,4 @@
+import type { WaterFrame } from './water';
 import { animateGlance, animateSignal } from '../render/spriteFrames';
 import type { Rider, RiderState } from './bicycle';
 import {
@@ -35,6 +36,7 @@ export interface ReplayFrame {
   environment: ReplayEnvironment;
   reflectiveVest: boolean;
   rider: Rider;
+  water?: WaterFrame;
   riderStride: number;
   signalReach: number;
   glance: number;
@@ -98,6 +100,7 @@ export class ReplayBuffer {
     props: readonly ReplayProp[] = [],
     signal = actions.signal,
     reflectiveVest = false,
+    water?: WaterFrame,
   ) {
     const frame = this.frames[this.next]!;
     const previous = this.frame(this.count - 1);
@@ -118,6 +121,7 @@ export class ReplayBuffer {
     frame.glance = rider.walking
       ? 0
       : animateGlance(previous?.glance ?? 0, actions.looking, elapsed);
+    frame.water = water;
     frame.at = at;
     frame.environment.time = environment.time;
     frame.environment.weather = environment.weather;

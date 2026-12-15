@@ -78,6 +78,35 @@ function driveToCheckpoint(mission: MissionSystem) {
 }
 
 describe('MissionSystem', () => {
+  it('charges recovery time without advancing a delivery or granting a clean time bonus', () => {
+    const mission = new MissionSystem(definition, world, balans);
+    driveToCheckpoint(mission);
+    for (let i = 0; i < 240; i++)
+      mission.step(
+        destination,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        0,
+        false,
+        false,
+        true,
+      );
+    expect(mission.result).toBeUndefined();
+    expect(mission.points).toBe(0);
+    mission.step(destination, []);
+    expect(mission.result).toMatchObject({
+      status: 'completed',
+      fellInWater: true,
+      elapsedSeconds: 244 / 60,
+      goodHabits: 0,
+      verdicts: [],
+      timeBonusEligible: false,
+      timeBonus: 0,
+    });
+  });
+
   it('completes goals in order and records the mission result', () => {
     const mission = new MissionSystem(definition, world, balans);
     expect(mission.start).toEqual({ x: 1, y: 1, heading: 0 });

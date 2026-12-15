@@ -901,8 +901,9 @@ objectLayer('collisions', [
       { kind: 'wall' },
     );
   }),
+  rect('bariera-mostu', 2241, 527, 574, 4, { kind: 'wall' }),
   rect('wisla-polnoc', pragaEdge, 0, riverWest - pragaEdge, 310, {
-    kind: 'wall',
+    kind: 'water',
   }),
   rect(
     'wisla-poludnie',
@@ -910,7 +911,7 @@ objectLayer('collisions', [
     532,
     riverWest - pragaEdge,
     mapHeight - 532,
-    { kind: 'wall' },
+    { kind: 'water' },
   ),
   ...Array.from({ length: 11 }, (_, i) => {
     const y = 16 * (i - 5);

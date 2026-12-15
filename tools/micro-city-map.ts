@@ -363,7 +363,7 @@ export function microCityMap(names: JunctionNames) {
               row * tile,
               (col - start) * tile,
               tile,
-              { kind: 'wall' },
+              { kind: 'water' },
             ),
           );
         else col++;

@@ -325,6 +325,7 @@ export function wroclawScenery({
   }
 
   const decorations = [
+    rect('most-zachodni', 896, 1024, 128, 480, { kind: 'truss-bridge' }),
     rect('most-tumski', 2592, 1376, 64, 128, { kind: 'truss-bridge' }),
     rect('mostek-japonski', 5216, 2208, 64, 124, {
       kind: 'truss-bridge',
@@ -404,6 +405,16 @@ export function wroclawScenery({
       rect('magazyn-gangu', 1220, 1640, 0, 0),
     ],
     collisions: [
+      ...decorations
+        .filter((o) =>
+          o.properties.some(
+            (p) => p.name === 'kind' && p.value === 'truss-bridge',
+          ),
+        )
+        .flatMap(({ name, x, y, width, height }) => [
+          rect(name + '-lewa', x - 4, y, 8, height, { kind: 'wall' }),
+          rect(name + '-prawa', x + width - 4, y, 8, height, { kind: 'wall' }),
+        ]),
       rect('bramka-obwodnica', 584, 3136, 22, 64, { kind: 'wall' }),
       ...pergolaPosts(pergola).map(({ x, y }, i) =>
         rect(`pergola-kolumna-${i + 1}`, x - 10, y - 10, 20, 20, {

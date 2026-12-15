@@ -51,14 +51,17 @@ export class ReplayDialog {
     this.button.textContent = failure
       ? labels.play
       : momentCount(this.moments.length);
-    for (const [index, { verdict }] of this.moments.entries()) {
-      const time = missionClock(Math.floor(verdict.at));
+    for (const [index, moment] of this.moments.entries()) {
+      const { verdict } = moment;
+      const time = missionClock(
+        Math.floor(verdict ? verdict.at : moment.waterAt),
+      );
       this.list.add(
         new Option(
-          `${index + 1}. ${time} · ${this.feedback.ruleTitle(verdict)}`,
+          `${index + 1}. ${time} · ${verdict ? this.feedback.ruleTitle(verdict) : ui.driving.waterTitle}`,
           String(index),
           false,
-          verdict === failure,
+          !!failure && verdict === failure,
         ),
       );
     }
@@ -97,7 +100,9 @@ export class ReplayDialog {
 
   private choose() {
     const moment = this.moments[this.list.selectedIndex]!;
-    this.text.textContent = this.feedback.explanation(moment.verdict).text;
+    this.text.textContent = moment.verdict
+      ? this.feedback.explanation(moment.verdict).text
+      : ui.driving.waterHint;
     this.setPlaying(false);
     this.select(moment);
   }

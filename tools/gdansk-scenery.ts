@@ -161,6 +161,10 @@ export function gdanskScenery({
     );
   }
   const collisions = [
+    rect('kladka-lewa', 1664, 1792, 5, 320, { kind: 'wall' }),
+    rect('kladka-prawa', 1755, 1792, 5, 320, { kind: 'wall' }),
+    rect('most-lewa', 3388, 1730, 8, 318, { kind: 'wall' }),
+    rect('most-prawa', 3484, 1730, 8, 318, { kind: 'wall' }),
     rect('fontanna', 1720, 654, 56, 54, { kind: 'wall' }),
     rect('dzwig-zachodni', 3083, 1669, 20, 20, { kind: 'wall' }),
     rect('dzwig-wschodni', 3601, 1635, 20, 20, { kind: 'wall' }),

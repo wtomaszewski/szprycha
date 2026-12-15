@@ -100,6 +100,17 @@
       "description": "Kaski żółty, błękitny, różowy. Dla każdego: trzy kąty obejrzenia się, w każdym pięć zasięgów gestu (lewy pełny, lewy pośredni, brak, prawy pośredni, prawy pełny) po sześć klatek pedałowania. Potem sześć klatek prowadzenia i dwie fazy zsiadania. Każda poza w 16 kierunkach od północy, zgodnie z ruchem wskazówek. Cztery pozy w rzędzie PNG, ostatnie dwie pozycje arkusza puste."
     },
     {
+      "id": "rider-water",
+      "file": "generated/rider-water.png",
+      "width": 512,
+      "height": 96,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 48,
+      "directions": 1,
+      "description": "Trzy kolory kasku. W każdym rzędzie osiem faz kraula, cztery kroku bez roweru, lot, wynurzenie, otrząsanie i rower na boku."
+    },
+    {
       "id": "rider-lights",
       "file": "generated/rider-lights.png",
       "width": 512,

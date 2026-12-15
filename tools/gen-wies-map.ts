@@ -635,8 +635,10 @@ const blocks = [
 ];
 const collisions = [
   rect('wyspa-ronda', ring.x - 96, ring.y - 96, 192, 192, { kind: 'wall' }),
-  rect('strumien-zachod', 0, 1536, 992, 128, { kind: 'wall' }),
-  rect('strumien-wschod', 1184, 1536, 544, 128, { kind: 'wall' }),
+  rect('mostek-lewa', 988, 1536, 8, 128, { kind: 'wall' }),
+  rect('mostek-prawa', 1180, 1536, 8, 128, { kind: 'wall' }),
+  rect('strumien-zachod', 0, 1536, 992, 128, { kind: 'water' }),
+  rect('strumien-wschod', 1184, 1536, 544, 128, { kind: 'water' }),
   rect('nasyp-zachod', 768, 1208, 224, 48, { kind: 'wall' }),
   rect('nasyp-wschod', 1184, 1208, 352, 48, { kind: 'wall' }),
 ];

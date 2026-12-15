@@ -12,9 +12,16 @@ export interface Obstacle {
   y: number;
   width: number;
   height: number;
-  kind: 'wall' | 'curb';
+  kind: 'wall' | 'curb' | 'water';
   rotation?: { cos: number; sin: number };
 }
+export interface WaterEntry {
+  kind: 'fellInWater';
+  x: number;
+  y: number;
+  heading: number;
+}
+
 export interface RiderState {
   signal: 'left' | 'right' | null;
   looking: boolean;
@@ -68,7 +75,7 @@ export function overlaps(x: number, y: number, radius: number, o: Obstacle) {
 }
 export function canRide(r: Rider, obstacles: readonly Obstacle[]) {
   return !obstacles.some(
-    (o) => o.kind === 'wall' && overlaps(r.x, r.y, RIDER_RADIUS, o),
+    (o) => o.kind !== 'curb' && overlaps(r.x, r.y, RIDER_RADIUS, o),
   );
 }
 /** Fixed-step kinematics, independent of Phaser. Speed in px/s; heading clockwise from +X. */
@@ -80,7 +87,7 @@ export function stepRider(
   height: number,
   dt = FIXED_STEP,
   tuning?: Partial<RiderTuning>,
-): boolean {
+): boolean | WaterEntry {
   const magnitude = Math.min(1, Math.hypot(input.x, input.y));
   const limit = r.walking ? 32 : (tuning?.maxSpeed ?? MAX_RIDING_SPEED);
   let target = 0;
@@ -132,13 +139,29 @@ export function stepRider(
       x < RIDER_RADIUS ||
       y < RIDER_RADIUS ||
       x > width - RIDER_RADIUS ||
-      y > height - RIDER_RADIUS ||
-      obstacles.some(
-        (o) => o.kind === 'wall' && overlaps(x, y, RIDER_RADIUS, o),
-      )
+      y > height - RIDER_RADIUS
     ) {
       r.speed = 0;
       return true;
+    }
+    // A solid quay takes precedence even if its water rectangle came first.
+    let water: Obstacle | undefined;
+    for (const o of obstacles) {
+      if (o.kind === 'curb' || !overlaps(x, y, RIDER_RADIUS, o)) continue;
+      if (o.kind === 'wall' || r.walking) {
+        r.speed = 0;
+        return true;
+      }
+      water = o;
+    }
+    if (water) {
+      r.speed = 0;
+      return {
+        kind: 'fellInWater',
+        x: Math.max(water.x, Math.min(x, water.x + water.width)),
+        y: Math.max(water.y, Math.min(y, water.y + water.height)),
+        heading: direction,
+      };
     }
     r.x = x;
     r.y = y;
