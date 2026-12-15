@@ -54,7 +54,8 @@ export class ControlHint {
     this.list.replaceChildren();
     this.list.scrollTop = 0;
     if (!this.plac) row(key('V', 'V', 'R3'), ui.settings.camera);
-    if (handlebar) row('← →', labels.pan);
+    if (handlebar)
+      row('← →', device === 'keyboard' ? labels.lookAround : labels.pan);
     if (scheme === 'simple') {
       row(key('WASD', '✥', labels.stick), labels.direction);
     } else {

@@ -178,6 +178,13 @@ export class RuleEngine {
     return () => this.listeners.delete(listener);
   }
 
+  /** Advance the clock without treating a forced displacement as a riding maneuver. */
+  relocate(rider: RiderState) {
+    this.zones.update(rider);
+    this.hasPrevious = false;
+    this.tick++;
+  }
+
   step(
     rider: RiderState,
     agents: readonly AgentState[],

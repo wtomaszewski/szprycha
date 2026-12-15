@@ -19,7 +19,7 @@ import {
 } from './art';
 import { artGrid, spriteScale } from './grid';
 import { project } from './projection';
-import { eye, Streets } from './Streets';
+import { Streets } from './Streets';
 
 type Image = HTMLCanvasElement | HTMLImageElement;
 type Variants = (width: number, height: number) => HTMLCanvasElement;
@@ -47,6 +47,7 @@ export class HandlebarCamera {
     dpr: number;
     lite: boolean;
   };
+  private readonly position = { x: 0, y: 0 };
   private fade = 0;
   private yaw = 0;
 
@@ -119,12 +120,16 @@ export class HandlebarCamera {
     lite: boolean,
     reduced: boolean,
     night: boolean,
+    instant = false,
   ) {
     const c = this.ctx,
       canvas = c.canvas;
     this.fade = Math.min(
       1,
-      Math.max(0, this.fade + (active ? 1 : -1) * (reduced ? 1 : delta / 300)),
+      Math.max(
+        0,
+        this.fade + (active ? 1 : -1) * (instant || reduced ? 1 : delta / 300),
+      ),
     );
     if (!this.fade) {
       this.hide();
@@ -163,11 +168,14 @@ export class HandlebarCamera {
     const angle = rider.heading + this.yaw;
     const f = { x: Math.cos(angle), y: Math.sin(angle) };
     const m = this.world.metersPerPixel;
-    const pos = { x: rider.x * m, y: rider.y * m };
+    const pos = this.position;
+    pos.x = rider.x * m;
+    pos.y = rider.y * m;
     const horizon = Math.round(h * 0.44),
       focal = w * 0.53,
       far = lite ? 32 : 52;
-    const depths = this.streets.draw(c, pos, f, focal, horizon, far);
+    const eye = rider.walking ? 1.25 : 1.45;
+    const depths = this.streets.draw(c, pos, f, focal, horizon, far, eye);
     const queue: Sprite[] = [];
     const add = (
       point: Vec2,
@@ -366,7 +374,10 @@ export class HandlebarCamera {
       Math.min(Math.floor(w / 288), Math.round(Math.min(w / 320, h / 170))),
     );
     c.save();
-    c.translate(Math.round(w / 2 - 160 * scale), Math.round(h - 66 * scale));
+    c.translate(
+      Math.round(w / 2 - 160 * scale),
+      Math.round(h - (rider.walking ? 46 : 66) * scale),
+    );
     c.scale(scale, scale);
     c.drawImage(this.bar, 0, 0);
     instruments(c, Math.round(rider.speed * m * 3.6), frame.actions.signal);

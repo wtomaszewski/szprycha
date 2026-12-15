@@ -2,10 +2,9 @@ import type { WorldModel } from '../../rules/world/WorldModel';
 import type { Vec2 } from '../../rules/types';
 import { facade, facadeDensity, mipmaps, surface } from './art';
 import { mipLevel } from './grid';
-import { castRay, type Wall } from './projection';
+import { castRay, frameWall, type Wall } from './projection';
 
 const density = 16;
-export const eye = 1.45;
 
 // Bake semantic layers once in metres. Only the visible scanlines are sampled.
 function pavement(world: WorldModel) {
@@ -106,6 +105,7 @@ export class Streets {
     focal: number,
     horizon: number,
     far: number,
+    eye: number,
   ) {
     const { width: w, height: h } = c.canvas;
     if (!this.buffer || this.buffer.width !== w || this.buffer.height !== h) {
@@ -113,6 +113,12 @@ export class Streets {
       this.depths = new Float32Array(w);
       this.sky = undefined;
     }
+    frameWall(
+      pos,
+      f,
+      this.walls,
+      Math.min(4, (eye * focal) / Math.max(1, h * 0.42)),
+    );
     const pan = Math.atan2(f.y, f.x);
     if (!this.sky || Math.abs(pan - this.skyAngle) > 1 / focal) {
       this.skyAngle = pan;

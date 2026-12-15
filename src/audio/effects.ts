@@ -20,6 +20,10 @@ const effects = {
   bell: bell(1150, 1817),
   bellBright: bell(1490, 2374),
   bellLow: bell(890, 1428),
+  bump: [
+    ['sine', 0, 0.12, 145, 48, 0.28, 3],
+    ['noise', 0, 0.045, 0, 0, 0.12, 3],
+  ],
   splash: [
     ['noise', 0, 0.48, 0, 0, 0.68, 2],
     ['sine', 0, 0.18, 245, 58, 0.38, 2],

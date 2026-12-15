@@ -76,6 +76,7 @@ test('Vistula: splash, crawl, walk back to the grounded bike and mount', async (
   await page.keyboard.up('KeyW');
   expect(pickup.water).toBeUndefined();
   expect(pickup.rider.walking).toBe(true);
+  await expect(view).toHaveCSS('opacity', '1');
   await page.keyboard.press('KeyX');
   expect((await tick(28)).rider.walking).toBe(false);
   await expect(view).toHaveCSS('opacity', '1');
