@@ -727,7 +727,7 @@ for (let row = 0; row < height; row++) {
   }
 }
 for (const { x, y, w, h } of waterAreas)
-  collisions.push(rect(`woda-${x}-${y}`, x, y, w, h, { kind: 'wall' }));
+  collisions.push(rect(`woda-${x}-${y}`, x, y, w, h, { kind: 'water' }));
 for (const { id, x, y } of roundabouts)
   for (let strip = -5; strip <= 5; strip++) {
     const dy = strip * 16;
