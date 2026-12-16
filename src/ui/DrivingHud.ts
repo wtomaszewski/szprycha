@@ -1,3 +1,4 @@
+import type { ContextHint } from '../gameplay/ContextHints';
 import { ui } from '../core/presentation';
 import type { Weather } from '../rules/types';
 
@@ -14,6 +15,9 @@ export class DrivingHud {
   private lastRecord?: number;
   private previousAttention = -1;
 
+  private readonly hint = document.createElement('span');
+  private readonly announcement = document.createElement('span');
+  private announcedAt = -Infinity;
   private readonly equipment = document.createElement('span');
   private readonly lights = document.createElement('span');
   private readonly helmetState = document.createElement('span');
@@ -90,7 +94,39 @@ export class DrivingHud {
     this.points.setAttribute('aria-live', 'off');
     this.combo.setAttribute('aria-live', 'polite');
     this.combo.setAttribute('aria-atomic', 'true');
-    parent.prepend(left, right);
+    this.hint.className = 'context-hint';
+    this.hint.hidden = true;
+    this.hint.setAttribute('aria-hidden', 'true');
+    this.announcement.className = 'context-hint-status';
+    this.announcement.setAttribute('aria-live', 'polite');
+    this.announcement.setAttribute('aria-atomic', 'true');
+    parent.prepend(this.hint, this.announcement, left, right);
+  }
+
+  hideHint() {
+    if (this.hint.hidden) return;
+    this.hint.hidden = true;
+    this.announcement.textContent = '';
+  }
+
+  showHint(rule: ContextHint, at: number, x: number, y: number) {
+    if (this.hint.hidden || this.hint.dataset.rule !== rule) {
+      this.hint.hidden = false;
+
+      // A brief loss of the lane or a camera switch is not a new encounter.
+      if (
+        this.hint.dataset.rule !== rule ||
+        at < this.announcedAt ||
+        at - this.announcedAt >= 4
+      ) {
+        this.announcement.textContent = ui.contextHints[rule];
+        this.announcedAt = at;
+      }
+      this.hint.dataset.rule = rule;
+    }
+    const position = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    if (this.hint.style.transform !== position)
+      this.hint.style.transform = position;
   }
 
   updateProgression(

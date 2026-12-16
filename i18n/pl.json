@@ -288,6 +288,13 @@
     "gnomeQuestion": "Zagadka krasnala",
     "internalRoadSign": "Droga wewnętrzna"
   },
+  "contextHints": {
+    "MAN-01": "Przed skrętem pokaż ręką kierunek.",
+    "MAN-07": "Zanim ruszysz, obejrzyj się przez lewe ramię.",
+    "PIER-01": "Ustąp tym, którzy nadjeżdżają z prawej.",
+    "PIER-08": "Ustąp tym, którzy już jadą po rondzie.",
+    "ZNAK-STOP": "STOP! Zatrzymaj się przed linią."
+  },
   "rideHud": {
     "helmetOn": "Kask zapięty",
     "helmetOff": "Zapnij kask",

@@ -325,6 +325,7 @@ html[data-gamepad-navigation]
 }
 .ride-whistle,
 .ride-status-icon,
+.context-hint::before,
 .ride-pause-icon::before,
 .phone-icon,
 .sticker-icon:is(.sticker-slonce, .sticker-ksiezyc, .sticker-sniezynka) {
@@ -334,7 +335,7 @@ html[data-gamepad-navigation]
   background: currentColor;
   image-rendering: pixelated;
   mask: url('../assets/generated/ui-icons.png') no-repeat;
-  mask-size: calc(12 * var(--icon-size, 24px)) var(--icon-size, 24px);
+  mask-size: calc(16 * var(--icon-size, 24px)) var(--icon-size, 24px);
   mask-position: calc(-1 * var(--icon-frame, 0) * var(--icon-size, 24px)) 0;
 }
 .ride-whistle {
@@ -591,7 +592,40 @@ html[data-gamepad-navigation]
   margin: 8px 8px 0 0;
   pointer-events: auto;
 }
-.campaign-navigation-status {
+.context-hint {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  padding: 4px;
+  background: #1a1c2c;
+  color: #ffcd75;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px #1a1c2c;
+  border-radius: 6px;
+  translate: -50% -100%;
+}
+.context-hint::before {
+  content: '';
+  display: block;
+}
+.context-hint[data-rule='MAN-01'] {
+  --icon-frame: 12;
+}
+.context-hint[data-rule='MAN-07'] {
+  --icon-frame: 13;
+  color: #73eff7;
+}
+.context-hint[data-rule^='PIER-'] {
+  --icon-frame: 14;
+}
+.context-hint[data-rule='ZNAK-STOP'] {
+  --icon-frame: 15;
+  color: #ffffff;
+  background: #b13e53;
+}
+.campaign-navigation-status,
+.context-hint-status {
   position: absolute;
   width: 1px;
   height: 1px;

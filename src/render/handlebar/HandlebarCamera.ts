@@ -40,6 +40,9 @@ export class HandlebarCamera {
   private readonly ctx = surface(1, 1);
   private readonly streets: Streets;
   private readonly bar = cockpit();
+  // CSS pixels relative to the top centre, above the right grip.
+  readonly hintAnchor = { x: 0, y: 0 };
+  private pixelSize = 1;
   private readonly sprites = new Map<string, Image>();
   private readonly variants = new Map<string, Variants>();
   private readonly trees: Vec2[];
@@ -158,6 +161,7 @@ export class HandlebarCamera {
     ) {
       this.viewport = { width, height, dpr, lite };
       const { w, h, scale, left, top } = artGrid(width, height, dpr, lite);
+      this.pixelSize = scale / dpr;
       canvas.width = w;
       canvas.height = h;
       c.imageSmoothingEnabled = false;
@@ -401,6 +405,8 @@ export class HandlebarCamera {
       1,
       Math.min(Math.floor(w / 288), Math.round(Math.min(w / 320, h / 170))),
     );
+    this.hintAnchor.x = Math.min(width / 2 - 24, 82 * scale * this.pixelSize);
+    this.hintAnchor.y = height - 68 * scale * this.pixelSize;
     c.save();
     c.translate(
       Math.round(w / 2 - 160 * scale),
