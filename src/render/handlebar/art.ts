@@ -1,3 +1,4 @@
+import { symbols } from '../../../tools/signal-symbols';
 import { ui } from '../../core/presentation';
 import type { AgentState, SignalPhase } from '../../rules/types';
 
@@ -261,10 +262,23 @@ export function participant(
   return c.canvas;
 }
 
+function mark(
+  box: ReturnType<typeof brush>,
+  x: number,
+  y: number,
+  symbol: keyof typeof symbols,
+  color: string,
+  scale = 1,
+) {
+  for (const [dx, dy, w, h] of symbols[symbol])
+    box(color, x + dx * scale, y + dy * scale, w * scale, h * scale);
+}
+
 export function signalFace(
   phase: SignalPhase,
   arrow: 'left' | 'right' | undefined,
   scale: number,
+  colorblind = false,
 ) {
   const { c, box, oval } = spriteArt(20, 30, scale);
   box(ink, 1, 0, 11, 30);
@@ -277,11 +291,24 @@ export function signalFace(
   for (let i = 0; i < 3; i++) {
     const color = lamps[i] ? [red, gold, '#a7f070'][i]! : ink;
     oval(ink, 6, 6 + i * 9, 4);
-    oval(color, 6, 6 + i * 9, 3);
-    if (scale >= 2 && lamps[i]) oval(white, 5, 5 + i * 9, 1, 0.5);
+    oval(color, 6, 6 + i * 9, colorblind && lamps[i] ? 4 : 3);
+    if (colorblind && lamps[i])
+      mark(
+        box,
+        6,
+        6 + i * 9,
+        i === 0 ? 'red' : i === 1 ? 'yellow' : 'green',
+        ink,
+      );
+    else if (scale >= 2 && lamps[i]) oval(white, 5, 5 + i * 9, 1, 0.5);
   }
   if (arrow && phase === 'arrow') {
     box(ink, 12, 20, 8, 9);
+    if (colorblind) {
+      box('#a7f070', 12, 20, 8, 9);
+      mark(box, 16, 24, arrow, ink);
+      return c.canvas;
+    }
     box('#a7f070', 13, 24, 6, 1);
     const x = arrow === 'left' ? 14 : 17;
     box('#a7f070', x, 23, 1, 3);
@@ -442,11 +469,24 @@ export function crossingFace(
   phase: SignalPhase,
   pedestrian: boolean,
   scale: number,
+  colorblind = false,
 ) {
   const { c, box, oval } = spriteArt(20, 20, scale);
   const color = phase === 'red' ? red : '#a7f070';
   box(ink, 0, 0, 20, 20);
   if (phase === 'off') return c.canvas;
+  if (colorblind) {
+    mark(
+      box,
+      10,
+      5,
+      phase === 'red' || phase === 'flashing-green' ? phase : 'green',
+      white,
+      2,
+    );
+    c.translate(4.5, 9);
+    c.scale(0.55, 0.55);
+  }
   if (pedestrian) {
     oval(color, 10, 4, 2);
     box(color, 8, 7, 4, 7);

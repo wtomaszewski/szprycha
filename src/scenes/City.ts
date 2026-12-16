@@ -3074,6 +3074,7 @@ export class City extends Scene {
       reduced,
       night,
       this.progress.store.profile.cameraMode === 'always',
+      this.progress.store.profile.colorblind,
     );
     if (covered) this.updateSpeed(r);
     camera.setVisible(!covered || this.photoPending);
@@ -3221,6 +3222,7 @@ export class City extends Scene {
       this.renderEnvironment,
       showSignalCountdowns(this.progress.store.profile, Boolean(this.examRide)),
       reduced,
+      this.progress.store.profile.colorblind,
     );
     return sirenVolume;
   }

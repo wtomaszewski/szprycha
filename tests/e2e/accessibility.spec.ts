@@ -995,3 +995,30 @@ test.describe('zimny start wydania web', () => {
     await expect(status).toBeHidden();
   });
 });
+
+test('colorblind mode is keyboard accessible and survives reload', async ({
+  page,
+  baseURL,
+}) => {
+  await seedProgress(page, baseURL, {});
+  await page.goto('/');
+  const settings = dialog(page, pl.settings.title);
+  const toggle = settings.getByRole('checkbox', {
+    name: pl.missionResults.colorblind,
+    exact: true,
+  });
+  await useKeyboard(page, button(page, pl.settings.title));
+  await settings
+    .getByRole('checkbox', { name: pl.missionResults.highContrast })
+    .focus();
+  await page.keyboard.press('Tab');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).not.toBeChecked();
+  await page.keyboard.press('Space');
+  await expect(toggle).toBeChecked();
+  await audit(page, settings, pl.settings.title);
+  await expect.poll(async () => (await profile(page)).colorblind).toBe(true);
+  await page.reload();
+  await useKeyboard(page, button(page, pl.settings.title));
+  await expect(toggle).toBeChecked();
+});
