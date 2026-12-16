@@ -13,6 +13,10 @@ export function translate(
   });
 }
 
+export function displayNickname(nickname: string, legend?: boolean) {
+  return legend ? `${nickname} · ${ui.skillMap.ranks.legenda}` : nickname;
+}
+
 export function missionClock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }

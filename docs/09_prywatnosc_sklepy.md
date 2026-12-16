@@ -17,6 +17,8 @@ Każdy profil ma własne ustawienia rodzica, losowy UUID rankingów i osobną zg
 
 **Usuń profil z serwera** zachowuje lokalny postęp. **Usuń profil z urządzenia** wymaga dodatkowego potwierdzenia w Strefie Rodzica i usuwa zapis oraz wpis w indeksie. Jeśli rodzic udzielił wcześniej zgody na rankingi i dane serwerowe nie zostały jeszcze usunięte, gra najpierw wysyła żądanie ich usunięcia. W razie braku potwierdzenia zachowuje lokalny profil i UUID do ponowienia próby. Profil bez zgody można usunąć w całości offline.
 
+Po włączeniu rankingów gra może przesłać flagę widoczności tytułu „Legenda Szprychy” dla istniejącego UUID. Sam tekst pochodzi z gry. Ukrycie tytułu w ustawieniach aktualizuje rankingi przy najbliższej synchronizacji za zgodą rodzica. Zestawy Sezonu i zapis poziomów opanowania reguł używany do ich doboru pozostają na urządzeniu.
+
 ### PWA i jakość grafiki
 
 PWA pobiera mapy miast, playlisty stacji i nagrania lektora z tego samego źródła co grę. Pliki trafiają do lokalnego Cache Storage dopiero po użyciu danej funkcji. Menu, Miasteczko i treść lekcji są dostępne od pierwszej ukończonej instalacji. Aktualizacja zachowuje pobrane pliki o tej samej sumie kontrolnej.

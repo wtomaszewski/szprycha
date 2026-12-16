@@ -1893,6 +1893,16 @@
       "cel2": "Poprowadź ekipę otwartą alejką nad zamkniętą ścieżką i oddaj wyłącznik."
     }
   },
+  "season": {
+    "title": "Sezon",
+    "orders": "Zlecenia tygodnia",
+    "instructions": "Ukończ trzy przejazdy bez łamania przepisów.",
+    "start": "Start",
+    "reward": "Za komplet dostaniesz {tokens} żetonów i rzadką naklejkę „{sticker}”.",
+    "repeatReward": "Za komplet dostaniesz {tokens} żetonów.",
+    "earned": "Komplet zaliczony",
+    "boards": "Rankingi sezonowe"
+  },
   "procedural": {
     "heading": "Zlecenia dnia",
     "stories": {
@@ -2642,6 +2652,7 @@
     }
   },
   "settings": {
+    "hideLegend": "Ukryj tytuł przy nicku",
     "title": "Ustawienia",
     "accessibility": "Dostępność",
     "reducedEffects": "Mniej efektów",
@@ -2745,6 +2756,7 @@
     "stickers": "Naklejki",
     "noStickers": "Tu pojawią się zdobyte naklejki.",
     "stickerNames": {
+      "sezon": "Złota korona",
       "slonce": "Złote słońce",
       "ksiezyc": "Złoty księżyc",
       "sniezynka": "Złota śnieżynka",

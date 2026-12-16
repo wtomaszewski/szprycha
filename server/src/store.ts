@@ -15,6 +15,7 @@ interface Placement {
   position: number;
   nickname: string;
   avatarId: string;
+  legend?: boolean;
   value: number;
 }
 
@@ -29,6 +30,9 @@ export class RankingStore {
       PRAGMA foreign_keys = ON;
       PRAGMA secure_delete = ON;
 
+      CREATE TABLE IF NOT EXISTS legend_titles (
+        profile_id TEXT PRIMARY KEY
+      ) STRICT;
       CREATE TABLE IF NOT EXISTS profiles (
         id TEXT PRIMARY KEY,
         nickname TEXT NOT NULL,
@@ -103,9 +107,20 @@ export class RankingStore {
     }
   }
 
+  // Class membership and public scores may exist independently.
+  setTitle(profileId: string, legend: boolean) {
+    this.db
+      .prepare(
+        legend
+          ? 'INSERT OR IGNORE INTO legend_titles (profile_id) VALUES (?)'
+          : 'DELETE FROM legend_titles WHERE profile_id = ?',
+      )
+      .run(profileId);
+  }
+
   submit(
     profileId: string,
-    { nickname, avatarId, score }: RankingSubmission,
+    { nickname, avatarId, score, legend }: RankingSubmission,
     calendar: RankingCalendar,
   ) {
     return this.transaction(() => {
@@ -116,6 +131,7 @@ export class RankingStore {
         )
         .run(profileId, nickname, avatarId);
 
+      if (legend !== undefined) this.setTitle(profileId, legend);
       let changed;
       if (score.kind === 'weekly-xp') {
         changed = this.db
@@ -166,6 +182,7 @@ export class RankingStore {
     this.transaction(() => {
       this.settleWeeks(week);
       this.classes.leave(profileId);
+      this.setTitle(profileId, false);
       this.db.prepare('DELETE FROM profiles WHERE id = ?').run(profileId);
     });
   }
@@ -193,18 +210,21 @@ export class RankingStore {
         SELECT profileId, value, ROW_NUMBER() OVER (ORDER BY value ${ascending ? 'ASC' : 'DESC'}, tie, profileId) AS position
         FROM candidates
       )
-      SELECT r.position, p.nickname, p.avatar AS avatarId, r.value, r.profileId = ? AS own
+      SELECT r.position, p.nickname, p.avatar AS avatarId, t.profile_id IS NOT NULL AS titled, r.value, r.profileId = ? AS own
       FROM ranked AS r JOIN profiles AS p ON p.id = r.profileId
+      LEFT JOIN legend_titles t ON t.profile_id = r.profileId
       WHERE r.position <= 50 OR r.profileId = ?
       ORDER BY r.position
     `,
       )
       .all(...args, profileId, profileId) as unknown as (Placement & {
+      titled: number;
       own: number | null;
     })[];
     const top: Placement[] = [];
     let self: Placement | null = null;
-    for (const { own, ...entry } of rows) {
+    for (const { own, titled, ...entry } of rows) {
+      if (titled) entry.legend = true;
       if (entry.position <= 50) top.push(entry);
       if (own) self = entry;
     }

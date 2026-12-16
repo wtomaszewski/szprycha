@@ -23,6 +23,7 @@ interface Member {
 interface Row {
   id: string;
   nickname: string;
+  titled: number;
   xp: number;
   mastery: string;
   baseline: string | null;
@@ -286,26 +287,32 @@ export class ClassStore {
     const rows = this.db
       .prepare(
         `
-      SELECT id, nickname, MAX(0, xp - baseline_xp) AS xp, mastery, baseline_mastery AS baseline
+      SELECT id, nickname, profile_id IN (SELECT profile_id FROM legend_titles) AS titled, MAX(0, xp - baseline_xp) AS xp, mastery, baseline_mastery AS baseline
       FROM class_members WHERE class_id = ? ORDER BY xp DESC, id
     `,
       )
       .all(classId) as unknown as Row[];
-    return rows.map(({ id, nickname, xp, mastery, baseline }, index) => {
-      const current = JSON.parse(mastery) as ClassTotals['mastery'];
-      const prior = baseline
-        ? (JSON.parse(baseline) as ClassTotals['mastery'])
-        : undefined;
-      for (const module of moduleId.options)
-        current[module] = Math.max(0, current[module] - (prior?.[module] ?? 0));
-      return {
-        memberId: id,
-        position: index + 1,
-        nickname,
-        xp,
-        mastery: current,
-      };
-    });
+    return rows.map(
+      ({ id, nickname, titled, xp, mastery, baseline }, index) => {
+        const current = JSON.parse(mastery) as ClassTotals['mastery'];
+        const prior = baseline
+          ? (JSON.parse(baseline) as ClassTotals['mastery'])
+          : undefined;
+        for (const module of moduleId.options)
+          current[module] = Math.max(
+            0,
+            current[module] - (prior?.[module] ?? 0),
+          );
+        return {
+          ...(titled && { legend: true }),
+          memberId: id,
+          position: index + 1,
+          nickname,
+          xp,
+          mastery: current,
+        };
+      },
+    );
   }
 
   teacherBoard(teacher: string, id: string) {
@@ -324,10 +331,17 @@ export class ClassStore {
       const index = rows.findIndex(({ memberId }) => memberId === member.id);
       const publicRow = ({
         position,
+        legend,
         nickname,
         xp,
         mastery,
-      }: (typeof rows)[number]) => ({ position, nickname, xp, mastery });
+      }: (typeof rows)[number]) => ({
+        position,
+        nickname,
+        xp,
+        mastery,
+        ...(legend && { legend }),
+      });
       return {
         top: rows.slice(0, 50).map(publicRow),
         self: publicRow(rows[index]!),

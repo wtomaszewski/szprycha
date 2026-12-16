@@ -31,7 +31,7 @@ const good = [{ ruleId: 'ZNAK-STOP', kind: 'good' }] as const;
 
 const uuidV4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const currentVersion = { version: 18, workshop: { owned: [], equipped: {} } };
+const currentVersion = { version: 19, workshop: { owned: [], equipped: {} } };
 const migratedIdentity = {
   gameSpeed: 100,
   profileId: expect.any(String) as unknown,
@@ -677,7 +677,7 @@ it('creates a v4 UUID when a WebView only exposes random bytes', () => {
 
 it('preserves an unsupported future save', async () => {
   const factory = new IDBFactory();
-  const future = { version: 19, data: 'future' };
+  const future = { version: 20, data: 'future' };
   await seed(factory, future);
   const store = await ProgressStore.open(factory);
   expect(store).toMatchObject({ reset: false, sessionOnly: true });
@@ -927,6 +927,40 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
     gameSpeedLocked: true,
   });
 });
+
+it.each([17, 18])(
+  'migrates v%i to v19 without losing purchases, equipped items, season progress or title visibility',
+  async (version) => {
+    const factory = new IDBFactory();
+    const previous = {
+      ...new ProgressStore().profile,
+      version,
+      licencePassed: true,
+      hideLegend: true,
+      workshop: {
+        owned: ['lime', 'dots', 'bellCopper'],
+        equipped: { rama: 'lime', dzwonek: 'bellCopper' },
+      },
+      season: {
+        week: 2973,
+        cities: {
+          warszawa: {
+            mastery: { 'ZNAK-STOP': 24 },
+            orders: [true, false, true].map((done, i) => ({
+              id: `warszawa-season-${i}`,
+              done,
+            })),
+          },
+        },
+      },
+    };
+    await seed(factory, previous);
+    const store = await ProgressStore.open(factory);
+    expect(store.reset).toBe(false);
+    expect(store.profile).toEqual({ ...previous, version: 19 });
+    expect((await ProgressStore.open(factory)).profile).toEqual(store.profile);
+  },
+);
 
 it.each([12, 13, 14, 15, 16, 17, 18])(
   'indexes a v%i rider without losing rewards, settings or ranking identity',
