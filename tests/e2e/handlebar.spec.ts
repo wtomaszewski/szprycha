@@ -377,27 +377,45 @@ test('held Up rebounds from the Warsaw tenement and keeps the camera outside', a
   expect(result.recoil).toBeGreaterThanOrEqual(1.4);
 });
 
-test.describe('portrait touch controls', () => {
+test.describe('touch controls around the camera', () => {
   test.use({ hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 
-  for (const [width, height] of [
-    [360, 740],
-    [390, 844],
-    [412, 915],
+  const landscapes = [
+    [740, 360],
+    [844, 390],
+    [915, 412],
+  ] as const;
+  for (const [width, height, graphicsQuality] of [
+    [360, 740, 'lite'],
+    [390, 844, 'full'],
+    [412, 915, 'lite'],
+    ...landscapes.flatMap(([width, height]) =>
+      (['lite', 'full'] as const).map(
+        (quality) => [width, height, quality] as const,
+      ),
+    ),
   ] as const) {
-    test(`controls stay below the cockpit at ${width}×${height}`, async ({
+    test(`controls clear the camera at ${width}×${height} (${graphicsQuality})`, async ({
       page,
       baseURL,
     }) => {
       await page.setViewportSize({ width, height });
-      const insets = { top: 12, right: 8, bottom: 20, left: 8 };
+      const landscape = width > height;
+      const insets = landscape
+        ? {
+            top: 0,
+            right: graphicsQuality === 'full' ? 44 : 8,
+            bottom: 20,
+            left: graphicsQuality === 'lite' ? 44 : 8,
+          }
+        : { top: 12, right: 8, bottom: 20, left: 8 };
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await startAt(page, 'warszawa', 840, 480);
       await seedProgress(page, baseURL, {
         cameraMode: 'always',
-        graphicsQuality: width === 390 ? 'full' : 'lite',
+        graphicsQuality,
       });
       await page.goto('/');
       await chooseCity(page, 'warszawa');
@@ -405,22 +423,37 @@ test.describe('portrait touch controls', () => {
       await expect(view).toHaveCSS('opacity', '1');
       await expect(page.locator('.touch-controls .joystick')).toBeVisible();
       const camera = await view.boundingBox();
+      if (landscape) {
+        expect(camera!.width).toBeGreaterThan(width / 2);
+        await expect(page.locator('#control-hint-list')).toBeVisible();
+      }
       expect(camera!.height).toBeGreaterThan(height / 2);
       const controls = await page
         .locator(
-          '.touch-controls :is(button, .joystick):visible, .ride-quick-actions button:visible, .control-hint button:visible',
+          '.touch-controls :is(button, .joystick):visible, .ride-quick-actions button:visible, .control-hint button:visible, #control-hint-list:visible',
         )
         .evaluateAll((nodes) =>
-          nodes.map((node) => node.getBoundingClientRect().toJSON()),
+          nodes.map((node) => ({
+            ...node.getBoundingClientRect().toJSON(),
+            list: node.id === 'control-hint-list',
+          })),
         );
-      expect(controls.length).toBeGreaterThanOrEqual(10);
+      expect(controls.length).toBeGreaterThanOrEqual(landscape ? 15 : 10);
       for (const [i, rect] of controls.entries()) {
         // The entire camera, including the cockpit at its bottom edge, stays clear.
-        expect(rect.top).toBeGreaterThanOrEqual(camera!.y + camera!.height);
+        if (landscape) {
+          expect(
+            rect.right <= camera!.x || rect.left >= camera!.x + camera!.width,
+          ).toBe(true);
+        } else {
+          expect(rect.top).toBeGreaterThanOrEqual(camera!.y + camera!.height);
+        }
+        expect(rect.top).toBeGreaterThanOrEqual(insets.top);
         expect(rect.left).toBeGreaterThanOrEqual(insets.left);
         expect(rect.right).toBeLessThanOrEqual(width - insets.right);
         expect(rect.bottom).toBeLessThanOrEqual(height - insets.bottom);
-        expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
+        if (!rect.list)
+          expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
         for (const other of controls.slice(i + 1)) {
           expect(
             Math.max(

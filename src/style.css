@@ -3121,3 +3121,36 @@ html[data-reduced-effects]
     bottom: calc(var(--actions-bottom) + var(--tap-size) + 6px);
   }
 }
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
+  /* Three columns on each side inside the safe area. The joystick spans two. */
+  .driving-ui:has(.handlebar) {
+    --controls-width: calc(3 * var(--tap-size) + 8px);
+    --controls-above: calc(2 * var(--tap-size) + 16px);
+  }
+  .handlebar-frame {
+    border-inline: calc(var(--controls-width) + 12px) solid var(--ui-bg);
+  }
+  .driving-ui:has(.handlebar) .touch-controls {
+    inset: auto 8px 8px;
+  }
+  .driving-ui:has(.handlebar) .ride-quick-actions {
+    left: auto;
+    right: 8px;
+    bottom: var(--controls-above);
+    transform: none;
+    width: var(--controls-width);
+    justify-content: flex-end;
+  }
+  .driving-ui:has(.handlebar) .control-hint {
+    grid-area: auto;
+    inset: 104px auto var(--controls-above) 8px;
+    margin: 0;
+    max-width: var(--controls-width);
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .driving-ui:has(.handlebar) .control-hint > div {
+    max-width: var(--controls-width);
+  }
+}
