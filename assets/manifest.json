@@ -91,13 +91,13 @@
     {
       "id": "ui-icons",
       "file": "generated/ui-icons.png",
-      "width": 144,
+      "width": 192,
       "height": 12,
       "frameWidth": 12,
       "frameHeight": 12,
-      "frames": 12,
+      "frames": 16,
       "directions": 1,
-      "description": "Maski pikselowe od lewej: kask, lampka, dzień, noc, deszcz, mgła, wiatr, śnieg, lód, gwizdek, pauza i telefon."
+      "description": "Maski pikselowe od lewej: kask, lampka, dzień, noc, deszcz, mgła, wiatr, śnieg, lód, gwizdek, pauza, telefon, dłoń, oko, trójkąt ustąp i ośmiokąt STOP."
     },
     {
       "id": "rider",

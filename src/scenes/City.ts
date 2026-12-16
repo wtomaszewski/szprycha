@@ -16,6 +16,7 @@ import {
   storyTemplates,
 } from '../gameplay/procedural/storyTemplates';
 import { localDay } from '../progression/mastery';
+import { ContextHints, type ContextHint } from '../gameplay/ContextHints';
 import { CityTutorial } from './CityTutorial';
 import type { TutorialStep } from '../gameplay/Tutorial';
 import {
@@ -270,6 +271,8 @@ export class City extends Scene {
   private road!: TrainingRoad;
   private debug!: RuleDebugOverlay;
   private feedback!: RuleFeedback;
+  private contextHints!: ContextHints;
+  private contextHint?: ContextHint;
   private content!: GameContent;
   private progress!: MissionProgress;
   private mapChunks: GameObjects.Image[] = [];
@@ -2187,6 +2190,12 @@ export class City extends Scene {
       this.content,
       this.intersectionManager,
     );
+    this.contextHints = new ContextHints(
+      this.world,
+      this.content.balans,
+      !!this.examRide,
+    );
+    this.contextHint = undefined;
     this.feedback.reset(this.rules.counts);
     this.listenForVerdicts();
   }
@@ -2195,6 +2204,7 @@ export class City extends Scene {
     const engine = this.rules;
     this.stopListeningForVerdicts = engine.onVerdict((verdict) => {
       this.tickVerdicts.push(verdict);
+      this.contextHints.record(verdict.ruleId);
     });
   }
 
@@ -2748,14 +2758,13 @@ export class City extends Scene {
       return;
     }
     if (
-      this.controls.paused ||
-      this.phone.open ||
+      quiet ||
       this.dialogue.open ||
       this.questionDialog.open ||
       this.missionInterrupted ||
-      this.mission?.result ||
-      document.hidden
+      this.mission?.result
     ) {
+      this.hud.hideHint();
       this.accumulator = 0;
       this.questionStop.interrupt();
       audio.updateSiren(0);
@@ -2830,6 +2839,22 @@ export class City extends Scene {
             this.world.metersPerPixel
           : 0;
       this.stepWorld(collided, meters);
+      const target =
+        this.mission?.target?.position ?? this.campaignTarget?.center;
+      this.contextHint =
+        this.tutorial ||
+        this.water ||
+        this.mission?.preparingBike ||
+        this.missionInterrupted
+          ? undefined
+          : this.contextHints.update(
+              this.rulesRider,
+              this.rules.zones.driveway ? undefined : this.rules.zones.lane,
+              this.rules.at,
+              this.environment,
+              this.progress.store.profile,
+              this.trafficEvents.detour?.waypoint(target) ?? target,
+            );
       if (this.water) {
         this.controls.handlebarActive = false;
         if (
@@ -3076,6 +3101,27 @@ export class City extends Scene {
       this.progress.store.profile.cameraMode === 'always',
       this.progress.store.profile.colorblind,
     );
+    if (
+      !this.contextHint ||
+      reviewing ||
+      this.mission?.result ||
+      this.mission?.waitingForQuestion ||
+      this.dialogue.open ||
+      this.questionDialog.open
+    )
+      this.hud.hideHint();
+    else if (this.controls.handlebarActive && this.handlebar) {
+      const { x, y } = this.handlebar.hintAnchor;
+      this.hud.showHint(this.contextHint, at, x, y);
+    } else {
+      const zoom = this.scale.zoom;
+      const dx = (r.x - camera.scrollX - camera.width / 2) * camera.zoom;
+      const dy = (r.y - camera.scrollY - camera.height / 2 - 18) * camera.zoom;
+      const y =
+        parseFloat(this.game.canvas.style.top) +
+        (camera.height / 2 + dy) * zoom;
+      this.hud.showHint(this.contextHint, at, dx * zoom, Math.max(40, y));
+    }
     if (covered) this.updateSpeed(r);
     camera.setVisible(!covered || this.photoPending);
     if (camera.visible) {
