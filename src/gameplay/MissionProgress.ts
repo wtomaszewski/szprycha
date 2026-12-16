@@ -85,6 +85,13 @@ export class MissionProgress {
 
   constructor(readonly store = new ProgressStore()) {}
 
+  async deleteLocalProfile() {
+    // Keep the UUID for a retry if the server doesn't confirm deletion.
+    if (this.store.profile.rankings && !(await this.rankings?.deleteProfile()))
+      return false;
+    return this.store.removeLocalProfile();
+  }
+
   milestones(content: GameContent) {
     return (this.catalog ??= new Milestones(content));
   }

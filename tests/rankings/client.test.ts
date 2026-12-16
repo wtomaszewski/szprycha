@@ -354,3 +354,46 @@ it.each([75, 50] as const)(
     expect(updated.rankings?.weekly?.xp).toBe(75);
   },
 );
+
+it.each([false, true])(
+  'deletes local progress and only sends DELETE with recorded consent (%s)',
+  async (enabled) => {
+    const { client, store, fetcher } = await fixture();
+    const progress = new MissionProgress(store);
+    progress.rankings = client;
+    const id = store.profile.profileId;
+    const sibling = await store.addProfile();
+    if (enabled) client.setEnabled(true);
+    expect(await progress.deleteLocalProfile()).toBe(true);
+    expect(fetcher).toHaveBeenCalledTimes(enabled ? 1 : 0);
+    if (enabled) {
+      const [url, init] = fetcher.mock.calls[0]!;
+      expect(new URL(String(url)).pathname).toBe('/v1/profile');
+      expect(init?.method).toBe('DELETE');
+      expect(new Headers(init?.headers).get('Authorization')).toBe(
+        'Bearer ' + id,
+      );
+    }
+    expect((await store.listProfiles()).map((p) => p.id)).toEqual([
+      sibling!.localId,
+    ]);
+    expect((await store.selectProfile(sibling!.localId))?.profile).toEqual(
+      sibling!.profile,
+    );
+  },
+);
+
+it('keeps the original UUID on a failed remote deletion until the parent retries', async () => {
+  const { client, store, fetcher } = await fixture();
+  const progress = new MissionProgress(store);
+  progress.rankings = client;
+  const id = store.profile.profileId;
+  client.setEnabled(true);
+  fetcher.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  expect(await progress.deleteLocalProfile()).toBe(false);
+  expect((await store.selectProfile(store.localId))?.profile.profileId).toBe(
+    id,
+  );
+  expect(await progress.deleteLocalProfile()).toBe(true);
+  expect(await store.listProfiles()).toEqual([]);
+});
