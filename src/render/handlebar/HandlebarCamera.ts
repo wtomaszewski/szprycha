@@ -124,6 +124,7 @@ export class HandlebarCamera {
     reduced: boolean,
     night: boolean,
     instant = false,
+    colorblind = false,
   ) {
     const c = this.ctx,
       canvas = c.canvas;
@@ -284,10 +285,11 @@ export class HandlebarCamera {
       const light = crossing.signal;
       if (!light) continue;
       const phase = this.world.crossingPhase(crossing, at, env);
-      const face = this.sizes(crossing.kind + phase, (scale) =>
-        crossingFace(phase, crossing.kind === 'pedestrian', scale),
+      const face = this.sizes(crossing.kind + phase + colorblind, (scale) =>
+        crossingFace(phase, crossing.kind === 'pedestrian', scale, colorblind),
       );
-      add(light, face, 0.6, 0.6, 1.8);
+      // Keep crossing symbols below adjacent lane lights.
+      add(light, face, 0.6, 0.6, 0.95);
       if (light.twoWay || crossing.kind === 'pedestrian')
         add(
           {
@@ -303,7 +305,7 @@ export class HandlebarCamera {
           face,
           0.6,
           0.6,
-          1.8,
+          0.95,
         );
     }
     for (const lane of this.world.lanes) {
@@ -317,8 +319,9 @@ export class HandlebarCamera {
       )
         continue;
       const phase = this.world.phase(lane, at, env);
-      const image = this.sizes(phase + lane.arrow?.direction, (scale) =>
-        signalFace(phase, lane.arrow?.direction, scale),
+      const image = this.sizes(
+        phase + lane.arrow?.direction + colorblind,
+        (scale) => signalFace(phase, lane.arrow?.direction, scale, colorblind),
       );
       // Tiled sometimes anchors the lamp at the lane centre. Put its post on the verge.
       const offset = Math.max(

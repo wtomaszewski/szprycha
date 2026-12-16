@@ -10,12 +10,14 @@ function recording() {
   let stroke = 0;
   const lenses: [number, number, number, number][] = [];
   const lines: [number, number, number, number, number][] = [];
+  const boxes: number[][] = [];
   const graphics = {
     fillStyle(color: number) {
       fill = color;
       return this;
     },
-    fillRect() {
+    fillRect(...rect: number[]) {
+      boxes.push([...rect, fill]);
       return this;
     },
     fillCircle(x: number, y: number, radius: number) {
@@ -35,7 +37,12 @@ function recording() {
       return this;
     },
   };
-  return { art: graphics as unknown as GameObjects.Graphics, lenses, lines };
+  return {
+    art: graphics as unknown as GameObjects.Graphics,
+    lenses,
+    lines,
+    boxes,
+  };
 }
 
 describe('traffic signal artwork', () => {
@@ -131,6 +138,76 @@ describe('traffic signal artwork', () => {
       drawCrossingSignal(dark.art, 0, 0, 'off', pedestrian, 0, false);
       expect(dark.lines).toEqual([]);
       expect(dark.lenses).toEqual([]);
+    },
+  );
+});
+
+describe('optional signal symbols', () => {
+  it.each([
+    ['red', [[-2, -11, 4, 2]]],
+    [
+      'yellow',
+      [
+        [-1, -3, 2, 3],
+        [-1, 1, 2, 1],
+      ],
+    ],
+    [
+      'red-yellow',
+      [
+        [-2, -11, 4, 2],
+        [-1, -3, 2, 3],
+        [-1, 1, 2, 1],
+      ],
+    ],
+    [
+      'green',
+      [
+        [-2, 8, 4, 1],
+        [-2, 11, 4, 1],
+        [-2, 9, 1, 2],
+        [1, 9, 1, 2],
+      ],
+    ],
+    ['arrow', [[-2, -11, 4, 2]]],
+    ['off', []],
+  ] as const)('marks only lit S-1 lenses for %s', (phase, marks) => {
+    for (const enabled of [false, true]) {
+      const { art, boxes } = recording();
+      drawLaneSignal(art, 0, 0, phase, 'S-1', enabled);
+      expect(boxes.slice(2).map((rect) => rect.slice(0, 4))).toEqual(
+        enabled ? marks : [],
+      );
+    }
+  });
+  it.each(['left', 'right'] as const)(
+    'keeps the direction of the %s arrow',
+    (direction) => {
+      for (const enabled of [false, true]) {
+        const { art, boxes, lines } = recording();
+        drawLaneSignal(art, 0, 0, 'arrow', direction, enabled);
+        if (enabled)
+          expect(boxes.at(-1)?.[0]).toBe(direction === 'left' ? -2 : 0);
+        else expect(lines[0]?.[2]).toBe(direction === 'left' ? -4 : 4);
+      }
+    },
+  );
+  it.each([
+    ['off', 0],
+    ['red', 1],
+    ['green', 4],
+    ['flashing-green', 6],
+  ] as const)(
+    'distinguishes %s for pedestrians and cyclists',
+    (phase, count) => {
+      for (const pedestrian of [true, false])
+        for (const enabled of [true, false]) {
+          const { art, boxes } = recording();
+          drawCrossingSignal(art, 0, 0, phase, pedestrian, 0, true, enabled);
+          expect(boxes.filter((rect) => rect[4] === 0xf4f4f4)).toHaveLength(
+            enabled ? count : 0,
+          );
+        }
     },
   );
 });
