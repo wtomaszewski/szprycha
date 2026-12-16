@@ -77,6 +77,14 @@ Dla każdej reguły `ruleId`:
 - Po zaliczeniu wszystkich części gracz może wydrukować certyfikat z nickiem, datą wydania i wynikiem.
 - Komunikat: „Licencja Szprychy to trening. Prawdziwą kartę rowerową wydaje szkoła po egzaminie.”
 
+### Legenda Szprychy i Sezon (#234)
+
+Po zdaniu Licencji gra dodaje tytuł „Legenda Szprychy” przy nicku w menu, wyborze profilu, wynikach i włączonych przez rodzica rankingach. Ustawienie „Ukryj tytuł przy nicku” dotyczy jednego profilu. Ukrycie tytułu zachowuje dostęp do Sezonu.
+
+W menu **Sezon** można wybrać dowolne z ośmiu miast. Panel pokazuje wyzwanie DJ-a Dzwonka z §9 i trzy zlecenia. Przy pierwszym otwarciu miasta w tygodniu gra zapisuje poziomy opanowania reguł. Wybiera trzy różne trasy i przepisy spośród najsłabiej opanowanych, które da się ćwiczyć na tej mapie. Remisy rozstrzyga generator na podstawie miasta, lokalnego tygodnia ISO i ziarna profilu. W poniedziałek nowy zestaw zastępuje poprzedni bez odliczania i kar za przerwę.
+
+Przejazd trzeba ukończyć bez naruszenia przepisów i bez wpadnięcia do wody. Pomyłkę w pytaniu na postoju można poprawić. Za komplet trzech zleceń w danym mieście profil dostaje raz w tygodniu 30 żetonów (`sezon.zetony` w `content/balans.yaml`). Pierwszy komplet daje też rzadką naklejkę „Złota korona”. Wyzwanie miasta zachowuje własny postęp i nagrody. Po włączeniu rankingów przycisk w panelu otwiera istniejące tablice sezonowe z §7.
+
 ## 7. Rankingi
 
 **Lokalne (MVP, offline):** najlepsze wyniki misji, rekord serii, ranking placu i statystyki tygodnia.

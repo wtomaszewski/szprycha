@@ -2,6 +2,8 @@
 
 Stan na 16.12.2026.
 
+M16 (#234) — [Legenda Szprychy i Sezon](docs/04_punktacja_rankingi.md#legenda-szprychy-i-sezon-234). Po Licencji można wyświetlić tytuł przy nicku i jeździć w tygodniowych zestawach we wszystkich ośmiu miastach. Profil v18 zachowuje dane v17 oraz zapisuje widoczność tytułu, dobór zleceń i ich zaliczenia. Serwer obsługuje opcjonalną flagę rangi. Bez nowych zależności i kwestii lektora.
+
 Zgłoszenie #228 — [Profile lokalne](docs/08_ux_sterowanie_audio.md#profile-lokalne-228) pozwalają czterem graczom korzystać z jednego urządzenia. Każdy ma osobny zapis v17, ustawienia rodzica i zgodę na rankingi. Dotychczasowy profil zachowuje postęp. Usuwanie wymaga bramki rodzica i potwierdzenia.
 
 Zgłoszenie #224 — [Tempo gry](docs/08_ux_sterowanie_audio.md#tempo-gry-i-wyniki-224) pozwala zwolnić jazdę do 75% lub 50% w mieście i na placu. Profil v17 zapisuje wybór i osobną blokadę rodzica. Wolniejsze przejazdy zachowują pełną punktację lokalną i nie trafiają do rankingów online, lig ani porównań czasów.
