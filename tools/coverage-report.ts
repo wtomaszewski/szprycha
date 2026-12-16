@@ -7,7 +7,7 @@ import { placIds } from '../src/gameplay/plac/PlacRun.ts';
 import { balanceSchema, rulesSchema } from '../src/content/schemas.ts';
 import { readMissions } from './content.ts';
 import { analyseMapCoverage } from './map-coverage.ts';
-import { readMaps } from './maps.ts';
+import { availableStreetEvents, readMaps } from './maps.ts';
 
 const situationLabels = {
   equalJunction: ['Skrzyżowanie równorzędne', ['skrzyżowanie równorzędne']],
@@ -117,6 +117,8 @@ async function generateCoverageReport(root: string) {
         : `**Brak mapy** \`maps/${id}.tmj\``,
       '',
       `**Misje na mapie** ${codeList(localMissions.map(({ id }) => id))}`,
+      '',
+      `**Dostępne zdarzenia M14** ${codeList(world ? availableStreetEvents(world) : [])}`,
       '',
       '| Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |',
       '| --- | :---: | --- | --- |',

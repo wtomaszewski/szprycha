@@ -1,5 +1,11 @@
 # Notatki dla człowieka
 
+## M14 — zdarzenia na trasie (#220)
+
+Do nagrania według procedury #93 są trzy kwestie z [manifestu](assets/voice/manifest.json) o identyfikatorach `trafficEvents.roboty_drogowe`, `trafficEvents.dorozka` i `trafficEvents.ptaki_na_sciezce`. Zaktualizowano tylko teksty i hashe. Nie generowano nagrań ani nowych efektów dźwiękowych.
+
+Do konsultacji pozostają oznaczone w danych MAN-08 i MAN-12 oraz MAN-05 przy wyprzedzaniu z prawej. Zgodnie z #220 kontakt z ptakami daje jednorazowe `major` z MAN-08. Próg odlotu (2,2 m/s w odległości poniżej 5 m) i odstęp oceniany przez MAN-04 są parametrami symulacji. A-14 ostrzega o zwężeniu i sam nie wprowadza zakazu wjazdu.
+
 ## M13b — lokalne zapowiedzi DJ-a Dzwonka (#218)
 
 Do nagrania według procedury #93 dochodzi 12 kwestii z [manifestu lektora](assets/voice/manifest.json). Razem z M12 jest ich 36. Odświeżono tylko manifest. Każdy identyfikator poniżej ma prefiks `weekly.dj.`.

@@ -275,7 +275,7 @@ export class TrafficParticipants {
     return true;
   }
 
-  step(env: EnvState, player?: RiderState, eventCyclist?: AgentState) {
+  step(env: EnvState, player?: RiderState, eventObstacle?: AgentState) {
     const at = this.tick / TICKS_PER_SECOND;
     this.footAndBike.length = 0;
     this.priorityAgents.length = 0;
@@ -307,7 +307,7 @@ export class TrafficParticipants {
       this.walkOrCycle(actor, at, env, player);
       if (actor.agent.active) this.footAndBike.push(actor.agent);
     }
-    if (eventCyclist) this.footAndBike.push(eventCyclist);
+    if (eventObstacle) this.footAndBike.push(eventObstacle);
     // Seed the reservations before any new request. Trips run in map order.
     for (const actor of this.actors) {
       if (actor.holdsJunction)

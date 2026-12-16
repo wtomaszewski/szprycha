@@ -398,6 +398,9 @@
     }
   },
   "trafficEvents": {
+    "roboty_drogowe": "A-14 ostrzega o robotach drogowych – zwolnij i wybierz objazd albo bezpiecznie omiń zapory.",
+    "dorozka": "Dorożka jedzie powoli – poczekaj, aż będzie dość miejsca na bezpieczne wyprzedzanie.",
+    "ptaki_na_sciezce": "Ptaki na ścieżce – zwolnij i daj im czas, żeby ustąpiły z drogi.",
     "czytaj_oznakowanie": "Rozejrzyj się i sprawdź oznakowanie.",
     "cwiczenie_trasy": "Zwolnij i uważnie obserwuj drogę.",
     "cwiczenie_stop": "Próba przed znakiem STOP",

@@ -1,3 +1,4 @@
+import { streetEvents } from '../../src/gameplay/StreetSites.ts';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type pl from '../../i18n/pl.json';
@@ -52,6 +53,7 @@ export function collectLines(
 
   for (const key of [
     ...voiceNoticeIds,
+    ...streetEvents.map((id) => `trafficEvents.${id}`),
     ...Object.values(resultVoiceIds),
     examRideIntro,
     'exam.cleanExercise',

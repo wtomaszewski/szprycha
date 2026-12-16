@@ -1,3 +1,5 @@
+import streetUrl from '../../assets/generated/street-events.png?url';
+import { streetFrameSize } from '../render/streetFrames';
 import { Approach } from '../render/handlebar/Approach';
 import { HandlebarCamera } from '../render/handlebar/HandlebarCamera';
 import { startScene } from './startScene';
@@ -156,7 +158,11 @@ import { MissionPhone, type PhoneStory } from '../ui/MissionPhone';
 import { DialogueWindow } from '../ui/DialogueWindow';
 import { ReplayBuffer, type ReplayFrame } from '../gameplay/ReplayBuffer';
 import { GloryReplay, type GloryClip } from '../gameplay/GloryReplay';
-import { TrafficEvents, propIds } from '../gameplay/TrafficEvents';
+import {
+  TrafficEvents,
+  propIds,
+  solidPropIds,
+} from '../gameplay/TrafficEvents';
 import { ReplayDialog } from '../ui/ReplayDialog';
 import { MissionReplays, type Moment } from '../gameplay/MissionReplays';
 import { EventArt } from '../render/EventArt';
@@ -270,6 +276,7 @@ export class City extends Scene {
   private ground?: ReturnType<typeof drawMapGround>;
   private mission?: MissionSystem;
   private campaignArrow?: GoalArrow;
+  private detourArrow?: GoalArrow;
   private campaignPanel?: HTMLElement;
   private campaignTarget?: {
     mission: MissionDefinition;
@@ -407,6 +414,11 @@ export class City extends Scene {
       ['roof-details', roofDetailsUrl],
     ] as const)
       if (!this.textures.exists(key)) this.load.image(key, url);
+    if (!this.textures.exists('street-events'))
+      this.load.spritesheet('street-events', streetUrl, {
+        frameWidth: streetFrameSize,
+        frameHeight: streetFrameSize,
+      });
     if (!this.textures.exists('props'))
       this.load.spritesheet('props', propsUrl, {
         frameWidth: 48,
@@ -559,8 +571,13 @@ export class City extends Scene {
           0,
         ) / rules.length,
       ambientTraffic ? this.content.balans.zdarzenia_losowe : undefined,
-      this.traffic.road.agents,
+      [...this.traffic.road.agents, ...this.traffic.routed],
       Boolean(definition),
+      this.world.districts.filter(
+        ({ unlock }) =>
+          unlock &&
+          !this.progress.store.profile.completed.includes(unlock.missionId),
+      ),
     );
     const tilemap = this.make.tilemap({ key: mapId });
     const scenery = drawMapDecorations(this, tilemap, mapId, definition?.id);
@@ -674,7 +691,13 @@ export class City extends Scene {
     this.actorObstacles = this.agents.map((agent) =>
       createTrafficObstacles(agent, this.world.metersPerPixel),
     );
-    this.eventObstacles = propIds.map((id) => {
+    this.eventObstacles = solidPropIds.map((id) => {
+      if (id === 'roboty_drogowe' || id === 'dorozka') {
+        return createTrafficObstacles(
+          { id, kind: 'car', pos: { x: 0, y: 0 }, speed: 0, heading: 0 },
+          this.world.metersPerPixel,
+        )[0]!;
+      }
       const size = id === 'rowerzysta_pod_prad' ? 16 : 10;
       return { x: -1000, y: -1000, width: size, height: size, kind: 'wall' };
     });
@@ -794,7 +817,13 @@ export class City extends Scene {
       pose?.scheme ?? scheme,
     );
     this.createHandlebar = () =>
-      new HandlebarCamera(this.world, buildings, props, this.agents);
+      new HandlebarCamera(
+        this.world,
+        buildings,
+        props,
+        this.agents,
+        this.textures.get('street-events').getSourceImage() as HTMLImageElement,
+      );
     this.controls.onQualityChanged = () =>
       this.controls.setLowQuality(this.lowQuality());
     const radio = radioControls(this.progress.store);
@@ -1087,6 +1116,8 @@ export class City extends Scene {
       this.flushProgress();
       this.missionHud?.destroy();
       this.campaignArrow?.destroy();
+      this.detourArrow?.destroy();
+      this.detourArrow = undefined;
       this.tutorial?.destroy();
       this.tutorial = undefined;
       this.tutorialMarker = undefined;
@@ -1311,6 +1342,18 @@ export class City extends Scene {
 
   private updateCampaignGuide() {
     const target = this.campaignTarget;
+    const waypoint = this.trafficEvents.detour?.waypoint(target?.center);
+    if (!target && !this.mission && waypoint) {
+      this.detourArrow ??= new GoalArrow(this.controls.root);
+      this.detourArrow.draw(
+        waypoint.x - this.rulesRider.pos.x,
+        waypoint.y - this.rulesRider.pos.y,
+        this.controls.handlebarActive ? this.rider.heading : undefined,
+      );
+    } else if (this.detourArrow) {
+      this.detourArrow.destroy();
+      this.detourArrow = undefined;
+    }
     if (!target) return;
     const { metersPerPixel } = this.world;
     const position = {
@@ -1318,8 +1361,8 @@ export class City extends Scene {
       y: this.rider.y * metersPerPixel,
     };
     this.campaignArrow?.draw(
-      target.center.x - position.x,
-      target.center.y - position.y,
+      (waypoint ?? target.center).x - position.x,
+      (waypoint ?? target.center).y - position.y,
       this.controls.handlebarActive ? this.rider.heading : undefined,
     );
     if (!reachedMissionPoint(target.point, position)) {
@@ -2342,6 +2385,7 @@ export class City extends Scene {
       this.checkpointHint,
       this.rider.speed,
       this.controls.handlebarActive ? this.rider.heading : undefined,
+      this.trafficEvents.detour?.waypoint(target?.position),
     );
   }
 
@@ -2357,6 +2401,10 @@ export class City extends Scene {
     for (let i = 0; i < this.eventObstacles.length; i++) {
       const obstacle = this.eventObstacles[i]!;
       const prop = this.trafficEvents.props[i]!;
+      if (obstacle.rotation && prop.active) {
+        obstacle.rotation.cos = Math.cos(prop.heading);
+        obstacle.rotation.sin = Math.sin(prop.heading);
+      }
       const doorReach = i === 1 ? 19 : 0;
       obstacle.x = prop.active
         ? prop.x * scale +
@@ -2476,7 +2524,11 @@ export class City extends Scene {
     this.trafficEvents.step(rider);
     this.environment.officerOrders = this.trafficEvents.officerOrders;
     const cyclist = this.trafficEvents.wrongWayCyclist;
-    this.traffic.step(this.environment, rider, cyclist);
+    this.traffic.step(
+      this.environment,
+      rider,
+      this.trafficEvents.trafficObstacle,
+    );
     this.activeAgents.length = 0;
     for (const agent of this.agents)
       if (!('active' in agent) || agent.active) this.activeAgents.push(agent);

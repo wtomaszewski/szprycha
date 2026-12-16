@@ -1,3 +1,9 @@
+import { streetSite, type StreetSite } from './StreetSites.ts';
+import {
+  agentFootprint,
+  trafficFootprints,
+  footprintsOverlap,
+} from '../rules/world/Footprint.ts';
 import type { GameContent } from '../content/schemas';
 import type { ForcedMissionEvent } from '../content/missions';
 import type { ReplayProp } from './ReplayBuffer';
@@ -64,6 +70,9 @@ export const eventRules = {
   tramwaj_bez_wysepki: ['MSC-02'],
   kolega_podwozka: ['MAN-10'],
   rowerzysta_pod_prad: ['MAN-08', 'GDZIE-03'],
+  roboty_drogowe: ['MAN-08', 'MAN-04'],
+  dorozka: ['MAN-04', 'MAN-12', 'MAN-08'],
+  ptaki_na_sciezce: ['MAN-08'],
 } as const;
 
 export type TrafficEventId = keyof typeof eventRules;
@@ -88,10 +97,20 @@ const forcedOnly = new Set<TrafficEventId>([
   'polecenie_oli',
 ]);
 export const eventIds = Object.keys(eventRules) as TrafficEventId[];
-export const propIds = [
+export const solidPropIds = [
   'pilka_na_jezdni',
   'drzwi_auta',
   'rowerzysta_pod_prad',
+  'roboty_drogowe',
+  'dorozka',
+] as const;
+export const propIds = [
+  ...solidPropIds,
+  'ptaki_na_sciezce',
+  'A-14',
+  'pigeon-left',
+  'pigeon-right',
+  'peacock',
 ] as const;
 type PropId = (typeof propIds)[number];
 export const hazardCyclistId = 'event-wrong-way-cyclist';
@@ -105,6 +124,7 @@ export type EventWeight = (
 ) => number;
 type Location = Pick<RiderState, 'pos' | 'heading'>;
 type Site =
+  | StreetSite
   | { type: 'route'; route: TrafficRoute; distance: number }
   | { type: 'prop'; path: RoadPath }
   | { type: 'door'; pos: Vec2; heading: number }
@@ -210,8 +230,13 @@ function eventSite(
   id: TrafficEventId,
   world: WorldModel,
   { pos, heading }: Location,
+  locked?: readonly Box[],
 ): Site | undefined {
   switch (id) {
+    case 'roboty_drogowe':
+    case 'dorozka':
+    case 'ptaki_na_sciezce':
+      return streetSite(id, world, { pos, heading }, locked);
     case 'pojazd_na_skrzyzowaniu':
     case 'pieszy_przy_bramie':
     case 'turysci_na_starowce':
@@ -304,12 +329,17 @@ function eventSite(
   }
 }
 
-function siteAtArea(id: TrafficEventId, world: WorldModel, area: Box) {
+function siteAtArea(
+  id: TrafficEventId,
+  world: WorldModel,
+  area: Box,
+  locked?: readonly Box[],
+) {
   const pos = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
   const preferred =
     'heading' in area && typeof area.heading === 'number' ? area.heading : 0;
   for (const heading of [preferred, 0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
-    const site = eventSite(id, world, { pos, heading });
+    const site = eventSite(id, world, { pos, heading }, locked);
     if (site) return site;
   }
 }
@@ -326,6 +356,9 @@ interface Encounter {
   id: TrafficEventId;
   source: 'forced' | 'random';
   endsAt: number;
+  street?: StreetSite;
+  flightAt?: number;
+  startedAt: number;
   officer?: {
     lane: Lane;
     stoppedTicks: number;
@@ -368,6 +401,24 @@ export class TrafficEvents {
     speed: 0,
     warned: false,
   }));
+  // Use the car envelope for traffic braking only. Workers are static scenery.
+  private readonly blocker: AgentState & RoadHazard = {
+    kind: 'car',
+    id: '',
+    pos: { x: 0, y: 0 },
+    heading: 0,
+    speed: 0,
+    warned: false,
+    body: trafficFootprints.car,
+  };
+  private readonly flock = {
+    id: 'ptaki_na_sciezce',
+    contactRadius: 0.9,
+    pos: { x: 0, y: 0 },
+    heading: 0,
+    speed: 0,
+    warned: false,
+  };
   private active?: Encounter;
   private readonly pending: { id: TrafficEventId; site: Site }[] = [];
   private state = 0;
@@ -383,11 +434,14 @@ export class TrafficEvents {
     private readonly schedule?: GameContent['balans']['zdarzenia_losowe'],
     private readonly roadUsers: readonly AgentState[] = [],
     private readonly inMission = false,
+    private readonly locked: readonly Box[] = [],
   ) {
     this.reset();
   }
 
   get notice(): Encounter | undefined {
+    if (this.active?.street && this.tick - this.active.startedAt >= noticeTicks)
+      return;
     return this.active;
   }
 
@@ -401,8 +455,18 @@ export class TrafficEvents {
       (this.active?.source === 'forced' &&
         (this.active.officer
           ? !this.active.officerCleared
-          : this.active.endsAt - this.tick > noticeTicks - TICKS_PER_SECOND))
+          : this.tick - this.active.startedAt < TICKS_PER_SECOND))
     );
+  }
+
+  get detour() {
+    const site = this.active?.street;
+    return site?.type === 'works' ? site.detour : undefined;
+  }
+
+  get trafficObstacle() {
+    const site = this.active?.street;
+    return site && site.type !== 'birds' ? this.blocker : this.wrongWayCyclist;
   }
 
   get wrongWayCyclist() {
@@ -424,9 +488,9 @@ export class TrafficEvents {
     const id = event.typ as TrafficEventId;
     const site =
       id === 'polecenie_oli'
-        ? siteAtArea(id, this.world, area)
-        : (eventSite(id, this.world, player) ??
-          siteAtArea(id, this.world, area));
+        ? siteAtArea(id, this.world, area, this.locked)
+        : (eventSite(id, this.world, player, this.locked) ??
+          siteAtArea(id, this.world, area, this.locked));
     if (!site || !Object.hasOwn(eventRules, id))
       throw new Error(`Event ${id} has no suitable site at ${area.id}`);
     if (this.pending.length || !this.start(id, site, 'forced', player))
@@ -466,9 +530,11 @@ export class TrafficEvents {
         encounter.officerCleared = true;
       }
     }
+    // A long-lived narrowing must not hold up the next scripted encounter.
+    if (this.active?.street && this.pending.length && !this.notice)
+      this.active.endsAt = this.tick;
     if (this.active && this.tick >= this.active.endsAt) {
-      const index = propIds.indexOf(this.active.id as PropId);
-      if (index !== -1) this.props[index]!.active = false;
+      for (const prop of this.props) prop.active = false;
       this.active = undefined;
     }
     const next = this.pending[0];
@@ -492,7 +558,7 @@ export class TrafficEvents {
     let total = 0;
     for (const id of eventIds) {
       if (forcedOnly.has(id)) continue;
-      const site = eventSite(id, this.world, player);
+      const site = eventSite(id, this.world, player, this.locked);
       const weight = site ? this.weight(eventRules[id], id) : 0;
       if (site && Number.isFinite(weight) && weight > 0) {
         total += weight;
@@ -528,16 +594,58 @@ export class TrafficEvents {
       id === 'rowerzysta_pod_prad' &&
       site.type === 'prop' &&
       this.roadUsers.some(
-        ({ pos }) => site.path.obstacleAhead(0, pos, 1.3) < 0.2,
+        (other) =>
+          this.present(other) &&
+          site.path.obstacleAhead(0, other.pos, 1.3) < 0.2,
       )
     )
       return false;
+    const street =
+      site.type === 'works' || site.type === 'carriage' || site.type === 'birds'
+        ? site
+        : undefined;
+    if (street && street.type !== 'birds') {
+      const body = this.blocker;
+      body.id = id;
+      body.warned = false;
+      body.speed = 0;
+      body.heading = street.path.place(0, body.pos);
+      // A queued request may be starting after the rider has reached its site.
+      if (
+        Math.hypot(body.pos.x - player.pos.x, body.pos.y - player.pos.y) < 3.5
+      )
+        return false;
+      if (
+        this.roadUsers.some(
+          (other) => this.present(other) && footprintsOverlap(body, other, 0.3),
+        )
+      )
+        return false;
+    }
     const index = propIds.indexOf(id as PropId);
     if (index !== -1) {
       const prop = this.props[index]!;
       prop.active = true;
       prop.distance = 0;
-      if (site.type === 'prop') {
+      if (street) {
+        prop.path = street.path;
+        prop.heading = street.path.place(0, prop);
+        if (street.type === 'works') {
+          Object.assign(this.prop('A-14'), street.sign, {
+            active: true,
+            heading: prop.heading,
+          });
+        } else if (street.type === 'birds') {
+          Object.assign(this.flock.pos, street.path.start);
+          this.flock.warned = false;
+          const peacock = this.random() < 0.25;
+          prop.active = !peacock;
+          this.prop('peacock').active = peacock;
+          this.prop('pigeon-left').active = this.prop('pigeon-right').active =
+            !peacock;
+          this.placeBirds(street.path, 0);
+        }
+      } else if (site.type === 'prop') {
         prop.path = site.path;
         this.movingHazards[index === 0 ? 0 : 1]!.warned = false;
         prop.heading = site.path.place(0, prop);
@@ -551,7 +659,15 @@ export class TrafficEvents {
     this.active = {
       id,
       source,
-      endsAt: this.tick + noticeTicks,
+      startedAt: this.tick,
+      street,
+      endsAt:
+        this.tick +
+        (street?.type === 'works'
+          ? 60 * TICKS_PER_SECOND
+          : street?.type === 'carriage'
+            ? 10 * TICKS_PER_SECOND
+            : noticeTicks),
       officer:
         site.type === 'officer'
           ? {
@@ -564,6 +680,102 @@ export class TrafficEvents {
     return true;
   }
 
+  private prop(id: PropId) {
+    return this.props[propIds.indexOf(id)]!;
+  }
+
+  private present(other: AgentState) {
+    return !('active' in other) || other.active;
+  }
+
+  private placeBirds(path: RoadPath, flight: number) {
+    const { x, y } = path.start;
+    const { direction, heading } = path.segments[0]!;
+    const place = (id: PropId, forward: number, side: number) => {
+      const bird = this.prop(id);
+      bird.x = x + direction.x * forward - direction.y * side;
+      bird.y = y + direction.y * forward + direction.x * side;
+      bird.heading = heading;
+    };
+    place('peacock', flight, flight * 3);
+    place('ptaki_na_sciezce', flight * 3, -flight * 3);
+    place('pigeon-left', 0.45 + flight, -0.5 - flight * 4);
+    place('pigeon-right', 0.25 + flight * 2, 0.54 + flight * 4);
+  }
+
+  private moveStreet(
+    encounter: Encounter,
+    site: StreetSite,
+    player: RiderState,
+  ) {
+    const { path } = site;
+    if (site.type === 'birds') {
+      const gap = Math.hypot(
+        player.pos.x - path.start.x,
+        player.pos.y - path.start.y,
+      );
+      if (encounter.flightAt === undefined) {
+        if (
+          gap <= this.flock.contactRadius ||
+          (gap < 5 && player.speed <= 2.2) ||
+          this.tick >= encounter.endsAt - TICKS_PER_SECOND
+        )
+          encounter.flightAt = this.tick;
+        // Keep contact visible to MAN-08 on the departure tick only.
+        this.hazards.push(this.flock);
+      }
+      if (encounter.flightAt !== undefined) {
+        this.placeBirds(
+          path,
+          (this.tick - encounter.flightAt) / TICKS_PER_SECOND,
+        );
+        encounter.endsAt = encounter.flightAt + TICKS_PER_SECOND;
+      }
+      return;
+    }
+    const body = this.blocker;
+    if (site.type === 'works') site.detour.advance(player.pos);
+    else {
+      const prop = this.prop('dorozka');
+      const footprint = trafficFootprints.car;
+      let gap = path.obstacleAhead(
+        prop.distance,
+        player.pos,
+        0.25,
+        footprint,
+        0,
+        trafficFootprints.cyclist,
+        player.heading,
+      );
+      for (const other of this.roadUsers) {
+        if (this.present(other))
+          gap = Math.min(
+            gap,
+            path.obstacleAhead(
+              prop.distance,
+              other.pos,
+              0.25,
+              footprint,
+              0,
+              agentFootprint(other),
+              other.heading,
+            ),
+          );
+      }
+      const step = Math.min(
+        1.5 / TICKS_PER_SECOND,
+        gap,
+        path.length - prop.distance,
+      );
+      prop.distance += step;
+      body.speed = step * TICKS_PER_SECOND;
+      path.place(prop.distance, body.pos);
+      prop.x = body.pos.x;
+      prop.y = body.pos.y;
+    }
+    this.hazards.push(body);
+  }
+
   private moveProps(player: RiderState) {
     const door = this.active;
     if (door?.id === 'drzwi_auta') {
@@ -573,6 +785,8 @@ export class TrafficEvents {
       prop.heading = prop.direction - ((1 - open) * Math.PI) / 2;
     }
     this.hazards.length = 0;
+    if (this.active?.street)
+      this.moveStreet(this.active, this.active.street, player);
     for (
       let hazardIndex = 0;
       hazardIndex < this.movingHazards.length;
@@ -584,8 +798,12 @@ export class TrafficEvents {
       const path = prop.path!;
       let gap = path.obstacleAhead(prop.distance, player.pos, 0.9);
       if (index === 2)
-        for (const { pos } of this.roadUsers)
-          gap = Math.min(gap, path.obstacleAhead(prop.distance, pos, 1.3));
+        for (const other of this.roadUsers)
+          if (this.present(other))
+            gap = Math.min(
+              gap,
+              path.obstacleAhead(prop.distance, other.pos, 1.3),
+            );
       const distance = Math.min(
         path.length - prop.distance,
         gap,

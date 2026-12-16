@@ -1,3 +1,4 @@
+import type { Footprint } from '../world/Footprint';
 import { gradeAcceleration, stoppingDistance } from '../world/RoadGrade.ts';
 import { distanceInto, timeToConflict } from '../priority/ConflictGeometry';
 import {
@@ -15,6 +16,8 @@ export interface RoadHazard {
   heading: number;
   speed: number;
   warned: boolean;
+  body?: Footprint;
+  contactRadius?: number;
 }
 
 export function encounterSpeed(
@@ -30,15 +33,39 @@ export function encounterSpeed(
   const timeToStop =
     stoppingDistance(rider.speed, world.metersPerPixel, grip, acceleration) /
     rider.speed;
-  const hazard = hazards.find(
-    (candidate) =>
-      !candidate.warned && timeToConflict(rider, candidate, 0.8) < timeToStop,
-  );
+  const hazard = hazards.find((candidate) => {
+    if (candidate.warned) return false;
+    if (candidate.contactRadius !== undefined)
+      return (
+        Math.hypot(
+          candidate.pos.x - rider.pos.x,
+          candidate.pos.y - rider.pos.y,
+        ) <= candidate.contactRadius
+      );
+    if (!candidate.body)
+      return timeToConflict(rider, candidate, 0.8) < timeToStop;
+    // Distance to the rear of the obstacle, accounting for the slow vehicle's motion.
+    const dx = candidate.pos.x - rider.pos.x,
+      dy = candidate.pos.y - rider.pos.y;
+    const fx = Math.cos(candidate.heading),
+      fy = Math.sin(candidate.heading);
+    const along = dx * fx + dy * fy;
+    const closing =
+      rider.speed * Math.cos(rider.heading - candidate.heading) -
+      candidate.speed;
+    if (along <= 0 || closing <= 0) return false;
+    const t = Math.max(0, along - candidate.body.halfLength) / closing;
+    const side =
+      dy * fx -
+      dx * fy -
+      rider.speed * Math.sin(rider.heading - candidate.heading) * t;
+    return t < timeToStop && Math.abs(side) < candidate.body.halfWidth + 0.4;
+  });
   if (!hazard) return;
   hazard.warned = true;
   return verdict(
     'MAN-08',
-    'minor',
+    hazard.contactRadius !== undefined ? 'major' : 'minor',
     at,
     rider,
     { hazard: hazard.id },
