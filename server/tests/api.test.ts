@@ -751,6 +751,9 @@ it('requires adult confirmation and limits attempts to use class codes', async (
 
 it('accepts legacy scores, exposes only the optional rank flag and can hide it without another score', async () => {
   const { request, submit, get } = await fixture();
+  expect(await get('/rules')).toMatchObject({
+    features: expect.arrayContaining(['legend']),
+  });
   const path = '/rankings?board=plac';
   const headers = {
     Authorization: 'Bearer ' + id(1),

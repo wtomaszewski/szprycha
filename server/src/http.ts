@@ -101,7 +101,8 @@ export function createRankingServer({
     )
       throw new HttpError(401, 'profile_required');
 
-    if (url.pathname === '/v1/rules') return send(res, 200, rules);
+    if (url.pathname === '/v1/rules')
+      return send(res, 200, { ...rules, features: ['legend'] });
 
     if (url.pathname === '/v1/profile/title') {
       const parsed = rankingTitle.safeParse(await json(req));

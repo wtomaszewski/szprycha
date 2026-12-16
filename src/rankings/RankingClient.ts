@@ -188,28 +188,33 @@ export class RankingClient {
         const first = await this.store.rankingProfile();
         const consent = this.activeConsent(first);
         if (consent === undefined) return;
-        // Update existing placements even when no new score was earned.
-        const legend = this.legend(first);
-        if (legend !== undefined && legend !== this.lastTitle) {
-          try {
-            await this.request(
-              '/v1/profile/title',
-              { method: 'PUT', body: JSON.stringify({ legend }) },
-              first.profileId,
-            );
-            this.lastTitle = legend;
-          } catch (error) {
-            if (retryable(error)) throw error;
-          }
-        }
         await this.syncClass(first);
         const weekly = first.rankings?.weekly;
         const hasWeekly =
           weekly &&
           weekly.sentXp < weekly.xp &&
           weekly.week === rankingWeekStart(new Date());
-        if (!first.rankings?.queue.length && !hasWeekly) return;
+        const legend = this.legend(first);
+        const titleChanged = legend !== undefined && legend !== this.lastTitle;
+        if (!first.rankings?.queue.length && !hasWeekly && !titleChanged)
+          return;
         const remote = await this.read('/v1/rules', rankingVersions);
+        if (this.activeConsent(first) !== consent) return;
+        // An older server must not receive title updates or be polled on every idle tick.
+        if (titleChanged) {
+          if (remote.features?.includes('legend')) {
+            try {
+              await this.request(
+                '/v1/profile/title',
+                { method: 'PUT', body: JSON.stringify({ legend }) },
+                first.profileId,
+              );
+            } catch (error) {
+              if (retryable(error)) throw error;
+            }
+          }
+          this.lastTitle = legend;
+        }
         for (const score of first.rankings?.queue ?? []) {
           const profile = await this.store.rankingProfile();
           if (this.activeConsent(profile) !== consent) return;
@@ -481,7 +486,11 @@ export class RankingClient {
     remote: RankingVersions,
   ) {
     if (versionFor(remote, score) !== score.version) return;
-    const submission = this.submission(profile, score);
+    const submission = this.submission(
+      profile,
+      score,
+      remote.features?.includes('legend') ? this.legend(profile) : undefined,
+    );
     if (!submission) return;
     try {
       await this.request(
@@ -500,11 +509,15 @@ export class RankingClient {
       : undefined;
   }
 
-  private submission(profile: ProgressProfile, score: RankingScore) {
+  private submission(
+    profile: ProgressProfile,
+    score: RankingScore,
+    legend?: boolean,
+  ) {
     return rankingSubmission.safeParse({
       nickname: profile.nickname,
       avatarId: profile.avatarId,
-      legend: this.legend(profile),
+      legend,
       score,
     }).data;
   }
