@@ -82,6 +82,7 @@ export class TrainingRoad {
   private digitCount = 0;
   private lastLightFrame = -1;
   private lastCountdowns = false;
+  private lastColorblind = false;
   private lastReducedEffects = false;
   private lightAt = 0;
   private readonly lightView = {
@@ -445,6 +446,7 @@ export class TrainingRoad {
     environment: EnvState,
     countdowns: boolean,
     reducedEffects: boolean,
+    colorblind = false,
   ) {
     const cx = camera.clampX(camera.scrollX) + camera.width / 2;
     const cy = camera.clampY(camera.scrollY) + camera.height / 2;
@@ -461,9 +463,11 @@ export class TrainingRoad {
       !moved &&
       this.lastLightFrame === frame &&
       this.lastCountdowns === countdowns &&
+      this.lastColorblind === colorblind &&
       this.lastReducedEffects === reducedEffects
     )
       return;
+    this.lastColorblind = colorblind;
     this.lastCountdowns = countdowns;
     this.lastReducedEffects = reducedEffects;
     if (frame !== this.lastLightFrame) {
@@ -548,6 +552,7 @@ export class TrainingRoad {
           pedestrian,
           this.lightAt,
           reducedEffects,
+          colorblind,
         );
         this.drawCountdown(x, y + 17, seconds);
       }
@@ -560,15 +565,28 @@ export class TrainingRoad {
           pedestrian,
           this.lightAt,
           reducedEffects,
+          colorblind,
         );
         this.drawCountdown(oppositeX, oppositeY + 17, seconds);
       }
     }
     for (const signal of this.world.signals) {
-      const x = signal.x * scale;
-      const y = signal.y * scale;
-      if (!visible(x, y)) continue;
       const lane = this.world.getLane(signal.affects)!;
+      let x = signal.x * scale;
+      let y = signal.y * scale;
+      // Stacked anchors (e.g. Warsaw Palace) overlap each other and the
+      // crossing behind them. Lay out the pair side by side towards the lane.
+      const { mainSignal, arrow } = lane;
+      if (
+        mainSignal &&
+        arrow &&
+        Math.abs(arrow.x - mainSignal.x) * scale < 16 &&
+        Math.abs(arrow.y - mainSignal.y) * scale < 26
+      ) {
+        x = mainSignal.x * scale + (signal.code === 'S-1' ? 20 : 36);
+        y = mainSignal.y * scale;
+      }
+      if (!visible(x, y)) continue;
       const phase = this.world.phase(lane, this.lightAt, environment);
       drawLaneSignal(
         this.lights,
@@ -580,6 +598,7 @@ export class TrainingRoad {
           : signal.code === 'S-1'
             ? 'S-1'
             : signal.direction,
+        colorblind,
       );
       if (countdowns && lane.type !== 'tram') {
         const seconds = this.world.signalCountdown(
@@ -589,8 +608,9 @@ export class TrainingRoad {
           environment,
         );
         if (signal.code === 'S-2') this.drawCountdown(x + 18, y, seconds);
-        else if (lane.arrow) this.drawCountdown(x - 18, y, seconds);
-        else this.drawCountdown(x, y - 20, seconds);
+        else if (lane.arrow && x === signal.x * scale)
+          this.drawCountdown(x - 18, y, seconds);
+        else this.drawCountdown(x, y - (colorblind ? 24 : 20), seconds);
       }
     }
     for (let i = this.digitCount; i < previousDigitCount; i++)

@@ -38,6 +38,7 @@ export function accessibilityPreferences(
   const options = [
     size,
     preference(store, labels.highContrast, 'resultsHighContrast'),
+    preference(store, labels.colorblind, 'colorblind'),
     preference(store, ui.settings.reducedEffects, 'reducedEffects', reduce),
   ];
   if (hasHaptics)
@@ -115,6 +116,7 @@ function preference(
   text: string,
   key:
     | 'resultsHighContrast'
+    | 'colorblind'
     | 'reducedEffects'
     | 'reflectiveVest'
     | 'haptics'

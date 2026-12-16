@@ -1,5 +1,19 @@
 import type { GameObjects } from 'phaser';
 import type { SignalPhase } from '../rules/types';
+import { symbols } from '../../tools/signal-symbols';
+
+function mark(
+  art: GameObjects.Graphics,
+  x: number,
+  y: number,
+  symbol: keyof typeof symbols,
+  color: number,
+  scale = 1,
+) {
+  art.fillStyle(color);
+  for (const [dx, dy, w, h] of symbols[symbol])
+    art.fillRect(x + dx * scale, y + dy * scale, w * scale, h * scale);
+}
 
 const colors = { red: 0xf04a4b, yellow: 0xfeae34, green: 0xa7f070 };
 const lamps = ['red', 'yellow', 'green'] as const;
@@ -23,10 +37,11 @@ export function signalLamp(
   x: number,
   y: number,
   active?: keyof typeof colors,
+  radius = 3.5,
 ) {
   art
     .fillStyle(active ? colors[active] : 0x333c57)
-    .fillCircle(x, y, active ? 3.5 : 2.5);
+    .fillCircle(x, y, active ? radius : 2.5);
 }
 
 export function drawLaneSignal(
@@ -35,8 +50,9 @@ export function drawLaneSignal(
   y: number,
   phase: SignalPhase,
   kind: 'tram' | 'S-1' | 'left' | 'right',
+  colorblind = false,
 ) {
-  signalHousing(art, x, y, 16, 26);
+  signalHousing(art, x, y, 16, colorblind && kind === 'S-1' ? 34 : 26);
   if (kind === 'tram') {
     art.lineStyle(3, 0xf4f4f4);
     if (phase === 'green') art.lineBetween(x, y - 5, x, y + 5);
@@ -46,9 +62,17 @@ export function drawLaneSignal(
     for (const [index, lamp] of lamps.entries()) {
       const lit =
         active === lamp || (phase === 'red-yellow' && lamp !== 'green');
-      signalLamp(art, x, y + (index - 1) * 7, lit ? lamp : undefined);
+      const cy = y + (index - 1) * (colorblind ? 10 : 7);
+      signalLamp(art, x, cy, lit ? lamp : undefined, colorblind ? 5 : 3.5);
+      if (colorblind && lit)
+        mark(art, x, cy, lamp === 'green' ? 'boldRing' : lamp, 0x1a1c2c);
     }
   } else if (phase === 'arrow') {
+    if (colorblind) {
+      art.fillStyle(colors.green).fillRect(x - 6, y - 9, 12, 18);
+      mark(art, x, y, kind, 0x1a1c2c, 2);
+      return;
+    }
     const d = kind === 'right' ? 1 : -1;
     art
       .lineStyle(2.5, colors.green)
@@ -66,6 +90,7 @@ export function drawCrossingSignal(
   pedestrian: boolean,
   lightAt: number,
   reducedEffects: boolean,
+  colorblind = false,
 ) {
   signalHousing(art, x, y, 20, 20);
   if (phase === 'off') return;
@@ -75,7 +100,18 @@ export function drawCrossingSignal(
     flashing && !reducedEffects && Math.floor(lightAt * 4) % 2
       ? 0x566c86
       : colors[open ? 'green' : 'red'];
-  if (!open) art.lineStyle(2, color).lineBetween(x - 5, y - 6, x + 5, y - 6);
+  if (colorblind) {
+    signalHousing(art, x, y - 15, 20, 14);
+    mark(
+      art,
+      x,
+      y - 15,
+      flashing ? 'flashing-green' : open ? 'green' : 'red',
+      0xf4f4f4,
+      2,
+    );
+  } else if (!open)
+    art.lineStyle(2, color).lineBetween(x - 5, y - 6, x + 5, y - 6);
   if (pedestrian) {
     art
       .fillStyle(color)
