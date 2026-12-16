@@ -1,3 +1,5 @@
+import { isPortrait, type AvatarId } from '../content/avatars';
+import { portraitCanvas } from '../render/workshopArt';
 import { ui } from '../core/presentation';
 import { moduleId } from '../content/schemas';
 import type { MissionDefinition } from '../content/missions';
@@ -14,7 +16,6 @@ import {
   idleRiderPose,
   riderFrame,
   spriteSheets,
-  type HelmetColor,
 } from '../render/spriteFrames';
 
 const copy = ui.rankings;
@@ -46,7 +47,13 @@ function labelled(text: string, select: HTMLSelectElement) {
   return label;
 }
 
-export function avatar(color: HelmetColor) {
+export function avatar(color: AvatarId) {
+  if (isPortrait(color)) {
+    const portrait = portraitCanvas(color);
+    portrait.className = 'ranking-avatar';
+    portrait.style.width = portrait.style.height = '32px';
+    return portrait;
+  }
   const frame = riderFrame(helmetColors.indexOf(color), idleRiderPose, 0);
   const [width, height, columns] = spriteSheets.rider;
   const image = node('span');
@@ -200,7 +207,7 @@ export function rankingsPanel(
     position: number,
     name: string,
     value: string,
-    color?: HelmetColor,
+    color?: AvatarId,
     own?: boolean,
     mastery?: number,
   ) {

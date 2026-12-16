@@ -1,3 +1,4 @@
+import { isPortrait } from '../content/avatars';
 import { ui } from '../core/presentation';
 import {
   profileLimit,
@@ -37,7 +38,14 @@ export function profilePicker(
       tile.type = 'button';
       tile.setAttribute(
         'aria-label',
-        [nickname, ui.helmet.label, ui.helmet[avatarId]].join(', '),
+        (isPortrait(avatarId)
+          ? [
+              nickname,
+              ui.workshop.categories.avatar,
+              ui.workshop.items[avatarId],
+            ]
+          : [nickname, ui.helmet.label, ui.helmet[avatarId]]
+        ).join(', '),
       );
       tile.append(avatar(avatarId), nickname);
       tile.addEventListener('click', () => void choose(id));

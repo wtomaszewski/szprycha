@@ -84,6 +84,9 @@ async function ride(
     await expect(status).toBeEmpty();
     await tick(5);
   }
+  if (workshop?.equipped.slad) {
+    await page.screenshot({ path: test.info().outputPath('trail.png') });
+  }
   const result = await tick(145);
   await page.keyboard.up(key);
   await expect(icon).toBeHidden();
@@ -103,7 +106,7 @@ test('the same control log gives identical verdicts and points with and without 
   expect(await ride(page, baseURL, 'finish')).toEqual(result);
 });
 
-test('workshop paint, helmet and chime preserve verdicts and points for the same input log', async ({
+test('all six workshop categories preserve verdicts and points for the same input log', async ({
   page,
   baseURL,
 }) => {
@@ -114,8 +117,15 @@ test('workshop paint, helmet and chime preserve verdicts and points for the same
   expect(original.points).not.toBe(0);
   expect(
     await ride(page, baseURL, 'finish', false, {
-      owned: ['lime', 'stripe', 'bellGlass'],
-      equipped: { rama: 'lime', kask: 'stripe', dzwonek: 'bellGlass' },
+      owned: ['lime', 'stripe', 'bellGlass', 'bolt', 'ice', 'echo'],
+      equipped: {
+        rama: 'lime',
+        kask: 'stripe',
+        dzwonek: 'bellGlass',
+        naklejka: 'bolt',
+        slad: 'ice',
+        avatar: 'echo',
+      },
     }),
   ).toEqual(original);
 });
