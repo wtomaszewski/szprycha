@@ -1,3 +1,4 @@
+import { pricesSchema, workshopSchema } from './workshop.ts';
 import { clientContentSchema } from './clients.ts';
 import { z } from 'zod';
 import { weatherKinds } from '../rules/types.ts';
@@ -243,6 +244,7 @@ const challengesSchema = z.strictObject({
     .min(1),
 });
 export const balanceSchema = z.strictObject({
+  warsztat: pricesSchema,
   misja: z.strictObject({
     ukonczenie: count,
     dobry_nawyk: count,
@@ -402,6 +404,7 @@ export const contentSchema = z
     znaki: signsSchema,
     pytania: questionsSchema,
     balans: balanceSchema,
+    warsztat: workshopSchema,
     plac: placSchema,
     osiagniecia: achievementsSchema,
     wyzwania: challengesSchema,
@@ -655,6 +658,14 @@ export const contentSchema = z
 
     const missions = new Set(data.misje.map(({ id }) => id));
     const ranks = new Set(data.balans.rangi.map(({ id }) => id));
+    data.warsztat.forEach(({ ranga }, i) => {
+      if (ranga && !ranks.has(ranga))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['warsztat', i, 'ranga'],
+          message: 'Unknown workshop rank',
+        });
+    });
     data.misje.forEach((mission, i) => {
       const path = ['misje', i];
       const practiced = new Set(mission.reguly_cwiczone);

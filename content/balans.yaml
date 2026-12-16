@@ -133,3 +133,4 @@ plac:
     lock_speed: 82
     skid_brake_force: 112
     foot_delay_s: 0.25
+warsztat: { start: 40, classic: 60, pro: 90 }
