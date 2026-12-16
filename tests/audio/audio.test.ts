@@ -40,6 +40,8 @@ it('mixes the three channel levels independently and only ducks the music', () =
 it('generates distinct, bounded effects and reproduces seeded samples exactly', () => {
   const names: Effect[] = [
     ...bicycleBells,
+    'bellGlass',
+    'bellCopper',
     'brake',
     'cobbles',
     'tram',
@@ -148,5 +150,18 @@ it('localizes each broadcast tip and ties it to an existing rule', async () => {
     expect(przepisy.przepisy.some(({ id }) => id === tip.rule)).toBe(true);
     expect(textAt(pl, tip.text)).toBeTruthy();
     expect(textAt(pl, tip.text)!.length).toBeLessThanOrEqual(140);
+  }
+});
+
+it('keeps the duration and RMS of the base bell for workshop chimes', () => {
+  const base = synthesize('bell', 42);
+  const rms = (samples: Float32Array) =>
+    Math.sqrt(
+      samples.reduce((sum, value) => sum + value * value, 0) / samples.length,
+    );
+  for (const name of ['bellGlass', 'bellCopper'] as const) {
+    const samples = synthesize(name, 42);
+    expect(samples.length).toBe(base.length);
+    expect(rms(samples) / rms(base)).toBeCloseTo(1, 2);
   }
 });

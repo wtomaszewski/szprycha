@@ -249,6 +249,12 @@ describe('invalid content builds', () => {
 
   it.each([
     {
+      file: 'warsztat.yaml',
+      from: 'workshop.items.lime',
+      to: 'workshop.items.missing',
+      message: 'Missing workshop translation: workshop.items.missing',
+    },
+    {
       file: 'wyzwania.yaml',
       from: 'miasto: warszawa, good: MSC-02',
       to: 'miasto: warszawa, good: MSC-01',

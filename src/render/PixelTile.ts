@@ -100,4 +100,31 @@ export class PixelTile<Image extends Pixels = Pixels> {
         color,
       );
   }
+
+  writeDirections(result: Pixels, row: number, directions: number) {
+    const { width, height, data } = this.image;
+    const columns = result.width / width;
+    for (let direction = 0; direction < directions; direction++) {
+      const angle = (2 * Math.PI * direction) / directions;
+      const frame = row * directions + direction;
+      const frameX = (frame % columns) * width;
+      const frameY = Math.floor(frame / columns) * height;
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      const cx = (width - 1) / 2;
+      const cy = (height - 1) / 2;
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const u = Math.round(cx + (x - cx) * c + (y - cy) * s);
+          const v = Math.round(cy - (x - cx) * s + (y - cy) * c);
+          if (u < 0 || v < 0 || u >= width || v >= height) continue;
+          const from = (v * width + u) * 4;
+          const to = ((frameY + y) * result.width + frameX + x) * 4;
+          result.data[to] = data[from]!;
+          result.data[to + 1] = data[from + 1]!;
+          result.data[to + 2] = data[from + 2]!;
+          result.data[to + 3] = data[from + 3]!;
+        }
+    }
+  }
 }

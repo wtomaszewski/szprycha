@@ -1,0 +1,155 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { PNG } from 'pngjs';
+import pl from '../../i18n/pl.json' with { type: 'json' };
+import { chooseCity } from './city-picker';
+import { seedProgress, profile } from './helpers/profile';
+import { mockGamepad } from './helpers/gamepad';
+
+const labels = pl.workshop;
+const button = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true });
+const progression = { tokens: 160, bestStars: {}, longestSeries: 0 };
+
+async function audit(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    result.violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]),
+  ).toEqual([]);
+}
+
+test('Kazik confirms the balance, equips purchases and keeps the bike after reload', async ({
+  page,
+  baseURL,
+}, info) => {
+  test.setTimeout(60000);
+  await seedProgress(page, baseURL, { progression, hints: 'finish' });
+  await page.goto('/');
+  const open = button(page, labels.title);
+  await open.press('Enter');
+  const dialog = page.getByRole('dialog', { name: labels.title, exact: true });
+  await expect(dialog).toBeVisible();
+  await audit(page);
+  await page.screenshot({ path: info.outputPath('desktop.png') });
+  await button(page, labels.buy).click();
+  const confirm = page.locator('.workshop-confirm');
+  await expect(confirm).toHaveAccessibleDescription(/40.*160.*120/);
+  await expect(button(page, labels.cancel)).toBeFocused();
+  await audit(page);
+  await page.keyboard.press('Escape');
+  expect((await profile(page)).progression.tokens).toBe(160);
+  for (const item of [
+    labels.items.lime,
+    labels.items.stripe,
+    labels.items.glass,
+  ]) {
+    await dialog.getByRole('button', { name: new RegExp(item) }).click();
+    if (item === labels.items.glass) await button(page, labels.listen).click();
+    await button(page, labels.buy).click();
+    await button(page, labels.confirm).click();
+    await button(page, labels.equip).press('Enter');
+    await expect(button(page, labels.remove)).toBeVisible();
+  }
+  await button(page, labels.remove).click();
+  await expect(button(page, labels.equip)).toBeVisible();
+  await button(page, labels.equip).click();
+  await expect(button(page, labels.remove)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await page.reload();
+  await expect(open).toBeVisible();
+  expect(await profile(page)).toMatchObject({
+    progression: { tokens: 0 },
+    workshop: {
+      owned: ['lime', 'stripe', 'bellGlass'],
+      equipped: { rama: 'lime', kask: 'stripe', dzwonek: 'bellGlass' },
+    },
+  });
+  await chooseCity(page, 'warszawa');
+  const game = page.locator('canvas[data-map]');
+  await expect(game).toHaveAttribute('data-y', /\d+/);
+  await button(page, pl.controlHint.title).click();
+  const { x, y, width, height } = (await game.boundingBox())!;
+  const clip = {
+    x: x + width / 2 - 36,
+    y: y + height / 2 - 36,
+    width: 72,
+    height: 72,
+  };
+  await expect
+    .poll(async () => limePixels(await page.screenshot({ clip })))
+    .toBeGreaterThan(12);
+  await page.screenshot({ path: info.outputPath('overhead.png') });
+  await page.screenshot({ clip, path: info.outputPath('detail.png') });
+  await page.keyboard.press('KeyV');
+  await expect(page.locator('.handlebar')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.drive-notice')).toBeHidden({ timeout: 15000 });
+  await expect(page.locator('.camera-notice')).toBeEmpty();
+  await expect
+    .poll(async () =>
+      limePixels(
+        await page.screenshot({
+          clip: { x: 0, y: 500, width: 1280, height: 220 },
+        }),
+      ),
+    )
+    .toBeGreaterThan(80);
+  await page.screenshot({ path: info.outputPath('handlebar.png') });
+  await page.keyboard.press('Escape');
+  await button(page, pl.driving.menu).click();
+  await button(page, pl.plac.title).click();
+  await button(page, pl.plac.arcade).click();
+  await expect(page.locator('canvas[data-scene="Plac"]')).toHaveAttribute(
+    'data-plac-exercise',
+    'PLAC-01',
+  );
+  await page.screenshot({ path: info.outputPath('yard.png') });
+});
+
+function limePixels(png: Buffer) {
+  const { data } = PNG.sync.read(png);
+  let count = 0;
+  for (let i = 0; i < data.length; i += 4)
+    if (data[i] === 167 && data[i + 1] === 240 && data[i + 2] === 112) count++;
+  return count;
+}
+
+test.describe('phone', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  for (const [width, height] of [
+    [390, 844],
+    [667, 375],
+  ] as const) {
+    test(`workshop fits ${width} × ${height} and supports gamepad navigation`, async ({
+      page,
+      baseURL,
+    }, info) => {
+      await page.setViewportSize({ width, height });
+      const pad = await mockGamepad(page);
+      await seedProgress(page, baseURL, { progression });
+      await page.goto('/');
+      await button(page, labels.title).tap();
+      const dialog = page.locator('.workshop');
+      await expect(dialog).toBeVisible();
+      await audit(page);
+      expect(
+        await dialog.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath('phone.png') });
+      await pad.tap(13);
+      await pad.tap(0);
+      await expect(
+        dialog.getByRole('button', { name: new RegExp(labels.items.coral) }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      await dialog
+        .getByRole('button', { name: new RegExp(labels.items.dots) })
+        .tap();
+      await expect(button(page, labels.buy)).toBeDisabled();
+      await expect(dialog).toContainText(pl.skillMap.ranks.kurier);
+      await pad.tap(1);
+      await expect(dialog).toBeHidden();
+    });
+  }
+});

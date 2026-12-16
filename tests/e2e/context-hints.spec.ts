@@ -1,3 +1,4 @@
+import type { ProgressProfile } from '../../src/core/progressStore';
 import { expect, test, type Page } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import type { Verdict } from '../../src/rules/types';
@@ -12,9 +13,11 @@ async function ride(
   baseURL: string | undefined,
   hints: 'many' | 'finish',
   phone = false,
+  workshop?: ProgressProfile['workshop'],
 ) {
   await seedProgress(page, baseURL, {
     hints,
+    ...(workshop && { workshop }),
     cameraMode: phone ? 'always' : 'overhead',
     colorblind: phone,
   });
@@ -98,6 +101,23 @@ test('the same control log gives identical verdicts and points with and without 
   );
   expect(result.points).not.toBe(0);
   expect(await ride(page, baseURL, 'finish')).toEqual(result);
+});
+
+test('workshop paint, helmet and chime preserve verdicts and points for the same input log', async ({
+  page,
+  baseURL,
+}) => {
+  const original = await ride(page, baseURL, 'finish');
+  expect(original.verdicts).toContainEqual(
+    expect.objectContaining({ ruleId: 'ZNAK-STOP', kind: 'minor' }),
+  );
+  expect(original.points).not.toBe(0);
+  expect(
+    await ride(page, baseURL, 'finish', false, {
+      owned: ['lime', 'stripe', 'bellGlass'],
+      equipped: { rama: 'lime', kask: 'stripe', dzwonek: 'bellGlass' },
+    }),
+  ).toEqual(original);
 });
 
 test.describe('phone', () => {

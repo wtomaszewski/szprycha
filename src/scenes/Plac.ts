@@ -117,7 +117,11 @@ export class Plac extends Scene {
     this.courseKey = placCourseKey(this.course, this.balance);
     this.origin = origin;
     this.art = new PlacArt(this, this.course);
-    this.riderArt = new RiderArt(this, this.progress.store.profile.avatarId);
+    this.riderArt = new RiderArt(
+      this,
+      this.progress.store.profile.avatarId,
+      this.progress.store.profile.workshop.equipped,
+    );
     this.ghostArt = this.add
       .image(0, 0, 'rider', 0)
       .setDepth(18)
