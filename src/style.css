@@ -2926,6 +2926,7 @@ html[data-reduced-effects]
   padding: 2px 0;
 }
 .control-hint kbd {
+  flex-shrink: 0;
   white-space: nowrap;
   font: inherit;
   color: var(--ui-accent);

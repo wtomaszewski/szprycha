@@ -41,7 +41,12 @@ export class ControlHint {
     });
   }
 
-  update(device: InputDevice, scheme: Scheme, handlebar: boolean) {
+  update(
+    device: InputDevice,
+    scheme: Scheme,
+    handlebar: boolean,
+    walking: boolean,
+  ) {
     const row = (key: string, label: string) => {
       const item = document.createElement('div');
       const badge = document.createElement('kbd');
@@ -49,29 +54,60 @@ export class ControlHint {
       item.append(badge, label);
       this.list.append(item);
     };
-    const key = (keyboard: string, touch: string, gamepad: string) =>
-      ({ keyboard, touch, gamepad })[device];
     this.list.replaceChildren();
     this.list.scrollTop = 0;
-    if (!this.plac) row(key('V', 'V', 'R3'), ui.settings.camera);
-    if (handlebar)
-      row('← →', device === 'keyboard' ? labels.lookAround : labels.pan);
-    if (scheme === 'simple') {
-      row(key('WASD', '✥', labels.stick), labels.direction);
-    } else {
-      row(key('W ↑', '✥ ↑', 'L ↑'), labels.forward);
-      row(key('A D', '✥ ↔', 'L ↔'), labels.turn);
-    }
+    for (const [key, label] of controlHintRows(
+      device,
+      scheme,
+      handlebar,
+      walking,
+      this.plac,
+    ))
+      row(key, label);
+  }
+}
+
+export function controlHintRows(
+  device: InputDevice,
+  scheme: Scheme,
+  handlebar: boolean,
+  walking: boolean,
+  plac: boolean,
+) {
+  const rows: [string, string][] = [];
+  const row = (key: string, label: string) => rows.push([key, label]);
+  const key = (keyboard: string, touch: string, gamepad: string) =>
+    ({ keyboard, touch, gamepad })[device];
+  if (!plac) row(key('V', 'V', 'R3'), ui.settings.camera);
+  if (handlebar && device === 'keyboard') row('← →', labels.lookAround);
+  if (handlebar && device !== 'gamepad')
+    row(device === 'keyboard' ? labels.mouse : '↔', labels.pan);
+  if (scheme === 'simple') {
+    row(
+      key('WASD', '✥', labels.stick),
+      walking ? labels.walk : labels.direction,
+    );
+  } else {
+    row(key('W ↑', '✥ ↑', 'L ↑'), walking ? labels.walk : labels.forward);
+    row(key('A D', '✥ ↔', 'L ↔'), labels.turn);
+  }
+  if (!walking)
     row(key(labels.space, touchSymbols.brake, 'B / RT'), ui.driving.brake);
+  if (!plac)
+    row(
+      key('X', touchSymbols.dismount, 'A'),
+      walking ? labels.mount : labels.dismount,
+    );
+  if (!walking)
     row(
       key('Q E', touchSymbols.left + touchSymbols.right, 'LB RB'),
       labels.signals,
     );
-    row(key('C', touchSymbols.look, 'Y'), ui.driving.look);
-    if (!this.plac) {
-      row(key('F', touchSymbols.bell, 'X'), ui.driving.bell);
-      row(key('L', touchSymbols.lights, 'D ↑'), ui.driving.lights);
-    }
-    row(key('Esc', 'Ⅱ', 'Start'), ui.driving.paused);
+  row(key('C', touchSymbols.look, 'Y'), ui.driving.look);
+  if (!plac && !walking) {
+    row(key('F', touchSymbols.bell, 'X'), ui.driving.bell);
+    row(key('L', touchSymbols.lights, 'D ↑'), ui.driving.lights);
   }
+  row(key('Esc', 'Ⅱ', 'Start'), ui.driving.paused);
+  return rows;
 }

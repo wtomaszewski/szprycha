@@ -72,7 +72,7 @@
         "gamepad": "D-pad w górę"
       },
       "walk": {
-        "text": "Zsiądź i poprowadź rower, tak jak przed zwykłym przejściem dla pieszych.",
+        "text": "Zsiądź i poprowadź rower jak przed przejściem dla pieszych, a po zatrzymaniu tym samym przyciskiem wsiądź z powrotem.",
         "keyboard": "X, potem W lub strzałka w górę",
         "touch": "Przycisk zsiadania, potem joystick w górę",
         "gamepad": "A, potem popchnij lewą gałkę w górę"
@@ -198,6 +198,10 @@
   },
   "controlHint": {
     "title": "Sterowanie",
+    "mouse": "Mysz",
+    "walk": "Idź",
+    "mount": "Wsiądź na rower",
+    "dismount": "Zsiądź z roweru",
     "lookAround": "Rozejrzyj się",
     "pan": "Przeciągnij, by się rozejrzeć",
     "direction": "Kierunek",
@@ -232,7 +236,7 @@
     "previewNight": "Podgląd nocy (grafika)",
     "reset": "Wróć na start [R]",
     "menu": "Menu",
-    "help": "WASD / strzałki: jazda · Spacja: hamulec · Q / E: sygnalizuj · C: obejrzyj się · F: dzwonek · L: światła · X: prowadź rower · F3: podgląd zasad i kamery · Pad: gałka, B hamulec, A zsiadanie",
+    "help": "WASD / strzałki: jazda · Spacja: hamulec · Q / E: sygnalizuj · C: obejrzyj się · F: dzwonek · L: światła · X: zsiądź lub wsiądź · F3: podgląd zasad i kamery · Pad: gałka, B hamulec, A zsiądź lub wsiądź",
     "prototype": "Jazda próbna bez misji.",
     "joystick": "Joystick kierunku jazdy",
     "brake": "Hamulec",

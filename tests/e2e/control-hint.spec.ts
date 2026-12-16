@@ -70,3 +70,16 @@ test('control hint follows the active device and scheme and remembers collapse',
   await toggle.tap();
   await expect(hint.locator('kbd').first()).toBeVisible();
 });
+
+test('X switches the hint between walking and riding', async ({ page }) => {
+  await page.goto('/');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
+  await page.keyboard.press('Enter');
+  await expect(canvas).toHaveAttribute('data-scene', 'City');
+  const hint = page.locator('.control-hint');
+  for (const label of [pl.controlHint.mount, pl.controlHint.dismount]) {
+    await page.keyboard.press('KeyX');
+    await expect(hint).toContainText('X' + label);
+  }
+});

@@ -70,7 +70,7 @@ export class DrivingControls {
   set handlebarActive(active: boolean) {
     if (active === this.activeView) return;
     this.activeView = active;
-    this.hint.update(this.device, this.scheme, active);
+    this.refreshHint();
   }
   gaze = 0;
   private drag?: { id: number; start: number; offset: number };
@@ -88,7 +88,7 @@ export class DrivingControls {
   private set device(value: InputDevice) {
     if (this.activeDevice === value) return;
     this.activeDevice = value;
-    this.hint.update(value, this.scheme, this.handlebarActive);
+    this.refreshHint();
   }
   private readonly preferences = document.createElement('details');
   private readonly soundOptions = document.createElement('details');
@@ -127,7 +127,7 @@ export class DrivingControls {
     if (initialScheme) this.scheme = initialScheme;
     const plac = (this.plac = area === 'plac');
     this.hint = new ControlHint(plac);
-    this.hint.update(this.device, this.scheme, this.handlebarActive);
+    this.refreshHint();
     const signal = this.abort.signal;
     const pad = connectedGamepad();
     this.padButtons = pad?.buttons.map((button) => button.pressed) ?? [];
@@ -206,7 +206,7 @@ export class DrivingControls {
     const scheme = button(ui.driving[initialScheme ?? 'classic'], () => {
       this.scheme = this.scheme === 'simple' ? 'classic' : 'simple';
       scheme.textContent = ui.driving[this.scheme];
-      this.hint.update(this.device, this.scheme, this.handlebarActive);
+      this.refreshHint();
       this.clear();
     });
     scheme.textContent = ui.driving[this.scheme];
@@ -708,7 +708,20 @@ export class DrivingControls {
       brakePressure = Math.max(brakePressure, y);
     return { x, y, brake, scheme: this.scheme, brakePressure };
   }
+  private walking = false;
+  private refreshHint() {
+    this.hint.update(
+      this.device,
+      this.scheme,
+      this.handlebarActive,
+      this.walking,
+    );
+  }
   setWalking(walking: boolean) {
+    if (walking !== this.walking) {
+      this.walking = walking;
+      this.refreshHint();
+    }
     this.mode.textContent = walking ? ui.driving.walking : ui.driving.riding;
     const label = walking ? ui.driving.mount : ui.driving.dismount;
     this.toggleLabel.title = label;
