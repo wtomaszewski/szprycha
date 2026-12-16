@@ -136,7 +136,15 @@ export async function readContent(root = process.cwd()) {
         throw new Error(`Mission ${mission.id}: missing translation ${key}`);
     }
   }
-  for (const { naklejka } of content.wyzwania.wyzwania) {
+  for (const { zapowiedz } of content.wyzwania.tygodniowe) {
+    const line = textAt(translations, zapowiedz);
+    if (!line || line.length > 140 || /[{}]/.test(line))
+      throw new Error(`Missing or invalid DJ translation: ${zapowiedz}`);
+  }
+  for (const { naklejka } of [
+    ...content.wyzwania.wyzwania,
+    ...content.wyzwania.tygodniowe,
+  ]) {
     if (!textAt(translations, `m5c.stickerNames.${naklejka}`))
       throw new Error(`Missing sticker translation: ${naklejka}`);
   }

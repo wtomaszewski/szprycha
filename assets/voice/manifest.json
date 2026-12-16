@@ -3193,6 +3193,102 @@
     "pytania.Q108.wyjasnienie": {
       "text": "Podczas sygnalizowania prowadź rower prosto, trzymając drugą rękę na kierownicy.",
       "hash": "bc10d58b18a71d7ad6d76da7dc14e4afafb6e328fdbd1ab50a1d4c4105aeb7c4"
+    },
+    "weekly.dj.gdansk_stop": {
+      "text": "Stoczniowe dźwigi zastygły przed pokazem, przy znaku STOP też zatrzymaj się do zera!",
+      "hash": "056a2cd5480dd37dbb3cc96bd4dcd67a5900788ceaa4683e70c5949bf9ee2560"
+    },
+    "weekly.dj.gdansk_sygnal": {
+      "text": "Błyski nad Motławą to nasz pokaz, a na drodze zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "683a4e82af0df00c2888deee49f48aec30f0672eab17ff44a7a0ef0df58d3de7"
+    },
+    "weekly.dj.gdansk_zebra": {
+      "text": "Mewa niesie bursztyn na pokaz nad Motławą, pokaż jej, jak przeprowadzić rower przez pasy!",
+      "hash": "deb922a8dbf85770cf2ba4ca26ac737d7e5f050b8d900304f1f6febd54d9dc06"
+    },
+    "weekly.dj.krakow_stop": {
+      "text": "Przed festynem nad Wisłą nagrywamy chwilę ciszy, zatrzymaj się całkowicie przy znaku STOP!",
+      "hash": "206c534190d8c42ea877389a7ed69624ede40044fc1a421cdc370c64f3c8fdaa"
+    },
+    "weekly.dj.krakow_sygnal": {
+      "text": "Na trasie hejnału z wieży Mariackiej zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "0382a8fe6310ed0d0c056e90898313ca040d007ec33016d607a1810aefa46192"
+    },
+    "weekly.dj.krakow_zebra": {
+      "text": "Smok prosi o lekcję dla małych smoków, przeprowadź rower przez pasy!",
+      "hash": "0224c1e1496ff33a5dd5f68dae5ca1b45a3050a6cf94bf55f1b994d32998dc44"
+    },
+    "weekly.dj.lodz_stop": {
+      "text": "Krosna ucichły na czas audycji, przy znaku STOP zatrzymaj się całkowicie!",
+      "hash": "5293d66188755722c7fd51b794e82acea6bbdd50185367aeddb654605496163e"
+    },
+    "weekly.dj.lodz_sygnal": {
+      "text": "Na szlaku kolorowych nici wypatruj świateł, zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "9bcb5d377ee82d0db4f6ebdbaf557cb7f64f05aac725a47a3a9e88ad2299a357"
+    },
+    "weekly.dj.lodz_zebra": {
+      "text": "Ekipa z fabryki rusza po szpulki, pokaż jej, jak przeprowadzić rower przez pasy!",
+      "hash": "e97982712c23aeaf9ca05af69f55851c351aa68cc5bcf78bf76ee4503c4434b5"
+    },
+    "weekly.dj.poznan_stop": {
+      "text": "W pracowni stukają drewniane znaki, a przy znaku STOP pora na pełne zatrzymanie!",
+      "hash": "a7e122e7f8776f1984584234fb00c2397c2f3b3ad275d098d4ce05dc77af4ed9"
+    },
+    "weekly.dj.poznan_sygnal": {
+      "text": "Koziołki nadają rytm z ratusza, a ty zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "bf8b8b9954f31a609c013c0bd09a1b375c18fa65082b272b0d22f049cffecccd"
+    },
+    "weekly.dj.poznan_zebra": {
+      "text": "Koziołki ruszają po rogale, pokaż im, jak przeprowadzić rower przez pasy!",
+      "hash": "4fc77d218143c0780e430799fb402b0d7d02586f2d442241229bdd7d36284996"
+    },
+    "weekly.dj.warszawa_stop": {
+      "text": "Zawiła sprawdza hamulce przed Świętem Roweru, zatrzymaj się całkowicie przy znaku STOP!",
+      "hash": "4c11906b790059f839b982fb72d6ccd21c470080dc2cd70d8101d0ccf088232a"
+    },
+    "weekly.dj.warszawa_sygnal": {
+      "text": "Wracamy na antenę z Pragi, zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "0910c81607f4bafbe321a823eb08cd6588898a0308827043a758325661525c26"
+    },
+    "weekly.dj.warszawa_zebra": {
+      "text": "Syrenka szykuje paradę nad Wisłą, pokaż ekipie, jak przeprowadzić rower przez pasy!",
+      "hash": "e18ee32838259c5d9fd670f151547140d531cd2a26e3d8007ca1a1c74e9ba921"
+    },
+    "weekly.dj.wies_stop": {
+      "text": "Nagrywam szum lasu do radia, a ty przy znaku STOP zatrzymaj się całkowicie!",
+      "hash": "a46f2790e4eb1193a31a85b727f1b8b1ec3f7ac1b0402684d1705fd572202fb7"
+    },
+    "weekly.dj.wies_sygnal": {
+      "text": "Na trasie bez skrótów liczą się światła, zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "c1377a5c96031e9e97fefd84752e5eb64c29feb1408d69ed391d2f34f1d43519"
+    },
+    "weekly.dj.wies_zebra": {
+      "text": "Ekipa z leśnej polany rusza z mapą w teren, pokaż jej, jak przeprowadzić rower przez pasy!",
+      "hash": "ae1549c6fce611aa7fe6de27c9148804300dc22c9fd3a376a213269116d80b92"
+    },
+    "weekly.dj.wroclaw_stop": {
+      "text": "Krasnale ćwiczą pauzę w festiwalowym hymnie, przy znaku STOP zatrzymaj się do zera!",
+      "hash": "57a1fe88f53af71a48433c05dc9bb9f8d746614326fc16b2803b94b5b09c5157"
+    },
+    "weekly.dj.wroclaw_sygnal": {
+      "text": "Latarnik rozświetla Ostrów, a ty zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "a174c960a4ff00abf452c58c95d9017a38005d9eb054f57ff3bb2a9818dd9d85"
+    },
+    "weekly.dj.wroclaw_zebra": {
+      "text": "Dzwoneczek prowadzi krasnale na festiwal, przeprowadź rower przez pasy razem z nimi!",
+      "hash": "eafdfd0a0474bd937d05a99e08cd7c8207d58c6155b16fbed949d9b66d92c949"
+    },
+    "weekly.dj.zakopane_stop": {
+      "text": "Górskie echo powtarza za mną STOP, przy tym znaku zatrzymaj się do zera!",
+      "hash": "17eac592a630060362cb1c1e76e8b1461342064ce9b6f9eb3826d3380869eeaa"
+    },
+    "weekly.dj.zakopane_sygnal": {
+      "text": "Świerki błyszczą pod Giewontem, a ty zatrzymaj się na czerwonym i rusz na zielonym!",
+      "hash": "101a8a96626a6c5ae5868582ecefc7c0627e49af32fb916b07984b6da1c63104"
+    },
+    "weekly.dj.zakopane_zebra": {
+      "text": "Pod Giewontem tropimy ślady na śniegu, zostaw ślady butów i przeprowadź rower przez pasy!",
+      "hash": "7141a3aeeb7d06079b07b93d0c61598fc63b70120a9150ca1646b294691b341e"
     }
   },
   "recorded": {

@@ -207,6 +207,17 @@ export const achievementsSchema = z.strictObject({
     .min(1),
 });
 const challengesSchema = z.strictObject({
+  tygodniowe: z.array(
+    z.strictObject({
+      id,
+      miasto: campaignCity,
+      good: z.enum(['GDZIE-06', 'ZNAK-STOP', 'SYG-01']),
+      ile: positive.int(),
+      zetony: positive.int(),
+      naklejka: z.enum(['slonce', 'ksiezyc', 'sniezynka']),
+      zapowiedz: text.regex(/^weekly\.dj\.[A-Za-z0-9_-]+$/),
+    }),
+  ),
   wyzwania: z
     .array(
       z.strictObject({
@@ -527,6 +538,40 @@ export const contentSchema = z
           code: 'custom',
           path: ['wyzwania', 'wyzwania', i, 'good'],
           message: `Expected a simulated rule: ${good}`,
+        });
+    });
+    const weekly = data.wyzwania.tygodniowe;
+    const weeklyPath = ['wyzwania', 'tygodniowe'];
+    unique(
+      weekly.map(({ id }) => id),
+      weeklyPath,
+    );
+    unique(
+      weekly.map(({ zapowiedz }) => zapowiedz),
+      weeklyPath,
+    );
+    for (const city of campaignCity.options) {
+      const rules = weekly
+        .filter(({ miasto }) => miasto === city)
+        .map(({ good }) => good);
+      if (new Set(rules).size < 3)
+        ctx.addIssue({
+          code: 'custom',
+          path: weeklyPath,
+          message: `Missing weekly challenges for ${city}`,
+        });
+    }
+    weekly.forEach(({ good }, i) => {
+      if (
+        !simRules.has(good) ||
+        !data.przepisy.przepisy.some(
+          (rule) => rule.id === good && rule.dobry_nawyk,
+        )
+      )
+        ctx.addIssue({
+          code: 'custom',
+          path: [...weeklyPath, i, 'good'],
+          message: `Expected a simulated good habit: ${good}`,
         });
     });
     const { postacie, dialogi, zapowiedzi } = data.dialogi;

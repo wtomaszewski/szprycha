@@ -31,6 +31,19 @@ export async function readMaps(root: string, metersPerTile: number) {
 
 export async function validateMaps(root: string, content: GameContent) {
   const worlds = await readMaps(root, content.balans.silnik.kafel_m);
+  for (const { miasto, good } of content.wyzwania.tygodniowe) {
+    const world = worlds.get(miasto);
+    if (!world) throw new Error(`Missing challenge map: ${miasto}`);
+    const available = {
+      'GDZIE-06': world.crossings.some(
+        (crossing) => crossing.kind === 'pedestrian',
+      ),
+      'ZNAK-STOP': world.lanes.some((lane) => lane.stopSign?.code === 'B-20'),
+      'SYG-01': world.lanes.some((lane) => lane.mainSignal),
+    };
+    if (!available[good])
+      throw new Error(`Map ${miasto}: unavailable weekly habit ${good}`);
+  }
   for (const [map, world] of worlds)
     for (const { id, unlock } of world.districts) {
       if (!unlock) continue;
