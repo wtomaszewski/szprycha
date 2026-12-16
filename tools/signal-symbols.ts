@@ -1,10 +1,10 @@
 // Pixel rectangles relative to the centre of a lamp, shared by Phaser and Canvas.
 type Rect = readonly [number, number, number, number];
 const ring: readonly Rect[] = [
-  [-2, -2, 4, 1],
-  [-2, 1, 4, 1],
-  [-2, -1, 1, 2],
-  [1, -1, 1, 2],
+  [-2, -3, 4, 1],
+  [-2, 2, 4, 1],
+  [-3, -2, 1, 4],
+  [2, -2, 1, 4],
 ];
 export const symbols = {
   red: [[-2, -1, 4, 2]],
@@ -14,12 +14,12 @@ export const symbols = {
   ],
   green: ring,
   boldRing: [
-    [-3, -3, 6, 2],
-    [-3, 1, 6, 2],
-    [-3, -1, 2, 2],
-    [1, -1, 2, 2],
+    [-3, -4, 6, 2],
+    [-3, 2, 6, 2],
+    [-4, -2, 2, 4],
+    [2, -2, 2, 4],
   ],
-  'flashing-green': [...ring, [-4, -1, 1, 2], [3, -1, 1, 2]],
+  'flashing-green': [...ring, [-5, -1, 1, 2], [4, -1, 1, 2]],
   left: [
     [-3, -1, 6, 2],
     [-2, -2, 1, 4],

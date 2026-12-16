@@ -63,9 +63,12 @@ export function drawLaneSignal(
       const lit =
         active === lamp || (phase === 'red-yellow' && lamp !== 'green');
       const cy = y + (index - 1) * (colorblind ? 10 : 7);
+      if (colorblind && lit && lamp === 'green') {
+        mark(art, x, cy, 'boldRing', colors.green);
+        continue;
+      }
       signalLamp(art, x, cy, lit ? lamp : undefined, colorblind ? 5 : 3.5);
-      if (colorblind && lit)
-        mark(art, x, cy, lamp === 'green' ? 'boldRing' : lamp, 0x1a1c2c);
+      if (colorblind && lit) mark(art, x, cy, lamp, 0x1a1c2c);
     }
   } else if (phase === 'arrow') {
     if (colorblind) {
@@ -101,11 +104,11 @@ export function drawCrossingSignal(
       ? 0x566c86
       : colors[open ? 'green' : 'red'];
   if (colorblind) {
-    signalHousing(art, x, y - 15, 20, 14);
+    signalHousing(art, x, y - 17, 26, 18);
     mark(
       art,
       x,
-      y - 15,
+      y - 17,
       flashing ? 'flashing-green' : open ? 'green' : 'red',
       0xf4f4f4,
       2,

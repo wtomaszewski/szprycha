@@ -1,5 +1,6 @@
 import type { GameObjects } from 'phaser';
 import { describe, expect, it } from 'vitest';
+import { symbols } from '../tools/signal-symbols';
 import {
   drawCrossingSignal,
   drawLaneSignal,
@@ -163,10 +164,10 @@ describe('optional signal symbols', () => {
     [
       'green',
       [
-        [-3, 7, 6, 2],
-        [-3, 11, 6, 2],
-        [-3, 9, 2, 2],
-        [1, 9, 2, 2],
+        [-3, 6, 6, 2],
+        [-3, 12, 6, 2],
+        [-4, 8, 2, 4],
+        [2, 8, 2, 4],
       ],
     ],
     ['arrow', [[-2, -11, 4, 2]]],
@@ -175,6 +176,8 @@ describe('optional signal symbols', () => {
     for (const enabled of [false, true]) {
       const { art, boxes } = recording();
       drawLaneSignal(art, 0, 0, phase, 'S-1', enabled);
+      if (enabled && phase === 'green')
+        expect(boxes.slice(2).every((rect) => rect[4] === 0xa7f070)).toBe(true);
       expect(boxes.slice(2).map((rect) => rect.slice(0, 4))).toEqual(
         enabled ? marks : [],
       );
@@ -211,3 +214,33 @@ describe('optional signal symbols', () => {
     },
   );
 });
+
+it.each([1, 2, 4, 8, 16])(
+  'keeps distinct signal silhouettes at texture scale %i',
+  (scale) => {
+    function mask(symbol: keyof typeof symbols) {
+      const rows = Array.from({ length: 10 * scale }, () =>
+        Array<string>(10 * scale).fill('.'),
+      );
+      for (const [x, y, w, h] of symbols[symbol]) {
+        for (let row = (5 + y) * scale; row < (5 + y + h) * scale; row++)
+          rows[row]!.fill('#', (5 + x) * scale, (5 + x + w) * scale);
+      }
+      return rows.map((row) => row.join(''));
+    }
+    const phases = ['red', 'yellow', 'green', 'flashing-green'] as const;
+    expect(new Set(phases.map((phase) => mask(phase).join(''))).size).toBe(
+      phases.length,
+    );
+    for (const symbol of ['green', 'flashing-green', 'boldRing'] as const) {
+      const rows = mask(symbol);
+      for (let i = 3 * scale; i < 7 * scale; i++) {
+        expect(rows[i]!.slice(3 * scale - 1, 7 * scale + 1)).toBe(
+          '#' + '.'.repeat(4 * scale) + '#',
+        );
+        expect(rows[3 * scale - 1]![i]).toBe('#');
+        expect(rows[7 * scale]![i]).toBe('#');
+      }
+    }
+  },
+);

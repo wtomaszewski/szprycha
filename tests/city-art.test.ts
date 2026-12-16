@@ -177,3 +177,25 @@ test('a projected tier rests on the highest enclosing lower tier', () => {
   expect(supportingTier(detached, [base, middle])).toBeUndefined();
   expect(supportingTier({ ...base, floors: 4 }, [base])).toBeUndefined();
 });
+
+test.each([16, 20, 24])(
+  'keeps a horizontal cutout in the STOP octagon at %i px',
+  (size) => {
+    const sheet = uiArt();
+    const alpha = (x: number, y: number) => {
+      const pixel = (n: number) => Math.floor(((n + 0.5) * iconSize) / size);
+      return sheet.data[
+        (pixel(y) * sheet.width + 15 * iconSize + pixel(x)) * 4 + 3
+      ];
+    };
+    const center = size / 2;
+    expect(alpha(0, 0)).toBe(0);
+    for (let x = size / 4; x < (3 * size) / 4; x++) {
+      expect(alpha(x, center)).toBe(0);
+      expect(alpha(x, size / 4)).toBe(255);
+      expect(alpha(x, (3 * size) / 4)).toBe(255);
+    }
+    expect(alpha(0, center)).toBe(255);
+    expect(alpha(size - 1, center)).toBe(255);
+  },
+);
