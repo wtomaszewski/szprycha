@@ -179,23 +179,40 @@ test('a projected tier rests on the highest enclosing lower tier', () => {
 });
 
 test.each([16, 20, 24])(
-  'keeps a horizontal cutout in the STOP octagon at %i px',
+  'keeps the outlined STOP octagon without a centre bar at %i px',
   (size) => {
     const sheet = uiArt();
-    const alpha = (x: number, y: number) => {
-      const pixel = (n: number) => Math.floor(((n + 0.5) * iconSize) / size);
-      return sheet.data[
-        (pixel(y) * sheet.width + 15 * iconSize + pixel(x)) * 4 + 3
-      ];
-    };
-    const center = size / 2;
-    expect(alpha(0, 0)).toBe(0);
-    for (let x = size / 4; x < (3 * size) / 4; x++) {
-      expect(alpha(x, center)).toBe(0);
-      expect(alpha(x, size / 4)).toBe(255);
-      expect(alpha(x, (3 * size) / 4)).toBe(255);
-    }
-    expect(alpha(0, center)).toBe(255);
-    expect(alpha(size - 1, center)).toBe(255);
+    const expected = [
+      '...######...',
+      '..##....##..',
+      '.##.####.##.',
+      '##.######.##',
+      '#.########.#',
+      '#.########.#',
+      '#.########.#',
+      '#.########.#',
+      '##.######.##',
+      '.##.####.##.',
+      '..##....##..',
+      '...######...',
+    ];
+    const pixels = Array.from({ length: size }, (_, i) =>
+      Math.floor(((i + 0.5) * iconSize) / size),
+    );
+    const mask = pixels.map((y) =>
+      pixels
+        .map((x) => {
+          const alpha =
+            sheet.data[(y * sheet.width + 15 * iconSize + x) * 4 + 3];
+          return alpha === 255 ? '#' : '.';
+        })
+        .join(''),
+    );
+    expect(mask).toEqual(
+      pixels.map((y) => pixels.map((x) => expected[y]![x]).join('')),
+    );
+    expect(mask[size / 2]!.slice(size / 4, (3 * size) / 4)).toBe(
+      '#'.repeat(size / 2),
+    );
   },
 );
