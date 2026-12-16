@@ -2084,10 +2084,18 @@ html[data-gamepad-navigation]
   --menu-column: 96px;
 }
 @media (min-width: 560px) {
+  .menu-progress,
   .menu-options {
-    grid-template-columns: minmax(148px, 1fr) minmax(108px, 1fr);
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
+    display: flex;
+    min-width: 0;
+  }
+  .main-menu :is(.menu-progress, .menu-options) button {
+    flex: 1 1 min-content;
+    overflow-wrap: break-word;
+    min-width: var(--tap-size);
+  }
+  .menu-helmet {
+    flex: 0 0 min-content;
   }
 }
 .main-menu .menu-options button {
@@ -2205,10 +2213,26 @@ html[data-gamepad-navigation]
     align-self: end;
   }
 }
-@media (max-width: 520px) {
+@media (max-height: 350px) {
+  .main-menu {
+    padding: 4px;
+    width: min(800px, calc(100% - var(--safe-left) - var(--safe-right) - 8px));
+  }
+  .main-menu header p,
+  .menu-helmet {
+    font-size: var(--reading-small);
+    margin: 0;
+  }
+  .main-menu button {
+    padding-inline: 1px;
+  }
+}
+@media (max-width: 520px), (max-height: 380px) {
   .main-menu h1 {
     font-size: var(--arcade-title);
   }
+}
+@media (max-width: 520px) {
   .certificate-paper h2,
   .mission-failure-stamp {
     font-size: var(--arcade-heading);
