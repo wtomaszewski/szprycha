@@ -16,6 +16,13 @@ Stan na 16.12.2026.
 | M9     | PWA, Capacitor, Android/iOS                 | Ukończony (M9a–M9c). PWA offline, układ mobilny oraz projekty Android i iOS.                 |
 | M10    | Rankingi online i panel klasy (opcjonalnie) | Ukończony technicznie                                                                        |
 
+## M14 — zdarzenia losowe (#220)
+
+- Przed robotami gracz widzi A-14 i może ominąć zapory albo pojechać za strzałką objazdu. Gra wybiera miejsce tylko wtedy, gdy graf pasów zapewnia inną trasę do kolejnego skrzyżowania. Na mapie „Wieś i las” nie ma takiego miejsca.
+- Dorożka zwalnia przed uczestnikami ruchu na starówkach Warszawy, Wrocławia, Krakowa i Gdańska. Gołębie lub paw ustępują po zwolnieniu na drodze dla rowerów albo ciągu pieszo-rowerowym. [Raport map](docs/coverage.md) podaje dostępność każdego zdarzenia.
+- Scenariusze sprawdzają bezpieczne i ryzykowne przejazdy, powtarzalność losowania, limit misji, brak objazdu i powrót do celu. [Komputer](docs/screenshots/220-roboty.png) · [Kierownica na telefonie](docs/screenshots/220-a14-mobile.png)
+- Do nagrania pozostają trzy kwestie z [notatek](NOTES_FOR_HUMAN.md). Widok telefonu sprawdzono w emulacji Chromium.
+
 ## M13b — lokalne nawyki w wyzwaniach tygodnia (#218)
 
 - Do 24 dotychczasowych wyzwań doszło 12 lokalnych. W Warszawie, Wrocławiu, Krakowie i Gdańsku przepuszczamy pasażerów tramwaju. Wrocław i Poznań mają też ronda, a Poznań ma zebrę do wysepki. W Łodzi wyjeżdżamy z bramy, na wsi pokonujemy tory bez zapór. W Krakowie, na wsi i w Zakopanem włączamy lampki o zmroku.
