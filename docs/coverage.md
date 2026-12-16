@@ -14,6 +14,8 @@ Mapa [gdansk.tmj](../maps/gdansk.tmj)
 
 **Misje na mapie** `GDA-A1-01`, `GDA-A1-02`, `GDA-A1-03`, `GDA-A2-01`, `GDA-A2-02`, `GDA-A2-03`, `GDA-A3-01`, `GDA-A3-02`, `GDA-A3-03`, `GDA-B-01`, `GDA-B-02`, `GDA-B-03`, `GDA-B-04`
 
+**Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
+
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
 | Skrzyżowanie równorzędne | ✓ | `brzezno`, `olowianka` | — |
@@ -47,6 +49,8 @@ Mapa [gdansk.tmj](../maps/gdansk.tmj)
 Mapa [krakow.tmj](../maps/krakow.tmj)
 
 **Misje na mapie** `KRA-A1-01`, `KRA-A1-02`, `KRA-A1-03`, `KRA-A1-04`, `KRA-A1-05`, `KRA-A2-01`, `KRA-A2-02`, `KRA-A2-03`, `KRA-A2-04`, `KRA-A2-05`, `KRA-A3-01`, `KRA-A3-02`, `KRA-A3-03`, `KRA-A3-04`, `KRA-A3-05`, `KRA-B-01`, `KRA-B-02`, `KRA-B-03`
+
+**Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
@@ -82,6 +86,8 @@ Mapa [lodz.tmj](../maps/lodz.tmj)
 
 **Misje na mapie** `LOD-A1-01`, `LOD-A1-02`, `LOD-A1-03`, `LOD-A2-01`, `LOD-A2-02`, `LOD-A3-01`, `LOD-A3-02`, `LOD-B-01`, `LOD-B-02`, `LOD-B-03`, `LOD-B-04`
 
+**Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
+
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
 | Skrzyżowanie równorzędne | ✓ | `kolejowa`, `magazyny` | — |
@@ -115,6 +121,8 @@ Mapa [lodz.tmj](../maps/lodz.tmj)
 Mapa [poznan.tmj](../maps/poznan.tmj)
 
 **Misje na mapie** `POZ-A1-01`, `POZ-A1-02`, `POZ-A2-01`, `POZ-A2-02`, `POZ-A3-01`, `POZ-A3-02`, `POZ-B-01`, `POZ-B-02`, `POZ-B-03`, `POZ-B-04`
+
+**Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
@@ -150,6 +158,8 @@ Mapa [warszawa.tmj](../maps/warszawa.tmj)
 
 **Misje na mapie** `WAW-A1-01`, `WAW-A1-02`, `WAW-A1-03`, `WAW-A1-04`, `WAW-A1-05`, `WAW-A1-06`, `WAW-A2-01`, `WAW-A2-02`, `WAW-A2-03`, `WAW-A2-04`, `WAW-A2-05`, `WAW-A2-06`, `WAW-A3-01`, `WAW-A3-02`, `WAW-A3-03`, `WAW-A3-04`, `WAW-A3-05`, `WAW-A3-06`
 
+**Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
+
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
 | Skrzyżowanie równorzędne | ✓ | `fabryka`, `kamienice`, `osiedle` | — |
@@ -183,6 +193,8 @@ Mapa [warszawa.tmj](../maps/warszawa.tmj)
 Mapa [wies.tmj](../maps/wies.tmj)
 
 **Misje na mapie** `WIE-A1-01`, `WIE-A1-02`, `WIE-A2-01`, `WIE-A2-02`, `WIE-A3-01`, `WIE-A3-02`, `WIE-B-01`, `WIE-B-02`, `WIE-B-03`, `WIE-B-04`
+
+**Dostępne zdarzenia M14** `ptaki_na_sciezce`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
@@ -218,6 +230,8 @@ Mapa [wroclaw.tmj](../maps/wroclaw.tmj)
 
 **Misje na mapie** `WRO-A1-01`, `WRO-A1-02`, `WRO-A1-03`, `WRO-A1-04`, `WRO-A1-05`, `WRO-A1-06`, `WRO-A2-01`, `WRO-A2-02`, `WRO-A2-03`, `WRO-A2-04`, `WRO-A2-05`, `WRO-A2-06`, `WRO-A3-01`, `WRO-A3-02`, `WRO-A3-03`, `WRO-A3-04`, `WRO-A3-05`, `WRO-A3-06`, `WRO-B-01`, `WRO-B-02`, `WRO-B-03`, `WRO-B-04`, `WRO-B-05`, `WRO-B-06`, `WRO-B-07`
 
+**Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
+
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
 | Skrzyżowanie równorzędne | ✓ | `dworzec`, `ostrow`, `stadion` | — |
@@ -252,6 +266,8 @@ Mapa [zakopane.tmj](../maps/zakopane.tmj)
 
 **Misje na mapie** `ZAK-A1-01`, `ZAK-A1-02`, `ZAK-A2-01`, `ZAK-A2-02`, `ZAK-A3-01`, `ZAK-A3-02`, `ZAK-B-01`, `ZAK-B-02`, `ZAK-B-03`, `ZAK-B-04`, `ZAK-B-05`
 
+**Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
+
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |
 | Skrzyżowanie równorzędne | ✓ | `pod-reglami`, `u-podnoza` | — |
@@ -285,6 +301,8 @@ Mapa [zakopane.tmj](../maps/zakopane.tmj)
 Mapa [miasteczko.tmj](../maps/miasteczko.tmj)
 
 **Misje na mapie** `WAW-T-01`, `WAW-T-02`, `WRO-T-01`, `WRO-T-02`
+
+**Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
 | --- | :---: | --- | --- |

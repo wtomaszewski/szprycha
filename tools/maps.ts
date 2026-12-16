@@ -1,3 +1,4 @@
+import { streetEvents } from '../src/gameplay/StreetSites.ts';
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { campaignCity } from '../src/content/missions.ts';
@@ -27,6 +28,37 @@ export async function readMaps(root: string, metersPerTile: number) {
     }
   }
   return worlds;
+}
+
+// Probe actual starts, including narrow one-tile paths. A district name or
+// road type alone does not establish a clear run or a legal alternate route.
+export function availableStreetEvents(world: WorldModel) {
+  return streetEvents.filter((id) =>
+    world.zones.some((zone) => {
+      if (
+        id === 'ptaki_na_sciezce'
+          ? zone.kind !== 'bike_path' && zone.kind !== 'shared_path'
+          : zone.kind !== 'roadway' &&
+            (id !== 'dorozka' || zone.kind !== 'living_zone')
+      )
+        return false;
+      const tile = world.metersPerPixel * 32;
+      for (let x = tile / 2; x < zone.width; x += tile)
+        for (let y = tile / 2; y < zone.height; y += tile) {
+          if (
+            supportsForcedEvent(id, world, {
+              id: zone.id,
+              x: zone.x + x,
+              y: zone.y + y,
+              width: 0,
+              height: 0,
+            })
+          )
+            return true;
+        }
+      return false;
+    }),
+  );
 }
 
 export async function validateMaps(root: string, content: GameContent) {

@@ -249,7 +249,15 @@ export class RuleEngine {
       checked && this.signal === 'left' && this.maneuver.signalingFor(this.tick)
         ? this.signal
         : 'none';
-    this.passing.evaluate(rider, agents, at, env, preparation, this.onPass);
+    this.passing.evaluate(
+      rider,
+      agents,
+      at,
+      env,
+      preparation,
+      this.onPass,
+      hazards,
+    );
     this.meeting.evaluate(rider, agents, at, this.emitMeetingVerdict);
     this.road.evaluate(
       rider,
