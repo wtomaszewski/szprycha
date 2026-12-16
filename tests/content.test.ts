@@ -6,17 +6,23 @@ import {
   writeFile,
   rm,
 } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildContent, readContent, contentFiles } from '../tools/content';
 import { contentSchema, questionsSchema } from '../src/content/schemas';
 import bank from '../content/pytania.json';
 
 describe('canonical content', () => {
-  it('loads the canonical files and mission data', async () => {
-    const content = await readContent();
+  let canonical: Awaited<ReturnType<typeof readContent>>;
+  beforeAll(async () => {
+    canonical = await readContent();
+  });
+
+  it('loads the canonical files and mission data', () => {
+    const content = canonical;
     expect(contentFiles).toContain('wyzwania.yaml');
     expect(content.przepisy.przepisy.length).toBeGreaterThan(0);
     expect(content.znaki.znaki.length).toBeGreaterThanOrEqual(40);
@@ -29,8 +35,8 @@ describe('canonical content', () => {
   });
   it.each(['sign', 'question', 'achievement', 'nested achievement'])(
     'rejects unknown rule in %s',
-    async (kind) => {
-      const c = await readContent();
+    (kind) => {
+      const c = structuredClone(canonical);
       if (kind === 'sign') c.znaki.znaki[0]!.reguly = ['MISSING-01'];
       if (kind === 'question') c.pytania.pytania[0]!.przepisy = ['MISSING-01'];
       if (kind === 'achievement')
@@ -42,8 +48,8 @@ describe('canonical content', () => {
       expect(() => contentSchema.parse(c)).toThrow('Unknown rule ID');
     },
   );
-  it('requires real practice rules, and unique templates', async () => {
-    const c = await readContent();
+  it('requires real practice rules, and unique templates', () => {
+    const c = structuredClone(canonical);
     const first = c.wyzwania.wyzwania[0]!;
     c.wyzwania.wyzwania.push(first);
     expect(() => contentSchema.parse(c)).toThrow('Duplicate ID');
@@ -51,8 +57,8 @@ describe('canonical content', () => {
     first.good = 'PP-01';
     expect(() => contentSchema.parse(c)).toThrow('Expected a simulated rule');
   });
-  it('validates the primary module, unique rule links and the whole quiz-only curriculum', async () => {
-    const content = await readContent();
+  it('validates the primary module, unique rule links and the whole quiz-only curriculum', () => {
+    const content = structuredClone(canonical);
     const crossModule = content.pytania.pytania.find(
       ({ id }) => id === 'Q006',
     )!;
@@ -72,8 +78,8 @@ describe('canonical content', () => {
       'Missing quiz question for ZNAK-P23',
     );
   });
-  it('rejects duplicate IDs and normalizes question text before checking for duplicates', async () => {
-    const content = await readContent();
+  it('rejects duplicate IDs and normalizes question text before checking for duplicates', () => {
+    const content = structuredClone(canonical);
     const [first, second] = content.pytania.pytania;
     const secondId = second!.id;
     second!.id = first!.id;
@@ -110,8 +116,8 @@ describe('canonical content', () => {
       'Correct answer index 1 exceeds 40%',
     );
   });
-  it('requires a review flag when even a secondary rule needs verification', async () => {
-    const content = await readContent();
+  it('requires a review flag when even a secondary rule needs verification', () => {
+    const content = structuredClone(canonical);
     const question = content.pytania.pytania.find(({ id }) => id === 'Q049')!;
     expect(question.weryfikacja).toBe(true);
     delete question.weryfikacja;
@@ -119,8 +125,8 @@ describe('canonical content', () => {
       'Question must inherit the review flag from its rules',
     );
   });
-  it('validates each sign and the order of a quiz illustration composition', async () => {
-    const content = await readContent();
+  it('validates each sign and the order of a quiz illustration composition', () => {
+    const content = structuredClone(canonical);
     const composition = content.pytania.pytania.find(
       ({ id }) => id === 'Q024',
     )!;
@@ -150,8 +156,8 @@ describe('canonical content', () => {
       }),
     );
   });
-  it('rejects duplicate rules, invalid answer indexes, bad balance and unknown fields', async () => {
-    const c = await readContent();
+  it('rejects duplicate rules, invalid answer indexes, bad balance and unknown fields', () => {
+    const c = structuredClone(canonical);
     c.przepisy.przepisy.push(c.przepisy.przepisy[0]!);
     expect(() => contentSchema.parse(c)).toThrow('Duplicate ID');
     c.przepisy.przepisy.pop();
@@ -162,6 +168,43 @@ describe('canonical content', () => {
     expect(contentSchema.safeParse(c).success).toBe(false);
     expect(contentSchema.safeParse({ ...c, typo: true }).success).toBe(false);
   });
+});
+
+describe('invalid content builds', () => {
+  // Validation runs in Vite's buildStart. build-web.test.ts covers the full npm build.
+  const vite = fileURLToPath(
+    new URL('./bin/vite.js', import.meta.resolve('vite/package.json')),
+  );
+  let root: string;
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), 'szprycha-invalid-'));
+    for (const entry of [
+      'content',
+      'src',
+      'tools',
+      'i18n',
+      'assets',
+      'maps',
+      'index.html',
+      'LICENSE',
+      'package.json',
+      'tsconfig.json',
+      'vite.config.ts',
+    ]) {
+      await cp(entry, join(root, entry), { recursive: true });
+    }
+    await symlink(
+      join(process.cwd(), 'node_modules'),
+      join(root, 'node_modules'),
+      'dir',
+    );
+    await buildContent(root);
+  });
+
+  afterAll(async () => {
+    if (root) await rm(root, { recursive: true, force: true });
+  });
+
   it.each([
     {
       file: 'pytania.json',
@@ -206,45 +249,22 @@ describe('canonical content', () => {
       message: 'Mission WAW-T-01: missing translation misje.WAW-T-01.missing',
     },
   ])(
-    'build rejects $to even with stale generated JSON',
+    'build rejects $file ($to) even with stale generated JSON',
     async ({ file, from, to, message }) => {
-      const root = await mkdtemp(join(tmpdir(), 'szprycha-invalid-'));
+      const source = join(root, 'content', file);
+      const original = await readFile(source, 'utf8');
       try {
-        for (const entry of [
-          'content',
-          'src',
-          'tools',
-          'i18n',
-          'assets',
-          'maps',
-          'index.html',
-          'LICENSE',
-          'package.json',
-          'tsconfig.json',
-          'vite.config.ts',
-        ]) {
-          await cp(entry, join(root, entry), { recursive: true });
-        }
-        await symlink(
-          join(process.cwd(), 'node_modules'),
-          join(root, 'node_modules'),
-          'dir',
-        );
-        await buildContent(root);
-        const source = join(root, 'content', file);
-        await writeFile(
-          source,
-          (await readFile(source, 'utf8')).replace(from, to),
-        );
-        const result = spawnSync('npm', ['run', 'build'], {
+        await writeFile(source, original.replace(from, to));
+        const result = spawnSync(process.execPath, [vite, 'build'], {
           cwd: root,
           encoding: 'utf8',
           timeout: 25000,
         });
-        expect(result.status).not.toBe(0);
+        expect(result.error).toBeUndefined();
+        expect(result.status).toBe(1);
         expect(result.stdout + result.stderr).toContain(message);
       } finally {
-        await rm(root, { recursive: true, force: true });
+        await writeFile(source, original);
       }
     },
     30000,

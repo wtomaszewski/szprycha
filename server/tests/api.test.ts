@@ -598,15 +598,63 @@ it('scopes class results to members and the owner and removes roster data on lea
   });
 });
 
-it('closes and rotates codes while keeping existing members, cascades class and account deletion and expires sessions', async () => {
+const teacherTest = it.extend('school', async () => {
   const server = await fixture();
   const { call, register, create } = classRequests(server.request);
   const email = 'school@example.test';
   const teacher = await register(email.toUpperCase());
+  const login = (secret = password) =>
+    call('POST', '/teacher/login', undefined, { email, password: secret });
+  const startSession = async () => {
+    const response = await login();
+    expect(response.status).toBe(200);
+    return ((await response.json()) as { token: string }).token;
+  };
+  return {
+    server,
+    call,
+    register,
+    create,
+    email,
+    teacher,
+    login,
+    startSession,
+  };
+});
+
+teacherTest(
+  'rejects incorrect passwords and invalidates logged-out and expired sessions',
+  async ({ school }) => {
+    const { server, call, teacher, login, startSession } = school;
+    expect((await login('incorrect-password')).status).toBe(401);
+    const token = await startSession();
+    expect((await call('DELETE', '/teacher/session', token)).status).toBe(204);
+    expect((await call('GET', '/teacher/classes', token)).status).toBe(401);
+    server.setClock('2026-03-29T08:00:00Z');
+    expect((await call('GET', '/teacher/classes', teacher)).status).toBe(401);
+  },
+);
+
+teacherTest('rotates codes and cascades deletions', async ({ school }) => {
+  const {
+    server,
+    call,
+    teacher,
+    login,
+    register,
+    create,
+    email,
+    startSession,
+  } = school;
   const room = await create(teacher, 'Klasa 5A');
   const linked = await create(teacher, 'Klasa 5B');
   const path = '/teacher/classes/' + room.id;
-  const payload = { nickname: nicknameAt(5), xp: 20, mastery, code: room.code };
+  const payload = {
+    nickname: nicknameAt(5),
+    xp: 20,
+    mastery,
+    code: room.code,
+  };
   expect((await call('POST', '/class/join', id(5), payload)).status).toBe(201);
   expect(
     await (await call('DELETE', path + '/code', teacher)).json(),
@@ -640,22 +688,11 @@ it('closes and rotates codes while keeping existing members, cascades class and 
   expect((await call('GET', '/class/board', id(5))).status).toBe(404);
   expect((await call('GET', '/class/board', id(6))).status).toBe(200);
 
-  const login = (secret = password) =>
-    call('POST', '/teacher/login', undefined, { email, password: secret });
-  expect((await login('incorrect-password')).status).toBe(401);
-  const { token } = (await (await login()).json()) as { token: string };
-  expect((await call('DELETE', '/teacher/session', token)).status).toBe(204);
-  expect((await call('GET', '/teacher/classes', token)).status).toBe(401);
   server.setClock('2026-03-29T08:00:00Z');
-  expect((await call('GET', '/teacher/classes', teacher)).status).toBe(401);
-  const active = (await (await login()).json()) as { token: string };
-  const second = (await (await login()).json()) as { token: string };
-  expect((await call('DELETE', '/teacher/account', active.token)).status).toBe(
-    204,
-  );
-  expect((await call('GET', '/teacher/classes', second.token)).status).toBe(
-    401,
-  );
+  const [active, second] = await Promise.all([startSession(), startSession()]);
+  expect(active).not.toBe(second);
+  expect((await call('DELETE', '/teacher/account', active)).status).toBe(204);
+  expect((await call('GET', '/teacher/classes', second)).status).toBe(401);
   expect((await call('GET', '/class/board', id(6))).status).toBe(404);
   expect(
     (
