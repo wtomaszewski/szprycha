@@ -1,3 +1,4 @@
+import type { Outfit } from '../content/workshop';
 import type { DriveInput, Rider } from '../gameplay/bicycle';
 import type { EnvState, Vec2 } from '../rules/types';
 import { contains, type WorldModel } from '../rules/world/WorldModel';
@@ -19,6 +20,7 @@ export class CitySound {
   constructor(
     private readonly world: WorldModel,
     private readonly peacocks: readonly Vec2[],
+    private readonly workshop: { equipped: Outfit },
   ) {
     this.rough = world.zones.filter(({ surface }) => surface === 'rough');
     this.crossings = world.crossings.filter(
@@ -41,7 +43,11 @@ export class CitySound {
   }
 
   input(rider: Rider, input: DriveInput, bell: boolean) {
-    if (bell && !this.bellHeld) audio.ringBell();
+    if (bell && !this.bellHeld) {
+      const chime = this.workshop.equipped.dzwonek;
+      if (chime) audio.play(chime);
+      else audio.ringBell();
+    }
     this.bellHeld = bell;
     const braking =
       input.brake || (input.scheme === 'classic' && input.y > 0.1);

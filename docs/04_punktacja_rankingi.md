@@ -13,6 +13,12 @@ Wszystkie wartości liczbowe trzymaj w `content/balans.yaml` (łatwe strojenie).
 
 **Zasada nadrzędna:** wyposażenie obowiązkowe (kask, światła, odblask, dzwonek, hamulec) **nigdy nie jest do kupienia** — jest darmowe i trzeba je *założyć/włączyć*. Za żetony kupuje się tylko wygląd.
 
+### Warsztat (M15a, #232)
+
+W `content/warsztat.yaml` każdy przedmiot ma stałą stawkę z `balans.warsztat`. Eksport do gry zamienia ją na liczbę żetonów. Limonka kosztuje 40 żetonów, czyli tyle, ile dają dwie różne misje po dwie gwiazdki albo cztery po jednej. Koral, Pasek i Kryształ kosztują po 60. Groszki i Miedź kosztują po 90 i wymagają rangi Kurier. Cały katalog widać od początku. Bez losowania, rotacji, terminów i prawdziwych pieniędzy.
+
+Od wersji v18 profil przechowuje zakupy i po jednym aktywnym przedmiocie z każdej kategorii. Migracja zachowuje saldo oraz bezpłatne ustawienia kasku i dzwonka. Potwierdzenie zakupu odejmuje żetony i dodaje przedmiot w jednej transakcji. Kolejne zmiany wyglądu i brzmienia są darmowe. Zdjęcie dodatku zachowuje go w kolekcji. Kosmetyka nie zmienia fizyki, widoczności dla silnika zasad, werdyktów, punktów ani XP.
+
 ## 2. Punkty w misji
 
 | Zdarzenie | Punkty |

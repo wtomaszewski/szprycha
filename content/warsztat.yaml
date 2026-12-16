@@ -1,0 +1,7 @@
+# Cena wskazuje stałą stawkę z balans.yaml (w eksporcie jest liczbą żetonów).
+- { id: lime, kategoria: rama, cena: start, nazwa: workshop.items.lime }
+- { id: coral, kategoria: rama, cena: classic, nazwa: workshop.items.coral }
+- { id: stripe, kategoria: kask, cena: classic, nazwa: workshop.items.stripe }
+- { id: dots, kategoria: kask, cena: pro, nazwa: workshop.items.dots, ranga: kurier }
+- { id: bellGlass, kategoria: dzwonek, cena: classic, nazwa: workshop.items.glass }
+- { id: bellCopper, kategoria: dzwonek, cena: pro, nazwa: workshop.items.copper, ranga: kurier }

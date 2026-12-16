@@ -1,3 +1,4 @@
+import { emptyInventory, inventorySchema } from '../content/workshop';
 import { tutorialStates } from '../gameplay/Tutorial';
 import { promisifyRequest } from 'idb-keyval';
 import { z } from 'zod';
@@ -224,9 +225,10 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 18;
+const profileVersion = 19;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
+  workshop: inventorySchema.catch(emptyInventory),
   localOnlyXp: z.number().nonnegative().optional(),
   rankedMastery: m5bProfileSchema.shape.mastery.optional(),
   gameSpeed: z.literal(gameSpeeds).catch(100),
@@ -281,7 +283,13 @@ const profileSchema = krakowProfileSchema.extend({
 function addStories(
   profile: z.infer<typeof identityProfileSchema>,
 ): ProgressProfile {
-  return { ...profile, version: profileVersion, gameSpeed: 100, stories: {} };
+  return {
+    ...profile,
+    version: profileVersion,
+    workshop: emptyInventory(),
+    gameSpeed: 100,
+    stories: {},
+  };
 }
 
 export type ProgressProfile = z.infer<typeof profileSchema>;
@@ -483,7 +491,8 @@ function decodeProfile(
       raw.version === 14 ||
       raw.version === 15 ||
       raw.version === 16 ||
-      raw.version === 17)
+      raw.version === 17 ||
+      raw.version === 18)
   )
     raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
@@ -491,13 +500,23 @@ function decodeProfile(
   const krakow = krakowProfileSchema.safeParse(raw);
   if (krakow.success)
     return {
-      profile: { ...krakow.data, version: profileVersion, gameSpeed: 100 },
+      profile: {
+        ...krakow.data,
+        version: profileVersion,
+        workshop: emptyInventory(),
+        gameSpeed: 100,
+      },
       reset: false,
     };
   const stories = storyProfileSchema.safeParse(raw);
   if (stories.success)
     return {
-      profile: { ...stories.data, version: profileVersion, gameSpeed: 100 },
+      profile: {
+        ...stories.data,
+        version: profileVersion,
+        workshop: emptyInventory(),
+        gameSpeed: 100,
+      },
       reset: false,
     };
   const identity = identityProfileSchema.safeParse(raw);

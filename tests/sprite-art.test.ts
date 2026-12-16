@@ -6,7 +6,9 @@ import { parse } from 'yaml';
 import manifest from '../assets/manifest.json';
 import { dialogueFileSchema, portraitEmotions } from '../src/content/dialogues';
 import { portraitArt } from '../tools/portrait-art';
-import { encodeSprite, spriteArt } from '../tools/sprite-art';
+import { encodeSprite, spriteArt, Tile } from '../tools/sprite-art';
+import { drawRider, helmets } from '../src/render/riderGenerator';
+import { paints, patterns } from '../src/content/workshop';
 import { encodeSpriteSheet } from '../tools/sprite-png';
 import {
   helmetColors,
@@ -246,4 +248,37 @@ test('the atlases contain both full signals, intermediate reaches and three glan
   expect(
     new Set([0, 0.5, 1].map((g) => tile(0, g).data.toString('hex'))).size,
   ).toBe(3);
+});
+
+test('the workshop keeps paint and pattern distinct for each free helmet and direction', () => {
+  for (const color of helmetColors) {
+    const variations = new Map<number, Set<string>>();
+    for (const rama of [undefined, ...paints]) {
+      for (const kask of [undefined, ...patterns]) {
+        const tile = new Tile(32, 32);
+        drawRider(tile, idleRiderPose, 0, helmets[color], { rama, kask });
+        const strip = new PNG({ width: 32 * riderDirections, height: 32 });
+        tile.writeDirections(strip, 0, riderDirections);
+        for (let i = 0; i < riderDirections; i++) {
+          const pixels = frame(strip, i, 32, 32).data;
+          if (!rama && !kask)
+            expect(
+              pixels.equals(
+                frame(
+                  generated.rider,
+                  riderFrame(helmetColors.indexOf(color), idleRiderPose, i),
+                  32,
+                  32,
+                ).data,
+              ),
+            ).toBe(true);
+          const seen = variations.get(i) ?? new Set<string>();
+          seen.add(pixels.toString('hex'));
+          variations.set(i, seen);
+        }
+      }
+    }
+    for (const seen of variations.values())
+      expect(seen.size).toBe((paints.length + 1) * (patterns.length + 1));
+  }
 });

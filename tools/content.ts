@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { pricesSchema } from '../src/content/workshop.ts';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
@@ -21,6 +23,7 @@ export const contentFiles = [
   'znaki.yaml',
   'pytania.json',
   'balans.yaml',
+  'warsztat.yaml',
   'plac.yaml',
   'osiagniecia.yaml',
   'wyzwania.yaml',
@@ -93,8 +96,16 @@ export async function readContent(root = process.cwd()) {
       }
     }),
   );
+  const files = Object.fromEntries(entries);
+  const { warsztat: prices } = z
+    .object({ warsztat: pricesSchema })
+    .parse(files.balans);
+  const catalog = z
+    .array(z.looseObject({ cena: pricesSchema.keyof() }))
+    .parse(files.warsztat);
   const content = contentSchema.parse({
-    ...Object.fromEntries(entries),
+    ...files,
+    warsztat: catalog.map((item) => ({ ...item, cena: prices[item.cena] })),
     misje: missions,
     dialogi: {
       postacie: dialogueGroups.flatMap(({ postacie }) => postacie),
@@ -105,6 +116,9 @@ export async function readContent(root = process.cwd()) {
   const translations: unknown = JSON.parse(
     await readFile(resolve(root, 'i18n/pl.json'), 'utf8'),
   );
+  for (const { nazwa } of content.warsztat)
+    if (!textAt(translations, nazwa))
+      throw new Error(`Missing workshop translation: ${nazwa}`);
   const questionSigns = new Set(
     content.pytania.pytania.flatMap(({ obrazek }) =>
       obrazek ? illustratedSigns(obrazek) : [],

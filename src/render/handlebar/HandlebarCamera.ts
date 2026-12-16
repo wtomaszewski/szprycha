@@ -1,3 +1,4 @@
+import type { Outfit } from '../../content/workshop';
 import { streetSprites, streetFrameSize } from '../streetFrames';
 import type { ReplayFrame } from '../../gameplay/ReplayBuffer';
 import type { AgentState, EnvState, Vec2 } from '../../rules/types';
@@ -39,7 +40,7 @@ export class HandlebarCamera {
   private readonly frameElement = document.createElement('div');
   private readonly ctx = surface(1, 1);
   private readonly streets: Streets;
-  private readonly bar = cockpit();
+  private readonly bar;
   // CSS pixels relative to the top centre, above the right grip.
   readonly hintAnchor = { x: 0, y: 0 };
   private pixelSize = 1;
@@ -62,7 +63,9 @@ export class HandlebarCamera {
     props: readonly (Vec2 & { kind: string })[],
     private agents: readonly AgentState[],
     private streetSheet: HTMLImageElement,
+    outfit: Outfit,
   ) {
+    this.bar = cockpit(outfit);
     const m = world.metersPerPixel;
     this.streets = new Streets(
       world,

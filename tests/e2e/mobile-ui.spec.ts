@@ -227,6 +227,8 @@ for (const {
       await expect(root).toHaveAttribute('data-contrast', '');
       await expect(root).toHaveAttribute('data-reduced-effects', '');
       await expect(menu).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+      await layout(page, menu.locator(buttons), target);
+      await shot(page, profile, 'menu-largest');
       await page.getByRole('button', { name: pl.quiz.title }).tap();
       const quiz = page.getByRole('dialog', { name: pl.quiz.title });
       await quiz.getByRole('button', { name: new RegExp(pl.quiz.quick) }).tap();

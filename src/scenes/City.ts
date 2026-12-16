@@ -587,7 +587,11 @@ export class City extends Scene {
     );
     const tilemap = this.make.tilemap({ key: mapId });
     const scenery = drawMapDecorations(this, tilemap, mapId, definition?.id);
-    this.citySound = new CitySound(this.world, scenery.peacocks);
+    this.citySound = new CitySound(
+      this.world,
+      scenery.peacocks,
+      this.progress.store.profile.workshop,
+    );
     this.townHallGoats = scenery.townHallGoats;
     this.palaceReflection = scenery.palaceReflection;
     this.townHallGoats?.draw(0, this.reducedEffects);
@@ -758,6 +762,7 @@ export class City extends Scene {
     this.riderArt = new RiderArt(
       this,
       this.progress.store.profile.avatarId,
+      this.progress.store.profile.workshop.equipped,
       this.progress.store.profile.licencePassed,
     );
     this.cameras.main
@@ -829,6 +834,7 @@ export class City extends Scene {
         props,
         this.agents,
         this.textures.get('street-events').getSourceImage() as HTMLImageElement,
+        this.progress.store.profile.workshop.equipped,
       );
     this.controls.onQualityChanged = () =>
       this.controls.setLowQuality(this.lowQuality());

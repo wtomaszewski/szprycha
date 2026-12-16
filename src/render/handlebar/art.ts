@@ -1,3 +1,5 @@
+import type { Outfit } from '../../content/workshop';
+import { framePaint } from '../riderGenerator';
 import { symbols } from '../../../tools/signal-symbols';
 import { ui } from '../../core/presentation';
 import type { AgentState, SignalPhase } from '../../rules/types';
@@ -25,7 +27,10 @@ function brush(c: CanvasRenderingContext2D) {
   };
 }
 
-export function cockpit() {
+export function cockpit(outfit: Outfit = {}) {
+  const paint = outfit.rama
+    ? '#' + framePaint[outfit.rama].toString(16)
+    : undefined;
   const c = surface(320, 66),
     box = brush(c);
   for (const mirror of [1, -1]) {
@@ -41,9 +46,11 @@ export function cockpit() {
     for (let i = 0; i < 90; i++) {
       const y = 23 + Math.max(0, Math.min(11, Math.floor((53 - i) / 2)));
       box(ink, i, y, 2, 12);
-      box('#566c86', i, y + 2, 2, 7);
+      box(paint ?? '#566c86', i, y + 2, 2, 7);
       box(white, i, y + 2, 2, 2);
-      box(steel, i, y + 4, 2, 2);
+      box(paint ?? steel, i, y + 4, 2, 2);
+      if (outfit.kask === 'stripe' && i % 10 < 3) box(ink, i, y + 2, 1, 6);
+      if (outfit.kask === 'dots' && i % 7 === 0) box(ink, i, y + 4, 2, 2);
       box(dark, i, y + 8, 2, 2);
     }
     for (let i = 0; i < 8; i++) {
@@ -87,7 +94,7 @@ export function cockpit() {
     c.restore();
   }
   box(ink, 151, 35, 18, 31);
-  box(steel, 155, 37, 10, 29);
+  box(paint ?? steel, 155, 37, 10, 29);
   box(dark, 157, 48, 6, 18);
   // Brass bell and striker.
   box(ink, 107, 13, 23, 14);

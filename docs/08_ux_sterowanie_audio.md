@@ -101,6 +101,16 @@ Boot → wybór profilu (do 4 profili lokalnych, avatar + nick z generatora) →
 **Ekran wyników misji:** gwiazdki (animacja), punkty z rozbiciem (dobre nawyki, błędy, czas), 1 przepis „do zapamiętania”, przycisk „Jeszcze raz po 3 gwiazdki”.
 **Strefa dla rodzica** (zablokowana prostym zadaniem matematycznym): postęp mastery w modułach, przepisy sprawiające trudność, limit czasu gry, włączanie rankingów online, eksport certyfikatu.
 
+### Warsztat (#232)
+
+W menu wybierz **Warsztat**. Pan Kazik pokazuje wszystkie kolory ramy, wzory kasku i brzmienia dzwonka. Wybierz kafelek, aby obejrzeć rower lub użyć **Posłuchaj**. Przy zakupie sprawdź cenę, saldo i liczbę żetonów po transakcji. Okno potwierdzenia zaczyna od **Anuluj**. Po zakupie wybierz **Załóż**. Przycisk **Zdejmij** przywraca domyślną ramę, jednolity kask lub poprzedni darmowy dzwonek. Trzy darmowe kolory kasku nadal wybierasz w menu. Wybór darmowego brzmienia w ustawieniach zdejmuje brzmienie z Warsztatu.
+
+Tab i Shift+Tab lub kierunki na padzie przenoszą fokus. Enter, Spacja lub A wybierają opcję. Escape lub B zamykają bieżące okno. Czytnik ekranu odczytuje stan kafelka, podsumowanie ceny i wynik operacji.
+
+Z góry i na placu widać barwę ramy oraz wzór na kasku. Z perspektywy rowerzysty kolor i wzór powtarzają się na kierownicy. Dzwonki korzystają z głośności efektów i respektują wyciszenie.
+
+[Komputer](screenshots/232-komputer.png) · [Telefon w pionie](screenshots/232-telefon.png) · [Telefon w poziomie](screenshots/232-poziomo.png) · [Z góry](screenshots/232-gora.png) · [Z kierownicy](screenshots/232-kierownica.png)
+
 ### Profile lokalne (#228)
 
 Przy jednym profilu gra otwiera go automatycznie. Przy dwóch, trzech lub czterech wyświetla po starcie kafelki z nickiem i rowerzystą w wybranym kasku. Tab i Shift+Tab zmieniają fokus, Enter lub Spacja wybiera profil. Czytnik ekranu odczytuje nick i kolor kasku.
