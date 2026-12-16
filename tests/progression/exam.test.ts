@@ -221,3 +221,18 @@ it('requires all conditions in one city and saves only the first completed exam 
   });
   expect(JSON.stringify(loaded.store.profile)).not.toContain('Żaneta');
 });
+
+it('awards the same local licence without comparing a slowed practice time', () => {
+  const progress = new MissionProgress();
+  ready(progress.store.profile);
+  const result = exam();
+  for (const exercise of result.plac) exercise.grade = 'good';
+  result.slowed = true;
+  expect(evaluateExam(result, balans).practice.medal).toBeUndefined();
+  expect(progress.recordLicence(content, result, '2026-11-22')).toBe(true);
+  expect(progress.store.profile.licence).toEqual({
+    date: '2026-11-22',
+    theory: { correct: 20, total: 25 },
+    practice: { points: 6, max: 6 },
+  });
+});

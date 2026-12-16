@@ -165,9 +165,17 @@ Tab i Shift+Tab przechodzą między elementami interfejsu. Enter i Spacja urucha
 
 - **Tryb dla daltonistów** w ustawieniach dostępności zapisuje się w profilu i domyślnie jest wyłączony. W obu widokach kreska oznacza czerwone światło, wykrzyknik żółte, a pierścień zielone. Przy czerwonym z żółtym widać oba symbole. Strzałka S-2 ma kontrastowe tło i nie zastępuje kreski na czerwonym świetle. Nad sylwetką pieszego lub roweru pierścień z dwiema bocznymi kreskami oznacza migające zielone również przy ograniczonych efektach. Wygaszone lampy nie mają symbolu. Znaki zachowują kształty i piktogramy, a liczniki pokazują tylko sekundy.
 - Rozmiar tekstu (3 poziomy), lektor, wysoki kontrast HUD.
-- Spowolnienie gry (75% / 50%) dla młodszych lub mniej sprawnych graczy — bez kary w punktach lokalnych; rankingi online liczą się tylko przy 100%.
+- **Tempo gry** w Ustawieniach i w pauzie pozwala wybrać 100% (domyślnie), 75% lub 50%. Po wznowieniu gry zmiana działa od razu. Profil zapamiętuje wybór. W Strefie Rodzica można ustawić tempo i zaznaczyć „Zablokuj zmianę tempa gry”. Gracz widzi wtedy wybraną wartość i powód blokady.
 - Wszystkie informacje dźwiękowe mają odpowiednik wizualny (ikona syreny przy krawędzi ekranu z kierunkiem).
 - Brak migających efektów > 3 Hz (bezpieczeństwo fotosensytywne). Systemowe ograniczenie ruchu zatrzymuje animacje dekoracyjne deszczu, dymu, gołębi, konfetti i śladu. Stan ruchu drogowego oraz informacje w HUD pozostają dostępne.
+
+### Tempo gry i wyniki (#224)
+
+W mieście i na placu manewrowym sekunda rzeczywista odpowiada 60, 45 lub 30 krokom symulacji. Każdy krok trwa 1/60 s czasu gry. Wspólnie zwalniają rower, ruch AI, zdarzenia, fazy i liczniki świateł oraz limity misji i ćwiczeń. Menu, muzyka, lektor i przypomnienia o przerwach zachowują zwykłe tempo.
+
+Punkty lokalne, premie, gwiazdki i postępy liczą się tak samo przy każdym tempie. Do rankingów online, lig i porównań czasów kwalifikuje się tylko próba przejechana w całości na 100%. Powrót do 100% przed metą nie przywraca kwalifikacji. Na placu wolniejsza próba nie dostaje medalu za czas, nie konkuruje z duchem i nie zastępuje rekordu. Ekran wyników wyjaśnia przyczynę. Egzamin próbny i wydruk Licencji Szprychy pozostają dostępne bez zmian, a wynik egzaminu pozostaje lokalny.
+
+[Tempo gry w ustawieniach dostępności](screenshots/224-tempo.png)
 
 ## Kamera podczas jazdy (#191, #196)
 

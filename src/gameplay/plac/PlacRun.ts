@@ -40,6 +40,7 @@ export function scorePlac(
   results: readonly PlacResult[],
   balance: PlacBalance,
   passThreshold: number,
+  compareTime = true,
 ) {
   const points = results.reduce(
     (sum, { grade }) => sum + balance.points[grade],
@@ -50,12 +51,13 @@ export function scorePlac(
   const clean =
     results.length === placIds.length &&
     results.every(({ grade }) => grade === 'good');
-  const medal = clean
-    ? (['gold', 'silver', 'bronze'] as const).find(
-        (level) =>
-          ticks <= Math.floor(balance.medals_s[level] / FIXED_STEP + 1e-9),
-      )
-    : undefined;
+  const medal =
+    compareTime && clean
+      ? (['gold', 'silver', 'bronze'] as const).find(
+          (level) =>
+            ticks <= Math.floor(balance.medals_s[level] / FIXED_STEP + 1e-9),
+        )
+      : undefined;
   return {
     points,
     max,

@@ -8,7 +8,10 @@ import { drawQuestions } from '../quiz/leitner';
 
 export type TheoryResult = { correct: number; total: number };
 export type ExamAttempt = { city: CampaignCity; theory: TheoryResult };
-export type ExamRide = ExamAttempt & { plac: readonly PlacResult[] };
+export type ExamRide = ExamAttempt & {
+  plac: readonly PlacResult[];
+  slowed?: boolean;
+};
 export type RideResult = { completed: boolean; minor: number; major: number };
 export type ExamResult = ExamRide & { ride?: RideResult };
 type ExamBalance = GameContent['balans']['licencja'];
@@ -119,6 +122,7 @@ export function evaluateExam(
     result.plac,
     balance.plac,
     balance.licencja.plac_prog,
+    !result.slowed,
   );
   const passedTheory = theoryPassed(result.theory, balance.licencja);
   const passedPractice =

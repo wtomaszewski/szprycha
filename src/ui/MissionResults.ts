@@ -197,6 +197,8 @@ export class MissionResults {
 
     const overview = document.createElement('section');
     overview.append(missionName, highlights);
+    if (this.store.rideTempo.slowed)
+      overview.append(textElement('p', ui.settings.slowRide));
     if (storyMessage) overview.append(textElement('p', storyMessage));
     overview.append(glory, replay);
     const breakdown = document.createElement('section');

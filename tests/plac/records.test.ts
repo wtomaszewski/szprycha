@@ -40,7 +40,12 @@ it('uses inclusive time boundaries and excludes incomplete runs', () => {
   }));
   for (const medal of ['gold', 'silver', 'bronze'] as const) {
     results[0]!.ticks = Math.round(balance.medals_s[medal] / FIXED_STEP) - 5;
-    expect(scorePlac(results, balance, 0.9).medal).toBe(medal);
+    const ranked = scorePlac(results, balance, 0.9);
+    expect(ranked.medal).toBe(medal);
+    expect(scorePlac(results, balance, 0.9, false)).toEqual({
+      ...ranked,
+      medal: undefined,
+    });
   }
   results[0]!.ticks++;
   expect(scorePlac(results, balance, 0.9).medal).toBeUndefined();

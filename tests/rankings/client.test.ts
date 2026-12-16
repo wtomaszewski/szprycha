@@ -1,6 +1,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { ProgressStore } from '../../src/core/progressStore';
+import { MissionProgress } from '../../src/gameplay/MissionProgress';
+import { readContent } from '../../tools/content';
 import { RankingClient } from '../../src/rankings/RankingClient';
 import {
   inputHash,
@@ -289,3 +291,66 @@ it('requires consent to join, publishes only class totals and can leave after op
   ).toBeUndefined();
   expect(store.profile.quizXp).toBe(15);
 });
+
+it.each([75, 50] as const)(
+  'keeps a %i%% ride local even after returning to full speed',
+  async (speed) => {
+    const { client, store, db, fetcher, connect } = await fixture();
+    const progress = new MissionProgress(store);
+    const { balans, misje } = await readContent();
+    client.setEnabled(true);
+    store.setGameSpeed(speed);
+    store.rideTempo.steps(0.1, speed);
+    const digest = vi.fn(hash);
+    await client.record(arcade, 1, client.consent!, digest);
+    store.setGameSpeed(100);
+    store.rideTempo.steps(0.1, 100);
+    const road = {
+      ...new RideEvidence(2, client.consent!).roadStats,
+      city: 'warszawa',
+      ticks: 1200,
+      cleanMeters: 80,
+    } as const;
+    await client.record({ ...road, kind: 'ride' }, 2, client.consent!, digest);
+    await client.record(
+      { ...road, kind: 'mission', missionId: 'WAW-A1-01', points: 1000 },
+      3,
+      client.consent!,
+      digest,
+    );
+    expect(digest).not.toHaveBeenCalled();
+    progress.complete(misje[0]!, {
+      points: 1000,
+      stars: 3,
+      balance: balans.gwiazdki,
+    });
+    const good = [{ ruleId: 'ZNAK-STOP', kind: 'good' }] as const;
+    progress.recordRide(good, 1, balans.mastery);
+    store.rideTempo.reset();
+    connect();
+    await client.flush();
+    expect(fetcher).not.toHaveBeenCalled();
+    const saved = (await ProgressStore.open(db)).profile;
+    expect(saved.missionPoints).toBe(1000);
+    expect(saved.rankings?.weekly).toBeUndefined();
+    expect(saved.rankings?.queue).toEqual([]);
+    expect(saved.mastery['ZNAK-STOP']?.value).toBe(balans.mastery.good);
+    expect(saved.rankedMastery).toEqual({});
+    progress.recordRide(good, 1, balans.mastery);
+    progress.complete(misje[0]!, {
+      points: 150,
+      stars: 1,
+      balance: balans.gwiazdki,
+    });
+    fetcher.mockResolvedValueOnce(
+      Response.json({ memberId: crypto.randomUUID() }, { status: 201 }),
+    );
+    await client.joinClass('23456789AC');
+    expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body)).xp).toBe(75);
+    const updated = (await ProgressStore.open(db)).profile;
+    expect(updated.rankedMastery?.['ZNAK-STOP']?.value).toBe(
+      balans.mastery.good,
+    );
+    expect(updated.rankings?.weekly?.xp).toBe(75);
+  },
+);

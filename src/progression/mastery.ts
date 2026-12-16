@@ -41,6 +41,22 @@ export function applyMastery(
   mastery[ruleId] = entry;
 }
 
+/** Class standings must stay independent of local attempts, even after re-enabling rankings. */
+export function applyProfileMastery(
+  profile: ProgressProfile,
+  canRank: boolean,
+  ruleId: string,
+  kind: Verdict['kind'] | 'quiz_ok' | 'quiz_zle',
+  balance: Balance,
+  day: string,
+  unusedEntries?: Map<string, Mastery[string]>,
+) {
+  if (!canRank) profile.rankedMastery ??= structuredClone(profile.mastery);
+  else if (profile.rankedMastery)
+    applyMastery(profile.rankedMastery, ruleId, kind, balance, day);
+  applyMastery(profile.mastery, ruleId, kind, balance, day, unusedEntries);
+}
+
 export function moduleMastery(mastery: Mastery, rules: readonly string[]) {
   if (!rules.length) return 0;
   return (
