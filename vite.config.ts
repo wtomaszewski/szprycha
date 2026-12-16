@@ -14,12 +14,15 @@ const rankingModule = 'virtual:ranking-versions';
 const noticesModule = 'virtual:third-party-notices';
 const routesModule = 'virtual:procedural-routes';
 const routesId = '\0' + routesModule;
+const seasonModule = 'virtual:season-routes';
+const seasonId = '\0' + seasonModule;
 const noticesId = '\0' + noticesModule;
 let notices: string;
 
 export default defineConfig(({ mode }) => {
   const url = rankingUrl(loadEnv(mode, process.cwd()).VITE_RANKING_URL);
-  let gameContent: Awaited<ReturnType<typeof buildContent>>;
+  let dailyRoutes: string;
+  let seasonRoutes: string;
   return {
     base: './',
     resolve: {
@@ -69,14 +72,22 @@ export default defineConfig(({ mode }) => {
         name: 'validated-game-content',
         async buildStart() {
           checkFontCoverage(process.cwd());
-          gameContent = await buildContent();
+          // Certify routes before serving the first ride. Keep the extra
+          // cities in the lazy season panel, off the normal ride path.
+          const { warszawa, wroclaw, ...extra } = await buildOrderRoutes(
+            await buildContent(),
+          );
+          dailyRoutes = JSON.stringify({ warszawa, wroclaw });
+          seasonRoutes = JSON.stringify(extra);
         },
         resolveId(id) {
           if (id === routesModule) return routesId;
+          if (id === seasonModule) return seasonId;
         },
-        async load(id) {
-          if (id === routesId)
-            return `export default ${JSON.stringify(await buildOrderRoutes(gameContent))};`;
+        load(id) {
+          if (id === routesId) return `export default ${dailyRoutes};`;
+          if (id === seasonId)
+            return `import daily from '${routesModule}'; export default {...daily,...${seasonRoutes}};`;
         },
         configureServer(server) {
           const watched = [

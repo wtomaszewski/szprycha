@@ -3353,6 +3353,82 @@ html[data-reduced-effects]
   }
 }
 
+.legend-name {
+  color: var(--ui-accent);
+  display: inline-block;
+}
+@media (max-width: 480px) {
+  .menu-ride:has(button:nth-child(4):not([hidden])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sticker-sezon {
+  display: inline-block;
+  flex: none;
+  border: none;
+  background: url('../assets/generated/season-crown.png') center / contain
+    no-repeat;
+  image-rendering: pixelated;
+}
+.season-panel {
+  inset: var(--safe-insets);
+  margin: auto;
+}
+.season-panel label,
+.season-reward,
+.season-panel li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.season-panel header {
+  margin-bottom: 12px;
+}
+.season-panel ol {
+  margin: 10px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.season-panel li {
+  justify-content: space-between;
+  background: var(--ui-panel);
+  border-left: 4px solid var(--ui-cyan);
+  padding: 6px 10px;
+}
+.season-panel li span {
+  display: block;
+  color: var(--ui-muted);
+}
+.season-panel li button {
+  flex: none;
+}
+.season-reward {
+  color: var(--ui-accent);
+}
+.season-reward .sticker-sezon {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 520px), (max-height: 480px) {
+  .season-panel {
+    padding: 8px 10px;
+  }
+  .season-panel header {
+    position: static;
+    gap: 6px;
+  }
+}
+@media (max-width: 520px) {
+  .season-panel label {
+    order: 1;
+    width: 100%;
+  }
+  .season-panel select {
+    flex: 1;
+  }
+}
+
 .game-dialog:is(.workshop, .workshop-confirm) {
   inset: var(--safe-insets);
   margin: auto;

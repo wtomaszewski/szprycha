@@ -47,6 +47,7 @@ export const classJoin = classProgress.extend({ code: classCode });
 export const classUpdate = classProgress.extend({ memberId: classId });
 export const membership = z.strictObject({ memberId: classId });
 export const classPlacement = classProgress.extend({
+  legend: rankingIdentity.shape.legend,
   position: z.number().int().positive(),
 });
 export const studentBoard = z.strictObject({

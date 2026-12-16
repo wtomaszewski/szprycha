@@ -3,6 +3,16 @@ import type { ProgressProfile } from '../core/progressStore';
 
 type Ranks = GameContent['balans']['rangi'];
 
+export function showsLegend(ranks: Ranks, profile: ProgressProfile) {
+  return (
+    profile.licencePassed &&
+    !profile.hideLegend &&
+    rankUnlocks(ranks, reputationXp(profile), true, false).has(
+      'tytul_przy_nicku',
+    )
+  );
+}
+
 export function reputationXp(profile: ProgressProfile) {
   let xp = profile.missionPoints / 2 + profile.quizXp;
   for (const id in profile.achievementXp)

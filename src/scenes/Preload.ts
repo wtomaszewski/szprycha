@@ -41,7 +41,7 @@ export class Preload extends Scene {
         ] as const)
       : await Promise.all([loadContent(), loadMissionProgress()]);
     this.registry.set('content', content);
-    const profiles = await progress.store.listProfiles();
+    const profiles = await progress.store.listProfiles(content.balans.rangi);
     document.getElementById('pwa-splash')?.remove();
     status.textContent = '';
     if (
@@ -56,8 +56,11 @@ export class Preload extends Scene {
     canvas.dataset.scene = 'ProfilePicker';
     canvas.removeAttribute('aria-label');
     canvas.removeAttribute('role');
-    const picker = profilePicker(progress.store, profiles, (store) =>
-      this.activate(new MissionProgress(store), content),
+    const picker = profilePicker(
+      progress.store,
+      profiles,
+      content.balans.rangi,
+      (store) => this.activate(new MissionProgress(store), content),
     );
     this.readGamepad = menuGamepad(picker);
     this.events.once('shutdown', () => {
@@ -70,7 +73,7 @@ export class Preload extends Scene {
     const url = rankingUrl(import.meta.env.VITE_RANKING_URL);
     if (url && versions) {
       progress.rankings = new RankingClient(progress.store, url, versions);
-      progress.rankings.start(content.przepisy.przepisy);
+      progress.rankings.start(content.przepisy.przepisy, content.balans.rangi);
     }
     audio.configure(progress.store.profile.audio);
     applyAccessibility(progress.store.profile);

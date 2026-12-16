@@ -1,6 +1,6 @@
 import type { ClassInfo } from '../content/classes';
 import { moduleId } from '../content/schemas';
-import { ui } from '../core/presentation';
+import { displayNickname, ui } from '../core/presentation';
 import { rankingUrl } from '../platform/parentZoneConfig';
 import { RankingHttpError } from '../rankings/request';
 import { TeacherClient } from './TeacherClient';
@@ -335,10 +335,10 @@ function setup(client: TeacherClient) {
       modules.append(cell);
     }
     const body = table.createTBody();
-    for (const { nickname, memberId, position, xp, mastery } of rows) {
+    for (const { nickname, legend, memberId, position, xp, mastery } of rows) {
       const row = body.insertRow();
       row.insertCell().textContent = String(position);
-      const name = node('th', nickname);
+      const name = node('th', displayNickname(nickname, legend));
       name.scope = 'row';
       row.append(name);
       const input = node('input');

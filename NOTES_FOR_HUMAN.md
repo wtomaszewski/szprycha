@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M16 — Legenda Szprychy (#234)
+
+Przyjęto 30 żetonów za komplet trzech legalnych przejazdów raz na miasto i tydzień. „Złota korona” trafia do kolekcji raz na profil. Wyzwanie DJ-a zachowuje odrębną nagrodę. Kwotę można zmienić w `content/balans.yaml`. Kolejność wdrażania gry i serwera rankingów jest dowolna. Klient sprawdza obsługę tytułów w [katalogu reguł](docs/BUILD_SERVER.md#kontrakt-api). Flaga tytułu jest deklaracją klienta i nie wpływa na miejsce w rankingu. Bez nowych nagrań.
+
 ## M14 — zdarzenia na trasie (#220)
 
 Do nagrania według procedury #93 są trzy kwestie z [manifestu](assets/voice/manifest.json) o identyfikatorach `trafficEvents.roboty_drogowe`, `trafficEvents.dorozka` i `trafficEvents.ptaki_na_sciezce`. Zaktualizowano tylko teksty i hashe. Nie generowano nagrań ani nowych efektów dźwiękowych.

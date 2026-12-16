@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { missionCity } from '../src/content/missions';
+import { campaignCity } from '../src/content/missions';
 import type { GameContent } from '../src/content/schemas';
 import { RouteCatalog } from '../src/gameplay/procedural/RouteCatalog';
 import { WorldModel } from '../src/rules/world/WorldModel';
@@ -11,7 +11,7 @@ export async function buildOrderRoutes(
 ) {
   return Object.fromEntries(
     await Promise.all(
-      missionCity.options.map(async (city) => {
+      campaignCity.options.map(async (city) => {
         const map = JSON.parse(
           await readFile(resolve(root, `maps/${city}.tmj`), 'utf8'),
         ) as unknown;

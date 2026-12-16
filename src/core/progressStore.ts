@@ -22,7 +22,7 @@ import { storyTemplates } from '../gameplay/procedural/storyTemplates';
 import { leitnerBoxes } from '../gameplay/quiz/leitner';
 import { applyProfileMastery, localDay } from '../progression/mastery';
 import type { Milestones } from '../progression/milestones';
-import { reputationXp } from '../progression/reputation';
+import { reputationXp, showsLegend } from '../progression/reputation';
 import { addWeeklyXp, rankingState } from '../rankings/state';
 import { gameSpeeds, RideTempo, type GameSpeed } from './RideTempo';
 import { touchLayoutSchema } from './touchLayout';
@@ -225,7 +225,7 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 18;
+const profileVersion = 19;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
   workshop: inventorySchema.catch(emptyInventory),
@@ -243,6 +243,20 @@ const profileSchema = krakowProfileSchema.extend({
     .optional(),
   selectedCity: campaignCity.optional(),
   lastRideWasFree: z.boolean().optional(),
+  hideLegend: z.boolean().optional(),
+  season: z
+    .strictObject({
+      week: z.number().int(),
+      cities: z.partialRecord(
+        campaignCity,
+        z.strictObject({
+          mastery: z.record(id, z.number().min(0).max(100)),
+          orders: z.array(z.strictObject({ id, done: z.boolean() })).length(3),
+        }),
+      ),
+    })
+    .optional()
+    .catch(undefined),
   weekly: z
     .strictObject({
       week: z.number().int(),
@@ -478,9 +492,10 @@ function decodeProfile(
       raw.version === 14 ||
       raw.version === 15 ||
       raw.version === 16 ||
-      raw.version === 17)
+      raw.version === 17 ||
+      raw.version === 18)
   )
-    raw = { ...raw, version: profileVersion, workshop: emptyInventory() };
+    raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
   if (current.success) return { profile: current.data, reset: false };
   const krakow = krakowProfileSchema.safeParse(raw);
@@ -601,7 +616,9 @@ const profileIndex = z
     }),
   )
   .max(profileLimit);
-export type LocalProfile = z.infer<typeof profileIndex>[number];
+export type LocalProfile = z.infer<typeof profileIndex>[number] & {
+  legend?: boolean;
+};
 
 function summary(
   id: string,
@@ -778,11 +795,27 @@ export class ProgressStore {
     return progress;
   }
 
-  async listProfiles() {
+  async listProfiles(
+    ranks?: GameContent['balans']['rangi'],
+  ): Promise<LocalProfile[]> {
     await this.flush();
-    return this.updateProgress && !this.sessionOnly
-      ? this.updateProgress(readIndex)
-      : [summary(this.localId, this.profile)];
+    if (!this.updateProgress || this.sessionOnly)
+      return [summary(this.localId, this.profile)];
+    return this.updateProgress(async (records) => {
+      const index = await readIndex(records);
+      if (!ranks) return index;
+      // Derive the title on demand, even for an old index. Never activate or
+      // start ranking sync for the other local riders.
+      return Promise.all(
+        index.map(async (entry) => {
+          const raw = await records.get(entry.id);
+          const { profile, reset } = decodeProfile(raw);
+          return !reset && showsLegend(ranks, profile)
+            ? { ...entry, legend: true }
+            : entry;
+        }),
+      );
+    });
   }
 
   async selectProfile(key: string) {

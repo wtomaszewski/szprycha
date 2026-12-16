@@ -30,7 +30,7 @@ const arcade = {
 const hash = () => Promise.resolve('2'.repeat(64));
 const ok = () => new Response(null, { status: 204 });
 
-async function fixture() {
+async function fixture(remote = versions) {
   const db = new IDBFactory();
   const store = await ProgressStore.open(db);
   let online = false;
@@ -38,7 +38,7 @@ async function fixture() {
     .fn<typeof fetch>()
     .mockImplementation(async (url) =>
       new URL(String(url)).pathname.endsWith('/rules')
-        ? Response.json(versions)
+        ? Response.json(remote)
         : ok(),
     );
   const client = new RankingClient(
@@ -125,6 +125,94 @@ describe('ranking consent and uploads', () => {
       score: { ...arcade, seed: 1, version, inputHash: await hash() },
     });
   });
+
+  it.each([
+    { server: 'legacy', remote: versions, supported: false },
+    {
+      server: 'unrelated feature',
+      remote: { ...versions, features: ['other'] },
+      supported: false,
+    },
+    {
+      server: 'title-aware',
+      remote: { ...versions, features: ['legend'] },
+      supported: true,
+    },
+  ])(
+    'delivers queued scores and weekly XP to a $server server and negotiates title-only changes',
+    async ({ remote, supported }) => {
+      const { client, store, db, connect, fetcher } = await fixture(remote);
+      const { balans } = await readContent();
+      vi.stubGlobal('window', {
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        setInterval: vi.fn(),
+        clearInterval: vi.fn(),
+      });
+      try {
+        client.start([], balans.rangi);
+        store.change((p) => {
+          p.licencePassed = true;
+        });
+        client.setEnabled(true);
+        await client.record(arcade, 12, client.consent!, hash);
+        store.change((p) => {
+          p.quizXp += 8;
+        });
+        connect();
+        await client.flush();
+        const calls = () =>
+          fetcher.mock.calls.map(([url, init]) => ({
+            path: new URL(String(url)).pathname,
+            method: init?.method ?? 'GET',
+            body: init?.body && JSON.parse(String(init.body)),
+          }));
+        expect(calls()[0]).toMatchObject({ method: 'GET', path: '/v1/rules' });
+        const posts = calls().filter((call) => call.method === 'POST');
+        expect(posts).toHaveLength(2);
+        expect(posts[0]!.body.score).toEqual({
+          ...arcade,
+          seed: 12,
+          version,
+          inputHash: await hash(),
+        });
+        expect(posts[1]!.body.score).toMatchObject({
+          kind: 'weekly-xp',
+          xp: 8,
+        });
+        for (const { body, path } of posts) {
+          expect(path).toBe('/v1/scores');
+          if (supported) expect(body.legend).toBe(true);
+          else expect(body).not.toHaveProperty('legend');
+        }
+        await store.flush();
+        expect((await ProgressStore.open(db)).profile.rankings).toMatchObject({
+          queue: [],
+          weekly: { sentXp: 8 },
+        });
+        store.change((p) => {
+          p.hideLegend = true;
+        });
+        await client.flush();
+        expect(calls().filter((call) => call.method === 'PUT')).toEqual(
+          supported
+            ? [true, false].map((legend) => ({
+                method: 'PUT',
+                path: '/v1/profile/title',
+                body: { legend },
+              }))
+            : [],
+        );
+        expect(calls().filter((call) => call.method === 'POST')).toEqual(posts);
+        fetcher.mockClear();
+        await client.flush();
+        expect(fetcher).not.toHaveBeenCalled();
+      } finally {
+        client.stop();
+        vi.unstubAllGlobals();
+      }
+    },
+  );
 
   it('drops a run with a changed version and stops on opt-out', async () => {
     const { client, fetcher, store, connect } = await fixture();

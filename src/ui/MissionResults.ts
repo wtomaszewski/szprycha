@@ -1,4 +1,4 @@
-import { missionClock, ui } from '../core/presentation';
+import { displayNickname, missionClock, ui } from '../core/presentation';
 import type { ProgressStore } from '../core/progressStore';
 import type { MissionResult } from '../gameplay/MissionSystem';
 
@@ -53,6 +53,7 @@ export class MissionResults {
     openPhone: () => void,
     map: () => void,
     continueRide?: () => void,
+    private readonly season?: () => void,
   ) {
     this.dialog.className = 'game-dialog mission-results';
     this.dialog.setAttribute('aria-labelledby', 'mission-result-heading');
@@ -79,6 +80,12 @@ export class MissionResults {
     ] as const) {
       button.type = 'button';
       button.addEventListener('click', action);
+    }
+    if (this.season) {
+      const back = textElement('button', ui.season.title);
+      back.type = 'button';
+      back.addEventListener('click', this.season);
+      actions.append(back);
     }
     actions.append(this.retry, phone, this.map);
     this.dialog.addEventListener('cancel', (event) => {
@@ -121,7 +128,11 @@ export class MissionResults {
     tip: string,
     reduced: boolean,
     replay: HTMLButtonElement,
-    { storyMessage, storyStep }: { storyMessage?: string; storyStep: boolean },
+    {
+      storyMessage,
+      storyStep,
+      legend,
+    }: { storyMessage?: string; storyStep: boolean; legend: boolean },
   ) {
     this.retry.hidden = storyStep;
     this.preferences.open = false;
@@ -196,7 +207,11 @@ export class MissionResults {
     }
 
     const overview = document.createElement('section');
-    overview.append(missionName, highlights);
+    overview.append(
+      missionName,
+      textElement('p', displayNickname(this.store.profile.nickname, legend)),
+      highlights,
+    );
     if (this.store.rideTempo.slowed)
       overview.append(textElement('p', ui.settings.slowRide));
     if (storyMessage) overview.append(textElement('p', storyMessage));

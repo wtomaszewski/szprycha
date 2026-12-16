@@ -1,4 +1,8 @@
-import type { MissionCity } from '../../content/missions';
+import {
+  missionCity,
+  type MissionCity,
+  type CampaignCity,
+} from '../../content/missions';
 import type { GameContent } from '../../content/schemas';
 import type { Vec2 } from '../../rules/types';
 import { clientPosition } from './clientPosition.ts';
@@ -28,7 +32,7 @@ export type CertifiedRoute = {
   race?: { rival: string; shortcut?: string; seconds: number };
 };
 
-type Rules = Pick<GameContent, 'balans' | 'przepisy'>;
+type Rules = Pick<GameContent, 'balans' | 'przepisy' | 'misje'>;
 
 export type RouteCatalogData = {
   readonly routes: readonly CertifiedRoute[];
@@ -41,14 +45,17 @@ export class RouteCatalog implements RouteCatalogData {
   readonly nightRoutes: readonly CertifiedRoute[];
   readonly clientPositions: Readonly<Partial<Record<string, Vec2>>>;
 
-  constructor(city: MissionCity, world: WorldModel, content: Rules) {
+  constructor(city: CampaignCity, world: WorldModel, content: Rules) {
+    const original = missionCity.safeParse(city).data;
     const scale = world.metersPerPixel;
     const generated = new Map<string, PointOfInterest>();
     const point = (id: string, x: number, y: number, heading = 0) => {
       generated.set(id, { id, x, y, heading, width: 0, height: 0 });
       return id;
     };
-    for (const [id, [x, y]] of Object.entries(waypoints[city]))
+    for (const [id, [x, y]] of Object.entries(
+      original ? waypoints[original] : {},
+    ))
       point(id, x * scale, y * scale);
 
     // Junction arcs use the same directed movements and lane polylines as traffic.
@@ -221,10 +228,24 @@ export class RouteCatalog implements RouteCatalogData {
       }
     };
 
-    const race = raceCorridors[city];
-    add(race.points, { race });
+    const race = original && raceCorridors[original];
+    if (race) add(race.points, { race });
+    // Later cities already have authored corridors in the campaign. Certify
+    // both directions with the same rule engine as the original daily routes.
+    if (!original) {
+      for (const mission of content.misje) {
+        if (mission.miasto !== city) continue;
+        const chain = [mission.start.poi];
+        for (const goal of mission.cele)
+          if ('poi' in goal && goal.poi && goal.poi !== chain.at(-1))
+            chain.push(goal.poi);
+        if (chain.length < 2) continue;
+        add(chain);
+        add([...chain].reverse());
+      }
+    }
     const graph = new Map<string, Set<string>>();
-    for (const chain of corridors[city]) {
+    for (const chain of original ? corridors[original] : []) {
       for (const ids of [chain, [...chain].reverse()]) {
         for (let index = 1; index < ids.length; index++) {
           const from = poi(ids[index - 1]!);
