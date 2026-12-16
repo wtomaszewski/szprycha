@@ -82,6 +82,16 @@ Boot → wybór profilu (do 4 profili lokalnych, avatar + nick z generatora) →
 **Ekran wyników misji:** gwiazdki (animacja), punkty z rozbiciem (dobre nawyki, błędy, czas), 1 przepis „do zapamiętania”, przycisk „Jeszcze raz po 3 gwiazdki”.
 **Strefa dla rodzica** (zablokowana prostym zadaniem matematycznym): postęp mastery w modułach, przepisy sprawiające trudność, limit czasu gry, włączanie rankingów online, eksport certyfikatu.
 
+### Profile lokalne (#228)
+
+Przy jednym profilu gra otwiera go automatycznie. Przy dwóch, trzech lub czterech wyświetla po starcie kafelki z nickiem i rowerzystą w wybranym kasku. Tab i Shift+Tab zmieniają fokus, Enter lub Spacja wybiera profil. Czytnik ekranu odczytuje nick i kolor kasku.
+
+W menu obok podtytułu widać nick gracza. **Zmień profil** otwiera ten sam ekran wyboru. **Nowy profil** losuje nick, dobiera kask z gry i uruchamia pierwszą jazdę w Miasteczku. Po utworzeniu czterech profili przycisk staje się nieaktywny.
+
+Żeby usunąć profil, wybierz go i otwórz **Strefę Rodzica**. Po rozwiązaniu zadania sprawdź nick i wybierz **Usuń profil z urządzenia**. Potwierdzenie podaje nick i informuje o usunięciu danych z serwera, jeśli profil korzystał z rankingów. Po usunięciu wrócisz do wyboru profilu.
+
+[Komputer](screenshots/228-komputer.png) · [Telefon w pionie](screenshots/228-telefon.png) · [Telefon w poziomie](screenshots/228-poziomo.png)
+
 ### Dojazd do następnej misji (#152)
 
 „Dalej” na ekranie wyników wraca do jazdy. HUD pokazuje nazwę kolejnej misji lub treningu. Strzałka na krawędzi ekranu podaje kierunek oraz odległość w metrach, a punkt startu wyróżnia żółty znacznik na mapie. Oba wskaźniki są statyczne przy ograniczonych efektach. Czytnik ekranu odczytuje kierunek i odległość, a podczas jazdy komunikat aktualizuje się co najwyżej raz na cztery sekundy.
@@ -100,7 +110,7 @@ Opcja „Łagodniejszy napis po nieudanej próbie” w Strefie Rodzica zmienia p
 
 ### Pierwsza jazda z Sierżant Olą (#96)
 
-Nowy profil zaczyna w Miasteczku Ruchu. Samouczek zapisuje bieżący krok lokalnie i wznawia go po ponownym uruchomieniu. Gracz może użyć przycisku „Pomiń samouczek” lub otworzyć w menu głównym „Pomoc”, aby wznowić albo zacząć od początku. Wcześniej utworzone profile otwierają od razu menu.
+Nowy profil zaczyna w Miasteczku Ruchu. Samouczek zapisuje bieżący krok lokalnie i wznawia go po ponownym uruchomieniu. Gracz może użyć przycisku „Pomiń samouczek” lub otworzyć w menu głównym „Pomoc”, aby wznowić albo zacząć od początku. Po ukończeniu lub pominięciu samouczka wybór profilu prowadzi do menu.
 
 Sierżant Ola prowadzi kolejno przez ruszanie, hamowanie, sprawdzenie za lewym ramieniem, sygnalizowane skręty, dzwonek, światła, prowadzenie roweru i zatrzymanie przed linią STOP. Następnie gracz poznaje wskaźniki HUD, otwiera SzprychaApp i pauzę. Podpowiedzi śledzą ostatnio używane wejście, także po przełączeniu między klawiaturą, dotykiem i gamepadem w trakcie lekcji.
 

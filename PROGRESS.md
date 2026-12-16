@@ -2,6 +2,8 @@
 
 Stan na 16.12.2026.
 
+Zgłoszenie #228 — [Profile lokalne](docs/08_ux_sterowanie_audio.md#profile-lokalne-228) pozwalają czterem graczom korzystać z jednego urządzenia. Każdy ma osobny zapis v17, ustawienia rodzica i zgodę na rankingi. Dotychczasowy profil zachowuje postęp. Usuwanie wymaga bramki rodzica i potwierdzenia.
+
 Zgłoszenie #224 — [Tempo gry](docs/08_ux_sterowanie_audio.md#tempo-gry-i-wyniki-224) pozwala zwolnić jazdę do 75% lub 50% w mieście i na placu. Profil v17 zapisuje wybór i osobną blokadę rodzica. Wolniejsze przejazdy zachowują pełną punktację lokalną i nie trafiają do rankingów online, lig ani porównań czasów.
 
 Zgłoszenie #221 — tryb dla daltonistów dodaje symbole faz w obu widokach jazdy. Profil v16 zachowuje wcześniejsze ustawienia i zapisuje wybór trybu.
