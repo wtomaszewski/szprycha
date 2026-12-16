@@ -1,5 +1,5 @@
 import { tutorialStates } from '../gameplay/Tutorial';
-import { get, update, type UseStore } from 'idb-keyval';
+import { promisifyRequest } from 'idb-keyval';
 import { z } from 'zod';
 import { audioSettingsSchema, defaultAudio } from '../audio/settings';
 import {
@@ -7,6 +7,7 @@ import {
   isGeneratedNickname,
   maxNicknameLength,
   migrateNickname,
+  nicknameAt,
 } from '../content/nicknames';
 import {
   campaignCity,
@@ -26,7 +27,10 @@ import { gameSpeeds, RideTempo, type GameSpeed } from './RideTempo';
 import { touchLayoutSchema } from './touchLayout';
 import { helmetColors, type HelmetColor } from '../render/spriteFrames';
 import { ageBands, TICKS_PER_SECOND, type Verdict } from '../rules/types';
-import type { UpdateProgress } from '../platform/preferencesProgress';
+import type {
+  ProfileRecords,
+  UpdateProgress,
+} from '../platform/preferencesProgress';
 
 export const progressDatabase = 'szprycha';
 export const progressStoreName = 'progress';
@@ -539,11 +543,85 @@ function openDatabase(factory: IDBFactory) {
   });
 }
 
-function indexedStore(db: IDBDatabase): UseStore {
-  return async (mode, callback) =>
-    callback(
-      db.transaction(progressStoreName, mode).objectStore(progressStoreName),
-    );
+function indexedStore(db: IDBDatabase): UpdateProgress {
+  return async (edit) => {
+    // Start synchronously so pagehide can submit the last ride batch.
+    const tx = db.transaction(progressStoreName, 'readwrite');
+    const records = tx.objectStore(progressStoreName);
+    const done = promisifyRequest(tx);
+    const result = edit({
+      get: (key) => promisifyRequest<unknown>(records.get(key)),
+      async put(key, value) {
+        await promisifyRequest(records.put(value, key));
+      },
+      remove: (key) => promisifyRequest(records.delete(key)),
+    });
+    try {
+      const [value] = await Promise.all([result, done]);
+      return value;
+    } catch (error) {
+      // A synchronous error (e.g. cloning a value) does not abort earlier puts.
+      if (!tx.error) tx.abort();
+      throw error;
+    }
+  };
+}
+
+export const profileLimit = 4;
+export const profileIndexKey = 'profiles';
+const profileIndex = z
+  .array(
+    z.strictObject({
+      // The original record keeps its key. New keys are never recycled, even
+      // when the ranking UUID rotates or another tab deletes the last rider.
+      id: z.union([z.literal(progressRecordKey), z.uuidv4()]),
+      nickname: profileSchema.shape.nickname,
+      avatarId: profileSchema.shape.avatarId,
+      lastUsed: count,
+    }),
+  )
+  .max(profileLimit);
+export type LocalProfile = z.infer<typeof profileIndex>[number];
+
+function summary(
+  id: string,
+  { nickname, avatarId }: ProgressProfile,
+): LocalProfile {
+  return { id, nickname, avatarId, lastUsed: Date.now() };
+}
+
+async function readIndex(records: ProfileRecords) {
+  return profileIndex.parse(await records.get(profileIndexKey));
+}
+
+class FutureProfile extends Error {}
+
+async function copyIndexedProfiles(
+  factory: IDBFactory,
+  target: ProfileRecords,
+) {
+  const db = await openDatabase(factory);
+  try {
+    const { index, profiles } = await indexedStore(db)(async (records) => {
+      const raw = await records.get(profileIndexKey);
+      const index = raw === undefined ? undefined : profileIndex.parse(raw);
+      const keys = index?.map(({ id }) => id) ?? [progressRecordKey];
+      const profiles = await Promise.all(
+        keys.map(async (key) => {
+          const profile = await records.get(key);
+          if (hasFutureVersion(profile)) throw new FutureProfile();
+          return { key, profile };
+        }),
+      );
+      return { index, profiles };
+    });
+    for (const { key, profile } of profiles)
+      if (profile !== undefined) await target.put(key, profile);
+    if (index) await target.put(profileIndexKey, index);
+    return { index, raw: profiles[0]?.profile };
+  } finally {
+    db.close();
+  }
 }
 
 function retireLegacy(storage: LegacyStorage | undefined, hasLegacy: boolean) {
@@ -584,6 +662,7 @@ export class ProgressStore {
   constructor(
     readonly profile = createProfile(),
     private readonly updateProgress?: UpdateProgress,
+    readonly localId = progressRecordKey,
   ) {
     this.sessionOnly = !updateProgress;
   }
@@ -616,90 +695,59 @@ export class ProgressStore {
 
     let fallback: ReturnType<typeof decodeProfile> | undefined;
     const getFallback = () => (fallback ??= decodeProfile(legacy, avatarId));
-    const openIndexed = () =>
-      this.openIndexedDB(
-        factory,
-        legacyStorage,
-        hasLegacy,
-        getFallback,
-        avatarId,
-      );
-    if (!native) return openIndexed();
+    const load = (update: UpdateProgress, source?: IDBFactory) =>
+      update(async (records) => {
+        const savedIndex = await records.get(profileIndexKey);
+        let index =
+          savedIndex === undefined ? undefined : profileIndex.parse(savedIndex);
+        let raw =
+          index?.length === 0
+            ? undefined
+            : await records.get(index?.[0]?.id ?? progressRecordKey);
+        if (hasFutureVersion(raw)) throw new FutureProfile();
+        if (
+          source &&
+          !index &&
+          (raw === undefined || decodeProfile(raw, avatarId).reset)
+        )
+          ({ index, raw } = await copyIndexedProfiles(source, records));
 
-    let loaded: ReturnType<typeof decodeProfile> | undefined;
-    let future = false;
-    try {
-      await native(async (raw) => {
-        if (hasFutureVersion(raw)) {
-          future = true;
-          return raw;
+        const key = index
+          ? (index[0]?.id ?? newProfileId())
+          : progressRecordKey;
+        const { profile, reset } =
+          raw === undefined && !index
+            ? getFallback()
+            : decodeProfile(raw, avatarId);
+        if (!profileSchema.safeParse(raw).success)
+          await records.put(key, profile);
+        if (!index || index.length <= 1 || reset) {
+          const entries = index ?? [];
+          entries[0] = summary(key, profile);
+          await records.put(profileIndexKey, entries);
         }
-        if (raw !== undefined) {
-          const saved = decodeProfile(raw, avatarId);
-          if (!saved.reset) {
-            loaded = saved;
-            return profileSchema.safeParse(raw).success ? raw : saved.profile;
-          }
-        }
-        // Keep the source record until a native write succeeds, so a retry can
-        // recover existing progress. Never replace a newer schema in either store.
-        if (factory) {
-          const database = await openDatabase(factory);
-          try {
-            const source = await get<unknown>(
-              progressRecordKey,
-              indexedStore(database),
-            );
-            if (hasFutureVersion(source)) {
-              future = true;
-              return raw;
-            }
-            if (source !== undefined) loaded = decodeProfile(source, avatarId);
-          } finally {
-            database.close();
-          }
-        }
-        return (loaded ??= getFallback()).profile;
+        const store = new ProgressStore(profile, update, key);
+        store.reset = reset;
+        return store;
       });
-      if (!future) retireLegacy(legacyStorage, hasLegacy);
-      loaded ??= getFallback();
-      const progress = new ProgressStore(
-        loaded.profile,
-        future ? undefined : native,
-      );
-      progress.reset = loaded.reset;
-      return progress;
-    } catch {
-      return openIndexed();
-    }
-  }
 
-  private static async openIndexedDB(
-    factory: IDBFactory | undefined,
-    legacyStorage: LegacyStorage | undefined,
-    hasLegacy: boolean,
-    getFallback: () => ReturnType<typeof decodeProfile>,
-    avatarId?: HelmetColor,
-  ): Promise<ProgressStore> {
     let database: IDBDatabase | undefined;
     try {
+      if (native) {
+        try {
+          const store = await load(native, factory);
+          retireLegacy(legacyStorage, hasLegacy);
+          return store;
+        } catch (error) {
+          if (error instanceof FutureProfile) throw error;
+          // A failed native migration leaves the original IndexedDB intact.
+        }
+      }
       if (factory) {
         database = await openDatabase(factory);
-        const store = indexedStore(database);
-        const write: UpdateProgress = (edit) =>
-          update<unknown>(progressRecordKey, edit, store);
-        let loaded: ReturnType<typeof decodeProfile> | undefined;
-        await write((raw) => {
-          if (hasFutureVersion(raw))
-            throw new Error('Unsupported progress version');
-          if (raw !== undefined) loaded = decodeProfile(raw, avatarId);
-          return (loaded ??= getFallback()).profile;
-        });
+        const store = await load(indexedStore(database));
         retireLegacy(legacyStorage, hasLegacy);
-        const { profile, reset } = loaded ?? getFallback();
-        const progress = new ProgressStore(profile, write);
-        progress.reset = reset;
-        return progress;
+        return store;
       }
     } catch {
       database?.close();
@@ -708,6 +756,72 @@ export class ProgressStore {
     const progress = new ProgressStore(profile);
     progress.reset = reset;
     return progress;
+  }
+
+  async listProfiles() {
+    await this.flush();
+    return this.updateProgress && !this.sessionOnly
+      ? this.updateProgress(readIndex)
+      : [summary(this.localId, this.profile)];
+  }
+
+  async selectProfile(key: string) {
+    await this.flush();
+    const update = this.updateProgress;
+    if (!update || this.sessionOnly) return;
+    return update(async (records) => {
+      const index = await readIndex(records);
+      const entry = index.find(({ id }) => id === key);
+      if (!entry) return;
+      const raw = await records.get(key);
+      if (!raw || hasFutureVersion(raw)) return;
+      const { profile, reset } = decodeProfile(raw);
+      if (reset) return;
+      if (!profileSchema.safeParse(raw).success)
+        await records.put(key, profile);
+      Object.assign(entry, summary(key, profile));
+      await records.put(profileIndexKey, index);
+      return new ProgressStore(profile, update, key);
+    });
+  }
+
+  async addProfile() {
+    await this.flush();
+    const update = this.updateProgress;
+    if (!update || this.sessionOnly) return;
+    return update(async (records) => {
+      const index = await readIndex(records);
+      if (index.length >= profileLimit) return;
+      const key = newProfileId();
+      const color = helmetColors.find(
+        (color) => !index.some((p) => p.avatarId === color),
+      );
+      const profile = createProfile(undefined, color);
+      // Resolve a rare collision without retrying a random draw indefinitely.
+      for (let i = 0; index.some((p) => p.nickname === profile.nickname); i++)
+        profile.nickname = nicknameAt(i);
+      await records.put(key, profile);
+      await records.put(profileIndexKey, [...index, summary(key, profile)]);
+      return new ProgressStore(profile, update, key);
+    });
+  }
+
+  async removeLocalProfile() {
+    await this.flush();
+    if (!this.updateProgress || this.sessionOnly) return false;
+    return this.updateProgress(async (records) => {
+      const index = await readIndex(records);
+      const saved = profileSchema.parse(await records.get(this.localId));
+      // Recheck after remote deletion. Another tab may have enabled rankings.
+      if (saved.rankings || saved.profileId !== this.profile.profileId)
+        return false;
+      await records.remove(this.localId);
+      await records.put(
+        profileIndexKey,
+        index.filter(({ id }) => id !== this.localId),
+      );
+      return true;
+    });
   }
 
   change<T>(edit: (profile: ProgressProfile, canRank: boolean) => T): T {
@@ -831,13 +945,23 @@ export class ProgressStore {
 
     // IndexedDB orders readwrite transactions on this store across tabs. Start
     // immediately so pagehide can submit a write within the event handler.
-    const write = updateProgress((raw) => {
-      const profile = raw as ProgressProfile | undefined;
+    const write = updateProgress(async (records) => {
+      const profile = (await records.get(this.localId)) as
+        ProgressProfile | undefined;
       if (this.sessionOnly || profile?.version !== profileVersion)
         throw new Error('Progress record unavailable');
+      const { nickname, avatarId } = profile;
       batch?.apply(profile, this.rankingXpVersion);
       edit?.(profile);
-      return { ...profile };
+      if (profile.nickname !== nickname || profile.avatarId !== avatarId) {
+        const index = await readIndex(records);
+        const entry = index.find(({ id }) => id === this.localId);
+        if (!entry) throw new Error('Missing local profile');
+        entry.nickname = profile.nickname;
+        entry.avatarId = profile.avatarId;
+        await records.put(profileIndexKey, index);
+      }
+      await records.put(this.localId, profile);
     }).catch(() => {
       this.sessionOnly = true;
       if (this.ride.ruleIds.length) this.ride = new RideBatch();
@@ -851,10 +975,11 @@ export class ProgressStore {
     if (update && !this.sessionOnly) {
       let saved: ProgressProfile | undefined;
       try {
-        await update((raw) => {
-          const profile = raw as ProgressProfile | undefined;
+        await update(async (records) => {
+          const profile = (await records.get(this.localId)) as
+            ProgressProfile | undefined;
           if (profile?.version === profileVersion) saved = profile;
-          return raw;
+          else this.sessionOnly = true;
         });
         if (saved) return saved;
       } catch {

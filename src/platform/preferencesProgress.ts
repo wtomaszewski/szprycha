@@ -1,34 +1,72 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 
-export type UpdateProgress = (
-  edit: (current: unknown) => unknown | Promise<unknown>,
-) => Promise<void>;
+export interface ProfileRecords {
+  get(key: string): Promise<unknown>;
+  put(key: string, value: unknown): Promise<void>;
+  remove(key: string): Promise<void>;
+}
+
+export type UpdateProgress = <T>(
+  edit: (records: ProfileRecords) => Promise<T>,
+) => Promise<T>;
 
 export function preferencesProgress(
-  key: string,
-  preferences: Pick<typeof Preferences, 'get' | 'set'>,
+  preferences: Pick<typeof Preferences, 'get' | 'set' | 'remove'>,
 ): UpdateProgress {
+  // One queue for all profiles, including edits to the shared index.
   let pending = Promise.resolve();
   return (edit) => {
     const write = pending.then(async () => {
-      const { value } = await preferences.get({ key });
-      let current: unknown;
+      const previous = new Map<string, string | null>();
+      const changes = new Map<string, string | null>();
+      const save = (key: string, value: string | null) =>
+        value === null
+          ? preferences.remove({ key })
+          : preferences.set({ key, value });
+      const result = await edit({
+        async get(key) {
+          const { value } = await preferences.get({ key });
+          previous.set(key, value);
+          if (value === null) return undefined;
+          try {
+            return JSON.parse(value) as unknown;
+          } catch {
+            return null;
+          }
+        },
+        async put(key, value) {
+          changes.set(key, JSON.stringify(value));
+        },
+        async remove(key) {
+          changes.set(key, null);
+        },
+      });
+      // Preferences has no transactions. Restore earlier writes if the
+      // second half of a record/index update fails.
+      const written: string[] = [];
       try {
-        if (value !== null) current = JSON.parse(value) as unknown;
-      } catch {
-        current = null;
+        for (const [key, value] of changes) {
+          if (!previous.has(key))
+            previous.set(key, (await preferences.get({ key })).value);
+          await save(key, value);
+          written.push(key);
+        }
+      } catch (error) {
+        for (const key of written.reverse())
+          await save(key, previous.get(key)!);
+        throw error;
       }
-      const next = await edit(current);
-      // The same object means the current record already needs no migration.
-      if (next !== current)
-        await preferences.set({ key, value: JSON.stringify(next) });
+      return result;
     });
-    pending = write.catch(() => {});
+    pending = write.then(
+      () => {},
+      () => {},
+    );
     return write;
   };
 }
 
 export const nativeProgress = Capacitor.isNativePlatform()
-  ? preferencesProgress('profile', Preferences)
+  ? preferencesProgress(Preferences)
   : undefined;
