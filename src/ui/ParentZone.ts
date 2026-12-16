@@ -5,7 +5,7 @@ import { ui } from '../core/presentation';
 import type { MissionProgress } from '../gameplay/MissionProgress';
 import { parentZoneConfig } from '../platform/parentZoneConfig';
 import { ageBands } from '../rules/types';
-import { hintPreference } from './RidePreferences';
+import { gameSpeedPreference, hintPreference } from './RidePreferences';
 import { classMembership } from './ClassMembership';
 
 const labels = ui.parentZone;
@@ -212,18 +212,24 @@ function settings(
   gentleLabel.className = 'parent-zone-toggle';
   gentleLabel.append(gentle, labels.gentleFailure);
 
-  const lock = document.createElement('input');
-  lock.type = 'checkbox';
-  lock.checked = store.profile.hintsLocked === true;
-  lock.addEventListener('change', () => {
-    const checked = lock.checked;
-    store.change((profile) => {
-      profile.hintsLocked = checked;
+  function lockPreference(
+    key: 'hintsLocked' | 'gameSpeedLocked',
+    title: string,
+  ) {
+    const lock = document.createElement('input');
+    lock.type = 'checkbox';
+    lock.checked = store.profile[key] === true;
+    lock.addEventListener('change', () => {
+      const checked = lock.checked;
+      store.change((profile) => {
+        profile[key] = checked;
+      });
     });
-  });
-  const lockLabel = document.createElement('label');
-  lockLabel.className = 'parent-zone-toggle';
-  lockLabel.append(lock, labels.lockHints);
+    const label = document.createElement('label');
+    label.className = 'parent-zone-toggle';
+    label.append(lock, title);
+    return label;
+  }
 
   const preferences = document.createElement('div');
   preferences.className = 'parent-zone-preferences';
@@ -233,7 +239,9 @@ function settings(
     breakLabel,
     gentleLabel,
     hintPreference(store, true),
-    lockLabel,
+    lockPreference('hintsLocked', labels.lockHints),
+    gameSpeedPreference(store, true),
+    lockPreference('gameSpeedLocked', labels.lockGameSpeed),
   );
   const parts: HTMLElement[] = [identity, preferences];
 
