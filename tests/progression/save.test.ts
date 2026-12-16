@@ -117,7 +117,7 @@ it('migrates the M5a localStorage profile and retires it after the commit', asyn
   expect(store.profile).toMatchObject({
     ...legacy,
     completed: [first.id],
-    version: 17,
+    version: 18,
     stories: {},
     missionPoints: 0,
     mastery: {},
@@ -150,7 +150,7 @@ it('upgrades an IndexedDB v1 record and prefers it over remaining localStorage',
   expect(store.profile).toMatchObject({
     ...legacy,
     completed: [first.id],
-    version: 17,
+    version: 18,
     stories: {},
     bestScores: {},
     quizXp: 0,
@@ -174,7 +174,7 @@ it.each(['legacy', 'indexeddb'])(
     const store = await ProgressStore.open(factory, storage);
     expect(store).toMatchObject({ reset: true, sessionOnly: false });
     expect(store.profile).toMatchObject({
-      version: 17,
+      version: 18,
       stories: {},
       completed: [],
       missionPoints: 0,
@@ -226,7 +226,7 @@ it('preserves M5b progress when adding the album and milestone counters', async 
   expect(store.reset).toBe(false);
   expect(store.profile).toMatchObject({
     ...profile,
-    version: 17,
+    version: 18,
     stories: {},
     signPhotos: {},
     goodHabits: {},
@@ -270,7 +270,7 @@ it('adds empty quiz progress to a v3 profile without changing its existing field
   expect(store.profile).toEqual({
     ...v3,
     ...migratedIdentity,
-    version: 17,
+    version: 18,
     stories: {},
     audio,
     reducedEffects,
@@ -315,7 +315,7 @@ it('migrates a v5 licence profile and saves audio changes alongside existing pro
   expect(first.profile).toEqual({
     ...previous,
     ...migratedIdentity,
-    version: 17,
+    version: 18,
     stories: {},
     audio: defaultAudio,
     reducedEffects,
@@ -335,7 +335,7 @@ it('migrates a v5 licence profile and saves audio changes alongside existing pro
   expect((await ProgressStore.open(factory)).profile).toEqual({
     ...previous,
     ...migratedIdentity,
-    version: 17,
+    version: 18,
     stories: {},
     audio: { ...audio, music: 0.34, station: 'talk', muted: true },
     reducedEffects,
@@ -371,7 +371,7 @@ it('migrates audio settings from v6 and persists the ride preferences', async ()
   const store = await ProgressStore.open(factory);
   expect(store.reset).toBe(false);
   expect(store.profile).toMatchObject({
-    version: 17,
+    version: 18,
     stories: {},
     reducedEffects,
     reflectiveVest,
@@ -405,7 +405,7 @@ it('upgrades the existing accessibility preferences and saves a touch layout alo
   expect(store.profile).toEqual({
     ...previous,
     ...migratedIdentity,
-    version: 17,
+    version: 18,
     stories: {},
   });
   const touchLayout = [
@@ -424,7 +424,7 @@ it('upgrades the existing accessibility preferences and saves a touch layout alo
   expect((await ProgressStore.open(factory)).profile).toEqual({
     ...previous,
     ...migratedIdentity,
-    version: 17,
+    version: 18,
     stories: {},
     touchLayout,
   });
@@ -458,7 +458,7 @@ it.each(['IndexedDB', 'Preferences'])(
     expect(first.reset).toBe(false);
     expect(first.profile).toEqual({
       ...previous,
-      version: 17,
+      version: 18,
       stories: {},
       gameSpeed: 100,
       profileId: expect.stringMatching(uuidV4),
@@ -499,7 +499,7 @@ it('migrates the version 9 profile to story progress without changing identity o
   expect(store.reset).toBe(false);
   expect(store.profile).toEqual({
     ...previous,
-    version: 17,
+    version: 18,
     gameSpeed: 100,
     stories: {},
   });
@@ -519,12 +519,12 @@ it('preserves Kraków training and city selection when upgrading a v10 profile',
   await seed(factory, previous);
   const store = await ProgressStore.open(factory);
   const progress = new MissionProgress(store);
-  expect(store.profile).toEqual({ ...previous, version: 17, gameSpeed: 100 });
+  expect(store.profile).toEqual({ ...previous, version: 18, gameSpeed: 100 });
   expect(progress.freeRideCity).toBe('krakow');
   await progress.selectCity('krakow');
   expect((await ProgressStore.open(factory)).profile).toEqual({
     ...previous,
-    version: 17,
+    version: 18,
     gameSpeed: 100,
     selectedCity: 'krakow',
   });
@@ -547,7 +547,7 @@ it.each(['gdansk', 'wies'] as const)(
     const store = await ProgressStore.open(factory);
     const progress = new MissionProgress(store);
     expect(store.reset).toBe(false);
-    expect(store.profile).toEqual({ ...previous, version: 17, gameSpeed: 100 });
+    expect(store.profile).toEqual({ ...previous, version: 18, gameSpeed: 100 });
 
     await progress.selectCity('gdansk');
     await progress.selectCity('krakow', true);
@@ -557,7 +557,7 @@ it.each(['gdansk', 'wies'] as const)(
     await store.flush();
     expect((await ProgressStore.open(factory)).profile).toEqual({
       ...previous,
-      version: 17,
+      version: 18,
       gameSpeed: 100,
       selectedCity: 'gdansk',
       lastRideWasFree: true,
@@ -594,7 +594,7 @@ it.each([13, 14])(
     await seed(factory, previous);
     const store = await ProgressStore.open(factory);
     expect(store.reset).toBe(false);
-    expect(store.profile).toEqual({ ...previous, version: 17, gameSpeed: 100 });
+    expect(store.profile).toEqual({ ...previous, version: 18, gameSpeed: 100 });
     expect((await ProgressStore.open(factory)).profile).toEqual(store.profile);
   },
 );
@@ -661,7 +661,7 @@ it('creates a v4 UUID when a WebView only exposes random bytes', () => {
 
 it('preserves an unsupported future save', async () => {
   const factory = new IDBFactory();
-  const future = { version: 18, data: 'future' };
+  const future = { version: 19, data: 'future' };
   await seed(factory, future);
   const store = await ProgressStore.open(factory);
   expect(store).toMatchObject({ reset: false, sessionOnly: true });
@@ -843,7 +843,7 @@ it.each([
     const store = await ProgressStore.open(factory);
     expect(store.reset).toBe(false);
     expect(store.profile).toMatchObject({
-      version: 17,
+      version: 18,
       cameraMode: expected,
       rogale: ['test'],
     });
@@ -861,7 +861,7 @@ it('migrates v15 with symbols off and persists both choices', async () => {
   await seed(factory, previous);
   const store = await ProgressStore.open(factory);
   expect(store.reset).toBe(false);
-  expect(store.profile).toEqual({ ...previous, version: 17, gameSpeed: 100 });
+  expect(store.profile).toEqual({ ...previous, version: 18, gameSpeed: 100 });
   expect(store.profile.colorblind).toBeFalsy();
   for (const enabled of [true, false]) {
     store.change((profile) => {
@@ -887,7 +887,7 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
   expect(store.reset).toBe(false);
   expect(store.profile).toEqual({
     ...profile,
-    version: 17,
+    version: 18,
     gameSpeed: 100,
     colorblind: true,
     hintsLocked: true,
@@ -908,7 +908,7 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
   });
 });
 
-it.each([12, 13, 14, 15, 16, 17])(
+it.each([12, 13, 14, 15, 16, 17, 18])(
   'indexes a v%i rider without losing rewards, settings or ranking identity',
   async (version) => {
     const factory = new IDBFactory();

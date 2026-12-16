@@ -1,5 +1,5 @@
 import { allowedClientNames, type ClientContent } from '../../content/clients';
-import type { MissionCity } from '../../content/missions';
+import type { CampaignCity } from '../../content/missions';
 import { orderSeed } from './seed';
 
 export const clientHaircuts = ['short', 'bun', 'swept', 'curly'] as const;
@@ -35,7 +35,7 @@ export class ClientGenerator {
     this.names = allowedClientNames(content);
   }
 
-  atPoi(city: MissionCity, poiId: string): DailyClient {
+  atPoi(city: CampaignCity, poiId: string): DailyClient {
     return this.generate(`${city}-${poiId}`);
   }
 

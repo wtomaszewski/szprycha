@@ -376,6 +376,7 @@ export const balanceSchema = z.strictObject({
   }),
   album: z.strictObject({ zasieg_zdjecia_m: positive }),
   osiagniecia: z.strictObject({ xp_za_zeton: count }),
+  sezon: z.strictObject({ zetony: positive.int() }),
   wyzwania_dzienne: z
     .strictObject({
       liczba: positive.int(),

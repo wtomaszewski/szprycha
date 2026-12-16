@@ -1,5 +1,5 @@
 import type {
-  MissionCity,
+  CampaignCity,
   MissionDefinition,
   MissionGoal,
 } from '../../content/missions';
@@ -48,6 +48,7 @@ export type DailyOrder = {
   text: OrderText;
   question?: QuizQuestion;
   story?: StoryOrder;
+  seasonWeek?: number;
 };
 type Content = Pick<
   GameContent,
@@ -84,7 +85,7 @@ export class DailyOrderGenerator {
   private readonly questionsByRule = new Map<string, QuizQuestion[]>();
 
   constructor(
-    private readonly city: MissionCity,
+    private readonly city: CampaignCity,
     catalog: RouteCatalogData,
     private readonly content: Content,
   ) {
@@ -223,6 +224,51 @@ export class DailyOrderGenerator {
     return result;
   }
 
+  generateSeason(
+    week: number,
+    nicknameSeed: number,
+    mastery: Record<string, number>,
+  ) {
+    const seed = orderSeed(`${this.city}/season/${week}/${nicknameSeed}`);
+    const ranked = this.candidates
+      .map((candidate) => ({
+        candidate,
+        value: mastery[candidate.ruleId] ?? 0,
+        draw: orderSeed(
+          `${seed}/${candidate.route.id}/${candidate.kind}/${candidate.ruleId}/${candidate.night}`,
+        ),
+      }))
+      .sort((a, b) => a.value - b.value || a.draw - b.draw);
+    const chosen: Candidate[] = [];
+    // Prioritize distinct weak rules. Break mastery ties with a new kind
+    // where possible, and never send the rider down the same route twice.
+    while (chosen.length < 3) {
+      let best: (typeof ranked)[number] | undefined;
+      for (const entry of ranked) {
+        const { candidate } = entry;
+        if (best && entry.value > best.value) break;
+        if (
+          chosen.some(
+            (c) =>
+              c.route.id === candidate.route.id ||
+              c.ruleId === candidate.ruleId,
+          )
+        )
+          continue;
+        best ??= entry;
+        if (!chosen.some((c) => c.kind === candidate.kind)) {
+          best = entry;
+          break;
+        }
+      }
+      if (!best) break;
+      chosen.push(best.candidate);
+    }
+    return chosen.map((candidate) =>
+      this.create(candidate, seed, undefined, undefined, week),
+    );
+  }
+
   generateStory(seed: number, index: number): DailyOrder[] {
     const template = storyTemplates[index];
     if (!template) return [];
@@ -291,13 +337,16 @@ export class DailyOrderGenerator {
     seed: number,
     storyClient?: DailyClient,
     story?: StoryOrder,
+    seasonWeek?: number,
   ): DailyOrder {
     const hash = orderSeed(
       `${this.city}/${seed}/${kind}/${route.id}/${ruleId}`,
     );
     const type = story
       ? `story-${story.template}-${story.step + 1}`
-      : `daily-${kind}`;
+      : seasonWeek !== undefined
+        ? `season-${kind}`
+        : `daily-${kind}`;
     const id = `${this.city}-${type}-${hash.toString(36)}`;
     const storyItem = story && kind !== 'photo' && kind !== 'escort';
     const item = storyItem
@@ -384,12 +433,15 @@ export class DailyOrderGenerator {
       route,
       question,
       ...(story && { story }),
+      ...(seasonWeek !== undefined && { seasonWeek }),
       client,
       clientPosition,
       text: {
-        place: route.district
-          ? `procedural.places.${this.city}.${route.district}`
-          : `cityPicker.${this.city}`,
+        place:
+          route.district &&
+          (this.city === 'warszawa' || this.city === 'wroclaw')
+            ? `procedural.places.${this.city}.${route.district}`
+            : `cityPicker.${this.city}`,
         item: storyItem ? `${labels}.item` : `procedural.items.${item}`,
         sign: sign?.code ?? '',
       },
@@ -415,7 +467,9 @@ export class DailyOrderGenerator {
         }),
         warunki_porazki: [
           ...(timed ? ['czas_minal' as const] : []),
-          ...(kind === 'race' || story ? ['dowolny_blad' as const] : []),
+          ...(kind === 'race' || story || seasonWeek !== undefined
+            ? ['dowolny_blad' as const]
+            : []),
         ],
         checkpointy: route.steps
           .slice(1, -1)

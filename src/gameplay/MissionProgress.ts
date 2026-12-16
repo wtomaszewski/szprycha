@@ -4,6 +4,8 @@ import {
   storyTemplates,
   type StoryOrder,
 } from './procedural/storyTemplates';
+import type { DailyOrder, DailyOrderGenerator } from './procedural/orders';
+import type { MissionResult } from './MissionSystem';
 import type { RankingClient } from '../rankings/RankingClient';
 import { nativeProgress } from '../platform/preferencesProgress';
 import type { DialogueLine, Dialogues } from '../content/dialogues';
@@ -54,6 +56,19 @@ type MissionReward = {
   balance: GameContent['balans']['gwiazdki'];
   campaignRide?: CampaignRide;
 };
+
+// Wrong quiz answers affect the score but are not traffic violations.
+export function legalOrderRide(result: MissionResult) {
+  return (
+    result.status === 'completed' &&
+    !result.fellInWater &&
+    !result.illegalShortcut &&
+    !result.verdicts.some(
+      ({ kind, evidence }) =>
+        kind !== 'good' && !Object.hasOwn(evidence, 'answer'),
+    )
+  );
+}
 
 export const canOpenPhone = (speed: number) => speed === 0;
 
@@ -223,6 +238,87 @@ export class MissionProgress {
       progression.tokens += tokens;
       if (reward.clean) this.catalog?.completeCleanMission(profile, mission);
       return tokens;
+    });
+  }
+
+  seasonOrders(
+    content: GameContent,
+    generator: DailyOrderGenerator,
+    city: CampaignCity,
+    day = localDay(new Date()),
+  ) {
+    if (!this.unlocks(content).has('sezon')) return;
+    const week = isoWeekIndex(day);
+    const profile = this.store.profile;
+    if (profile.season && profile.season.week > week) return;
+    const saved = profile.season?.week === week && profile.season.cities[city];
+    const mastery = saved
+      ? saved.mastery
+      : Object.fromEntries(
+          Object.entries(profile.mastery).map(([id, state]) => [
+            id,
+            state.value,
+          ]),
+        );
+    const orders = generator.generateSeason(
+      week,
+      profile.nicknameSeed,
+      mastery,
+    );
+    if (
+      orders.length !== 3 ||
+      orders.some((order) => order.definition.miasto !== city)
+    )
+      return;
+    if (!saved)
+      this.store.change((p) => {
+        if (p.season && p.season.week > week) return;
+        if (p.season?.week !== week) p.season = { week, cities: {} };
+        p.season.cities[city] ??= {
+          mastery,
+          orders: orders.map(({ definition }) => ({
+            id: definition.id,
+            done: false,
+          })),
+        };
+      });
+    const entries = profile.season?.cities[city]?.orders;
+    return orders.map((order) => ({
+      order,
+      done:
+        entries?.some(
+          (entry) => entry.id === order.definition.id && entry.done,
+        ) ?? false,
+    }));
+  }
+
+  completeSeasonOrder(
+    content: GameContent,
+    order: DailyOrder,
+    result: MissionResult,
+    day = localDay(new Date()),
+  ): { tokens: number; sticker?: string } {
+    const { definition, seasonWeek } = order;
+    if (
+      !this.unlocks(content).has('sezon') ||
+      seasonWeek !== isoWeekIndex(day) ||
+      result.missionId !== definition.id ||
+      !legalOrderRide(result)
+    )
+      return { tokens: 0 };
+    return this.store.change((profile) => {
+      if (profile.season?.week !== seasonWeek) return { tokens: 0 };
+      const entries = profile.season.cities[definition.miasto]?.orders;
+      const entry = entries?.find(({ id }) => id === definition.id);
+      if (!entry || entry.done) return { tokens: 0 };
+      entry.done = true;
+      profile.missionPoints += Math.max(0, result.points);
+      if (!entries?.every((item) => item.done)) return { tokens: 0 };
+      const tokens = content.balans.sezon.zetony;
+      profile.progression.tokens += tokens;
+      if (profile.stickers.includes('sezon')) return { tokens };
+      profile.stickers.push('sezon');
+      return { tokens, sticker: 'sezon' };
     });
   }
 
