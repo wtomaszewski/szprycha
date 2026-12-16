@@ -219,9 +219,10 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 15;
+const profileVersion = 16;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
+  colorblind: z.boolean().optional().catch(undefined),
   daily: m5cProfileSchema.shape.daily
     .unwrap()
     .extend({
@@ -442,7 +443,10 @@ function decodeProfile(
     raw &&
     typeof raw === 'object' &&
     'version' in raw &&
-    (raw.version === 12 || raw.version === 13 || raw.version === 14)
+    (raw.version === 12 ||
+      raw.version === 13 ||
+      raw.version === 14 ||
+      raw.version === 15)
   )
     raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
