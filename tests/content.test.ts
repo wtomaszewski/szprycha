@@ -57,6 +57,13 @@ describe('canonical content', () => {
     first.good = 'PP-01';
     expect(() => contentSchema.parse(c)).toThrow('Expected a simulated rule');
   });
+  it('requires three different weekly habits for every campaign city', () => {
+    const c = structuredClone(canonical);
+    c.wyzwania.tygodniowe.pop();
+    expect(() => contentSchema.parse(c)).toThrow(
+      'Missing weekly challenges for zakopane',
+    );
+  });
   it('validates the primary module, unique rule links and the whole quiz-only curriculum', () => {
     const content = structuredClone(canonical);
     const crossModule = content.pytania.pytania.find(
@@ -206,6 +213,25 @@ describe('invalid content builds', () => {
   });
 
   it.each([
+    {
+      file: 'wyzwania.yaml',
+      from: 'weekly.dj.warszawa_zebra',
+      to: 'weekly.dj.missing',
+      message: 'Missing or invalid DJ translation: weekly.dj.missing',
+    },
+    ...[
+      [
+        'miasto: warszawa, good: GDZIE-06',
+        'miasto: warszawa, good: MISSING-01',
+      ],
+      ['miasto: warszawa', 'miasto: missing'],
+      ['naklejka: slonce', 'naklejka: missing'],
+    ].map(([from, to]) => ({
+      file: 'wyzwania.yaml',
+      from: from!,
+      to: to!,
+      message: 'tygodniowe',
+    })),
     {
       file: 'pytania.json',
       from: '"obrazek": "A-17",',

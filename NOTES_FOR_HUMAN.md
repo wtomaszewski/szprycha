@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M12 — nagrania DJ-a Dzwonka (#214)
+
+Do nagrania są 24 kwestie `weekly.dj.*` z [manifestu lektora](assets/voice/manifest.json). Każde miasto ma zapowiedzi `_zebra`, `_stop` i `_sygnal`. Przed wydaniem nagraj je zgodnie z procedurą #93 poniżej i sprawdź wymowę nazw miejsc. W tej zmianie odświeżono tylko manifest.
+
 ## M11b — widok z kierownicy (#191)
 
 Wojtku, przed rozszerzeniem na inne mapy oceń komfort przejścia, czytelność świateł i sterowanie przy skręcie na warszawskiej Pradze i pod Zamkiem. Do potwierdzenia pozostaje cel 50 FPS na fizycznym Androidzie średniej klasy. Pomiar w Chromium z ograniczeniem CPU 4× służy do porównań.

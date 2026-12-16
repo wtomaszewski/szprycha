@@ -33,6 +33,7 @@ export function collectLines(
     add({ id, text });
   }
 
+  for (const { zapowiedz } of content.wyzwania.tygodniowe) localized(zapowiedz);
   for (const { linie } of content.dialogi.dialogi)
     for (const { tekst, lektor } of linie) localized(lektor ?? tekst);
   for (const { tekst, lektor } of content.dialogi.zapowiedzi)

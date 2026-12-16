@@ -10,3 +10,30 @@ wyzwania:
   - { id: ruszanie, good: MAN-07, ile: 3, opis: "Obejrzyj się przed ruszeniem 3 razy.", naklejka: odblask }
   - { id: przystanek, good: MSC-02, ile: 2, opis: "Przepuść pasażerów tramwaju 2 razy.", naklejka: kolo }
   - { id: widocznosc, good: MSC-04, ile: 1, opis: "Włącz obie lampki przy ograniczonej widoczności.", naklejka: odblask }
+
+# Osobna rotacja dla każdego miasta z kampanią.
+tygodniowe:
+  - { id: warszawa_zebra, miasto: warszawa, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.warszawa_zebra }
+  - { id: warszawa_stop, miasto: warszawa, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.warszawa_stop }
+  - { id: warszawa_sygnal, miasto: warszawa, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.warszawa_sygnal }
+  - { id: wroclaw_zebra, miasto: wroclaw, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.wroclaw_zebra }
+  - { id: wroclaw_stop, miasto: wroclaw, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.wroclaw_stop }
+  - { id: wroclaw_sygnal, miasto: wroclaw, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.wroclaw_sygnal }
+  - { id: krakow_zebra, miasto: krakow, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.krakow_zebra }
+  - { id: krakow_stop, miasto: krakow, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.krakow_stop }
+  - { id: krakow_sygnal, miasto: krakow, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.krakow_sygnal }
+  - { id: gdansk_zebra, miasto: gdansk, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.gdansk_zebra }
+  - { id: gdansk_stop, miasto: gdansk, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.gdansk_stop }
+  - { id: gdansk_sygnal, miasto: gdansk, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.gdansk_sygnal }
+  - { id: wies_zebra, miasto: wies, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.wies_zebra }
+  - { id: wies_stop, miasto: wies, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.wies_stop }
+  - { id: wies_sygnal, miasto: wies, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.wies_sygnal }
+  - { id: poznan_zebra, miasto: poznan, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.poznan_zebra }
+  - { id: poznan_stop, miasto: poznan, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.poznan_stop }
+  - { id: poznan_sygnal, miasto: poznan, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.poznan_sygnal }
+  - { id: lodz_zebra, miasto: lodz, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.lodz_zebra }
+  - { id: lodz_stop, miasto: lodz, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.lodz_stop }
+  - { id: lodz_sygnal, miasto: lodz, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.lodz_sygnal }
+  - { id: zakopane_zebra, miasto: zakopane, good: GDZIE-06, ile: 5, zetony: 50, naklejka: slonce, zapowiedz: weekly.dj.zakopane_zebra }
+  - { id: zakopane_stop, miasto: zakopane, good: ZNAK-STOP, ile: 5, zetony: 50, naklejka: ksiezyc, zapowiedz: weekly.dj.zakopane_stop }
+  - { id: zakopane_sygnal, miasto: zakopane, good: SYG-01, ile: 5, zetony: 50, naklejka: sniezynka, zapowiedz: weekly.dj.zakopane_sygnal }

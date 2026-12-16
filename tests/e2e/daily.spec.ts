@@ -65,7 +65,11 @@ async function startDuskPractice(page: Page) {
   )!;
   const panel = page.getByRole('dialog', { name: pl.m5c.daily });
   const goal = panel.getByRole('listitem').filter({ hasText: challenge.opis });
-  await expect(panel.getByRole('progressbar')).toHaveCount(3);
+  await expect(
+    panel
+      .getByRole('list', { name: pl.m5c.dailyTitle })
+      .getByRole('progressbar'),
+  ).toHaveCount(3);
   await expect(goal.getByRole('progressbar')).toHaveAttribute('value', '0');
   await panel.getByRole('button', { name: pl.m5c.close }).click();
 

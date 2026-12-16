@@ -1,6 +1,6 @@
 # Postęp projektu
 
-Stan na 15.12.2026.
+Stan na 16.12.2026.
 
 | Kamień | Zakres                                      | Status                                                                                       |
 | ------ | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -15,6 +15,13 @@ Stan na 15.12.2026.
 | M8     | Audio i szlif                               | Ukończony. M8a (#71), M8b (#72) i M8c (#73) w `main`.                                        |
 | M9     | PWA, Capacitor, Android/iOS                 | Ukończony (M9a–M9c). PWA offline, układ mobilny oraz projekty Android i iOS.                 |
 | M10    | Rankingi online i panel klasy (opcjonalnie) | Ukończony technicznie                                                                        |
+
+## M12 — wyzwanie tygodnia miasta (#214)
+
+- Od rangi Kurier panel Wyzwania pokazuje trzy zadania dzienne i zapowiedź DJ-a Dzwonka dla wybranego miasta. Podczas jazdy karta jest też w SzprychaApp. Każda z ośmiu kampanii ma trzy szablony w `content/wyzwania.yaml`.
+- Postęp zależy od czystych werdyktów na mapie miasta. Pięć powtórzeń daje 50 żetonów i rzadką naklejkę. Profil v14 zapisuje postęp miast osobno. W poniedziałek według lokalnej daty zadanie zmienia się bez odliczania, kar ani utraty nagród.
+- Testy obejmują migrację, granicę roku ISO, zapis z dwóch kart, przejście dla pieszych i widoki Playwright. [Komputer](docs/screenshots/214-desktop.png) · [Telefon w pionie](docs/screenshots/214-portrait.png) · [Telefon w poziomie](docs/screenshots/214-landscape.png)
+- Do nagrania pozostają 24 zapowiedzi z manifestu lektora.
 
 ## M11b — widok z kierownicy (#191)
 
@@ -372,7 +379,7 @@ Na kolejną prośbę użytkownika kamera miasta ma zoom 0,75: widoczny obszar je
 - M5b przeniósł postęp z localStorage do IndexedDB i dodał XP, rangi, mastery, Mapę Umiejętności oraz lokalne rekordy. Werdykty są zapisywane partiami co 5 sekund symulacji i przy zdarzeniach cyklu życia.
 - M5c rozszerza ten zapis o Album Znaków, osiągnięcia, trzy wyzwania dzienne od rangi Kurier oraz kolekcję naklejek. Zdjęcie z WAW-A1-06 trafia do Albumu. W wolnej jeździe można fotografować nowe znaki po zatrzymaniu poza jezdnią i zejściu z roweru.
 - Wyzwania utrwalają zestaw na bieżący dzień lokalny. Pominięcie dnia nie wpływa na zdobyte nagrody. Kazik proponuje przerwę po 30 minutach aktywnej gry. Czas można zmienić w menu.
-- Pełny Album wymaga znaków z kolejnych map. Wyzwanie tygodniowe miasta, przyszłe kolekcje oraz plac, quiz i egzamin będą dostępne wraz z odpowiednimi systemami w kolejnych etapach. Rankingi online pozostają w M10.
+- Pełny Album wymaga znaków z kolejnych map. Wyzwanie tygodniowe miasta dodano w M12. Przyszłe kolekcje oraz plac, quiz i egzamin będą dostępne wraz z odpowiednimi systemami w kolejnych etapach. Rankingi online pozostają w M10.
 
 ## M6a — Warszawa
 
