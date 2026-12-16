@@ -224,17 +224,30 @@ for (const [name, x, y, heading = 0] of views)
     await page.screenshot({ path });
     await info.attach(name, { path, contentType: 'image/png' });
     if (name === 'wawel') {
+      // The rebound changes y while speed stays zero. Capture the first
+      // transition to rest in the browser, before the next animation frame.
+      const stop = await canvas.evaluateHandle((el) => {
+        const result = { y: NaN };
+        const observer = new MutationObserver(() => {
+          if (el.getAttribute('data-speed') !== '0') return;
+          result.y = Number(el.getAttribute('data-y'));
+          observer.disconnect();
+        });
+        observer.observe(el, { attributeFilter: ['data-speed'] });
+        return result;
+      });
       await page.keyboard.down('ArrowUp');
       try {
         await expect(
           page.getByText(pl.driving.collision, { exact: true }),
         ).toBeVisible();
-        await expect(canvas).toHaveAttribute('data-speed', '0');
+        await expect
+          .poll(() => stop.evaluate(({ y }) => y))
+          .toBeGreaterThan(1604);
       } finally {
         await page.keyboard.up('ArrowUp');
       }
-      const stoppedAt = Number(await canvas.getAttribute('data-y'));
-      expect(stoppedAt).toBeGreaterThan(1604);
+      const stoppedAt = await stop.evaluate(({ y }) => y);
       expect(stoppedAt).toBeLessThan(y);
     }
     expect(errors).toEqual([]);
