@@ -137,6 +137,8 @@ test('menu, wybór miasta, Pomoc, Plac i kolejność fokusu', async ({ page }) =
   await page.keyboard.press('Tab');
   await expect(button(page, pl.cityPicker.freeRide)).toBeFocused();
   await useKeyboard(page, campaign);
+  // MainMenu remains visible while Phaser loads the CityPicker module.
+  await page.locator('canvas[data-scene="CityPicker"]').waitFor();
   await audit(page, page.getByRole('main'), pl.cityPicker.title);
   await expect(button(page, pl.cityPicker.warszawa)).toBeFocused();
   await page.keyboard.press('Tab');
