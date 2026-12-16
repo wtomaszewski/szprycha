@@ -25,7 +25,7 @@ import {
   type RideVerdict,
 } from '../core/progressStore';
 import {
-  applyMastery,
+  applyProfileMastery,
   localDay,
   masteryWeight,
   moduleMastery,
@@ -59,6 +59,7 @@ export const canOpenPhone = (speed: number) => speed === 0;
 
 function recordAnswer(
   profile: ProgressProfile,
+  canRank: boolean,
   ruleIds: readonly string[],
   correct: boolean,
   balance: GameContent['balans']['mastery'],
@@ -66,8 +67,9 @@ function recordAnswer(
   xpAwarded: number,
 ) {
   for (const id of ruleIds)
-    applyMastery(
-      profile.mastery,
+    applyProfileMastery(
+      profile,
+      canRank,
       id,
       correct ? 'quiz_ok' : 'quiz_zle',
       balance,
@@ -305,8 +307,16 @@ export class MissionProgress {
     xpAwarded = 0,
   ) {
     const day = localDay(new Date());
-    this.store.change((profile) =>
-      recordAnswer(profile, [ruleId], correct, balance, day, xpAwarded),
+    this.store.change((profile, canRank) =>
+      recordAnswer(
+        profile,
+        canRank,
+        [ruleId],
+        correct,
+        balance,
+        day,
+        xpAwarded,
+      ),
     );
   }
 
@@ -319,7 +329,7 @@ export class MissionProgress {
     const correct = answer === question.poprawna;
     const { balans } = content;
     const milestones = this.milestones(content);
-    return this.store.change((profile) => {
+    return this.store.change((profile, canRank) => {
       const { quiz } = profile;
       quiz.streak = correct ? quiz.streak + 1 : 0;
       // Select today's goals before this answer changes mastery and the due pool.
@@ -332,6 +342,7 @@ export class MissionProgress {
       );
       recordAnswer(
         profile,
+        canRank,
         question.przepisy,
         correct,
         balans.mastery,

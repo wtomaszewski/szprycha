@@ -66,6 +66,96 @@ type Scene = {
 const close = (page: Page) =>
   page.getByRole('dialog').getByRole('button', { name: pl.m5c.close }).click();
 
+async function completeArcade(
+  page: Page,
+  game: Awaited<ReturnType<typeof fixedSceneTicks<Scene>>>,
+  slowStart = false,
+) {
+  const {
+    plac: course,
+    balans: { plac: balance },
+  } = content;
+  const actions: RiderState = {
+    signal: null,
+    looking: false,
+    lights: false,
+    bell: false,
+  };
+  const run = new PlacRun(course, balance, actions, placIds, false);
+  for (const id of placIds) {
+    await expect(page.locator('canvas')).toHaveAttribute(
+      'data-plac-exercise',
+      id,
+    );
+    if (slowStart && id === 'PLAC-02') {
+      await page.keyboard.press('Escape');
+      await page.getByText(pl.settings.accessibility, { exact: true }).click();
+      await page
+        .getByRole('combobox', { name: pl.settings.gameSpeed })
+        .selectOption('100');
+      await page.keyboard.press('Escape');
+    }
+    actions.signal = null;
+    actions.looking = false;
+    const frames: {
+      input: DriveInput;
+      signal: RiderState['signal'];
+      looking: boolean;
+    }[] = [];
+    while (!run.result) {
+      const input = cleanPlacInput(run, actions, course, balance);
+      frames.push({ input, signal: actions.signal, looking: actions.looking });
+      run.step(input);
+    }
+    run.advance();
+    await game.evaluate(
+      (game, { frames, delta, feedback, repeats }) => {
+        const scene = game.scene.getScene('Plac');
+        const read = scene.controls.read;
+        try {
+          for (const { input, signal, looking } of frames) {
+            scene.controls.read = () => input;
+            Object.assign(scene.controls.actions, { signal, looking });
+            for (let i = 0; i < repeats; i++) scene.tickForTest(0, delta);
+          }
+          for (let i = 0; i < feedback; i++) scene.tickForTest(0, delta);
+        } finally {
+          scene.controls.read = read;
+        }
+      },
+      {
+        frames,
+        repeats: slowStart && id === 'PLAC-01' ? 2 : 1,
+        delta: FIXED_STEP * 1000,
+        feedback: Math.ceil(balance.feedback_s / FIXED_STEP),
+      },
+    );
+  }
+  await expect(page.getByRole('dialog').getByText(plac.clean)).toBeVisible();
+}
+
+test('a clean Arcade run started at half speed stays out of time comparisons after returning to 100%', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const parents = await settings(page);
+  await parents.getByRole('checkbox', { name: parent.rankings }).check();
+  await parents
+    .getByRole('combobox', { name: pl.settings.gameSpeed })
+    .selectOption('50');
+  await close(page);
+  const game = await fixedSceneTicks<Scene>(page, ['Plac']);
+  await page.getByRole('button', { name: plac.title, exact: true }).click();
+  await page.getByRole('button', { name: plac.arcade }).click();
+  await completeArcade(page, game, true);
+  await expect(page.getByText(pl.settings.slowRide)).toBeVisible();
+  await expect(page.getByRole('heading', { name: plac.ranking })).toBeHidden();
+  const saved = await profile(page);
+  expect(saved.gameSpeed).toBe(100);
+  expect(saved.plac).toBeUndefined();
+  expect(saved.rankings?.queue).toEqual([]);
+});
+
 test('queues a clean Arcade run offline, syncs after reload and deletes only the server profile', async ({
   page,
   context,
@@ -98,58 +188,7 @@ test('queues a clean Arcade run offline, syncs after reload and deletes only the
   await page.getByRole('button', { name: plac.arcade }).click();
   await context.setOffline(true);
 
-  const {
-    plac: course,
-    balans: { plac: balance },
-  } = content;
-  const actions: RiderState = {
-    signal: null,
-    looking: false,
-    lights: false,
-    bell: false,
-  };
-  const run = new PlacRun(course, balance, actions, placIds, false);
-  for (const id of placIds) {
-    await expect(page.locator('canvas')).toHaveAttribute(
-      'data-plac-exercise',
-      id,
-    );
-    actions.signal = null;
-    actions.looking = false;
-    const frames: {
-      input: DriveInput;
-      signal: RiderState['signal'];
-      looking: boolean;
-    }[] = [];
-    while (!run.result) {
-      const input = cleanPlacInput(run, actions, course, balance);
-      frames.push({ input, signal: actions.signal, looking: actions.looking });
-      run.step(input);
-    }
-    run.advance();
-    await game.evaluate(
-      (game, { frames, delta, feedback }) => {
-        const scene = game.scene.getScene('Plac');
-        const read = scene.controls.read;
-        try {
-          for (const { input, signal, looking } of frames) {
-            scene.controls.read = () => input;
-            Object.assign(scene.controls.actions, { signal, looking });
-            scene.tickForTest(0, delta);
-          }
-          for (let i = 0; i < feedback; i++) scene.tickForTest(0, delta);
-        } finally {
-          scene.controls.read = read;
-        }
-      },
-      {
-        frames,
-        delta: FIXED_STEP * 1000,
-        feedback: Math.ceil(balance.feedback_s / FIXED_STEP),
-      },
-    );
-  }
-  await expect(page.getByRole('dialog').getByText(plac.clean)).toBeVisible();
+  await completeArcade(page, game);
   await expect
     .poll(async () => (await profile(page)).rankings?.queue.length)
     .toBe(1);

@@ -18,6 +18,9 @@ const sampleSeconds = Number(process.env.BENCH_SECONDS ?? 11);
 const sampleMs = sampleSeconds * 1000;
 if (!Number.isFinite(sampleMs) || sampleMs <= 0)
   throw new Error('BENCH_SECONDS must be positive');
+const gameSpeed = process.env.BENCH_SPEED ?? '100';
+if (!Object.hasOwn(pl.settings.gameSpeeds, gameSpeed))
+  throw new Error('BENCH_SPEED must be 100, 75 or 50');
 const profilePrefix = process.env.BENCH_PROFILE;
 const light = process.env.BENCH_LIGHT ?? 'day';
 if (light !== 'day' && light !== 'night')
@@ -262,15 +265,19 @@ async function runTrial(trial: number) {
         await page
           .getByRole('button', { name: new RegExp(pl.driving.full, 'i') })
           .click();
-      if (hideCountdowns || fragment === 'kierownica') {
+      if (gameSpeed !== '100' || hideCountdowns || fragment === 'kierownica') {
         await page
           .getByText(pl.settings.accessibility, { exact: true })
           .click();
+        if (gameSpeed !== '100')
+          await page
+            .getByRole('combobox', { name: pl.settings.gameSpeed })
+            .selectOption(gameSpeed);
         if (hideCountdowns)
           await page
             .getByRole('checkbox', { name: pl.settings.signalCountdowns })
             .uncheck();
-        else
+        else if (fragment === 'kierownica')
           await page
             .getByRole('combobox', { name: pl.settings.camera })
             .selectOption('always');
@@ -311,17 +318,28 @@ async function runTrial(trial: number) {
       await cdp.send('Profiler.enable');
       await cdp.send('Profiler.start');
     }
+    await cdp.send('Performance.enable');
+    const scriptMs = async () => {
+      const { metrics } = await cdp.send('Performance.getMetrics');
+      return (
+        metrics.find(({ name }) => name === 'ScriptDuration')!.value * 1000
+      );
+    };
+    // Exclude the first second of riding from both frame intervals and script time.
+    await page.waitForTimeout(1000);
+    const startScript = await scriptMs();
     // Raw browser source avoids TS runner helper injection into serialized callbacks.
     const frames = await page.evaluate<number[]>(`new Promise(resolve => {
     const times = []; let last = 0; let start = 0;
     function frame(t) {
       if (!start) start = t;
-      if (last && t - start > 1000) times.push(t - last);
+      if (last) times.push(t - last);
       last = t;
-      if (t - start < ${sampleMs + 1000}) requestAnimationFrame(frame); else resolve(times);
+      if (t - start < ${sampleMs}) requestAnimationFrame(frame); else resolve(times);
     }
     requestAnimationFrame(frame);
   })`);
+    const scriptMsPerFrame = ((await scriptMs()) - startScript) / frames.length;
     if (profilePrefix) {
       const { profile } = await cdp.send('Profiler.stop');
       await writeFile(
@@ -336,7 +354,9 @@ async function runTrial(trial: number) {
       !frames.length ||
       (fragment === 'kierownica' &&
         !(await page.locator('.handlebar').isVisible())) ||
-      (!signals && travelledPx < Math.min(120, sampleSeconds * 12)) ||
+      (!signals &&
+        travelledPx <
+          (Math.min(120, sampleSeconds * 12) * Number(gameSpeed)) / 100) ||
       (fragment === 'palac' && end < 3584) ||
       (await page.locator('dialog[open]').count())
     )
@@ -353,6 +373,8 @@ async function runTrial(trial: number) {
       light,
       quality: lite ? 'lite' : 'full',
       rain,
+      gameSpeed,
+      scriptMsPerFrame,
       sampleSeconds,
       travelledPx,
       samples: frames.length,
@@ -407,6 +429,6 @@ const route = warsaw
         : '-sygnalizacja-on'
       : '';
 await writeFile(
-  `test-results/performance${route}${light === 'night' ? '-night' : ''}${lite ? '-lite' : ''}${rain ? '-rain' : ''}.json`,
+  `test-results/performance${route}${gameSpeed === '100' ? '' : '-speed-' + gameSpeed}${light === 'night' ? '-night' : ''}${lite ? '-lite' : ''}${rain ? '-rain' : ''}.json`,
   JSON.stringify(runs === 1 ? trials[0] : summary, null, 2),
 );

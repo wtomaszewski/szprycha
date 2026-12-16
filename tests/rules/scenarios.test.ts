@@ -9,6 +9,7 @@ import {
   type Rider,
 } from '../../src/gameplay/bicycle';
 import { preferVerdict } from '../../src/rules/deduplication';
+import { RideTempo, type GameSpeed } from '../../src/core/RideTempo';
 import { RuleEngine } from '../../src/rules/RuleEngine';
 import { WorldModel } from '../../src/rules/world/WorldModel';
 import type {
@@ -342,8 +343,13 @@ it('takes the weight of ZNAK-B1 from the rules content', () => {
 it('replays identical simulation input logs with identical verdicts and evidence', () => {
   for (const scenario of scenarios)
     expect(run(scenario)).toEqual(run(scenario));
+});
+
+it('preserves verdicts, signal phases and braking at 100%, 75% and 50%', () => {
   const world = makeWorld();
-  const replay = () => {
+  const lane = world.getLane('lights-W')!;
+  const replay = (speed: GameSpeed) => {
+    const tempo = new RideTempo();
     const engine = new RuleEngine(world, content);
     const rider: Rider = {
       x: 528,
@@ -360,33 +366,46 @@ it('replays identical simulation input logs with identical verdicts and evidence
     }));
     const verdicts: Verdict[] = [];
     engine.onVerdict((verdict) => verdicts.push(verdict));
-    for (const input of log) {
-      stepRider(rider, input, [], 2560, 1920);
-      engine.step(
-        {
-          id: 'player',
-          pos: {
-            x: rider.x * world.metersPerPixel,
-            y: rider.y * world.metersPerPixel,
+    const trace = [];
+    let index = 0;
+    for (let frame = 0; frame < (log.length * 100) / speed; frame++) {
+      const steps = tempo.steps(FIXED_STEP, speed);
+      for (let tick = 0; tick < steps; tick++) {
+        const input = log[index++]!;
+        stepRider(rider, input, [], 2560, 1920);
+        engine.step(
+          {
+            id: 'player',
+            pos: {
+              x: rider.x * world.metersPerPixel,
+              y: rider.y * world.metersPerPixel,
+            },
+            heading: rider.heading,
+            speed: rider.speed * world.metersPerPixel,
+            mode: 'riding',
+            signal: 'none',
+            helmet: { worn: true, fastened: true },
+            ageBand: '10to15',
           },
-          heading: rider.heading,
-          speed: rider.speed * world.metersPerPixel,
-          mode: 'riding',
-          signal: 'none',
-          helmet: { worn: true, fastened: true },
-          ageBand: '10to15',
-        },
-        [],
-        envDefaults,
-      );
+          [],
+          envDefaults,
+        );
+        trace.push([
+          rider.y,
+          rider.speed,
+          world.phase(lane, engine.at, envDefaults),
+        ]);
+      }
     }
-    return verdicts;
+    expect(index).toBe(log.length);
+    return { verdicts, trace };
   };
-  const first = replay();
-  expect(first.some((v) => v.ruleId === 'GDZIE-01' && v.kind === 'minor')).toBe(
-    true,
-  );
-  expect(replay()).toEqual(first);
+  const first = replay(100);
+  expect(
+    first.verdicts.some((v) => v.ruleId === 'GDZIE-01' && v.kind === 'minor'),
+  ).toBe(true);
+  expect(replay(75)).toEqual(first);
+  expect(replay(50)).toEqual(first);
 });
 
 it('orders every documented overlap by severity and then the table', () => {

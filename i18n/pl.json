@@ -2601,6 +2601,10 @@
     "reducedEffects": "Mniej efektów",
     "haptics": "Wibracje po błędzie i dobrym nawyku",
     "hints": "Podpowiedzi",
+    "gameSpeed": "Tempo gry",
+    "gameSpeeds": { "100": "100%", "75": "75%", "50": "50%" },
+    "gameSpeedLocked": "Tempo gry może zmienić tylko rodzic w Strefie Rodzica.",
+    "slowRide": "Przy wolniejszym tempie zachowujesz punkty, ale wynik nie trafia do rankingów, lig ani porównań czasów.",
     "hintLevels": {
       "many": "dużo",
       "few": "mało",
@@ -2735,6 +2739,7 @@
     },
     "breakReminder": "Przypomnienie o przerwie",
     "breakOff": "Wyłączone",
+    "lockGameSpeed": "Zablokuj zmianę tempa gry",
     "lockHints": "Zablokuj zmianę podpowiedzi",
     "gentleFailure": "Łagodniejszy napis po nieudanej próbie",
     "rankings": "Rankingi online",

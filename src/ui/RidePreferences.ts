@@ -1,3 +1,4 @@
+import { gameSpeeds } from '../core/RideTempo';
 import { hasHaptics } from '../platform/haptics';
 import { ui } from '../core/presentation';
 import {
@@ -37,6 +38,7 @@ export function accessibilityPreferences(
   size.append(labels.textSize, select);
   const options = [
     size,
+    gameSpeedPreference(store),
     preference(store, labels.highContrast, 'resultsHighContrast'),
     preference(store, labels.colorblind, 'colorblind'),
     preference(store, ui.settings.reducedEffects, 'reducedEffects', reduce),
@@ -48,6 +50,30 @@ export function accessibilityPreferences(
 
 export function ridePreference(store: ProgressStore, key: 'reflectiveVest') {
   return preference(store, ui.settings[key], key);
+}
+
+export function gameSpeedPreference(store: ProgressStore, parent = false) {
+  const label = document.createElement('label');
+  label.className = parent ? 'parent-zone-setting' : 'ride-preference';
+  const select = document.createElement('select');
+  for (const speed of gameSpeeds)
+    select.add(new Option(ui.settings.gameSpeeds[speed], String(speed)));
+  select.value = String(store.profile.gameSpeed);
+  select.disabled = !parent && !!store.profile.gameSpeedLocked;
+  select.addEventListener('change', () => {
+    const speed = gameSpeeds.find((value) => String(value) === select.value);
+    if (speed) store.setGameSpeed(speed, parent);
+    select.value = String(store.profile.gameSpeed);
+  });
+  label.append(ui.settings.gameSpeed, select);
+  if (select.disabled) {
+    const note = document.createElement('small');
+    note.textContent = ui.settings.gameSpeedLocked;
+    select.setAttribute('aria-label', ui.settings.gameSpeed);
+    select.setAttribute('aria-description', ui.settings.gameSpeedLocked);
+    label.append(note);
+  }
+  return label;
 }
 
 export function hintPreference(store: ProgressStore, parent = false) {

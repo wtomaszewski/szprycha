@@ -18,10 +18,11 @@ import type { GameContent } from '../content/schemas';
 import { placRecordsSchema } from '../gameplay/plac/placRecords';
 import { storyTemplates } from '../gameplay/procedural/storyTemplates';
 import { leitnerBoxes } from '../gameplay/quiz/leitner';
-import { applyMastery, localDay } from '../progression/mastery';
+import { applyProfileMastery, localDay } from '../progression/mastery';
 import type { Milestones } from '../progression/milestones';
 import { reputationXp } from '../progression/reputation';
 import { addWeeklyXp, rankingState } from '../rankings/state';
+import { gameSpeeds, RideTempo, type GameSpeed } from './RideTempo';
 import { touchLayoutSchema } from './touchLayout';
 import { helmetColors, type HelmetColor } from '../render/spriteFrames';
 import { ageBands, TICKS_PER_SECOND, type Verdict } from '../rules/types';
@@ -219,9 +220,13 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 16;
+const profileVersion = 17;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
+  localOnlyXp: z.number().nonnegative().optional(),
+  rankedMastery: m5bProfileSchema.shape.mastery.optional(),
+  gameSpeed: z.literal(gameSpeeds).catch(100),
+  gameSpeedLocked: z.boolean().optional().catch(undefined),
   colorblind: z.boolean().optional().catch(undefined),
   daily: m5cProfileSchema.shape.daily
     .unwrap()
@@ -258,7 +263,7 @@ const profileSchema = krakowProfileSchema.extend({
 function addStories(
   profile: z.infer<typeof identityProfileSchema>,
 ): ProgressProfile {
-  return { ...profile, version: profileVersion, stories: {} };
+  return { ...profile, version: profileVersion, gameSpeed: 100, stories: {} };
 }
 
 export type ProgressProfile = z.infer<typeof profileSchema>;
@@ -278,13 +283,18 @@ function trackRankingXp<T>(
   profile: ProgressProfile,
   version: string | undefined,
   at: number,
+  canRank: boolean,
   edit: () => T,
 ) {
   const state = profile.onlineRankings && profile.rankings;
-  if (!version || !state || state.deleting) return edit();
+  if (canRank && (!version || !state || state.deleting)) return edit();
   const before = reputationXp(profile);
   const result = edit();
-  addWeeklyXp(state, version, reputationXp(profile) - before, at);
+  const delta = reputationXp(profile) - before;
+  if (!canRank && delta > 0)
+    profile.localOnlyXp = (profile.localOnlyXp ?? 0) + delta;
+  else if (version && state && !state.deleting)
+    addWeeklyXp(state, version, delta, at);
   return result;
 }
 
@@ -299,6 +309,7 @@ class RideBatch {
   readonly cities: (CampaignCity | undefined)[] = [];
   readonly cleanSeries: number[] = [];
   readonly times: number[] = [];
+  readonly canRank: boolean[] = [];
   milestones?: Milestones;
   longest = 0;
   ticks = 0;
@@ -309,11 +320,17 @@ class RideBatch {
       const day = this.days[i]!;
       const series = this.cleanSeries[i]!;
       if (series >= 0)
-        trackRankingXp(profile, weeklyVersion, this.times[i]!, () =>
-          this.milestones?.good(profile, rule, series, day, this.cities[i]),
+        trackRankingXp(
+          profile,
+          weeklyVersion,
+          this.times[i]!,
+          this.canRank[i]!,
+          () =>
+            this.milestones?.good(profile, rule, series, day, this.cities[i]),
         );
-      applyMastery(
-        profile.mastery,
+      applyProfileMastery(
+        profile,
+        this.canRank[i]!,
         rule,
         this.kinds[i]!,
         this.balances[i]!,
@@ -446,7 +463,8 @@ function decodeProfile(
     (raw.version === 12 ||
       raw.version === 13 ||
       raw.version === 14 ||
-      raw.version === 15)
+      raw.version === 15 ||
+      raw.version === 16)
   )
     raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
@@ -454,13 +472,13 @@ function decodeProfile(
   const krakow = krakowProfileSchema.safeParse(raw);
   if (krakow.success)
     return {
-      profile: { ...krakow.data, version: profileVersion },
+      profile: { ...krakow.data, version: profileVersion, gameSpeed: 100 },
       reset: false,
     };
   const stories = storyProfileSchema.safeParse(raw);
   if (stories.success)
     return {
-      profile: { ...stories.data, version: profileVersion },
+      profile: { ...stories.data, version: profileVersion, gameSpeed: 100 },
       reset: false,
     };
   const identity = identityProfileSchema.safeParse(raw);
@@ -551,6 +569,17 @@ export class ProgressStore {
   reset = false;
   sessionOnly: boolean;
   rankingXpVersion?: string;
+  readonly rideTempo = new RideTempo();
+
+  get canRank() {
+    return this.profile.gameSpeed === 100 && !this.rideTempo.slowed;
+  }
+
+  setGameSpeed(speed: GameSpeed, parent = false) {
+    this.change((profile) => {
+      if (parent || !profile.gameSpeedLocked) profile.gameSpeed = speed;
+    });
+  }
 
   constructor(
     readonly profile = createProfile(),
@@ -681,11 +710,15 @@ export class ProgressStore {
     return progress;
   }
 
-  change<T>(edit: (profile: ProgressProfile) => T): T {
+  change<T>(edit: (profile: ProgressProfile, canRank: boolean) => T): T {
+    // Capture eligibility now, before asynchronous storage can observe another ride.
+    const canRank = this.canRank;
     const version = this.rankingXpVersion;
     const at = version ? Date.now() : 0;
     const apply = (profile: ProgressProfile) =>
-      trackRankingXp(profile, version, at, () => edit(profile));
+      trackRankingXp(profile, version, at, canRank, () =>
+        edit(profile, canRank),
+      );
     const result = apply(this.profile);
     this.save(apply);
     return result;
@@ -713,6 +746,7 @@ export class ProgressStore {
     const batch = this.ride;
     const persistent = !this.sessionOnly;
     if (verdicts.length) {
+      const canRank = this.canRank;
       const rideDay = day ?? this.currentDay();
       const at = this.rankingXpVersion ? Date.now() : 0;
       let clean = Boolean(milestones);
@@ -725,15 +759,20 @@ export class ProgressStore {
         // A tick with any violation earns no milestone or challenge credit.
         const eligibleSeries = clean ? ++this.cleanStreak : -1;
         if (clean) {
-          if (this.rankingXpVersion)
-            trackRankingXp(this.profile, this.rankingXpVersion, at, () =>
-              milestones!.good(
-                this.profile,
-                ruleId,
-                eligibleSeries,
-                rideDay,
-                city,
-              ),
+          if (this.rankingXpVersion || !canRank)
+            trackRankingXp(
+              this.profile,
+              this.rankingXpVersion,
+              at,
+              canRank,
+              () =>
+                milestones!.good(
+                  this.profile,
+                  ruleId,
+                  eligibleSeries,
+                  rideDay,
+                  city,
+                ),
             );
           else
             milestones!.good(
@@ -744,8 +783,9 @@ export class ProgressStore {
               city,
             );
         }
-        applyMastery(
-          this.profile.mastery,
+        applyProfileMastery(
+          this.profile,
+          canRank,
           ruleId,
           kind,
           balance,
@@ -759,7 +799,8 @@ export class ProgressStore {
           batch.days.push(rideDay);
           batch.cities.push(city);
           batch.cleanSeries.push(eligibleSeries);
-          if (this.rankingXpVersion) batch.times.push(at);
+          batch.canRank.push(canRank);
+          batch.times.push(at);
         }
       }
       const { progression } = this.profile;

@@ -71,7 +71,6 @@ export class Plac extends Scene {
   private attempt?: ExamAttempt;
   private rehearsal = false;
   private origin: 'MainMenu' | 'City' = 'MainMenu';
-  private accumulator = 0;
   private completedAt = 0;
   private finishedTicks = 0;
   private shownClockTick = -1;
@@ -137,7 +136,7 @@ export class Plac extends Scene {
           },
       () => this.leaveRun(),
       () => {
-        this.accumulator = 0;
+        this.progress.store.rideTempo.clearFraction();
         audio.stopReading('lesson');
       },
       () => {},
@@ -146,6 +145,7 @@ export class Plac extends Scene {
       this.progress.store,
       'plac',
     );
+    this.controls.onResume = () => this.refreshGhost();
     this.dialog = document.createElement('dialog');
     this.dialog.className = 'game-dialog plac-dialog';
     this.dialog.setAttribute('aria-labelledby', 'plac-dialog-title');
@@ -190,6 +190,7 @@ export class Plac extends Scene {
     canvas.dataset.scene = this.scene.key;
     canvas.setAttribute('aria-label', ui.plac.title);
     this.events.once('shutdown', () => {
+      this.progress.store.rideTempo.reset();
       audio.leave();
       this.scale.off('resize', resize);
       this.controls.destroy();
@@ -285,6 +286,7 @@ export class Plac extends Scene {
   private start(ids: readonly PlacId[], arcade: boolean) {
     if (this.dialog.open) this.dialog.close();
     this.controls.focus();
+    this.progress.store.rideTempo.reset();
     this.arcade = arcade;
     const consent = this.progress.rankings?.consent;
     this.rankingRide =
@@ -305,7 +307,8 @@ export class Plac extends Scene {
   }
 
   private prepare(run: PlacRun) {
-    this.accumulator = this.completedAt = this.stride = 0;
+    this.progress.store.rideTempo.clearFraction();
+    this.completedAt = this.stride = 0;
     this.signalReach = this.glance = 0;
     this.controls.clear();
     this.controls.actions.signal = null;
@@ -318,18 +321,28 @@ export class Plac extends Scene {
     this.coach.textContent = `${ui.plac.coach} · ${hint.text}`;
     audio.read('lesson', hint);
     this.clock.hidden = !this.arcade;
-    const ghost = this.arcade && this.records;
-    this.clock.setAttribute('aria-description', ghost ? ui.plac.ghost : '');
-    this.clock.title = ghost ? ui.plac.ghost : '';
+    this.refreshGhost();
     this.meter.hidden = run.id !== 'PLAC-04';
     this.sequence.hidden = run.id !== 'PLAC-05';
     this.render(run);
   }
 
+  private refreshGhost() {
+    const ghost = this.arcade && this.progress.store.canRank && this.records;
+    this.clock.setAttribute('aria-description', ghost ? ui.plac.ghost : '');
+    this.clock.title = ghost ? ui.plac.ghost : '';
+  }
+
   private results(run: PlacRun) {
-    const score = scorePlac(run.results, this.balance, this.passThreshold);
+    const slowed = this.progress.store.rideTempo.slowed;
+    const score = scorePlac(
+      run.results,
+      this.balance,
+      this.passThreshold,
+      !slowed,
+    );
     if (score.medal) audio.play('stars');
-    if (this.arcade && score.clean) {
+    if (this.arcade && !slowed && score.clean) {
       const { balance, courseKey, rankingRide: ride } = this;
       const client = this.progress.rankings;
       if (client && ride?.valid) {
@@ -374,7 +387,10 @@ export class Plac extends Scene {
       `${ui.plac.points} ${pointsFormat.format(score.points)} / ${pointsFormat.format(score.max)}`,
     ];
     if (this.arcade) {
-      summary.push(score.medal ? ui.plac.medals[score.medal] : ui.plac.noMedal);
+      if (!slowed)
+        summary.push(
+          score.medal ? ui.plac.medals[score.medal] : ui.plac.noMedal,
+        );
       if (score.clean) summary.push(seconds(score.ticks), ui.plac.clean);
     }
     const rows = document.createElement('ul');
@@ -390,7 +406,7 @@ export class Plac extends Scene {
     const actions = document.createElement('div');
     actions.className = 'plac-actions';
     if (this.attempt) {
-      const result: ExamRide = { ...this.attempt, plac: run.results };
+      const result: ExamRide = { ...this.attempt, plac: run.results, slowed };
       actions.append(
         score.passed
           ? this.button(ui.exam.startRide, () =>
@@ -419,7 +435,8 @@ export class Plac extends Scene {
       rows,
       actions,
     );
-    if (this.arcade) this.dialog.append(this.ranking());
+    if (slowed) this.dialog.append(text('p', ui.settings.slowRide));
+    else if (this.arcade) this.dialog.append(this.ranking());
     if (!this.attempt) this.dialog.append(text('p', ui.plac.practiceOutside));
     if (!this.dialog.open) this.dialog.showModal();
   }
@@ -446,7 +463,7 @@ export class Plac extends Scene {
   update(_time: number, delta: number) {
     const { run, controls } = this;
     if (!run || this.dialog.open || document.hidden) {
-      this.accumulator = 0;
+      this.progress.store.rideTempo.clearFraction();
       return;
     }
     const input = controls.read();
@@ -454,9 +471,14 @@ export class Plac extends Scene {
     const seconds = Math.min(delta / 1000, 0.1);
     if (!run.result && this.progress.playFor(seconds, this.breakMinutes))
       showBreakReminder(controls.root);
-    this.accumulator += seconds;
-    while (this.accumulator >= FIXED_STEP) {
-      this.accumulator -= FIXED_STEP;
+    const { rideTempo, profile } = this.progress.store;
+    // The coach's feedback between exercises uses real time.
+    const steps = rideTempo.steps(
+      seconds,
+      run.result ? 100 : profile.gameSpeed,
+    );
+    if (rideTempo.slowed) this.rankingRide = undefined;
+    for (let tick = 0; tick < steps; tick++) {
       if (run.result) {
         if (++this.completedAt * FIXED_STEP >= this.balance.feedback_s) {
           this.finishedTicks += run.result.ticks;
@@ -551,7 +573,10 @@ export class Plac extends Scene {
       if (this.sequence.textContent !== label)
         this.sequence.textContent = label;
     }
-    const ghost = this.arcade ? this.records?.ghost[run.index] : undefined;
+    const ghost =
+      this.arcade && this.progress.store.canRank
+        ? this.records?.ghost[run.index]
+        : undefined;
     const showGhost = !!ghost && playGhost(ghost, ticks, this.ghostPose);
     this.ghostArt.setVisible(showGhost);
     if (showGhost) {

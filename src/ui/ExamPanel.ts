@@ -196,6 +196,7 @@ export function examPanel(
         ),
       );
     body.replaceChildren(heading, scores);
+    if (result.slowed) body.append(text('p', ui.settings.slowRide));
     if (earned) {
       const celebration = document.createElement('div');
       celebration.className = 'exam-celebration';
