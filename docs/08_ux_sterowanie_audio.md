@@ -144,7 +144,7 @@ Web, mobile i tryb deweloperski korzystają z gotowych MP3 w `assets/generated/r
 
 Tab i Shift+Tab przechodzą między elementami interfejsu. Enter i Spacja uruchamiają element z fokusem. Na padzie D-pad przechodzi między elementami, A zatwierdza, a B wraca lub uruchamia akcję powrotu ekranu. Lewo i prawo na D-padzie zmieniają wartość suwaka, listy wyboru lub karty rankingów. Start otwiera i zamyka pauzę. [Wyniki audytu dostępności](AUDYT_DOSTEPNOSCI.md)
 
-- Tryb dla daltonistów: znaki i sygnały rozróżniane także kształtem/ikoną, światła sygnalizatora z symbolem.
+- **Tryb dla daltonistów** w ustawieniach dostępności zapisuje się w profilu i domyślnie jest wyłączony. W obu widokach kreska oznacza czerwone światło, wykrzyknik żółte, a pierścień zielone. Przy czerwonym z żółtym widać oba symbole. Strzałka S-2 ma kontrastowe tło i nie zastępuje kreski na czerwonym świetle. Nad sylwetką pieszego lub roweru pierścień z dwiema bocznymi kreskami oznacza migające zielone również przy ograniczonych efektach. Wygaszone lampy nie mają symbolu. Znaki zachowują kształty i piktogramy, a liczniki pokazują tylko sekundy.
 - Rozmiar tekstu (3 poziomy), lektor, wysoki kontrast HUD.
 - Spowolnienie gry (75% / 50%) dla młodszych lub mniej sprawnych graczy — bez kary w punktach lokalnych; rankingi online liczą się tylko przy 100%.
 - Wszystkie informacje dźwiękowe mają odpowiednik wizualny (ikona syreny przy krawędzi ekranu z kierunkiem).

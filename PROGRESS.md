@@ -2,6 +2,8 @@
 
 Stan na 16.12.2026.
 
+Zgłoszenie #221 — tryb dla daltonistów dodaje symbole faz w obu widokach jazdy. Profil v16 zachowuje wcześniejsze ustawienia i zapisuje wybór trybu.
+
 | Kamień | Zakres                                      | Status                                                                                       |
 | ------ | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | M0     | Szkielet, menu, treści, narzędzia i CI web  | Ukończony — kontrole lokalne i GitHub Actions zielone                                        |
