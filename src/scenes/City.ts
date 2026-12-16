@@ -241,7 +241,6 @@ export class City extends Scene {
   private water?: WaterFrame;
   private waterAt = 0;
   private skipWater = false;
-  private accumulator = 0;
   private worldWidth = 0;
   private worldHeight = 0;
   private spawn = { x: 512, y: 1024, heading: -Math.PI / 2 };
@@ -461,7 +460,7 @@ export class City extends Scene {
     this.sys.settings.data = {};
     this.obstacles = [];
     this.water = undefined;
-    this.accumulator = 0;
+    this.progress.store.rideTempo.reset();
     this.hudAt = 0;
     this.breakMinutes = this.progress.breakMinutes(
       this.content.balans.zdrowe_granie,
@@ -1082,6 +1081,7 @@ export class City extends Scene {
       this.recordMissionVerdicts(
         this.mission?.result?.status !== 'failed' && !this.attention.pending,
       );
+      this.progress.store.rideTempo.reset();
       lifecycle.abort();
       this.scale.off('resize', refreshGlory);
       this.flushProgress();
@@ -1328,7 +1328,7 @@ export class City extends Scene {
     }
     if (this.rider.speed !== 0 || activeDialog() || target.offered) return;
     target.offered = true;
-    this.accumulator = 0;
+    this.progress.store.rideTempo.clearFraction();
     this.controls.clear();
     const { mission } = target;
     const lines = this.progress.opening(mission, this.content.dialogi, 'offer');
@@ -1654,7 +1654,11 @@ export class City extends Scene {
         major: 0,
       };
       for (const { kind } of result.verdicts) if (kind !== 'good') ride[kind]++;
-      const examResult: ExamResult = { ...this.examRide, ride };
+      const examResult: ExamResult = {
+        ...this.examRide,
+        ride,
+        slowed: this.examRide.slowed || this.progress.store.rideTempo.slowed,
+      };
       this.scene.start('MainMenu', { examResult });
       return;
     }
@@ -2069,6 +2073,7 @@ export class City extends Scene {
       return;
     }
     this.finishFreeRide();
+    this.progress.store.rideTempo.reset();
     this.startRankingRide(false);
     this.water = undefined;
     Object.assign(this.rider, this.spawn, {
@@ -2082,7 +2087,6 @@ export class City extends Scene {
     this.citySound.reset();
     this.syncActorObstacles();
     this.resetRules();
-    this.accumulator = 0;
     this.controls.clear();
     Object.assign(this.controls.actions, {
       signal: null,
@@ -2109,7 +2113,7 @@ export class City extends Scene {
       looking: false,
       bell: false,
     });
-    this.accumulator = 0;
+    this.progress.store.rideTempo.clearFraction();
     this.centerRideCamera(this.rider.x, this.rider.y);
     this.resetRules();
     this.replay.clear();
@@ -2704,7 +2708,7 @@ export class City extends Scene {
       this.mission?.result ||
       document.hidden
     ) {
-      this.accumulator = 0;
+      this.progress.store.rideTempo.clearFraction();
       this.questionStop.interrupt();
       audio.updateSiren(0);
       if (this.controls.paused) audio.stopReading('feedback');
@@ -2716,14 +2720,15 @@ export class City extends Scene {
     const seconds = Math.min(delta / 1000, 0.1);
     if (this.progress.playFor(seconds, this.breakMinutes))
       showBreakReminder(this.controls.root);
-    this.accumulator += seconds;
-    while (this.accumulator >= FIXED_STEP) {
+    const { rideTempo, profile } = this.progress.store;
+    const steps = rideTempo.steps(seconds, profile.gameSpeed);
+    if (rideTempo.slowed) this.rankingRide = undefined;
+    for (let tick = 0; tick < steps; tick++) {
       // The finish freezes scoring and the world. Only the quiet interval
       // before a pending question continues to advance in fixed steps.
       if (this.mission?.waitingForQuestion) {
-        this.accumulator -= FIXED_STEP;
         if (this.showControlQuestion()) {
-          this.accumulator = 0;
+          this.progress.store.rideTempo.clearFraction();
           break;
         }
         continue;
@@ -2800,7 +2805,6 @@ export class City extends Scene {
         this.handlebarIntroduced = true;
         this.message({ id: '', text: ui.driving.handlebarIntro });
       }
-      this.accumulator -= FIXED_STEP;
       if (this.tutorial) {
         this.tutorial.ride(
           this.rider,
@@ -2813,7 +2817,7 @@ export class City extends Scene {
         continue;
       }
       if (this.mission?.result || this.missionInterrupted) {
-        this.accumulator = 0;
+        this.progress.store.rideTempo.clearFraction();
         this.presentMissionResult();
         break;
       }
@@ -2824,7 +2828,7 @@ export class City extends Scene {
         this.rider.speed = 0;
         this.controls.clear();
         this.updateMissionHud();
-        this.accumulator = 0;
+        this.progress.store.rideTempo.clearFraction();
         break;
       }
       if (
@@ -2832,7 +2836,7 @@ export class City extends Scene {
         this.showCollectibleQuestion() ||
         this.showControlQuestion()
       ) {
-        this.accumulator = 0;
+        this.progress.store.rideTempo.clearFraction();
         break;
       }
     }

@@ -131,7 +131,8 @@ export class RankingClient {
     consent: number,
     digest: () => Promise<string>,
   ) {
-    if (this.consent !== consent || !qualifies(result)) return;
+    if (!this.store.canRank || this.consent !== consent || !qualifies(result))
+      return;
     const version = versionFor(this.versions, result);
     if (!version) return;
     try {
@@ -354,12 +355,17 @@ export class RankingClient {
         .map(({ id }) => id);
       return [
         module,
-        Math.round(moduleMastery(profile.mastery, rules)),
+        Math.round(
+          moduleMastery(profile.rankedMastery ?? profile.mastery, rules),
+        ),
       ] as const;
     });
     return {
       nickname: profile.nickname,
-      xp: Math.min(reputationXp(profile), 1_000_000),
+      xp: Math.min(
+        reputationXp(profile) - (profile.localOnlyXp ?? 0),
+        1_000_000,
+      ),
       mastery: Object.fromEntries(values),
     };
   }
