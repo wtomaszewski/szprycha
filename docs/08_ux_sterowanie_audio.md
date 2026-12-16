@@ -30,9 +30,26 @@ Panel jest domyślnie rozwinięty niezależnie od postępów. Przycisk „Sterow
 - Krawędź ekranu: **strzałka celu** (jak w GTA2), z odległością w metrach.
 - Lewy dolny (opcja): minimapa z trasą.
 - Ikony stanu: kask (zielony = zapięty), światła, pogoda, pora dnia.
-- Podpowiedzi kontekstowe (pierwsze wystąpienia): mała ikonka nad graczem, np. dłoń przy zbliżaniu się do skrzyżowania z planowanym skrętem.
+- Mała ikona podpowiedzi pojawia się nad rowerzystą lub nad prawym uchwytem kierownicy.
 
 W czasie jazdy na ekranie są dwie ikony menu. Telefon otwiera SzprychaApp po zatrzymaniu. Pauza zawiera zmianę schematu sterowania, powrót na start, wyjście, jakość grafiki i deszcz. Na desktopie pasek skrótów jest dostępny w pauzie, a joystick i przyciski jazdy pojawiają się tylko na urządzeniach z dotykiem. Wskaźniki mają opisy dostępne dla czytników ekranu. Deszcz w pauzie jest ustawieniem oprawy.
+
+### Podpowiedzi przed manewrem (#226)
+
+Gdy przy obecnej prędkości do wlotu skrzyżowania pozostają 2–4 s jazdy, HUD pokazuje jedną ikonę naraz.
+
+| Kształt | Co przypomina |
+| --- | --- |
+| Dłoń (MAN-01) | Pokaż ręką kierunek skrętu. Gra sprawdza, czy cel strzałki SzprychaApp lub punkt objazdu leży po stronie dozwolonego skrętu. |
+| Odwrócony trójkąt (PIER-01, PIER-08) | Na skrzyżowaniu równorzędnym ustąp nadjeżdżającym z prawej. Na wlocie podporządkowanym do ronda przepuść jadących po rondzie. |
+| Ośmiokąt z wykrzyknikiem (ZNAK-STOP) | Zatrzymaj się przed linią przy znaku B-20. |
+| Oko (MAN-07) | Przed ruszeniem od prawej krawędzi obejrzyj się przez lewe ramię. |
+
+Jeśli na tym samym wlocie trzeba też ustąpić lub się zatrzymać, dłoń ustępuje miejsca znakowi na 3 s przed wjazdem. O chwili ruszenia decyduje gracz, więc oko pojawia się po 0,3 s postoju przy prawej krawędzi na maksymalnie 3 s. Znika po obejrzeniu się albo ruszeniu.
+
+Ikony różnią się kształtem w obu trybach kolorów. Czytnik ekranu podaje wskazówkę przez `aria-live="polite"` przy jej pojawieniu się. Zapowiedź Sierżant Oli, samouczek wprowadzający i egzamin próbny wyłączają ikony. Podpowiedzi nie zmieniają sterowania, werdyktów ani punktów.
+
+[Widok z góry na komputerze](screenshots/226-komputer.png) · [Widok z kierownicy na telefonie](screenshots/226-telefon.png)
 
 ### Błędy podczas jazdy i powtórki (#190)
 
@@ -56,6 +73,8 @@ W Ustawieniach i w pauzie otwórz **Dostępność → Podpowiedzi**. Wybór zapi
 | dużo | Pierwsze wyjaśnienie jak w trybie „mało”. Po upływie odstępu `odstep_powtorki_s` może wrócić pierwsze zdanie, bez głosu. |
 | mało (domyślnie) | Wyjaśnienie tylko przy pierwszym błędzie danej reguły. Kolejne błędy zwiększają licznik na ikonie. |
 | tylko na mecie | W czasie jazdy zostają sygnał i ikona. Wyjaśnienia reguł można przeczytać w powtórkach przy wyniku lub porażce. Nie pojawiają się porady radiowe. |
+
+Przed manewrem poziom „dużo” pokazuje ikony do uzyskania brązu dla danej reguły (obecnie 40 punktów według `mastery.progi_odznak.braz` w `content/balans.yaml`). Poziom „mało” pokazuje ikonę tylko pierwszy raz, jeśli w profilu brakuje wpisu mastery dla tej reguły. Gra pamięta też wyświetlone ikony i werdykty w bieżącej próbie, również po powrocie do punktu kontrolnego. „Tylko na mecie” wyłącza ikony.
 
 Każdy poziom zachowuje ostrzeżenia, cele, instrukcje przy powrocie do punktu kontrolnego oraz pytania. Każde wystąpienie błędu ma osobny wpis w powtórkach.
 
