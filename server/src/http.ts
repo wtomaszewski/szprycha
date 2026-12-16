@@ -7,6 +7,7 @@ import {
   rankingLeague,
   rankingQuery,
   rankingSubmission,
+  rankingTitle,
 } from '../../src/content/rankings.ts';
 import { rankingCalendar, type SeasonSettings } from './calendar.ts';
 import { validateScore, type RankingRules } from './rules.ts';
@@ -27,6 +28,7 @@ const methods = new Map([
   ['/v1/rankings', 'GET'],
   ['/v1/leagues', 'GET'],
   ['/v1/profile', 'DELETE'],
+  ['/v1/profile/title', 'PUT'],
 ]);
 interface Options {
   store: RankingStore;
@@ -93,11 +95,20 @@ export function createRankingServer({
     if (route) return route.handle(req, res);
 
     const profileId = profileIdOf(req);
-    if ((method === 'POST' || method === 'DELETE') && profileId === null)
+    if (
+      (method === 'POST' || method === 'PUT' || method === 'DELETE') &&
+      profileId === null
+    )
       throw new HttpError(401, 'profile_required');
 
     if (url.pathname === '/v1/rules') return send(res, 200, rules);
 
+    if (url.pathname === '/v1/profile/title') {
+      const parsed = rankingTitle.safeParse(await json(req));
+      if (!parsed.success) throw new HttpError(400, 'invalid_title');
+      store.setTitle(profileId!, parsed.data.legend);
+      return send(res, 204);
+    }
     if (url.pathname === '/v1/scores') {
       const parsed = rankingSubmission.safeParse(await json(req));
       if (!parsed.success) throw new HttpError(400, 'invalid_score');
