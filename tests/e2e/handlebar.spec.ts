@@ -376,3 +376,62 @@ test('held Up rebounds from the Warsaw tenement and keeps the camera outside', a
   expect(result.largestStep).toBeLessThan(0.2);
   expect(result.recoil).toBeGreaterThanOrEqual(1.4);
 });
+
+test.describe('portrait touch controls', () => {
+  test.use({ hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [412, 915],
+  ] as const) {
+    test(`controls stay below the cockpit at ${width}×${height}`, async ({
+      page,
+      baseURL,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const insets = { top: 12, right: 8, bottom: 20, left: 8 };
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await startAt(page, 'warszawa', 840, 480);
+      await seedProgress(page, baseURL, {
+        cameraMode: 'always',
+        graphicsQuality: width === 390 ? 'full' : 'lite',
+      });
+      await page.goto('/');
+      await chooseCity(page, 'warszawa');
+      const view = page.locator('.handlebar');
+      await expect(view).toHaveCSS('opacity', '1');
+      await expect(page.locator('.touch-controls .joystick')).toBeVisible();
+      const camera = await view.boundingBox();
+      expect(camera!.height).toBeGreaterThan(height / 2);
+      const controls = await page
+        .locator(
+          '.touch-controls :is(button, .joystick):visible, .ride-quick-actions button:visible, .control-hint button:visible',
+        )
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().toJSON()),
+        );
+      expect(controls.length).toBeGreaterThanOrEqual(10);
+      for (const [i, rect] of controls.entries()) {
+        // The entire camera, including the cockpit at its bottom edge, stays clear.
+        expect(rect.top).toBeGreaterThanOrEqual(camera!.y + camera!.height);
+        expect(rect.left).toBeGreaterThanOrEqual(insets.left);
+        expect(rect.right).toBeLessThanOrEqual(width - insets.right);
+        expect(rect.bottom).toBeLessThanOrEqual(height - insets.bottom);
+        expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
+        for (const other of controls.slice(i + 1)) {
+          expect(
+            Math.max(
+              rect.left - other.right,
+              other.left - rect.right,
+              rect.top - other.bottom,
+              other.top - rect.bottom,
+            ),
+          ).toBeGreaterThanOrEqual(4);
+        }
+      }
+    });
+  }
+});

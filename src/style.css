@@ -3073,3 +3073,51 @@ html[data-reduced-effects]
   text-align: center;
   pointer-events: none;
 }
+
+.handlebar-frame {
+  position: absolute;
+  inset: 0;
+}
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 560px) {
+  /* Keep the camera inside the safe area, above the two joystick rows,
+     quick actions and the scrollable controls legend. */
+  .driving-ui:has(.handlebar) {
+    --actions-bottom: calc(
+      2 * var(--tap-size) + var(--orientation-space) + 12px
+    );
+    --legend-height: min(12dvh, 5rem);
+  }
+  .handlebar-frame {
+    border-bottom: calc(
+        var(--actions-bottom) + var(--tap-size) + var(--legend-height) + 16px
+      )
+      solid var(--ui-bg);
+  }
+  .driving-ui:has(.handlebar) .ride-quick-actions {
+    left: auto;
+    right: 12px;
+    transform: none;
+    bottom: var(--actions-bottom);
+  }
+  .driving-ui:has(.handlebar) .control-hint {
+    grid-area: auto;
+    top: auto;
+    left: 12px;
+    bottom: var(--actions-bottom);
+    margin-bottom: 0;
+    max-width: 40%;
+  }
+  .driving-ui:has(.handlebar) .control-hint > div {
+    max-height: var(--legend-height);
+  }
+  body:has(.handlebar) > .orientation-warning {
+    z-index: 1;
+  }
+  .driving-ui:has(.handlebar) .drive-notice {
+    font-size: calc(0.8 * var(--reading-small));
+    padding: 3px 6px;
+    max-width: calc(60% - 24px);
+    bottom: calc(var(--actions-bottom) + var(--tap-size) + 6px);
+  }
+}

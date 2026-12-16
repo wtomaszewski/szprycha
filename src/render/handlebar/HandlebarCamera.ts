@@ -35,6 +35,7 @@ interface Sprite {
 
 // Separate presentation layer. The only time input here is for easing the camera.
 export class HandlebarCamera {
+  private readonly frameElement = document.createElement('div');
   private readonly ctx = surface(1, 1);
   private readonly streets: Streets;
   private readonly bar = cockpit();
@@ -79,13 +80,15 @@ export class HandlebarCamera {
     const plate = signIllustration('T-22', '');
     if (plate) this.sprites.set('T-22', plate);
     const canvas = this.ctx.canvas;
+    this.frameElement.className = 'handlebar-frame';
+    this.frameElement.append(canvas);
     canvas.className = 'handlebar';
     canvas.setAttribute('aria-hidden', 'true');
   }
 
   hide() {
     this.fade = this.yaw = 0;
-    this.ctx.canvas.remove();
+    this.frameElement.remove();
   }
 
   private image(key: string, create: () => Image) {
@@ -135,12 +138,12 @@ export class HandlebarCamera {
       this.hide();
       return false;
     }
-    if (!canvas.isConnected) root.prepend(canvas);
+    if (!canvas.isConnected) root.prepend(this.frameElement);
     const opacity = this.fade * this.fade * (3 - 2 * this.fade);
     if (canvas.style.opacity !== String(opacity))
       canvas.style.opacity = String(opacity);
-    const width = root.clientWidth,
-      height = root.clientHeight,
+    const width = this.frameElement.clientWidth,
+      height = this.frameElement.clientHeight,
       dpr = window.devicePixelRatio;
     const previous = this.viewport;
     if (
