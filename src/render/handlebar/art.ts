@@ -291,15 +291,13 @@ export function signalFace(
   for (let i = 0; i < 3; i++) {
     const color = lamps[i] ? [red, gold, '#a7f070'][i]! : ink;
     oval(ink, 6, 6 + i * 9, 4);
+    if (colorblind && lamps[i] && i === 2) {
+      mark(box, 6, 24, 'boldRing', color);
+      continue;
+    }
     oval(color, 6, 6 + i * 9, colorblind && lamps[i] ? 4 : 3);
     if (colorblind && lamps[i])
-      mark(
-        box,
-        6,
-        6 + i * 9,
-        i === 0 ? 'red' : i === 1 ? 'yellow' : 'green',
-        ink,
-      );
+      mark(box, 6, 6 + i * 9, i === 0 ? 'red' : 'yellow', ink);
     else if (scale >= 2 && lamps[i]) oval(white, 5, 5 + i * 9, 1, 0.5);
   }
   if (arrow && phase === 'arrow') {
@@ -479,13 +477,13 @@ export function crossingFace(
     mark(
       box,
       10,
-      5,
+      6,
       phase === 'red' || phase === 'flashing-green' ? phase : 'green',
       white,
       2,
     );
-    c.translate(4.5, 9);
-    c.scale(0.55, 0.55);
+    c.translate(6, 12);
+    c.scale(0.4, 0.4);
   }
   if (pedestrian) {
     oval(color, 10, 4, 2);

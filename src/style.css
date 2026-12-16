@@ -621,8 +621,8 @@ html[data-gamepad-navigation]
 }
 .context-hint[data-rule='ZNAK-STOP'] {
   --icon-frame: 15;
-  color: #ffffff;
-  background: #b13e53;
+  color: #b13e53;
+  background: #ffffff;
 }
 .campaign-navigation-status,
 .context-hint-status {

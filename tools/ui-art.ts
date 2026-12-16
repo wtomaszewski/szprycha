@@ -153,13 +153,18 @@ const glyphs = [
     [5, 10, 2, 1],
   ],
   [
-    // Stop octagon
+    // STOP: cut out a white inset border, then restore the red centre.
     [3, 0, 6, 12],
     [2, 1, 8, 10],
     [1, 2, 10, 8],
     [0, 3, 12, 6],
-    [5, 2, 2, 5, false],
-    [5, 8, 2, 2, false],
+    [4, 1, 4, 10, false],
+    [3, 2, 6, 8, false],
+    [2, 3, 8, 6, false],
+    [1, 4, 10, 4, false],
+    [4, 2, 4, 8],
+    [3, 3, 6, 6],
+    [2, 4, 8, 4],
   ],
 ] as const;
 
