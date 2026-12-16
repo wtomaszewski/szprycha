@@ -31,7 +31,12 @@ M4c udostępnia siedem zdarzeń z `ruleIds` oraz wymuszane ćwiczenie STOP. Pies
 | `tramwaj_bez_wysepki` | `MSC-02` |
 | `kolega_podwozka` | `MAN-10` |
 | `rowerzysta_pod_prad` | `MAN-08`, `GDZIE-03` |
+| `roboty_drogowe` | `MAN-08`, `MAN-04` |
+| `dorozka` | `MAN-04`, `MAN-12`, `MAN-08` |
+| `ptaki_na_sciezce` | `MAN-08` |
 | `cwiczenie_stop` | `ZNAK-STOP` |
+
+W M14 znak A-14 przed skrzyżowaniem ostrzega o zwężeniu za skrzyżowaniem. SzprychaApp wskazuje kolejne punkty objazdu do następnego skrzyżowania, jeśli cel leży za robotami. Bez alternatywnej trasy zdarzenie nie wystąpi. Na starówkach Warszawy, Wrocławia, Krakowa i Gdańska można poczekać za dorożką lub bezpiecznie ją wyprzedzić. Na drodze dla rowerów i ciągu pieszo-rowerowym zwolnij, żeby paw lub gołębie zdążyły zejść z drogi.
 
 Losowanie używa ziarna i stałego kroku symulacji. Pierwsze i kolejne losowania dzieli 60–90 s od startu lub poprzedniego losowego zdarzenia. W misji obowiązuje limit z sekcji `zdarzenia_losowe` w `content/balans.yaml`. Zdarzenia wymuszone przez scenariusz mają własne wyzwalacze i nie zużywają limitu. Rozpatruje tylko zdarzenia pasujące do miejsca, w którym gracz jedzie. Domyślne wagi są równe. Funkcja `EventWeight` przyjmuje `ruleIds` i identyfikator zdarzenia, dzięki czemu M5 może zwiększać szanse na reguły o najniższym mastery. Ziarno i wagi wpływają wyłącznie na losowanie.
 

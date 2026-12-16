@@ -1,6 +1,10 @@
 import type { GameObjects, Scene } from 'phaser';
 import type { ReplayFrame } from '../gameplay/ReplayBuffer';
-import { hazardBallId, hazardCyclistId } from '../gameplay/TrafficEvents';
+import {
+  hazardBallId,
+  hazardCyclistId,
+  propIds,
+} from '../gameplay/TrafficEvents';
 import type { AgentState, Verdict } from '../rules/types';
 import type { WorldModel, Box } from '../rules/world/WorldModel';
 
@@ -54,14 +58,19 @@ export class ReplayHighlight {
       (this.world.signs.find(({ id }) => id === signId) ??
         this.world.signals.find(({ id }) => id === signId));
     const area = zoneId ? this.findArea(zoneId) : undefined;
+    const index = propIds.findIndex((id) => id === agentId);
     const actor =
-      agentId === hazardCyclistId
-        ? frame.props[2]
-        : agentId === hazardBallId
-          ? frame.props[0]
-          : agentId
-            ? frame.actors[this.agents.findIndex(({ id }) => id === agentId)]
-            : undefined;
+      index >= 0
+        ? agentId === 'ptaki_na_sciezce' && !frame.props[index]?.active
+          ? frame.props[propIds.indexOf('peacock')]
+          : frame.props[index]
+        : agentId === hazardCyclistId
+          ? frame.props[2]
+          : agentId === hazardBallId
+            ? frame.props[0]
+            : agentId
+              ? frame.actors[this.agents.findIndex(({ id }) => id === agentId)]
+              : undefined;
     if (area)
       art.strokeRect(
         area.x * scale - 3,

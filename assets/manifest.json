@@ -1,6 +1,17 @@
 {
   "assets": [
     {
+      "id": "street-events",
+      "file": "generated/street-events.png",
+      "width": 960,
+      "height": 192,
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "frames": 5,
+      "directions": 1,
+      "description": "Zapory, robotnicy i betoniarka, dorożka z koniem, gołąb, tymczasowa tablica A-14 i paw. Kamera z kierownicy dobiera rozmiar do odległości."
+    },
+    {
       "id": "giewont",
       "file": "generated/giewont.png",
       "width": 280,

@@ -3194,6 +3194,18 @@
       "text": "Podczas sygnalizowania prowadź rower prosto, trzymając drugą rękę na kierownicy.",
       "hash": "bc10d58b18a71d7ad6d76da7dc14e4afafb6e328fdbd1ab50a1d4c4105aeb7c4"
     },
+    "trafficEvents.dorozka": {
+      "text": "Dorożka jedzie powoli – poczekaj, aż będzie dość miejsca na bezpieczne wyprzedzanie.",
+      "hash": "d73c675ad6f2251df5badbe12ea4e5a0ef227e74d0cc3109054a4d67c2c2cbe1"
+    },
+    "trafficEvents.ptaki_na_sciezce": {
+      "text": "Ptaki na ścieżce – zwolnij i daj im czas, żeby ustąpiły z drogi.",
+      "hash": "316fe51f08d98dfe07db662f845ff4ce2f0372bda2c6713f2d144fb3712e3c9f"
+    },
+    "trafficEvents.roboty_drogowe": {
+      "text": "A-14 ostrzega o robotach drogowych – zwolnij i wybierz objazd albo bezpiecznie omiń zapory.",
+      "hash": "d88ad7fdb7b3fba522644c7bd7183186d08b0744fb794f339ee92b6c248c2ada"
+    },
     "weekly.dj.gdansk_przystanek": {
       "text": "Z tramwaju wysiadają goście pokazu nad Motławą – zatrzymaj się przed przystankiem bez wysepki i przepuść pasażerów!",
       "hash": "4d190e45fd5b0e4efb79aa4fc29333ff8109df5495ffe2200d05f1114ef1b957"

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { PNG } from 'pngjs';
+import { streetArt } from '../tools/street-art';
 import { parse } from 'yaml';
 import manifest from '../assets/manifest.json';
 import { dialogueFileSchema, portraitEmotions } from '../src/content/dialogues';
@@ -23,6 +24,30 @@ import {
 } from '../src/render/spriteFrames';
 
 const generated = spriteArt();
+
+test('M14 street sprites reproduce the local atlas in the project palette', () => {
+  const sheet = streetArt();
+  expect(
+    PNG.sync
+      .write(sheet)
+      .equals(readFileSync('assets/generated/street-events.png')),
+  ).toBe(true);
+  expect(manifest.assets.find((a) => a.id === 'street-events')).toMatchObject({
+    width: sheet.width,
+    height: sheet.height,
+    frames: 5,
+  });
+  const palette = new Set(
+    readFileSync('assets/palette.hex', 'utf8')
+      .trim()
+      .split('\n')
+      .map((code) => parseInt(code.slice(1), 16)),
+  );
+  const colors = new Set<number>();
+  for (let i = 0; i < sheet.data.length; i += 4)
+    if (sheet.data[i + 3]) colors.add(sheet.data.readUIntBE(i, 3));
+  for (const color of colors) expect(palette.has(color)).toBe(true);
+});
 
 function frame(image: PNG, index: number, width: number, height: number) {
   const columns = image.width / width;

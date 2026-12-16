@@ -1,3 +1,4 @@
+import { streetSprites, streetFrames } from './streetFrames';
 import type { GameObjects, Scene } from 'phaser';
 import type { ReplayProp } from '../gameplay/ReplayBuffer';
 import { BALL_FRAME } from './artFrames';
@@ -7,9 +8,16 @@ export class EventArt {
   private readonly graphics: GameObjects.Graphics;
   private readonly cyclist: GameObjects.Image;
   private readonly ball: GameObjects.Image;
+  private readonly street: GameObjects.Image[];
   private hasArt = false;
 
   constructor(scene: Scene) {
+    this.street = streetSprites.map(({ frame }) =>
+      scene.add
+        .image(0, 0, 'street-events', frame)
+        .setDepth(18)
+        .setVisible(false),
+    );
     this.ball = scene.add
       .image(0, 0, 'props', BALL_FRAME)
       .setDepth(18)
@@ -22,6 +30,19 @@ export class EventArt {
   }
 
   draw(props: readonly ReplayProp[], scale: number, at: number) {
+    for (let i = 0; i < streetSprites.length; i++) {
+      const { index, width, height, frame } = streetSprites[i]!;
+      const prop = props[index];
+      const image = this.street[i]!;
+      image.setVisible(Boolean(prop?.active));
+      if (!prop?.active) continue;
+      image
+        .setDisplaySize(Math.round(width * scale), Math.round(height * scale))
+        .setPosition(Math.round(prop.x * scale), Math.round(prop.y * scale))
+        .setFlipX(
+          frame === streetFrames.carriage && Math.cos(prop.heading) < 0,
+        );
+    }
     const [ball, door, cyclist] = props;
     const showBall = Boolean(ball?.active);
     if (this.ball.visible !== showBall) this.ball.setVisible(showBall);

@@ -1,3 +1,4 @@
+import type { RoadHazard } from '../detectors/MAN-08';
 import { contains, type Box, type WorldModel } from '../world/WorldModel';
 import { distanceInto } from './ConflictGeometry';
 import type { AgentState, EnvState, RiderState, Vec2 } from '../types';
@@ -47,6 +48,7 @@ export class PassingMonitor {
       rider: RiderState,
       at: number,
     ) => void,
+    hazards?: readonly RoadHazard[],
   ) {
     if (rider.mode !== 'riding') {
       for (const pass of this.passing.values()) this.free.push(pass);
@@ -74,6 +76,21 @@ export class PassingMonitor {
         completed,
       );
     }
+    if (hazards)
+      for (const obstacle of hazards) {
+        if (obstacle.body)
+          this.observe(
+            obstacle.id,
+            obstacle.pos,
+            obstacle.heading,
+            obstacle,
+            rider,
+            at,
+            env,
+            preparation,
+            completed,
+          );
+      }
     for (const car of this.world.parkedCars) {
       // A parked vehicle has no movement direction; use the approach direction.
       if (
@@ -108,7 +125,10 @@ export class PassingMonitor {
     id: string,
     pos: Vec2,
     heading: number,
-    agent: AgentState | undefined,
+    agent:
+      | (Pick<AgentState, 'speed' | 'maneuver' | 'yieldingAtCrossing'> &
+          Pick<RoadHazard, 'body'>)
+      | undefined,
     rider: RiderState,
     at: number,
     env: EnvState,
@@ -189,9 +209,14 @@ export class PassingMonitor {
           pass.lateralMove === 'left' && pass.preparation === 'left';
       } else pass.preparation = preparation;
     }
-    if (Math.abs(along) <= 0.8) {
+    const body = agent?.body;
+    const reach = body?.halfLength ?? 0.8;
+    if (Math.abs(along) <= reach) {
       pass.alongside = true;
-      pass.clearance = Math.min(pass.clearance, Math.abs(side));
+      pass.clearance = Math.min(
+        pass.clearance,
+        Math.abs(side) - (body?.halfWidth ?? 0),
+      );
       pass.right = side > 0;
       pass.moving ||= (agent?.speed ?? 0) > 0.1;
       pass.turningRight ||=
@@ -209,7 +234,7 @@ export class PassingMonitor {
         pass.restricted ??= this.restrictedArea(rider, at, env);
       }
     }
-    if (along < -0.8) {
+    if (along < -reach) {
       this.passing.delete(id);
       if (pass.alongside && rider.speed > 0) completed(pass, rider, at);
       this.free.push(pass);
