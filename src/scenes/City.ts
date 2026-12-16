@@ -4,6 +4,7 @@ import { Approach } from '../render/handlebar/Approach';
 import { HandlebarCamera } from '../render/handlebar/HandlebarCamera';
 import { startScene } from './startScene';
 import { cacheAfterInstall } from '../platform/pwa';
+import { showsLegend } from '../progression/reputation';
 import proceduralRoutes from 'virtual:procedural-routes';
 import {
   DailyOrderGenerator,
@@ -103,6 +104,7 @@ import {
 } from '../gameplay/MissionSystem';
 import {
   canOpenPhone,
+  legalOrderRide,
   missionLines,
   type MissionProgress,
 } from '../gameplay/MissionProgress';
@@ -514,9 +516,11 @@ export class City extends Scene {
       cached.data,
       this.content.balans.silnik.kafel_m,
     );
-    this.districtGates = this.world.districts.some(({ unlock }) => unlock)
-      ? new DistrictGates(this, this.world, this.obstacles)
-      : undefined;
+    this.districtGates =
+      dailyOrder?.seasonWeek === undefined &&
+      this.world.districts.some(({ unlock }) => unlock)
+        ? new DistrictGates(this, this.world, this.obstacles)
+        : undefined;
     this.districtGates?.update(this.progress.store.profile.completed);
     this.phoneFeedback = ruleFeedbackLine(
       'przepisy.MAN-11.feedback',
@@ -1019,12 +1023,20 @@ export class City extends Scene {
             !definition?.poboczna
             ? () => this.continueCampaign()
             : undefined,
+          dailyOrder?.seasonWeek !== undefined
+            ? () => this.scene.start('MainMenu', { seasonCity: this.city })
+            : undefined,
         );
       }
       this.updateMissionHud();
     }
     this.resetRules();
-    if (mapId === this.city && this.rankingCity && !tutorial && !examRide) {
+    if (
+      mapId === this.city &&
+      (this.rankingCity || dailyOrder) &&
+      !tutorial &&
+      !examRide
+    ) {
       this.dailyClientSprites = new DailyClientSprites(
         this,
         this.world.metersPerPixel,
@@ -1749,22 +1761,18 @@ export class City extends Scene {
       const clean =
         !result.fellInWater &&
         !result.verdicts.some(({ kind }) => kind !== 'good');
-      // Quiz answers can affect the score, but do not count as traffic violations.
-      const legal =
-        !result.fellInWater &&
-        !result.verdicts.some(
-          ({ kind, evidence }) =>
-            kind !== 'good' && !Object.hasOwn(evidence, 'answer'),
-        );
-      const daily =
-        order && (this.city === 'warszawa' || this.city === 'wroclaw')
-          ? progress.completeDailyOrder(
-              this.city,
-              result.points,
-              legal,
-              order.story,
-            )
-          : undefined;
+      const daily:
+        ReturnType<MissionProgress['completeDailyOrder']> | undefined =
+        order?.seasonWeek !== undefined
+          ? progress.completeSeasonOrder(content, order, result)
+          : order && (this.city === 'warszawa' || this.city === 'wroclaw')
+            ? progress.completeDailyOrder(
+                this.city,
+                result.points,
+                legalOrderRide(result),
+                order.story,
+              )
+            : undefined;
       const tokens =
         daily?.tokens ??
         progress.complete(definition, {
@@ -1790,9 +1798,14 @@ export class City extends Scene {
       const storyMessage = districtsOpened
         ? ui.driving.districtsOpened
         : daily?.sticker
-          ? translate('procedural.stories.reward', {
-              sticker: `m5c.stickerNames.${daily.sticker}`,
-            })
+          ? translate(
+              order?.seasonWeek !== undefined
+                ? 'weekly.reward'
+                : 'procedural.stories.reward',
+              {
+                sticker: `m5c.stickerNames.${daily.sticker}`,
+              },
+            )
           : daily?.unlocked
             ? ui.procedural.stories.unlocked
             : undefined;
@@ -1878,7 +1891,16 @@ export class City extends Scene {
       tip,
       this.reducedEffects,
       this.replayDialog.button,
-      { storyMessage, storyStep: Boolean(this.dailyOrder?.story) },
+      {
+        storyMessage,
+        storyStep:
+          Boolean(this.dailyOrder?.story) ||
+          this.dailyOrder?.seasonWeek !== undefined,
+        legend: showsLegend(
+          this.content.balans.rangi,
+          this.progress.store.profile,
+        ),
+      },
     );
     if (result.stars > 0) audio.play('stars');
     if (unlocked) audio.play('unlock', 1, result.stars > 0 ? 0.75 : 0);

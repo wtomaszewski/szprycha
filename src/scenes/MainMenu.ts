@@ -10,13 +10,15 @@ import { examPanel } from '../ui/ExamPanel';
 import type { ExamResult } from '../gameplay/exam/exam';
 import { quizPanel } from '../ui/QuizPanel';
 import { progressNotice, skillMapButton } from '../ui/SkillMap';
-import { ui } from '../core/presentation';
+import { showsLegend } from '../progression/reputation';
+import { displayNickname, showError, ui } from '../core/presentation';
 import { rankingsPanel } from '../ui/Rankings';
 import { parentZone } from '../ui/ParentZone';
 import { aboutGame } from '../ui/AboutGame';
 import { menuGamepad } from '../ui/KeyboardGamepad';
 import { helmetColors } from '../render/spriteFrames';
-import { missionCity } from '../content/missions';
+import type { seasonPanel } from '../ui/SeasonPanel';
+import { missionCity, type CampaignCity } from '../content/missions';
 export class MainMenu extends Scene {
   private readGamepad?: () => void;
 
@@ -35,6 +37,7 @@ export class MainMenu extends Scene {
           examResult?: ExamResult;
           mapUnavailable?: string;
           openExam?: boolean;
+          seasonCity?: CampaignCity;
         },
   ) {
     // Data has passed the same schema at build time and at the loading boundary.
@@ -86,7 +89,30 @@ export class MainMenu extends Scene {
     const exam = examPanel(progress, gameContent, (attempt) =>
       startScene(this, 'Plac', { attempt, rehearsal: !attempt }),
     );
+    let season: ReturnType<typeof seasonPanel> | undefined;
+    const seasonButton = document.createElement('button');
+    seasonButton.type = 'button';
+    seasonButton.textContent = ui.season.title;
+    seasonButton.setAttribute('aria-haspopup', 'dialog');
+    const openSeason = async (city = progress.challengeCity) => {
+      if (!progress.unlocks(gameContent).has('sezon')) return;
+      if (!season) {
+        const { seasonPanel } = await import('../ui/SeasonPanel');
+        if (!seasonButton.isConnected || season) return;
+        season = seasonPanel(progress, gameContent, rankings, (order) => {
+          const city = order.definition.miasto;
+          startCity(this, { city, freeRide: true, dailyOrder: order }, city);
+        });
+        document.body.append(season.panel);
+      }
+      season.open(city);
+    };
+    seasonButton.addEventListener(
+      'click',
+      () => void openSeason().catch(showError),
+    );
     const menuDialogOpen = () =>
+      season?.panel.open ||
       skills.dialog.open ||
       panels.dialog.open ||
       quiz.dialog.open ||
@@ -149,10 +175,20 @@ export class MainMenu extends Scene {
     title.textContent = ui.title;
     const subtitle = document.createElement('p');
     const showNickname = () => {
-      subtitle.textContent = `${ui.subtitle} · ${progress.store.profile.nickname}`;
+      const profile = progress.store.profile;
+      const name = document.createElement('span');
+      const legend = showsLegend(gameContent.balans.rangi, profile);
+      name.textContent = displayNickname(profile.nickname, legend);
+      name.classList.toggle('legend-name', legend);
+      subtitle.replaceChildren(ui.subtitle, legend ? ' ' : ' · ', name);
+      seasonButton.hidden = !progress.unlocks(gameContent).has('sezon');
     };
     showNickname();
     parents.dialog.addEventListener('close', showNickname);
+    panels.dialog.addEventListener('close', () => {
+      showNickname();
+      void progress.rankings?.flush();
+    });
     intro.append(title, subtitle);
 
     const ride = document.createElement('div');
@@ -161,7 +197,7 @@ export class MainMenu extends Scene {
     practice.type = 'button';
     practice.textContent = ui.driving.title;
     practice.addEventListener('click', () => startCity(this));
-    ride.append(campaign, freeRide, practice);
+    ride.append(campaign, freeRide, practice, seasonButton);
     const options = document.createElement('div');
     options.className = 'menu-options';
     options.append(
@@ -214,6 +250,7 @@ export class MainMenu extends Scene {
       exam.dialog.remove();
       skills.dialog.remove();
       panels.dialog.remove();
+      season?.panel.remove();
       if (rankings.dialog.open) rankings.dialog.close();
       rankings.dialog.remove();
       parents.dialog.remove();
@@ -232,6 +269,12 @@ export class MainMenu extends Scene {
       // Phaser otherwise reuses the previous payload on a normal menu visit.
       this.sys.settings.data = {};
       exam.showResult(data.examResult);
+      showNickname();
+      void progress.rankings?.flush();
+    } else if (data && 'seasonCity' in data && data.seasonCity) {
+      this.sys.settings.data = {};
+      seasonButton.focus();
+      void openSeason(data.seasonCity).catch(showError);
     } else if (data && 'openExam' in data && data.openExam) {
       this.sys.settings.data = {};
       exam.button.click();

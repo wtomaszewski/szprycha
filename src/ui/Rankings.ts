@@ -1,4 +1,4 @@
-import { ui } from '../core/presentation';
+import { displayNickname, ui } from '../core/presentation';
 import { moduleId } from '../content/schemas';
 import type { MissionDefinition } from '../content/missions';
 import { missionCity, type MissionCity } from '../content/missions';
@@ -236,7 +236,7 @@ export function rankingsPanel(
           for (const entry of data.top)
             addRow(
               entry.position,
-              entry.nickname,
+              displayNickname(entry.nickname, entry.legend),
               number.format(entry.xp),
               undefined,
               data.self.position === entry.position,
@@ -303,7 +303,7 @@ export function rankingsPanel(
         for (const entry of result.data.top)
           addRow(
             entry.position,
-            entry.nickname,
+            displayNickname(entry.nickname, entry.legend),
             value(entry.value),
             entry.avatarId,
             own?.position === entry.position,
@@ -345,5 +345,14 @@ export function rankingsPanel(
   };
   setMissions();
   refresh();
-  return { button: open, dialog, refresh };
+  const openSeason = (selected: MissionCity | undefined) => {
+    if (!client?.enabled) return;
+    if (selected) {
+      city.value = selected;
+      setMissions();
+    }
+    dialog.showModal();
+    select(selected ? 'mission' : 'safety');
+  };
+  return { button: open, dialog, refresh, openSeason };
 }

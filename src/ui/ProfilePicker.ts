@@ -1,4 +1,5 @@
-import { ui } from '../core/presentation';
+import type { GameContent } from '../content/schemas';
+import { displayNickname, ui } from '../core/presentation';
 import {
   profileLimit,
   type LocalProfile,
@@ -11,6 +12,7 @@ const labels = ui.profiles;
 export function profilePicker(
   store: ProgressStore,
   profiles: LocalProfile[],
+  ranks: GameContent['balans']['rangi'],
   activate: (selected: ProgressStore) => void,
 ) {
   const panel = document.createElement('main');
@@ -32,14 +34,15 @@ export function profilePicker(
 
   function render(entries: LocalProfile[]) {
     cards.replaceChildren();
-    for (const { id, nickname, avatarId } of entries) {
+    for (const { id, nickname, avatarId, legend } of entries) {
+      const name = displayNickname(nickname, legend);
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.setAttribute(
         'aria-label',
-        [nickname, ui.helmet.label, ui.helmet[avatarId]].join(', '),
+        [name, ui.helmet.label, ui.helmet[avatarId]].join(', '),
       );
-      tile.append(avatar(avatarId), nickname);
+      tile.append(avatar(avatarId), name);
       tile.addEventListener('click', () => void choose(id));
       cards.append(tile);
     }
@@ -57,7 +60,7 @@ export function profilePicker(
         return;
       }
       // A second tab could have deleted a tile or taken the last slot.
-      render(await store.listProfiles());
+      render(await store.listProfiles(ranks));
     } catch {
       status.textContent = labels.failed;
     }

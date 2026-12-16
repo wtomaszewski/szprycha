@@ -52,6 +52,9 @@ export function progressPanels(
   const settings = () => [
     heading(ui.settings.accessibility),
     ...accessibilityPreferences(progress.store),
+    ...(progress.unlocks(content).has('tytul_przy_nicku')
+      ? [ridePreference(progress.store, 'hideLegend')]
+      : []),
     hintPreference(progress.store),
     signalCountdownPreference(progress.store),
     handlebarPreference(progress.store),

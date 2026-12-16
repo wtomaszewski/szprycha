@@ -42,6 +42,8 @@ Teksty kwestii są autorskie (`content/`, `i18n/pl.json`). Audio wygenerował lo
 | Radio Szprycha FM 2.0 i próbki odsłuchowe                                               | `src/audio/radio/`, `tools/radio/` i `src/audio/Radio.ts`. Własna synteza muzyki i dżingli (`generated/radio/*.mp3`) oraz próbek OGG. Bez zewnętrznych sampli i plików MIDI.             |
 | Teksty lektora i porady Dzwonek Talk                                                    | `voice/manifest.json`, `content/`, `i18n/pl.json`. Własne teksty gry.                                                                                                                    |
 
+Naklejka Sezonu `generated/season-crown.png` powstaje w `tools/ui-art.ts` i `tools/gen-placeholders.ts`. Podobnie jak zrzuty `docs/screenshots/234-*.png` z lokalnej gry w Playwright jest zasobem własnym na licencji projektu.
+
 Sylwetka Giewontu w `generated/giewont.png` pochodzi z `tools/zakopane-art.ts` i `tools/gen-placeholders.ts`. Drewniane wille, mostki i mur oporowy Zakopanego generują `tools/gen-zakopane-map.ts`, `tools/zakopane-scenery.ts`, `src/render/BlockArt.ts` i `src/render/MapDecorations.ts`. Zrzuty `docs/screenshots/141-*` pochodzą z lokalnej gry uruchomionej przez Playwright. Wszystkie te elementy są zasobami własnymi na warunkach licencji projektu.
 
 Obwarzanki, bursztyny, szyszki, rogale, szpulki i drewniane świerki rysuje `src/render/CityCollectibles.ts` z autorskich masek pikselowych. Zrzuty kampanii z #106 i ujęcia `docs/screenshots/audyt/{przed,po}/181-*.png` pochodzą z lokalnej gry uruchomionej przez Playwright (`tests/visual/art-audit.spec.ts`). Grafika i zrzuty są zasobami własnymi na warunkach licencji projektu.

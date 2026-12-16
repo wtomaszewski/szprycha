@@ -23,7 +23,7 @@ import { rankingVersions, versionFor, type RankingVersions } from './versions';
 import { classCode, membership, studentBoard } from '../content/classes';
 import { moduleId, type GameContent } from '../content/schemas';
 import { moduleMastery } from '../progression/mastery';
-import { reputationXp } from '../progression/reputation';
+import { reputationXp, showsLegend } from '../progression/reputation';
 import { RankingHttpError, rankingRequest } from './request';
 
 type ClassRules = ReadonlyArray<
@@ -53,6 +53,8 @@ export class RankingClient {
   private nextAttempt = 0;
   private backoff = retryMs;
   private classRules: ClassRules = [];
+  private ranks?: GameContent['balans']['rangi'];
+  private lastTitle?: boolean;
   private lastClassSync?: string;
 
   constructor(
@@ -93,7 +95,8 @@ export class RankingClient {
     );
   }
 
-  start(classRules: ClassRules) {
+  start(classRules: ClassRules, ranks?: GameContent['balans']['rangi']) {
+    this.ranks = ranks;
     this.classRules = classRules;
     window.addEventListener('online', this.onOnline);
     this.timer = window.setInterval(() => void this.flush(), retryMs);
@@ -133,6 +136,7 @@ export class RankingClient {
       }
     });
     this.nextAttempt = 0;
+    this.lastTitle = undefined;
     if (enabled) void this.flush();
   }
 
@@ -184,6 +188,20 @@ export class RankingClient {
         const first = await this.store.rankingProfile();
         const consent = this.activeConsent(first);
         if (consent === undefined) return;
+        // Update existing placements even when no new score was earned.
+        const legend = this.legend(first);
+        if (legend !== undefined && legend !== this.lastTitle) {
+          try {
+            await this.request(
+              '/v1/profile/title',
+              { method: 'PUT', body: JSON.stringify({ legend }) },
+              first.profileId,
+            );
+            this.lastTitle = legend;
+          } catch (error) {
+            if (retryable(error)) throw error;
+          }
+        }
         await this.syncClass(first);
         const weekly = first.rankings?.weekly;
         const hasWeekly =
@@ -476,10 +494,17 @@ export class RankingClient {
     }
   }
 
+  private legend(profile: ProgressProfile) {
+    return this.ranks && profile.licencePassed
+      ? showsLegend(this.ranks, profile)
+      : undefined;
+  }
+
   private submission(profile: ProgressProfile, score: RankingScore) {
     return rankingSubmission.safeParse({
       nickname: profile.nickname,
       avatarId: profile.avatarId,
+      legend: this.legend(profile),
       score,
     }).data;
   }
