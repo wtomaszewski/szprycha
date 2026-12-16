@@ -1,5 +1,16 @@
 # Notatki dla człowieka
 
+## M13b — lokalne zapowiedzi DJ-a Dzwonka (#218)
+
+Do nagrania według procedury #93 dochodzi 12 kwestii z [manifestu lektora](assets/voice/manifest.json). Razem z M12 jest ich 36. Odświeżono tylko manifest. Każdy identyfikator poniżej ma prefiks `weekly.dj.`.
+
+- Przystanki bez wysepki (`MSC-02`) — `warszawa_przystanek`, `wroclaw_przystanek`, `krakow_przystanek`, `gdansk_przystanek`
+- Ronda z A-7 (`PIER-08`) — `wroclaw_rondo`, `poznan_rondo`
+- Przejście na wysepkę tramwajową (`PIER-10`) — `poznan_wysepka`
+- Wyjazd z bramy (`MSC-03`) — `lodz_brama`
+- Przejazd bez zapór (`MSC-01`) — `wies_tory`
+- Lampki o zmroku (`MSC-04`) — `krakow_lampki`, `wies_lampki`, `zakopane_lampki`
+
 ## M13a — wyzwania dzienne z quizu (#216)
 
 Wyzwania obejmują szybki quiz i ćwiczenia z wybranego modułu. Egzamin i pytania kontrolne podczas jazdy pozostają osobnymi formami sprawdzania wiedzy. Po odblokowaniu quizu gracz ma dostęp do wszystkich trzech poziomów trudności. Gra pomija zadania, dla których brakuje dziś kart do powtórki lub nowych pytań. Opisy i przycisk są tekstami interfejsu. Nie ma nowych kwestii do nagrania.
