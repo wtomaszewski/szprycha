@@ -64,7 +64,8 @@ export function drawLaneSignal(
         active === lamp || (phase === 'red-yellow' && lamp !== 'green');
       const cy = y + (index - 1) * (colorblind ? 10 : 7);
       signalLamp(art, x, cy, lit ? lamp : undefined, colorblind ? 5 : 3.5);
-      if (colorblind && lit) mark(art, x, cy, lamp, 0x1a1c2c);
+      if (colorblind && lit)
+        mark(art, x, cy, lamp === 'green' ? 'boldRing' : lamp, 0x1a1c2c);
     }
   } else if (phase === 'arrow') {
     if (colorblind) {
