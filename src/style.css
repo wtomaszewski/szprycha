@@ -3328,3 +3328,227 @@ html[data-reduced-effects]
     margin: 0;
   }
 }
+
+.game-dialog:is(.workshop, .workshop-confirm) {
+  inset: var(--safe-insets);
+  margin: auto;
+  width: min(820px, var(--dialog-width));
+  padding: clamp(10px, 2vw, 22px);
+}
+.workshop header,
+.workshop-host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.workshop header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.workshop h2,
+.workshop h3 {
+  margin: 0;
+}
+.workshop h2,
+.workshop-host strong,
+.workshop-grid small {
+  color: var(--ui-accent);
+}
+.workshop header strong,
+.workshop h3 {
+  color: var(--ui-cyan);
+}
+.workshop-host {
+  margin: 12px 0;
+  background: var(--ui-panel);
+  padding: 4px 10px;
+  border-left: 4px solid var(--ui-cyan);
+}
+.workshop-host strong,
+.workshop-preview strong,
+.workshop-preview span {
+  display: block;
+}
+.workshop-host .dialogue-portrait {
+  flex: none;
+}
+.workshop-body {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+}
+.workshop-grid,
+.workshop-grid section {
+  display: grid;
+  gap: 8px;
+}
+.workshop-grid {
+  gap: 14px;
+}
+.workshop-grid section {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workshop-grid h3 {
+  grid-column: 1/-1;
+  font: var(--reading-size)/1 var(--reading-font);
+}
+.workshop-grid button {
+  display: grid;
+  align-items: center;
+  text-align: left;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  font: var(--reading-size)/1 var(--reading-font);
+  padding: 8px;
+}
+.workshop-grid button[aria-pressed='true'] {
+  background: var(--ui-panel);
+}
+.workshop-grid canvas {
+  grid-row: span 2;
+  width: 48px;
+}
+.workshop-grid small {
+  font-size: var(--reading-small);
+}
+.workshop-preview {
+  background: var(--ui-panel);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 12px;
+}
+.workshop-preview canvas {
+  width: min(100%, 312px);
+  height: auto;
+}
+.workshop-preview strong {
+  font-size: var(--reading-large);
+}
+.workshop-preview span {
+  color: var(--ui-accent);
+}
+.workshop-preview button,
+.workshop-confirm button,
+.workshop header button {
+  font: var(--reading-size)/1 var(--reading-font);
+}
+.workshop-preview button,
+.workshop-confirm button {
+  margin: 8px 4px 0;
+}
+.workshop-primary {
+  background: var(--ui-accent);
+  color: var(--ui-bg);
+  border-color: var(--ui-accent);
+  min-width: min(100%, 5em);
+}
+.workshop-primary:hover {
+  background: var(--ui-text);
+  color: var(--ui-bg);
+}
+.workshop-primary:disabled {
+  background: var(--ui-bg);
+  color: var(--ui-muted);
+  border-color: var(--ui-border);
+  cursor: default;
+}
+.game-dialog.workshop-confirm {
+  width: min(420px, var(--dialog-width));
+  text-align: center;
+}
+.workshop-confirm h2 {
+  color: var(--ui-accent);
+}
+@media (max-width: 620px) {
+  .workshop header {
+    gap: 4px;
+  }
+  .workshop h2 {
+    font-size: var(--arcade-heading);
+  }
+  .workshop header button {
+    font-size: var(--reading-small);
+    padding: 4px;
+  }
+  .workshop-host {
+    font-size: var(--reading-small);
+    margin: 8px 0;
+    gap: 6px;
+    padding: 4px;
+  }
+  .workshop-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .workshop-preview {
+    grid-row: 1;
+    grid-template-columns: 1fr 1fr;
+    padding: 6px;
+    gap: 4px;
+  }
+  .workshop-preview button {
+    margin: 4px 0 0;
+    padding: 4px;
+  }
+  .workshop-grid canvas {
+    width: 32px;
+  }
+  .workshop-grid button {
+    padding: 5px;
+    column-gap: 4px;
+  }
+  .workshop-grid,
+  .workshop-grid section {
+    gap: 6px;
+  }
+}
+@media (min-width: 621px) and (max-height: 520px) {
+  .game-dialog.workshop {
+    padding: 8px 12px;
+  }
+  .workshop-host {
+    font-size: var(--reading-small);
+    margin: 4px 0;
+    padding: 2px 6px;
+  }
+  .workshop-host .dialogue-portrait {
+    width: 40px;
+    height: 40px;
+    background-size: auto 40px;
+  }
+  .workshop-grid h3 {
+    font-size: var(--reading-small);
+  }
+  .workshop-preview strong {
+    font-size: var(--reading-size);
+  }
+  .workshop-preview button {
+    margin: 4px 2px 0;
+  }
+  .workshop-preview > div {
+    width: 100%;
+  }
+  .workshop-preview {
+    align-self: start;
+    position: sticky;
+    top: 0;
+    padding: 6px;
+    gap: 4px;
+  }
+  .workshop-preview canvas {
+    width: min(100%, 168px);
+  }
+  .workshop-grid,
+  .workshop-grid section {
+    gap: 4px;
+  }
+  .workshop-grid button {
+    padding: 1px 4px;
+  }
+  .workshop-grid canvas {
+    width: 36px;
+  }
+}

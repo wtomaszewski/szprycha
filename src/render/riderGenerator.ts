@@ -117,6 +117,9 @@ export function drawRider(
     tile.rect(bikeX - 4, 8, 9, 2, paint);
     tile.rect(bikeX - 1, 6, 3, 2, paint);
     tile.rect(bikeX - 1, 10, 3, 14, paint);
+    tile.bevel(bikeX - 3, 20, 7, 5, ink);
+    tile.rect(bikeX - 2, 20, 5, 4, paint);
+    tile.rect(bikeX - 1, 24, 3, 1, burgundy);
   }
   for (const side of [-1, 1]) {
     const stride = (walking ? gait : crank)[

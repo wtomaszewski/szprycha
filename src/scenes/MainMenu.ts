@@ -1,3 +1,4 @@
+import { workshopPanel } from '../ui/Workshop';
 import { startCity, startScene } from './startScene';
 import { isTutorialStep } from '../gameplay/Tutorial';
 import { tutorialHelp } from '../ui/TutorialPanel';
@@ -75,6 +76,7 @@ export class MainMenu extends Scene {
       about.trigger,
       chooseProfile,
     );
+    const workshop = workshopPanel(progress.store, gameContent);
     const skills = skillMapButton(progress, gameContent);
     const quiz = quizPanel(progress, gameContent);
     const panels = progressPanels(
@@ -87,6 +89,7 @@ export class MainMenu extends Scene {
       startScene(this, 'Plac', { attempt, rehearsal: !attempt }),
     );
     const menuDialogOpen = () =>
+      workshop.dialog.open ||
       skills.dialog.open ||
       panels.dialog.open ||
       quiz.dialog.open ||
@@ -173,12 +176,14 @@ export class MainMenu extends Scene {
       help.button,
       about.trigger(),
     );
+    panels.navigation.prepend(workshop.button);
     menu.append(intro, ride, training, panels.navigation, options, notice);
     document.body.append(
       menu,
       quiz.dialog,
       exam.dialog,
       skills.dialog,
+      workshop.dialog,
       panels.dialog,
       rankings.dialog,
       parents.dialog,
@@ -212,6 +217,7 @@ export class MainMenu extends Scene {
       menu.remove();
       quiz.dialog.remove();
       exam.dialog.remove();
+      workshop.dialog.remove();
       skills.dialog.remove();
       panels.dialog.remove();
       if (rankings.dialog.open) rankings.dialog.close();
