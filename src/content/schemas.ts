@@ -212,12 +212,21 @@ const dailyTemplate = z.strictObject({
   ile: positive.int(),
   naklejka: id,
 });
+const commonWeeklyHabits = ['GDZIE-06', 'ZNAK-STOP', 'SYG-01'] as const;
 const challengesSchema = z.strictObject({
   tygodniowe: z.array(
     z.strictObject({
       id,
       miasto: campaignCity,
-      good: z.enum(['GDZIE-06', 'ZNAK-STOP', 'SYG-01']),
+      good: z.enum([
+        ...commonWeeklyHabits,
+        'MSC-01',
+        'MSC-02',
+        'MSC-03',
+        'MSC-04',
+        'PIER-08',
+        'PIER-10',
+      ]),
       ile: positive.int(),
       zetony: positive.int(),
       naklejka: z.enum(['slonce', 'ksiezyc', 'sniezynka']),
@@ -580,10 +589,13 @@ export const contentSchema = z
       weeklyPath,
     );
     for (const city of campaignCity.options) {
-      const rules = weekly
-        .filter(({ miasto }) => miasto === city)
-        .map(({ good }) => good);
-      if (new Set(rules).size < 3)
+      const rules = new Set(
+        weekly.filter(({ miasto }) => miasto === city).map(({ good }) => good),
+      );
+      if (
+        rules.size <= commonWeeklyHabits.length ||
+        !commonWeeklyHabits.every((rule) => rules.has(rule))
+      )
         ctx.addIssue({
           code: 'custom',
           path: weeklyPath,

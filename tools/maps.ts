@@ -40,6 +40,22 @@ export async function validateMaps(root: string, content: GameContent) {
       ),
       'ZNAK-STOP': world.lanes.some((lane) => lane.stopSign?.code === 'B-20'),
       'SYG-01': world.lanes.some((lane) => lane.mainSignal),
+      // Only a passive crossing rewards a safe passage in RailwayDetector.
+      'MSC-01': world.crossings.some((crossing) => crossing.rail?.passive),
+      'MSC-02': world.tramStops.length > 0,
+      'MSC-03': world.driveways.length > 0,
+      'MSC-04': Number.isFinite(world.duskAt),
+      'PIER-08': world.lanes.some(
+        (lane) =>
+          lane.priorityClass === 'roundabout_in' &&
+          lane.stopSign?.code === 'A-7' &&
+          !lane.mainSignal &&
+          lane.intersection.lanes.some(
+            (other) =>
+              other.priorityClass === 'roundabout_ring' && !other.mainSignal,
+          ),
+      ),
+      'PIER-10': world.crossings.some((crossing) => crossing.tramPlatform),
     };
     if (!available[good])
       throw new Error(`Map ${miasto}: unavailable weekly habit ${good}`);

@@ -24,7 +24,7 @@ for (const [device, width, height] of [
       await page.clock.setFixedTime(new Date(2026, 11, 28, 12));
       await seedProgress(page, baseURL, {
         missionPoints: 4000,
-        nicknameSeed: 2,
+        nicknameSeed: 9,
         selectedCity: 'warszawa',
       });
       await page.goto('/');
@@ -41,10 +41,10 @@ for (const [device, width, height] of [
         weekly.getByText(pl.dialogi.postacie.dj_dzwonek),
       ).toBeVisible();
       const meter = weekly.getByRole('progressbar', {
-        name: pl.weekly.dj.warszawa_zebra,
+        name: pl.weekly.dj.warszawa_przystanek,
       });
       await expect(meter).toHaveAttribute('value', '0');
-      await expect(meter).toHaveAttribute('max', '5');
+      await expect(meter).toHaveAttribute('max', '2');
       await expect(
         panel
           .getByRole('list', { name: pl.m5c.dailyTitle })
@@ -58,7 +58,7 @@ for (const [device, width, height] of [
         await panel.evaluate((el) => el.scrollWidth <= el.clientWidth),
       ).toBe(true);
       await expect(weekly).toBeInViewport();
-      await page.screenshot({ path: info.outputPath(`214-${device}.png`) });
+      await page.screenshot({ path: info.outputPath(`218-${device}.png`) });
       const audit = await new AxeBuilder({ page })
         .include('.progress-panel')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])

@@ -16,12 +16,18 @@ Stan na 16.12.2026.
 | M9     | PWA, Capacitor, Android/iOS                 | Ukończony (M9a–M9c). PWA offline, układ mobilny oraz projekty Android i iOS.                 |
 | M10    | Rankingi online i panel klasy (opcjonalnie) | Ukończony technicznie                                                                        |
 
+## M13b — lokalne nawyki w wyzwaniach tygodnia (#218)
+
+- Do 24 dotychczasowych wyzwań doszło 12 lokalnych. W Warszawie, Wrocławiu, Krakowie i Gdańsku przepuszczamy pasażerów tramwaju. Wrocław i Poznań mają też ronda, a Poznań ma zebrę do wysepki. W Łodzi wyjeżdżamy z bramy, na wsi pokonujemy tory bez zapór. W Krakowie, na wsi i w Zakopanem włączamy lampki o zmroku.
+- Nowe zadania wymagają jednego lub dwóch poprawnych zachowań. Nagrodą pozostaje 50 żetonów i rzadka naklejka. Rotacja i profil v15 są bez zmian. Walidacja sprawdza każdą regułę na mapie kampanii.
+- Testy obejmują pełny cykl rotacji w ośmiu kampaniach, odrzucenie niedostępnego zadania i dwie wersje przejazdu przy warszawskim przystanku. [Komputer](docs/screenshots/218-desktop.png) · [Telefon w pionie](docs/screenshots/218-portrait.png)
+- Do nagrania pozostają nowe zapowiedzi DJ-a Dzwonka wymienione w [notatkach](NOTES_FOR_HUMAN.md).
+
 ## M13a — wyzwania dzienne z quizu (#216)
 
 - Każdy moduł M01–M08 ma zadanie na pięć różnych poprawnych odpowiedzi. Losowanie uwzględnia najsłabszy moduł, dostęp do quizu i liczbę kart dostępnych dziś według systemu Leitnera.
 - Przycisk „Przejdź do quizu” otwiera odpowiedni moduł. Liczą się też odpowiedzi z szybkiego quizu. Profil v15 zachowuje aktywne zadania i zapisuje identyfikatory zaliczonych kart do końca dnia. Nagroda pozostaje taka sama jak za jazdę.
 - Testy obejmują zmianę dnia, migrację z v14, równoczesny zapis w dwóch kartach przeglądarki i niezależne postępy w jeździe i quizie. [Komputer](docs/screenshots/216-desktop.png) · [Telefon w pionie](docs/screenshots/216-portrait.png) · [Telefon w poziomie](docs/screenshots/216-landscape.png)
-- Lokalne nawyki w wyzwaniach tygodnia miasta pozostają na etap M13b.
 
 ## M12 — wyzwanie tygodnia miasta (#214)
 
