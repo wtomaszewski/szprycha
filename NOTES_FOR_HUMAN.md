@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M13a — wyzwania dzienne z quizu (#216)
+
+Wyzwania obejmują szybki quiz i ćwiczenia z wybranego modułu. Egzamin i pytania kontrolne podczas jazdy pozostają osobnymi formami sprawdzania wiedzy. Po odblokowaniu quizu gracz ma dostęp do wszystkich trzech poziomów trudności. Gra pomija zadania, dla których brakuje dziś kart do powtórki lub nowych pytań. Opisy i przycisk są tekstami interfejsu. Nie ma nowych kwestii do nagrania.
+
 ## M12 — nagrania DJ-a Dzwonka (#214)
 
 Do nagrania są 24 kwestie `weekly.dj.*` z [manifestu lektora](assets/voice/manifest.json). Każde miasto ma zapowiedzi `_zebra`, `_stop` i `_sygnal`. Przed wydaniem nagraj je zgodnie z procedurą #93 poniżej i sprawdź wymowę nazw miejsc. W tej zmianie odświeżono tylko manifest.

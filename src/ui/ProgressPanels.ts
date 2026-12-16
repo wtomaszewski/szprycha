@@ -1,5 +1,6 @@
 import type { GameContent } from '../content/schemas';
 import { translate, ui } from '../core/presentation';
+import type { ModuleId } from '../progression/mastery';
 import type { MissionProgress } from '../gameplay/MissionProgress';
 import {
   accessibilityPreferences,
@@ -29,6 +30,7 @@ export function progressPanels(
   progress: MissionProgress,
   content: GameContent,
   about: HTMLButtonElement,
+  openQuiz: (module: ModuleId) => void,
 ) {
   const dialog = document.createElement('dialog');
   dialog.className = 'game-dialog progress-panel';
@@ -74,7 +76,14 @@ export function progressPanels(
   for (const [label, render] of [
     [ui.m5c.album, () => album(progress, content)],
     [ui.m5c.achievements, () => achievements(progress, content)],
-    [ui.m5c.daily, () => challenges(progress, content)],
+    [
+      ui.m5c.daily,
+      () =>
+        challenges(progress, content, (module) => {
+          dialog.close();
+          openQuiz(module);
+        }),
+    ],
     [ui.settings.title, settings],
   ] as const) {
     const button = document.createElement('button');
@@ -161,10 +170,15 @@ function achievements(progress: MissionProgress, content: GameContent) {
   return [list];
 }
 
-function challenges(progress: MissionProgress, content: GameContent) {
+function challenges(
+  progress: MissionProgress,
+  content: GameContent,
+  openQuiz: (module: ModuleId) => void,
+) {
   if (!progress.milestones(content).canPlayDaily(progress.store.profile))
     return [paragraph(ui.m5c.dailyLocked)];
   const weekly = progress.weeklyChallenge(content);
+  const quizUnlocked = progress.unlocks(content).has('quiz');
   const cards = document.createElement('ul');
   cards.className = 'progress-cards daily-challenges';
   cards.setAttribute('aria-label', ui.m5c.dailyTitle);
@@ -184,6 +198,18 @@ function challenges(progress: MissionProgress, content: GameContent) {
           : `${challenge.count} / ${challenge.ile} · ${ui.progression.tokens} +${content.balans.wyzwania_dzienne.zetony}`,
       ),
     );
+    if ('quiz_modul' in challenge && quizUnlocked && !challenge.completed) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = ui.m5c.goToQuiz;
+      button.setAttribute(
+        'aria-label',
+        `${ui.m5c.goToQuiz} · ${ui.skillMap.modules[challenge.module]}`,
+      );
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.addEventListener('click', () => openQuiz(challenge.quiz_modul));
+      item.append(button);
+    }
     cards.append(item);
   }
   const stickers = document.createElement('ul');

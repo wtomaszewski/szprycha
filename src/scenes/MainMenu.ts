@@ -66,8 +66,13 @@ export class MainMenu extends Scene {
       about.trigger,
     );
     const skills = skillMapButton(progress, gameContent);
-    const panels = progressPanels(progress, gameContent, about.trigger());
     const quiz = quizPanel(progress, gameContent);
+    const panels = progressPanels(
+      progress,
+      gameContent,
+      about.trigger(),
+      quiz.openModule,
+    );
     const exam = examPanel(progress, gameContent, (attempt) =>
       startScene(this, 'Plac', { attempt, rehearsal: !attempt }),
     );

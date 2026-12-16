@@ -16,6 +16,13 @@ Stan na 16.12.2026.
 | M9     | PWA, Capacitor, Android/iOS                 | Ukończony (M9a–M9c). PWA offline, układ mobilny oraz projekty Android i iOS.                 |
 | M10    | Rankingi online i panel klasy (opcjonalnie) | Ukończony technicznie                                                                        |
 
+## M13a — wyzwania dzienne z quizu (#216)
+
+- Każdy moduł M01–M08 ma zadanie na pięć różnych poprawnych odpowiedzi. Losowanie uwzględnia najsłabszy moduł, dostęp do quizu i liczbę kart dostępnych dziś według systemu Leitnera.
+- Przycisk „Przejdź do quizu” otwiera odpowiedni moduł. Liczą się też odpowiedzi z szybkiego quizu. Profil v15 zachowuje aktywne zadania i zapisuje identyfikatory zaliczonych kart do końca dnia. Nagroda pozostaje taka sama jak za jazdę.
+- Testy obejmują zmianę dnia, migrację z v14, równoczesny zapis w dwóch kartach przeglądarki i niezależne postępy w jeździe i quizie. [Komputer](docs/screenshots/216-desktop.png) · [Telefon w pionie](docs/screenshots/216-portrait.png) · [Telefon w poziomie](docs/screenshots/216-landscape.png)
+- Lokalne nawyki w wyzwaniach tygodnia miasta pozostają na etap M13b.
+
 ## M12 — wyzwanie tygodnia miasta (#214)
 
 - Od rangi Kurier panel Wyzwania pokazuje trzy zadania dzienne i zapowiedź DJ-a Dzwonka dla wybranego miasta. Podczas jazdy karta jest też w SzprychaApp. Każda z ośmiu kampanii ma trzy szablony w `content/wyzwania.yaml`.
