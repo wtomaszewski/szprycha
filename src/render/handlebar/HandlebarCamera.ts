@@ -1,3 +1,4 @@
+import { streetSprites, streetFrameSize } from '../streetFrames';
 import type { ReplayFrame } from '../../gameplay/ReplayBuffer';
 import type { AgentState, EnvState, Vec2 } from '../../rules/types';
 import {
@@ -57,6 +58,7 @@ export class HandlebarCamera {
     buildings: Block[],
     props: readonly (Vec2 & { kind: string })[],
     private agents: readonly AgentState[],
+    private streetSheet: HTMLImageElement,
   ) {
     const m = world.metersPerPixel;
     this.streets = new Streets(
@@ -249,7 +251,27 @@ export class HandlebarCamera {
       );
     frame.props.forEach((p, i) => {
       if (!p.active) return;
-      if (i === 2) actor(p, 'cyclist', p.heading);
+      const street = streetSprites.find(({ index }) => index === i);
+      if (street) {
+        const { frame, width, height } = street;
+        const sprite = this.sizes('street' + frame, (scale) => {
+          const size = Math.min(streetFrameSize, 24 * scale);
+          const ctx = surface(size, size);
+          ctx.drawImage(
+            this.streetSheet,
+            frame * streetFrameSize,
+            0,
+            streetFrameSize,
+            streetFrameSize,
+            0,
+            0,
+            size,
+            size,
+          );
+          return ctx.canvas;
+        });
+        add(p, sprite, width, height);
+      } else if (i === 2) actor(p, 'cyclist', p.heading);
       else
         add(
           p,

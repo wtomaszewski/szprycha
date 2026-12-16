@@ -103,6 +103,7 @@ export class MissionHud {
     checkpointHint: string | undefined,
     speed: number,
     heading?: number,
+    waypoint?: Vec2,
   ) {
     const { target, result, remainingSeconds, elapsedSeconds, shakeLevel } =
       mission;
@@ -155,10 +156,7 @@ export class MissionHud {
       this.timer.textContent = missionClock(seconds);
       this.displayedSeconds = seconds;
     }
-    this.arrow.draw(
-      target.position.x - position.x,
-      target.position.y - position.y,
-      heading,
-    );
+    const next = waypoint ?? target.position;
+    this.arrow.draw(next.x - position.x, next.y - position.y, heading);
   }
 }

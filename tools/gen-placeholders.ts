@@ -1,3 +1,4 @@
+import { streetArt } from './street-art.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
 import { effectArt } from './effect-art.ts';
@@ -14,6 +15,10 @@ await mkdir('assets/generated', { recursive: true });
 await writeFile(
   'assets/generated/city-effects.png',
   PNG.sync.write(effectArt()),
+);
+await writeFile(
+  'assets/generated/street-events.png',
+  PNG.sync.write(streetArt()),
 );
 await writeFile('assets/generated/ui-icons.png', PNG.sync.write(uiArt()));
 await writeFile('assets/generated/giewont.png', PNG.sync.write(giewontArt()));

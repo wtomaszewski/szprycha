@@ -22,6 +22,7 @@ export class RuleFeedback {
   private displayed?: ReturnType<RideMessages['update']>;
   private badgeUntil = 0;
   private edgeUntil = 0;
+  private lastEvent?: TrafficEvents['notice'];
 
   constructor(
     parent: HTMLElement,
@@ -130,6 +131,13 @@ export class RuleFeedback {
   update(at: number, event: TrafficEvents['notice'], siren: boolean) {
     if (!this.badge.hidden && at >= this.badgeUntil) this.badge.hidden = true;
     if (!this.edge.hidden && at >= this.edgeUntil) this.edge.hidden = true;
+    if (event?.street && event !== this.lastEvent) {
+      this.notice(at, {
+        id: `trafficEvents.${event.id}`,
+        text: ui.trafficEvents[event.id],
+      });
+    }
+    this.lastEvent = event;
     const live = event?.id === 'polecenie_oli';
     const message = live ? undefined : this.messages.update(at);
     if (!live && message !== this.displayed) {
