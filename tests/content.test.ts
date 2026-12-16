@@ -87,13 +87,18 @@ describe('canonical content', () => {
       'Missing daily quiz challenge',
     );
   });
-  it('requires three different weekly habits for every campaign city', () => {
-    const c = structuredClone(canonical);
-    c.wyzwania.tygodniowe.pop();
-    expect(() => contentSchema.parse(c)).toThrow(
-      'Missing weekly challenges for zakopane',
-    );
-  });
+  it.each(['warszawa_przystanek', 'wroclaw_stop'])(
+    'requires both local and common weekly habits (missing %s)',
+    (id) => {
+      const c = structuredClone(canonical);
+      const weekly = c.wyzwania.tygodniowe;
+      const missing = weekly.find((item) => item.id === id)!;
+      c.wyzwania.tygodniowe = weekly.filter((item) => item !== missing);
+      expect(() => contentSchema.parse(c)).toThrow(
+        `Missing weekly challenges for ${missing.miasto}`,
+      );
+    },
+  );
   it('validates the primary module, unique rule links and the whole quiz-only curriculum', () => {
     const content = structuredClone(canonical);
     const crossModule = content.pytania.pytania.find(
@@ -243,6 +248,12 @@ describe('invalid content builds', () => {
   });
 
   it.each([
+    {
+      file: 'wyzwania.yaml',
+      from: 'miasto: warszawa, good: MSC-02',
+      to: 'miasto: warszawa, good: MSC-01',
+      message: 'Map warszawa: unavailable weekly habit MSC-01',
+    },
     {
       file: 'wyzwania.yaml',
       from: 'weekly.dj.warszawa_zebra',

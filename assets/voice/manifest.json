@@ -3194,6 +3194,10 @@
       "text": "Podczas sygnalizowania prowadź rower prosto, trzymając drugą rękę na kierownicy.",
       "hash": "bc10d58b18a71d7ad6d76da7dc14e4afafb6e328fdbd1ab50a1d4c4105aeb7c4"
     },
+    "weekly.dj.gdansk_przystanek": {
+      "text": "Z tramwaju wysiadają goście pokazu nad Motławą – zatrzymaj się przed przystankiem bez wysepki i przepuść pasażerów!",
+      "hash": "4d190e45fd5b0e4efb79aa4fc29333ff8109df5495ffe2200d05f1114ef1b957"
+    },
     "weekly.dj.gdansk_stop": {
       "text": "Stoczniowe dźwigi zastygły przed pokazem, przy znaku STOP też zatrzymaj się do zera!",
       "hash": "056a2cd5480dd37dbb3cc96bd4dcd67a5900788ceaa4683e70c5949bf9ee2560"
@@ -3205,6 +3209,14 @@
     "weekly.dj.gdansk_zebra": {
       "text": "Mewa niesie bursztyn na pokaz nad Motławą, pokaż jej, jak przeprowadzić rower przez pasy!",
       "hash": "deb922a8dbf85770cf2ba4ca26ac737d7e5f050b8d900304f1f6febd54d9dc06"
+    },
+    "weekly.dj.krakow_lampki": {
+      "text": "Na bulwarach pod Wawelem zapada zmrok – zapal obie lampki roweru jak dwie festynowe latarenki!",
+      "hash": "4bb1513fd629eca2747279fd493ea510beeb09985ec9cb490b5f312e5d615fd3"
+    },
+    "weekly.dj.krakow_przystanek": {
+      "text": "Tramwaj wiezie gości na festyn pod Wawelem – zatrzymaj się przed przystankiem bez wysepki i przepuść pasażerów!",
+      "hash": "30d066a79cfebdfb8d1b7c3842ba22dc0528c3db062ec1c32fb6d9b724bb7398"
     },
     "weekly.dj.krakow_stop": {
       "text": "Przed festynem nad Wisłą nagrywamy chwilę ciszy, zatrzymaj się całkowicie przy znaku STOP!",
@@ -3218,6 +3230,10 @@
       "text": "Smok prosi o lekcję dla małych smoków, przeprowadź rower przez pasy!",
       "hash": "0224c1e1496ff33a5dd5f68dae5ca1b45a3050a6cf94bf55f1b994d32998dc44"
     },
+    "weekly.dj.lodz_brama": {
+      "text": "Z warsztatu pod muralem wieziemy klucz – przy wyjeździe z bramy stań przed chodnikiem, przepuść pieszych, a potem pojazdy!",
+      "hash": "962437ca38624b9065bb155ecc59b649f854a3148635f5f768837600c038d073"
+    },
     "weekly.dj.lodz_stop": {
       "text": "Krosna ucichły na czas audycji, przy znaku STOP zatrzymaj się całkowicie!",
       "hash": "5293d66188755722c7fd51b794e82acea6bbdd50185367aeddb654605496163e"
@@ -3230,6 +3246,10 @@
       "text": "Ekipa z fabryki rusza po szpulki, pokaż jej, jak przeprowadzić rower przez pasy!",
       "hash": "e97982712c23aeaf9ca05af69f55851c351aa68cc5bcf78bf76ee4503c4434b5"
     },
+    "weekly.dj.poznan_rondo": {
+      "text": "Z rogalami przez Ogrody – przed rondem przy znaku „ustąp pierwszeństwa” przepuść pojazdy jadące po rondzie!",
+      "hash": "0432426815be39342649c6334a35858c853bac5f7f736c81bff035f228af9e5c"
+    },
     "weekly.dj.poznan_stop": {
       "text": "W pracowni stukają drewniane znaki, a przy znaku STOP pora na pełne zatrzymanie!",
       "hash": "a7e122e7f8776f1984584234fb00c2397c2f3b3ad275d098d4ce05dc77af4ed9"
@@ -3238,9 +3258,17 @@
       "text": "Koziołki nadają rytm z ratusza, a ty zatrzymaj się na czerwonym i rusz na zielonym!",
       "hash": "bf8b8b9954f31a609c013c0bd09a1b375c18fa65082b272b0d22f049cffecccd"
     },
+    "weekly.dj.poznan_wysepka": {
+      "text": "Trop z drewnianego rogala prowadzi na wysepkę tramwajową – zwolnij i ustąp pieszym na zebrze i tym, którzy na nią wchodzą!",
+      "hash": "d2f946a701e2f538106b7f11d4f08d1aa1e9ef7ddbeb342c400c036ea82064de"
+    },
     "weekly.dj.poznan_zebra": {
       "text": "Koziołki ruszają po rogale, pokaż im, jak przeprowadzić rower przez pasy!",
       "hash": "4fc77d218143c0780e430799fb402b0d7d02586f2d442241229bdd7d36284996"
+    },
+    "weekly.dj.warszawa_przystanek": {
+      "text": "Pod Pałacem dzwoni tramwaj – zatrzymaj się przed przystankiem bez wysepki i przepuść pasażerów!",
+      "hash": "cfcbf0bf865ecf095da757533fed3ce0f451bb7e0287abbf1081f02cc5ebd51d"
     },
     "weekly.dj.warszawa_stop": {
       "text": "Zawiła sprawdza hamulce przed Świętem Roweru, zatrzymaj się całkowicie przy znaku STOP!",
@@ -3254,6 +3282,10 @@
       "text": "Syrenka szykuje paradę nad Wisłą, pokaż ekipie, jak przeprowadzić rower przez pasy!",
       "hash": "e18ee32838259c5d9fd670f151547140d531cd2a26e3d8007ca1a1c74e9ba921"
     },
+    "weekly.dj.wies_lampki": {
+      "text": "Szyszki od Kazika już w sakwie, a nad lasem zapada zmrok – włącz przednią i tylną lampkę!",
+      "hash": "a64399c4db34a9eef01cf0e5317fd3f3ad89fff5708869f5852db2e3b770195e"
+    },
     "weekly.dj.wies_stop": {
       "text": "Nagrywam szum lasu do radia, a ty przy znaku STOP zatrzymaj się całkowicie!",
       "hash": "a46f2790e4eb1193a31a85b727f1b8b1ec3f7ac1b0402684d1705fd572202fb7"
@@ -3262,9 +3294,21 @@
       "text": "Na trasie bez skrótów liczą się światła, zatrzymaj się na czerwonym i rusz na zielonym!",
       "hash": "c1377a5c96031e9e97fefd84752e5eb64c29feb1408d69ed391d2f34f1d43519"
     },
+    "weekly.dj.wies_tory": {
+      "text": "Wieziemy szkic Zawiły – zatrzymaj się przed torami bez zapór, sprawdź, czy nie jedzie pociąg, i przejedź, gdy jest bezpiecznie!",
+      "hash": "bf25679d06d405ed9267aec8acbf1ed3b0bf612a41e716751b8376f267a4d47e"
+    },
     "weekly.dj.wies_zebra": {
       "text": "Ekipa z leśnej polany rusza z mapą w teren, pokaż jej, jak przeprowadzić rower przez pasy!",
       "hash": "ae1549c6fce611aa7fe6de27c9148804300dc22c9fd3a376a213269116d80b92"
+    },
+    "weekly.dj.wroclaw_przystanek": {
+      "text": "Krasnale jadą tramwajem na dworzec – stań przed przystankiem bez wysepki i przepuść pasażerów!",
+      "hash": "719f5e12d87b8848f5501c6c5fdda53ff3c0c3ba56cdd39d01421aebec23c4cd"
+    },
+    "weekly.dj.wroclaw_rondo": {
+      "text": "Krasnale krążą wokół Hali – przy znaku „ustąp pierwszeństwa” przepuść pojazdy jadące po rondzie!",
+      "hash": "9cf92dfe33b589f882a206a57170f2a36e0b24da4acc799d26cdc0c5c0d96966"
     },
     "weekly.dj.wroclaw_stop": {
       "text": "Krasnale ćwiczą pauzę w festiwalowym hymnie, przy znaku STOP zatrzymaj się do zera!",
@@ -3277,6 +3321,10 @@
     "weekly.dj.wroclaw_zebra": {
       "text": "Dzwoneczek prowadzi krasnale na festiwal, przeprowadź rower przez pasy razem z nimi!",
       "hash": "eafdfd0a0474bd937d05a99e08cd7c8207d58c6155b16fbed949d9b66d92c949"
+    },
+    "weekly.dj.zakopane_lampki": {
+      "text": "Wracamy z wystawy pod Giewontem – gdy zapada zmrok, włącz przednią i tylną lampkę roweru!",
+      "hash": "e61f262ee198e0452e1795a4730b92925221806d34ee0b9d6d53d571c8dcaf1b"
     },
     "weekly.dj.zakopane_stop": {
       "text": "Górskie echo powtarza za mną STOP, przy tym znaku zatrzymaj się do zera!",

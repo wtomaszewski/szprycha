@@ -3,10 +3,14 @@ import { expect, it } from 'vitest';
 import { ProgressStore, type RideVerdict } from '../../src/core/progressStore';
 import { MissionProgress } from '../../src/gameplay/MissionProgress';
 import { RuleEngine } from '../../src/rules/RuleEngine';
-import { readContent } from '../../tools/content';
+import { campaignCity } from '../../src/content/missions';
+import {
+  missionContent as content,
+  runMissionRoute,
+} from '../missions/run-mission-route';
+import { campaignRoutes } from '../missions/warsaw-campaign-routes';
 import { readMaps } from '../../tools/maps';
 
-const content = await readContent();
 const { mastery } = content.balans;
 const monday = '2026-12-28';
 const sunday = '2027-01-03';
@@ -14,7 +18,9 @@ const next = '2027-01-04';
 const city = 'warszawa';
 const crossing = { ruleId: 'GDZIE-06', kind: 'good' } as const;
 
-function courier(seed = 2) {
+const zebraSeed = 3;
+
+function courier(seed = zebraSeed) {
   const progress = new MissionProgress();
   progress.store.profile.missionPoints = 4000;
   progress.store.profile.nicknameSeed = seed;
@@ -57,12 +63,31 @@ it('rotates on local Mondays across ISO week 53 and keeps city progress separate
   expect(progress.weeklyChallenge(content, city, sunday)).toBeUndefined();
 });
 
+it.each(campaignCity.options)(
+  'rotates through the full %s pool deterministically',
+  (miasto) => {
+    const pool = content.wyzwania.tygodniowe.filter(
+      (card) => card.miasto === miasto,
+    );
+    const progress = courier();
+    const ids = pool.map((_, i) => {
+      const date = new Date(Date.UTC(2026, 11, 28 + 7 * i))
+        .toISOString()
+        .slice(0, 10);
+      const card = progress.weeklyChallenge(content, miasto, date)!;
+      expect(card).toEqual(courier().weeklyChallenge(content, miasto, date));
+      return card.id;
+    });
+    expect(new Set(ids)).toEqual(new Set(pool.map(({ id }) => id)));
+  },
+);
+
 it('persists partial progress and pays once across concurrent saves, even after a break', async () => {
   const factory = new IDBFactory();
   const store = await ProgressStore.open(factory);
   store.change((profile) => {
     profile.missionPoints = 4000;
-    profile.nicknameSeed = 2;
+    profile.nicknameSeed = zebraSeed;
   });
   const progress = new MissionProgress(store);
   const card = progress.weeklyChallenge(content, city, monday)!;
@@ -133,4 +158,33 @@ it('counts walking a bike on a Warsaw crossing, never riding across or a mixed t
   ride(legal);
   expect(goal().completed).toBe(true);
   expect(progress.tokens).toBe(goal().zetony);
+});
+
+it('credits waiting for Warsaw tram passengers, never riding through the active stop', () => {
+  const progress = courier(9);
+  const goal = () => progress.weeklyChallenge(content, city, monday)!;
+  expect(goal()).toMatchObject({ good: 'MSC-02', count: 0 });
+  const id = 'WAW-A2-03';
+  const route = campaignRoutes[id];
+  const unsafe = runMissionRoute(
+    id,
+    [
+      route[0]!,
+      { ...route[1]!, wait: undefined, until: 'tram-stopped' },
+      route[2]!,
+    ],
+    undefined,
+    true,
+  );
+  const legal = runMissionRoute(id, route);
+  const violation = unsafe.verdicts.find((v) => v.ruleId === 'MSC-02')!;
+  const waited = legal.mission.result!.verdicts.find(
+    (v) => v.ruleId === 'MSC-02',
+  )!;
+  expect(violation.kind).toBe('major');
+  expect(waited.kind).toBe('good');
+  progress.recordRide([violation], 1, mastery, monday, city);
+  expect(goal().count).toBe(0);
+  progress.recordRide([waited], 1, mastery, monday, city);
+  expect(goal().count).toBe(1);
 });
