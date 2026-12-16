@@ -70,10 +70,20 @@ export function audioSettings(store: ProgressStore) {
   for (const id of variants)
     bell.add(new Option(ui.audio.bells[id], String(id)));
   bell.value = String(store.profile.audio.bell);
+  if (store.profile.workshop.equipped.dzwonek) {
+    const equipped = new Option(ui.workshop.title, 'workshop', true, true);
+    equipped.disabled = true;
+    bell.add(equipped);
+  }
   bell.addEventListener('change', () => {
     const selected = variants.find((id) => String(id) === bell.value);
     if (selected === undefined) return;
-    setAudio(store, 'bell', selected);
+    store.change((profile) => {
+      delete profile.workshop.equipped.dzwonek;
+      profile.audio.bell = selected;
+    });
+    bell.querySelector('option:disabled')?.remove();
+    audio.configure(store.profile.audio);
     audio.ringBell();
   });
   labelFor(ui.audio.bell, bell);

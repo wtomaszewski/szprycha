@@ -1,3 +1,6 @@
+import type { Outfit } from '../content/workshop';
+import { PixelTile } from './PixelTile';
+import { drawRider, helmets } from './riderGenerator';
 import type { GameObjects, Scene } from 'phaser';
 import { WaterArt } from './WaterArt';
 import { sceneDepth } from './effectFrames';
@@ -6,11 +9,47 @@ import {
   helmetColors,
   idleRiderPose,
   riderDirections,
+  riderPoses,
+  spriteSheets,
   riderPose,
   riderFrame,
   spriteDirection,
   type HelmetColor,
 } from './spriteFrames';
+
+// Generate only the equipped combination, once per scene. Keep original
+// frame numbers so replay, lighting and the unmodified atlas share the poses.
+function customAtlas(scene: Scene, helmet: HelmetColor, outfit: Outfit) {
+  const key = 'workshop-rider';
+  const [size, , columns] = spriteSheets.rider;
+  const count = riderPoses * riderDirections;
+  const texture = scene.textures.createCanvas(
+    key,
+    columns * size,
+    Math.ceil(count / columns) * size,
+  )!;
+  const sheet = texture.context.createImageData(texture.width, texture.height);
+  const tile = new PixelTile(texture.context.createImageData(size, size));
+  for (let pose = 0; pose < riderPoses; pose++) {
+    tile.image.data.fill(0);
+    drawRider(tile, pose, 0, helmets[helmet], outfit);
+    tile.writeDirections(sheet, pose, riderDirections);
+  }
+  texture.context.putImageData(sheet, 0, 0);
+  const start = riderFrame(helmetColors.indexOf(helmet), 0, 0);
+  for (let i = 0; i < count; i++)
+    texture.add(
+      start + i,
+      0,
+      (i % columns) * size,
+      Math.floor(i / columns) * size,
+      size,
+      size,
+    );
+  texture.refresh();
+  scene.events.once('shutdown', () => scene.textures.remove(key));
+  return key;
+}
 
 export class RiderArt {
   private readonly image: GameObjects.Image;
@@ -23,11 +62,14 @@ export class RiderArt {
   constructor(
     scene: Scene,
     helmet: HelmetColor,
+    outfit: Outfit = {},
     private readonly goldenBell = false,
   ) {
     this.helmet = helmetColors.indexOf(helmet);
+    const key =
+      outfit.rama || outfit.kask ? customAtlas(scene, helmet, outfit) : 'rider';
     this.image = scene.add
-      .image(0, 0, 'rider', riderFrame(this.helmet, idleRiderPose, 0))
+      .image(0, 0, key, riderFrame(this.helmet, idleRiderPose, 0))
       .setDepth(20);
     this.lights = scene.add
       .image(0, 0, 'rider-lights', 0)
