@@ -58,8 +58,9 @@ describe('docs/04 §8 — achievements and collection', () => {
     (kind) => {
       const progress = configured();
       progress.store.profile.missionPoints = kurier.xp! * 2;
+      progress.store.profile.nicknameSeed = 1;
       const today = progress.dailyChallenges(content, date);
-      const challenge = today[0]!;
+      const challenge = today.find((item) => 'good' in item)!;
       for (let n = 0; n < 50; n++)
         progress.recordRide(
           [
@@ -167,10 +168,12 @@ describe('docs/04 §9 — daily challenges', () => {
     const rules = content.przepisy.przepisy;
     const templates = content.wyzwania.wyzwania.map((item) => ({
       ...item,
-      module: rules.find(({ id }) => id === item.good)!.modul,
+      module:
+        'quiz_modul' in item
+          ? item.quiz_modul
+          : rules.find(({ id }) => id === item.good)!.modul,
     }));
-    const mastery = (module: ModuleId) =>
-      module === 'M08' ? 0 : module === 'M03' ? 13 : 50;
+    const mastery = (module: ModuleId) => (module === 'M03' ? 13 : 50);
     const generate = (day: string, seed: number) =>
       generateDailyChallenges(
         day,
@@ -205,16 +208,118 @@ describe('docs/04 §9 — daily challenges', () => {
     ).toBeGreaterThan(1);
   });
 
+  it('prioritizes the weakest quiz-only module, but only when enough cards are due', () => {
+    const progress = configured();
+    const profile = progress.store.profile;
+    profile.missionPoints = kurier.xp! * 2;
+    for (const { id, modul } of content.przepisy.przepisy)
+      if (modul !== 'M07') profile.mastery[id] = { value: 100, goodToday: 0 };
+    const [first] = progress.dailyChallenges(content, date);
+    expect(first).toMatchObject({ quiz_modul: 'M07', ile: 5 });
+    const questions = content.pytania.pytania.filter((q) => q.modul === 'M07');
+    for (const q of questions.slice(4))
+      profile.quiz.cards[q.id] = { box: 3, due: '2026-11-25' };
+    const tomorrow = progress.dailyChallenges(content, '2026-11-23');
+    expect(tomorrow).toHaveLength(3);
+    expect(tomorrow.some((item) => item.module === 'M07')).toBe(false);
+  });
+
+  it('keeps three ride goals if the quiz unlocks later than daily challenges', () => {
+    const delayed = structuredClone(content);
+    const rank = delayed.balans.rangi.find((r) => r.id === 'kurier')!;
+    rank.odblokuj = rank.odblokuj.filter((flag) => flag !== 'quiz');
+    delayed.balans.rangi
+      .find((r) => r.id === 'kurier_pro')!
+      .odblokuj.push('quiz');
+    const progress = new MissionProgress();
+    progress.store.profile.missionPoints = kurier.xp! * 2;
+    progress.store.profile.nicknameSeed = 0;
+    const cards = progress.dailyChallenges(delayed, date);
+    expect(cards).toHaveLength(3);
+    expect(cards.every((item) => 'good' in item)).toBe(true);
+  });
+
+  it('counts unique correct cards across reloads and tabs, pays once and starts fresh next day', async () => {
+    const factory = new IDBFactory();
+    const progress = configured(await ProgressStore.open(factory));
+    const questions = content.pytania.pytania.filter((q) => q.modul === 'M07');
+    progress.store.change((profile) => {
+      profile.missionPoints = kurier.xp! * 2;
+      for (const { id, modul } of content.przepisy.przepisy)
+        if (modul !== 'M07') profile.mastery[id] = { value: 100, goodToday: 0 };
+      // Exactly five cards are due, including the first answer of the day.
+      for (const q of questions.slice(5))
+        profile.quiz.cards[q.id] = { box: 3, due: '2026-11-23' };
+    });
+    const first = questions[0]!;
+    progress.answerPracticeQuestion(content, first, first.poprawna, date);
+    const [goal] = progress.dailyChallenges(content, date);
+    expect(goal).toMatchObject({ quiz_modul: 'M07', count: 1 });
+    await progress.store.flush();
+    const next = configured(await ProgressStore.open(factory));
+    const second = questions[1]!;
+    next.answerPracticeQuestion(content, first, first.poprawna, date);
+    next.answerPracticeQuestion(
+      content,
+      second,
+      (second.poprawna + 1) % second.odpowiedzi.length,
+      date,
+    );
+    const other = content.pytania.pytania.find((q) => q.modul !== 'M07')!;
+    next.answerPracticeQuestion(content, other, other.poprawna, date);
+    expect(next.dailyChallenges(content, date)[0]?.count).toBe(1);
+    for (const q of questions.slice(1, 4))
+      next.answerPracticeQuestion(content, q, q.poprawna, date);
+    expect(next.tokens).toBe(0);
+    await next.store.flush();
+    const tab = configured(await ProgressStore.open(factory));
+    const last = questions[4]!;
+    for (const player of [next, tab])
+      player.answerPracticeQuestion(content, last, last.poprawna, date);
+    await Promise.all([next.store.flush(), tab.store.flush()]);
+    const saved = configured(await ProgressStore.open(factory));
+    expect(saved.dailyChallenges(content, date)[0]).toMatchObject({
+      completed: true,
+      count: 5,
+    });
+    expect(saved.tokens).toBe(balans.wyzwania_dzienne.zetony);
+    expect(saved.store.profile.stickers).toEqual([goal!.naklejka]);
+    const tomorrow = '2026-11-23';
+    saved.answerPracticeQuestion(content, second, second.poprawna, tomorrow);
+    expect(saved.dailyChallenges(content, tomorrow)[0]).toMatchObject({
+      quiz_modul: 'M07',
+      count: 1,
+    });
+  });
+
+  it('keeps the STOP ride and signs quiz independent on the same day', () => {
+    const progress = configured();
+    progress.store.profile.missionPoints = kurier.xp! * 2;
+    progress.store.profile.nicknameSeed = 41;
+    const cards = () => progress.dailyChallenges(content, date);
+    const stopGoal = () => cards().find((item) => item.id === 'stop')!;
+    const quizGoal = () => cards().find((item) => item.id === 'quiz_m03')!;
+    const question = content.pytania.pytania.find((q) => q.modul === 'M03')!;
+    progress.answerPracticeQuestion(content, question, question.poprawna, date);
+    expect(stopGoal().count).toBe(0);
+    ride(progress, stop.ruleId, stopGoal().ile + 1);
+    expect(stopGoal()).toMatchObject({ count: 3, completed: true });
+    expect(progress.tokens).toBe(balans.wyzwania_dzienne.zetony);
+    expect(quizGoal()).toMatchObject({ count: 1, completed: false });
+  });
+
   it('retains earned rewards across skipped days and only pays again for new good behavior', () => {
     const progress = configured();
     expect(progress.dailyChallenges(content, date)).toEqual([]);
     progress.store.profile.missionPoints = kurier.xp! * 2;
+    progress.store.profile.nicknameSeed = 1;
     for (const { id, modul } of content.przepisy.przepisy)
       if (modul !== 'M03')
         progress.store.profile.mastery[id] = { value: 100, goodToday: 0 };
     const today = progress.dailyChallenges(content, date);
-    const first = today.find(({ id }) => id === 'stop')!;
-    const second = today.find(({ id }) => id === 'swiatla')!;
+    const rides = today.filter((item) => 'good' in item);
+    const first = rides.find(({ id }) => id === 'stop')!;
+    const second = rides.find(({ id }) => id === 'swiatla')!;
     ride(progress, first.good, first.ile + 2);
     expect(
       progress.dailyChallenges(content, date).find(({ id }) => id === first.id),
@@ -243,11 +348,13 @@ describe('docs/04 §9 — daily challenges', () => {
     const a = configured(await ProgressStore.open(factory));
     a.store.change((profile) => {
       profile.missionPoints = kurier.xp! * 2;
+      profile.nicknameSeed = 1;
       for (const { id, modul } of content.przepisy.przepisy)
         if (modul !== 'M03') profile.mastery[id] = { value: 100, goodToday: 0 };
     });
     const challenge = a
       .dailyChallenges(content, date)
+      .filter((item) => 'good' in item)
       .find(({ id }) => id === 'stop');
     expect(challenge).toBeDefined();
     await a.store.flush();
@@ -285,8 +392,11 @@ describe('docs/04 §9 — daily challenges', () => {
     const progress = configured(await ProgressStore.open(factory));
     progress.store.change((profile) => {
       profile.missionPoints = kurier.xp! * 2;
+      profile.nicknameSeed = 1;
     });
-    const [today] = progress.dailyChallenges(content, date);
+    const today = progress
+      .dailyChallenges(content, date)
+      .find((item) => 'good' in item);
     await progress.store.flush();
     const tomorrow = '2026-11-23';
     ride(progress, today!.good, today!.ile);
@@ -298,7 +408,9 @@ describe('docs/04 §9 — daily challenges', () => {
       balans.mastery,
       tomorrow,
     );
-    const [next] = progress.dailyChallenges(content, tomorrow);
+    const next = progress
+      .dailyChallenges(content, tomorrow)
+      .find((item) => 'good' in item);
     ride(progress, next!.good, next!.ile, tomorrow);
     await progress.store.flush();
     const profile = (await ProgressStore.open(factory)).profile;

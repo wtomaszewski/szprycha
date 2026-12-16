@@ -70,10 +70,6 @@ export function quizPanel(progress: MissionProgress, content: GameContent) {
 
   function showModes() {
     updateNotice();
-    if (!progress.unlocks(content).has('quiz')) {
-      body.replaceChildren(paragraph(labels.locked));
-      return;
-    }
     const available = dueQuestions(
       content.pytania.pytania,
       store.profile.quiz.cards,
@@ -185,12 +181,19 @@ export function quizPanel(progress: MissionProgress, content: GameContent) {
     });
   }
 
-  const open = button(labels.title, () => {
+  function openModule(module?: ModuleId) {
     dialog.showModal();
-    showModes();
-  });
+    if (!progress.unlocks(content).has('quiz')) {
+      updateNotice();
+      body.replaceChildren(paragraph(labels.locked));
+    } else if (module) {
+      updateNotice();
+      start(module);
+    } else showModes();
+  }
+  const open = button(labels.title, () => openModule());
   open.setAttribute('aria-haspopup', 'dialog');
-  return { button: open, dialog };
+  return { button: open, dialog, openModule };
 }
 
 export function quizQuestions({

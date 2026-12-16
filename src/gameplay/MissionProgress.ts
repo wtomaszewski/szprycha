@@ -321,13 +321,15 @@ export class MissionProgress {
     const milestones = this.milestones(content);
     return this.store.change((profile) => {
       const { quiz } = profile;
+      quiz.streak = correct ? quiz.streak + 1 : 0;
+      // Select today's goals before this answer changes mastery and the due pool.
+      const achievements = milestones.quiz(profile, question, correct, day);
       quiz.cards[question.id] = reviewCard(
         quiz.cards[question.id],
         correct,
         day,
         balans.leitner_odstepy_dni,
       );
-      quiz.streak = correct ? quiz.streak + 1 : 0;
       recordAnswer(
         profile,
         question.przepisy,
@@ -336,7 +338,6 @@ export class MissionProgress {
         day,
         balans.quiz.xp_za_poprawna,
       );
-      const achievements = milestones.quiz(profile);
       return { correct, card: quiz.cards[question.id]!, achievements };
     });
   }

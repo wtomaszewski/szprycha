@@ -206,6 +206,12 @@ export const achievementsSchema = z.strictObject({
     )
     .min(1),
 });
+const dailyTemplate = z.strictObject({
+  id,
+  opis: text.max(140),
+  ile: positive.int(),
+  naklejka: id,
+});
 const challengesSchema = z.strictObject({
   tygodniowe: z.array(
     z.strictObject({
@@ -220,13 +226,10 @@ const challengesSchema = z.strictObject({
   ),
   wyzwania: z
     .array(
-      z.strictObject({
-        id,
-        opis: text,
-        good: id,
-        ile: positive.int(),
-        naklejka: id,
-      }),
+      z.union([
+        dailyTemplate.extend({ good: id }),
+        dailyTemplate.extend({ quiz_modul: moduleId }),
+      ]),
     )
     .min(1),
 });
@@ -517,11 +520,13 @@ export const contentSchema = z
       templates.map(({ id }) => id),
       ['wyzwania'],
     );
+    const rides = templates.filter((item) => 'good' in item);
     unique(
-      templates.map(({ good }) => good),
+      rides.map(({ good }) => good),
       ['wyzwania'],
     );
-    if (templates.length < data.balans.wyzwania_dzienne.liczba)
+    // Leitner can leave no questions due, even for an unlocked quiz.
+    if (rides.length < data.balans.wyzwania_dzienne.liczba)
       ctx.addIssue({
         code: 'custom',
         path: ['wyzwania'],
@@ -532,7 +537,24 @@ export const contentSchema = z
         .filter(({ detektor }) => detektor === 'sim')
         .map(({ id }) => id),
     );
-    templates.forEach(({ good }, i) => {
+    const quizModules = new Set<string>();
+    templates.forEach((template, i) => {
+      if ('quiz_modul' in template) {
+        const { quiz_modul, ile } = template;
+        quizModules.add(quiz_modul);
+        // Practice unlocks all difficulty levels together.
+        const questions = data.pytania.pytania.filter(
+          (q) => q.modul === quiz_modul,
+        );
+        if (questions.length < ile)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['wyzwania', 'wyzwania', i, 'quiz_modul'],
+            message: `Too few quiz questions for ${quiz_modul} (need ${ile})`,
+          });
+        return;
+      }
+      const { good } = template;
       if (!simRules.has(good))
         ctx.addIssue({
           code: 'custom',
@@ -540,6 +562,13 @@ export const contentSchema = z
           message: `Expected a simulated rule: ${good}`,
         });
     });
+    for (const module of new Set(data.pytania.pytania.map((q) => q.modul)))
+      if (!quizModules.has(module))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['wyzwania', 'wyzwania'],
+          message: `Missing daily quiz challenge for ${module}`,
+        });
     const weekly = data.wyzwania.tygodniowe;
     const weeklyPath = ['wyzwania', 'tygodniowe'];
     unique(
