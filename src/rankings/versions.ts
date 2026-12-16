@@ -4,6 +4,7 @@ import { missionCity } from '../content/missions.ts';
 
 const version = z.object({ version: z.string().regex(/^[0-9a-f]{64}$/) });
 export const rankingVersions = z.object({
+  features: z.object({ portraits: z.boolean().optional() }).optional(),
   missions: z.record(rankingMissionId, version.extend({ city: missionCity })),
   ride: z.strictObject({ warszawa: version, wroclaw: version }),
   plac: version,

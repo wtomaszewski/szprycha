@@ -1,3 +1,4 @@
+import { isPortrait, portraitAccept } from '../../src/content/avatars.ts';
 import {
   createServer,
   type IncomingMessage,
@@ -96,7 +97,8 @@ export function createRankingServer({
     if ((method === 'POST' || method === 'DELETE') && profileId === null)
       throw new HttpError(401, 'profile_required');
 
-    if (url.pathname === '/v1/rules') return send(res, 200, rules);
+    if (url.pathname === '/v1/rules')
+      return send(res, 200, { ...rules, features: { portraits: true } });
 
     if (url.pathname === '/v1/scores') {
       const parsed = rankingSubmission.safeParse(await json(req));
@@ -139,11 +141,17 @@ export function createRankingServer({
       rules.missions[query.data.missionId]?.city !== query.data.city
     )
       throw new HttpError(404, 'unknown_mission');
+    const board = store.leaderboard(query.data, profileId, calendar, rules);
+    if (req.headers.accept !== portraitAccept && !Array.isArray(board.self)) {
+      for (const entry of [...board.top, board.self])
+        if (entry && 'avatarId' in entry && isPortrait(entry.avatarId))
+          entry.avatarId = 'gold';
+    }
     return send(res, 200, {
       ...query.data,
       week: calendar.week,
       season: calendar.season,
-      ...store.leaderboard(query.data, profileId, calendar, rules),
+      ...board,
     });
   }
 

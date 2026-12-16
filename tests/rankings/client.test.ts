@@ -397,3 +397,27 @@ it('keeps the original UUID on a failed remote deletion until the parent retries
   expect(await progress.deleteLocalProfile()).toBe(true);
   expect(await store.listProfiles()).toEqual([]);
 });
+
+it.each([true, false])(
+  'negotiates portrait support (%s) before uploading just the avatar ID',
+  async (supported) => {
+    const { client, store, connect, fetcher } = await fixture();
+    store.change((p) => {
+      p.avatarId = 'pink';
+      p.workshop = { owned: ['echo'], equipped: { avatar: 'echo' } };
+    });
+    client.setEnabled(true);
+    await client.record(arcade, 1, client.consent!, hash);
+    if (supported)
+      fetcher.mockResolvedValueOnce(
+        Response.json({ ...versions, features: { portraits: true } }),
+      );
+    connect();
+    await client.flush();
+    expect(JSON.parse(String(fetcher.mock.calls[1]![1]!.body))).toEqual({
+      nickname: store.profile.nickname,
+      avatarId: supported ? 'echo' : 'pink',
+      score: expect.objectContaining(arcade),
+    });
+  },
+);

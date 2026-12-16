@@ -7,6 +7,7 @@ import {
 } from '../content/rankings';
 import {
   newProfileId,
+  selectedAvatar,
   type ProgressStore,
   type ProgressProfile,
 } from '../core/progressStore';
@@ -463,7 +464,11 @@ export class RankingClient {
     remote: RankingVersions,
   ) {
     if (versionFor(remote, score) !== score.version) return;
-    const submission = this.submission(profile, score);
+    const submission = this.submission(
+      profile,
+      score,
+      remote.features?.portraits,
+    );
     if (!submission) return;
     try {
       await this.request(
@@ -476,10 +481,14 @@ export class RankingClient {
     }
   }
 
-  private submission(profile: ProgressProfile, score: RankingScore) {
+  private submission(
+    profile: ProgressProfile,
+    score: RankingScore,
+    portraits = false,
+  ) {
     return rankingSubmission.safeParse({
       nickname: profile.nickname,
-      avatarId: profile.avatarId,
+      avatarId: portraits ? selectedAvatar(profile) : profile.avatarId,
       score,
     }).data;
   }

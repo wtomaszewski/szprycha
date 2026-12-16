@@ -1,3 +1,5 @@
+import { portraitAccept } from '../content/avatars';
+
 const timeoutMs = 5_000;
 
 export class RankingHttpError extends Error {
@@ -14,6 +16,7 @@ export async function rankingRequest(
   fetcher = globalThis.fetch.bind(globalThis),
 ) {
   const headers = new Headers();
+  if (path.startsWith('/v1/rankings?')) headers.set('Accept', portraitAccept);
   if (token) headers.set('Authorization', 'Bearer ' + token);
   if (init.body) headers.set('Content-Type', 'application/json');
   const timeout = AbortSignal.timeout(timeoutMs);

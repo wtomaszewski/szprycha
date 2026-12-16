@@ -1,3 +1,8 @@
+import {
+  avatarIds,
+  portraitAccept,
+  isPortrait,
+} from '../../src/content/avatars.ts';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
@@ -733,4 +738,41 @@ it('requires adult confirmation and limits attempts to use class codes', async (
   const blocked = await call('POST', '/class/join', id(60), payload);
   expect(blocked.status).toBe(429);
   expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+});
+
+it('accepts only built-in avatars and keeps both top and self readable by legacy clients', async () => {
+  const server = await fixture();
+  expect((await server.get('/rules')).features.portraits).toBe(true);
+  const submit = (avatarId: string, player: number) =>
+    server.request('/scores', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + id(player),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        nickname: nicknameAt(player),
+        avatarId,
+        score: plac(),
+      }),
+    });
+  expect((await submit('data:image/png;base64,xyz', 1)).status).toBe(400);
+  for (const [i, avatarId] of avatarIds.entries()) {
+    const player = i + 1;
+    expect((await submit(avatarId, player)).status).toBe(201);
+    const path = '/rankings?board=plac';
+    const modern = await server.request(path, {
+      headers: {
+        Authorization: 'Bearer ' + id(player),
+        Accept: portraitAccept,
+      },
+    });
+    const board = await modern.json();
+    expect(board.self.avatarId).toBe(avatarId);
+    expect(board.top[i].avatarId).toBe(avatarId);
+    const legacy = await server.get(path, player);
+    const fallback = isPortrait(avatarId) ? 'gold' : avatarId;
+    expect(legacy.self.avatarId).toBe(fallback);
+    expect(legacy.top[i].avatarId).toBe(fallback);
+  }
 });
