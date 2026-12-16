@@ -1,3 +1,4 @@
+import { promisifyRequest } from 'idb-keyval';
 import { preferencesProgress } from '../../src/platform/preferencesProgress';
 import { defaultAudio } from '../../src/audio/settings';
 import { IDBDatabase, IDBFactory, IDBObjectStore } from 'fake-indexeddb';
@@ -449,10 +450,7 @@ it.each(['IndexedDB', 'Preferences'])(
     let native;
     if (storage === 'IndexedDB') await seed(factory, previous);
     else
-      native = preferencesProgress(
-        progressRecordKey,
-        fakePreferences(JSON.stringify(previous)),
-      );
+      native = preferencesProgress(fakePreferences(JSON.stringify(previous)));
     const [first, second] = await Promise.all([
       ProgressStore.open(factory, local, native),
       ProgressStore.open(factory, local, native),
@@ -732,11 +730,18 @@ it('keeps concurrent tab writes and pays each star or achievement only once on d
 });
 
 function fakePreferences(initial: string | null = null) {
-  let value = initial;
+  const values = new Map<string, string>();
+  if (initial !== null) values.set(progressRecordKey, initial);
   return {
-    get: vi.fn(async () => ({ value })),
-    set: vi.fn(async (options: { value: string }) => {
-      value = options.value;
+    values,
+    get: vi.fn(async ({ key }: { key: string }) => ({
+      value: values.get(key) ?? null,
+    })),
+    set: vi.fn(async ({ key, value }: { key: string; value: string }) => {
+      values.set(key, value);
+    }),
+    remove: vi.fn(async ({ key }: { key: string }) => {
+      values.delete(key);
     }),
   };
 }
@@ -745,12 +750,14 @@ it('copies an older IndexedDB profile to Preferences and serializes later edits'
   const database = new IDBFactory();
   await seed(database, { version: 1, ...legacy });
   const plugin = fakePreferences();
-  const native = preferencesProgress(progressRecordKey, plugin);
+  const native = preferencesProgress(plugin);
   const [first, second] = await Promise.all([
     ProgressStore.open(database, undefined, native),
     ProgressStore.open(database, undefined, native),
   ]);
-  expect(plugin.set).toHaveBeenCalledTimes(1);
+  expect(
+    plugin.set.mock.calls.filter(([{ key }]) => key === progressRecordKey),
+  ).toHaveLength(1);
   expect(first.profile.progression.tokens).toBe(20);
   expect(first.profile.completed).toEqual([legacy.completed[0]]);
   expect(second.profile.nicknameSeed).toBe(first.profile.nicknameSeed);
@@ -775,7 +782,7 @@ it('keeps saving in IndexedDB if the first Preferences write fails and migrates 
   await seed(database, { version: 1, ...legacy });
   const plugin = fakePreferences();
   plugin.set.mockRejectedValueOnce(new Error('Preferences unavailable'));
-  const native = preferencesProgress(progressRecordKey, plugin);
+  const native = preferencesProgress(plugin);
   const fallback = await ProgressStore.open(database, undefined, native);
   expect(fallback.sessionOnly).toBe(false);
   fallback.change((profile) => profile.progression.tokens++);
@@ -783,7 +790,9 @@ it('keeps saving in IndexedDB if the first Preferences write fails and migrates 
 
   const migrated = await ProgressStore.open(database, undefined, native);
   expect(migrated.profile.progression.tokens).toBe(21);
-  expect(plugin.set).toHaveBeenCalledTimes(2);
+  expect(
+    plugin.set.mock.calls.filter(([{ key }]) => key === progressRecordKey),
+  ).toHaveLength(2);
 });
 
 it('loads from IndexedDB when Preferences cannot be read and protects newer versions', async () => {
@@ -793,7 +802,7 @@ it('loads from IndexedDB when Preferences cannot be read and protects newer vers
     JSON.stringify({ version: 99, progress: 123 }),
   );
   plugin.get.mockRejectedValueOnce(new Error('Preferences unavailable'));
-  const native = preferencesProgress(progressRecordKey, plugin);
+  const native = preferencesProgress(plugin);
   expect(
     (await ProgressStore.open(database, undefined, native)).profile.progression
       .tokens,
@@ -809,7 +818,7 @@ it('does not write a native profile over a newer IndexedDB schema', async () => 
   const database = new IDBFactory();
   await seed(database, { version: 99, progress: 123 });
   const plugin = fakePreferences();
-  const native = preferencesProgress(progressRecordKey, plugin);
+  const native = preferencesProgress(plugin);
   const store = await ProgressStore.open(database, undefined, native);
   expect(store.sessionOnly).toBe(true);
   expect(plugin.set).not.toHaveBeenCalled();
@@ -897,4 +906,148 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
     gameSpeed: 50,
     gameSpeedLocked: true,
   });
+});
+
+it.each([12, 13, 14, 15, 16, 17])(
+  'indexes a v%i rider without losing rewards, settings or ranking identity',
+  async (version) => {
+    const factory = new IDBFactory();
+    const previous = {
+      ...new ProgressStore().profile,
+      progression: { bestStars: {}, tokens: 47, longestSeries: 8 },
+      mastery: { 'KASK-01': { value: 64, goodToday: 2 } },
+      breakMinutes: 45,
+      onlineRankings: true,
+      rankings: { consent: 78, queue: [] },
+    };
+    await seed(factory, { ...previous, version });
+    const first = await ProgressStore.open(factory);
+    expect(first.profile).toEqual(previous);
+    expect(await first.listProfiles()).toEqual([
+      {
+        id: progressRecordKey,
+        nickname: previous.nickname,
+        avatarId: previous.avatarId,
+        lastUsed: expect.any(Number),
+      },
+    ]);
+    expect((await first.selectProfile(first.localId))?.profile).toEqual(
+      previous,
+    );
+  },
+);
+
+it.each(['IndexedDB', 'Preferences'])(
+  'limits concurrent creations in %s, isolates profiles and never reuses a deleted key',
+  async (storage) => {
+    const factory = new IDBFactory();
+    const plugin = fakePreferences();
+    const native =
+      storage === 'Preferences' ? preferencesProgress(plugin) : undefined;
+    const open = () => ProgressStore.open(factory, undefined, native);
+    const a = await open();
+    const tab = await open();
+    a.change((p) => {
+      p.progression.tokens = 88;
+      p.mastery['KASK-01'] = { value: 82, goodToday: 0 };
+      p.gameSpeedLocked = true;
+      p.onlineRankings = true;
+      p.rankings = { consent: 7, queue: [] };
+      p.avatarId = 'pink';
+      p.nickname = 'Zwinna Wydra 17';
+    });
+    const created = await Promise.all([
+      a.addProfile(),
+      tab.addProfile(),
+      a.addProfile(),
+      tab.addProfile(),
+    ]);
+    expect(created.filter(Boolean)).toHaveLength(3);
+    const b = created.find(Boolean)!;
+    const index = await a.listProfiles();
+    expect(index).toHaveLength(4);
+    expect(index[0]).toMatchObject({
+      nickname: a.profile.nickname,
+      avatarId: 'pink',
+    });
+    expect(new Set(index.map((p) => p.nickname)).size).toBe(4);
+    expect(b.profile.profileId).not.toBe(a.profile.profileId);
+    expect(b.profile).toMatchObject({
+      tutorial: 'move',
+      onlineRankings: false,
+      progression: { tokens: 0 },
+    });
+    expect(b.profile.mastery).toEqual({});
+    expect(b.profile.rankings).toBeUndefined();
+    expect(b.profile.gameSpeedLocked).toBeUndefined();
+    b.change((p) => p.progression.tokens++);
+    const back = await b.selectProfile(a.localId);
+    expect(back?.profile).toEqual(a.profile);
+    const stale = await tab.selectProfile(b.localId);
+    expect(stale?.profile.progression.tokens).toBe(1);
+    expect(await b.removeLocalProfile()).toBe(true);
+    stale!.change((p) => p.progression.tokens++);
+    await stale!.flush();
+    expect(stale!.sessionOnly).toBe(true);
+    expect(await tab.selectProfile(b.localId)).toBeUndefined();
+    expect((await open()).profile).toEqual(a.profile);
+    if (native) expect(plugin.values.has(b.localId)).toBe(false);
+    else {
+      const db = await promisifyRequest(factory.open(progressDatabase));
+      const records = db
+        .transaction(progressStoreName)
+        .objectStore(progressStoreName);
+      expect(await promisifyRequest(records.get(b.localId))).toBeUndefined();
+      db.close();
+    }
+    const replacement = await tab.addProfile();
+    expect(replacement?.localId).not.toBe(b.localId);
+    expect(replacement?.profile.progression.tokens).toBe(0);
+  },
+);
+
+it('does not resurrect the last rider from stale tabs or legacy storage', async () => {
+  const factory = new IDBFactory();
+  const store = await ProgressStore.open(factory);
+  const other = await ProgressStore.open(factory);
+  expect(await store.removeLocalProfile()).toBe(true);
+  expect(await store.listProfiles()).toEqual([]);
+  const fresh = await ProgressStore.open(
+    factory,
+    localStorageFor(JSON.stringify(legacy)),
+  );
+  other.change((p) => p.progression.tokens++);
+  await other.flush();
+  expect(fresh.localId).not.toBe(store.localId);
+  expect(fresh.profile.profileId).not.toBe(store.profile.profileId);
+  expect((await ProgressStore.open(factory)).profile.progression.tokens).toBe(
+    0,
+  );
+});
+
+it('restores a native profile when deleting its index entry fails', async () => {
+  const plugin = fakePreferences();
+  const native = preferencesProgress(plugin);
+  const a = await ProgressStore.open(undefined, undefined, native);
+  const b = (await a.addProfile())!;
+  plugin.set.mockRejectedValueOnce(new Error('Preferences unavailable'));
+  await expect(b.removeLocalProfile()).rejects.toThrow();
+  expect((await a.selectProfile(b.localId))?.profile).toEqual(b.profile);
+});
+
+it('migrates the whole indexed directory to native storage once', async () => {
+  const db = new IDBFactory();
+  const first = await ProgressStore.open(db);
+  const second = (await first.addProfile())!;
+  const plugin = fakePreferences();
+  const native = preferencesProgress(plugin);
+  const migrated = await ProgressStore.open(db, undefined, native);
+  expect(await migrated.listProfiles()).toEqual(await first.listProfiles());
+  expect((await migrated.selectProfile(second.localId))?.profile).toEqual(
+    second.profile,
+  );
+  expect(await migrated.removeLocalProfile()).toBe(true);
+  const reopened = await ProgressStore.open(db, undefined, native);
+  expect(reopened.profile).toEqual(second.profile);
+  expect(await reopened.listProfiles()).toHaveLength(1);
 });

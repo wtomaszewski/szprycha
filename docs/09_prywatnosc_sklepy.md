@@ -9,6 +9,14 @@
 6. **Linki zewnętrzne** (polityka prywatności, strona projektu) wyłącznie w Strefie Rodzica, za bramką.
 7. **Dane na serwerze** w UE, możliwość usunięcia profilu z serwera jednym przyciskiem.
 
+### Profile na wspólnym urządzeniu (#228)
+
+Gra zapisuje lokalnie do czterech osobnych profili. Indeks zawiera klucz lokalny, wygenerowany nick, identyfikator awatara i czas ostatniego użycia. Dotychczasowy zapis staje się pierwszym profilem. Każdy użytkownik urządzenia może wybrać dowolny profil. Wybór służy do rozdzielenia postępów, a dostęp do ustawień rodzica wymaga rozwiązania zadania.
+
+Każdy profil ma własne ustawienia rodzica, losowy UUID rankingów i osobną zgodę. Nowy profil ma rankingi wyłączone. Synchronizacja rozpoczyna się dopiero po otwarciu danego profilu. Indeks pozostaje na urządzeniu.
+
+**Usuń profil z serwera** zachowuje lokalny postęp. **Usuń profil z urządzenia** wymaga dodatkowego potwierdzenia w Strefie Rodzica i usuwa zapis oraz wpis w indeksie. Jeśli rodzic udzielił wcześniej zgody na rankingi i dane serwerowe nie zostały jeszcze usunięte, gra najpierw wysyła żądanie ich usunięcia. W razie braku potwierdzenia zachowuje lokalny profil i UUID do ponowienia próby. Profil bez zgody można usunąć w całości offline.
+
 ### PWA i jakość grafiki
 
 PWA pobiera mapy miast, playlisty stacji i nagrania lektora z tego samego źródła co grę. Pliki trafiają do lokalnego Cache Storage dopiero po użyciu danej funkcji. Menu, Miasteczko i treść lekcji są dostępne od pierwszej ukończonej instalacji. Aktualizacja zachowuje pobrane pliki o tej samej sumie kontrolnej.

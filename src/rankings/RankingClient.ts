@@ -47,6 +47,8 @@ export class RankingClient {
   private readonly base: URL;
   private serial = Promise.resolve();
   private pending = false;
+  private stopped = false;
+  private timer?: number;
   private removing = false;
   private nextAttempt = 0;
   private backoff = retryMs;
@@ -71,7 +73,8 @@ export class RankingClient {
 
   get consent() {
     const { onlineRankings, rankings } = this.store.profile;
-    return onlineRankings &&
+    return !this.stopped &&
+      onlineRankings &&
       !rankings?.deleting &&
       !this.removing &&
       !this.store.sessionOnly
@@ -92,12 +95,20 @@ export class RankingClient {
 
   start(classRules: ClassRules) {
     this.classRules = classRules;
-    window.addEventListener('online', () => {
-      this.nextAttempt = 0;
-      void this.flush();
-    });
-    window.setInterval(() => void this.flush(), retryMs);
+    window.addEventListener('online', this.onOnline);
+    this.timer = window.setInterval(() => void this.flush(), retryMs);
     void this.flush();
+  }
+
+  private readonly onOnline = () => {
+    this.nextAttempt = 0;
+    void this.flush();
+  };
+
+  stop() {
+    this.stopped = true;
+    window.removeEventListener('online', this.onOnline);
+    window.clearInterval(this.timer);
   }
 
   get deletionPending() {
