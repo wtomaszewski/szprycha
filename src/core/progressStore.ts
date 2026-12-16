@@ -233,6 +233,7 @@ const profileSchema = krakowProfileSchema.extend({
   rankedMastery: m5bProfileSchema.shape.mastery.optional(),
   gameSpeed: z.literal(gameSpeeds).catch(100),
   gameSpeedLocked: z.boolean().optional().catch(undefined),
+  minimap: z.boolean().optional().catch(undefined),
   colorblind: z.boolean().optional().catch(undefined),
   daily: m5cProfileSchema.shape.daily
     .unwrap()

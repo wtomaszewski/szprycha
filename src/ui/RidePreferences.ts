@@ -41,6 +41,7 @@ export function accessibilityPreferences(
     gameSpeedPreference(store),
     preference(store, labels.highContrast, 'resultsHighContrast'),
     preference(store, labels.colorblind, 'colorblind'),
+    preference(store, ui.settings.minimap, 'minimap'),
     preference(store, ui.settings.reducedEffects, 'reducedEffects', reduce),
   ];
   if (hasHaptics)
@@ -143,6 +144,7 @@ function preference(
   key:
     | 'resultsHighContrast'
     | 'colorblind'
+    | 'minimap'
     | 'reducedEffects'
     | 'reflectiveVest'
     | 'haptics'

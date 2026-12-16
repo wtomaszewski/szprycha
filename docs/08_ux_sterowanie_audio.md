@@ -28,7 +28,8 @@ Panel jest domyślnie rozwinięty niezależnie od postępów. Przycisk „Sterow
 - Lewy górny: punkty misji + mnożnik Serii (×1…×5).
 - Prawy górny: Uwaga Drogówki (0–3 gwizdki), timer misji.
 - Krawędź ekranu: **strzałka celu** (jak w GTA2), z odległością w metrach.
-- Lewy dolny (opcja): minimapa z trasą.
+- Lewy dolny róg zajmuje opcjonalna **minimapa z trasą** (#237). Włączysz ją w Ustawieniach → Dostępność. Domyślnie jest wyłączona, a wybór zapisuje się osobno w każdym profilu. W egzaminie próbnym i widoku z kierownicy mapa znika.
+- Na minimapie północ jest u góry. Grot pokazuje kierunek jazdy, romb oznacza cel, a kwadrat punkt objazdu. Przerywana linia prowadzi po dozwolonych odcinkach do kolejnego punktu nawigacji. Gdy nie da się ustalić połączenia, pozostają znaczniki. Mapa pomija ruch i sygnalizację. SzprychaApp nadal wymaga zatrzymania.
 - Ikony stanu: kask (zielony = zapięty), światła, pogoda, pora dnia.
 - Mała ikona podpowiedzi pojawia się nad rowerzystą lub nad prawym uchwytem kierownicy.
 

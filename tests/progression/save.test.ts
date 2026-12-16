@@ -1077,3 +1077,22 @@ it('migrates the whole indexed directory to native storage once', async () => {
   expect(reopened.profile).toEqual(second.profile);
   expect(await reopened.listProfiles()).toHaveLength(1);
 });
+
+it.each([undefined, 'invalid'])(
+  'accepts a profile with minimap set to %s without resetting progress',
+  async (minimap) => {
+    const factory = new IDBFactory();
+    const old = new ProgressStore().profile;
+    old.completed = [first.id];
+    await seed(factory, minimap === undefined ? old : { ...old, minimap });
+    const store = await ProgressStore.open(factory);
+    expect(store.reset).toBe(false);
+    expect(store.profile.completed).toEqual(old.completed);
+    expect(store.profile.minimap).toBeUndefined();
+    store.change((p) => {
+      p.minimap = true;
+    });
+    await store.flush();
+    expect((await ProgressStore.open(factory)).profile.minimap).toBe(true);
+  },
+);
