@@ -50,12 +50,42 @@ describe('canonical content', () => {
   );
   it('requires real practice rules, and unique templates', () => {
     const c = structuredClone(canonical);
-    const first = c.wyzwania.wyzwania[0]!;
+    const first = c.wyzwania.wyzwania.find((item) => 'good' in item)!;
     c.wyzwania.wyzwania.push(first);
     expect(() => contentSchema.parse(c)).toThrow('Duplicate ID');
     c.wyzwania.wyzwania.pop();
     first.good = 'PP-01';
     expect(() => contentSchema.parse(c)).toThrow('Expected a simulated rule');
+  });
+  it('requires exactly one daily goal, a known quiz module and a short description', () => {
+    const c = structuredClone(canonical);
+    const { good, ...base } = c.wyzwania.wyzwania.find(
+      (item) => 'good' in item,
+    )!;
+    for (const invalid of [
+      base,
+      { ...base, good, quiz_modul: 'M01' },
+      { ...base, quiz_modul: 'M09' },
+      { ...base, good, opis: 'x'.repeat(141) },
+    ]) {
+      const wyzwania = [invalid, ...c.wyzwania.wyzwania.slice(1)];
+      expect(
+        contentSchema.safeParse({ ...c, wyzwania: { ...c.wyzwania, wyzwania } })
+          .success,
+      ).toBe(false);
+    }
+  });
+
+  it('requires a reachable quiz challenge for every question module', () => {
+    const c = structuredClone(canonical);
+    const quiz = c.wyzwania.wyzwania.find((item) => 'quiz_modul' in item)!;
+    quiz.ile =
+      c.pytania.pytania.filter((q) => q.modul === quiz.quiz_modul).length + 1;
+    expect(() => contentSchema.parse(c)).toThrow('Too few quiz questions');
+    c.wyzwania.wyzwania = c.wyzwania.wyzwania.filter((item) => item !== quiz);
+    expect(() => contentSchema.parse(c)).toThrow(
+      'Missing daily quiz challenge',
+    );
   });
   it('requires three different weekly habits for every campaign city', () => {
     const c = structuredClone(canonical);

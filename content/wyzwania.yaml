@@ -1,4 +1,4 @@
-# Tylko zdarzenia emitujące good na dostępnych mapach. Moduł pochodzi z przepisy.yaml.
+# Jazda liczy werdykty good, quiz liczy różne karty z poprawną odpowiedzią.
 wyzwania:
   - { id: droga_rowerowa, good: GDZIE-01, ile: 3, opis: "Wybierz drogę dla rowerów 3 razy.", naklejka: kolo }
   - { id: zebra, good: GDZIE-06, ile: 3, opis: "Przeprowadź rower przez przejście 3 razy.", naklejka: szprycha }
@@ -10,6 +10,14 @@ wyzwania:
   - { id: ruszanie, good: MAN-07, ile: 3, opis: "Obejrzyj się przed ruszeniem 3 razy.", naklejka: odblask }
   - { id: przystanek, good: MSC-02, ile: 2, opis: "Przepuść pasażerów tramwaju 2 razy.", naklejka: kolo }
   - { id: widocznosc, good: MSC-04, ile: 1, opis: "Włącz obie lampki przy ograniczonej widoczności.", naklejka: odblask }
+  - { id: quiz_m01, quiz_modul: M01, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o rower i kask.", naklejka: kolo }
+  - { id: quiz_m02, quiz_modul: M02, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o wybór drogi.", naklejka: szprycha }
+  - { id: quiz_m03, quiz_modul: M03, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o znaki i sygnały.", naklejka: odblask }
+  - { id: quiz_m04, quiz_modul: M04, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o pierwszeństwo.", naklejka: kolo }
+  - { id: quiz_m05, quiz_modul: M05, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o manewry.", naklejka: szprycha }
+  - { id: quiz_m06, quiz_modul: M06, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o jazdę w szczególnych warunkach.", naklejka: odblask }
+  - { id: quiz_m07, quiz_modul: M07, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o pierwszą pomoc.", naklejka: kolo }
+  - { id: quiz_m08, quiz_modul: M08, ile: 5, opis: "Odpowiedz poprawnie na 5 różnych pytań o plac manewrowy.", naklejka: szprycha }
 
 # Osobna rotacja dla każdego miasta z kampanią.
 tygodniowe:

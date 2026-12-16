@@ -2,7 +2,8 @@ import type { Condition, GameContent } from '../content/schemas';
 import type { ProgressProfile } from '../core/progressStore';
 import type { CampaignCity, MissionDefinition } from '../content/missions';
 import { moduleMastery, type ModuleId } from './mastery';
-import { reputationXp } from './reputation';
+import { dueQuestions, type QuizQuestion } from '../gameplay/quiz/leitner';
+import { rankUnlocks, reputationXp } from './reputation';
 import { seriesMultiplier } from './SafetySeries';
 
 type Template = GameContent['wyzwania']['wyzwania'][number];
@@ -106,7 +107,10 @@ export class Milestones {
     }
     this.challenges = content.wyzwania.wyzwania.map((template) => ({
       ...template,
-      module: modulesByRule.get(template.good)!,
+      module:
+        'good' in template
+          ? modulesByRule.get(template.good)!
+          : template.quiz_modul,
     }));
     this.templatesById = new Map(
       this.challenges.map((item) => [item.id, item]),
@@ -143,10 +147,27 @@ export class Milestones {
     if (profile.daily && profile.daily.date >= date)
       return profile.daily.date === date ? profile.daily : undefined;
     if (!this.canPlayDaily(profile)) return;
+    const quizUnlocked = rankUnlocks(
+      this.content.balans.rangi,
+      reputationXp(profile),
+      profile.licencePassed,
+      false,
+    ).has('quiz');
+    const due = new Map<ModuleId, number>();
+    if (quizUnlocked) {
+      for (const { modul } of dueQuestions(
+        this.content.pytania.pytania,
+        profile.quiz.cards,
+        date,
+      ))
+        due.set(modul, (due.get(modul) ?? 0) + 1);
+    }
     const templates = generateDailyChallenges(
       date,
       profile.nicknameSeed,
-      this.challenges,
+      this.challenges.filter(
+        (item) => 'good' in item || (due.get(item.quiz_modul) ?? 0) >= item.ile,
+      ),
       (module) =>
         moduleMastery(profile.mastery, this.rulesByModule.get(module) ?? []),
       this.content.balans.wyzwania_dzienne,
@@ -211,14 +232,23 @@ export class Milestones {
     for (const entry of day.entries) {
       if (entry.completed) continue;
       const template = this.templatesById.get(entry.id);
-      if (template?.good !== rule || ++entry.count < template.ile) continue;
-      entry.completed = true;
-      awardChallenge(
-        profile,
-        this.content.balans.wyzwania_dzienne.zetony,
-        template.naklejka,
-      );
+      if (template && 'good' in template && template.good === rule)
+        this.advanceDaily(profile, entry, template);
     }
+  }
+
+  private advanceDaily(
+    profile: ProgressProfile,
+    entry: Day['entries'][number],
+    template: Challenge,
+  ) {
+    if (++entry.count < template.ile) return;
+    entry.completed = true;
+    awardChallenge(
+      profile,
+      this.content.balans.wyzwania_dzienne.zetony,
+      template.naklejka,
+    );
   }
 
   completeCleanMission(profile: ProgressProfile, mission: MissionDefinition) {
@@ -235,7 +265,30 @@ export class Milestones {
     return true;
   }
 
-  quiz(profile: ProgressProfile) {
+  quiz(
+    profile: ProgressProfile,
+    question: QuizQuestion,
+    correct: boolean,
+    date: string,
+  ) {
+    const day = this.daily(profile, date);
+    if (correct && day && !day.quizCards?.includes(question.id)) {
+      let counted = false;
+      for (const entry of day.entries) {
+        if (entry.completed) continue;
+        const template = this.templatesById.get(entry.id);
+        if (
+          template &&
+          'quiz_modul' in template &&
+          template.quiz_modul === question.modul
+        ) {
+          this.advanceDaily(profile, entry, template);
+          counted = true;
+        }
+      }
+      if (counted) (day.quizCards ??= []).push(question.id);
+    }
+
     const earned: Achievement[] = [];
     this.awardAchievements(profile, 'quiz', earned);
     return earned;

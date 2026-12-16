@@ -12,6 +12,8 @@ import {
 test.use({ baseURL: 'http://127.0.0.1:4174', serviceWorkers: 'block' });
 
 async function startDuskPractice(page: Page) {
+  // Stable draw with the lights goal among the two priority slots.
+  await page.clock.setFixedTime(new Date(2026, 10, 22, 12));
   await page.goto('/');
   const menu = page.locator('canvas[data-scene="MainMenu"]');
   await expect(menu).toBeVisible();
@@ -42,6 +44,7 @@ async function startDuskPractice(page: Page) {
             const profile: ProgressProfile = read.result;
             profile.completed = ['WAW-T-01'];
             profile.missionPoints = 4000;
+            profile.nicknameSeed = 0;
             for (const { id, modul } of rules)
               if (modul !== 'M06')
                 profile.mastery[id] = { value: 100, goodToday: 0 };
@@ -61,7 +64,7 @@ async function startDuskPractice(page: Page) {
   await page.reload();
   await daily.click();
   const challenge = content.wyzwania.wyzwania.find(
-    ({ good }) => good === 'MSC-04',
+    (item) => 'good' in item && item.good === 'MSC-04',
   )!;
   const panel = page.getByRole('dialog', { name: pl.m5c.daily });
   const goal = panel.getByRole('listitem').filter({ hasText: challenge.opis });
