@@ -3256,7 +3256,12 @@ export class City extends Scene {
         drawCyclist(sprite, tail.rider.heading, tail.riderStride, 2);
       }
     }
-    this.riderArt.draw(frame, illuminatesReflector);
+    this.riderArt.draw(
+      frame,
+      illuminatesReflector,
+      reduced || this.controls.handlebarActive,
+      this.controls.lite,
+    );
     this.eventArt.draw(frame.props, scale, at);
     this.atmosphere.draw(
       camera,

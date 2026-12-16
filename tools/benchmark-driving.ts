@@ -1,4 +1,4 @@
-import { legacyProgressKey } from '../src/core/progressStore';
+import { legacyProgressKey, ProgressStore } from '../src/core/progressStore';
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import pl from '../i18n/pl.json' with { type: 'json' };
@@ -25,6 +25,7 @@ const profilePrefix = process.env.BENCH_PROFILE;
 const light = process.env.BENCH_LIGHT ?? 'day';
 if (light !== 'day' && light !== 'night')
   throw new Error('BENCH_LIGHT must be day or night');
+const trail = process.env.BENCH_TRAIL === '1';
 const lite = process.env.BENCH_QUALITY === 'lite';
 const rain = process.env.BENCH_RAIN === '1';
 const requestedMap = process.env.BENCH_MAP ?? 'miasteczko';
@@ -219,10 +220,13 @@ async function runTrial(trial: number) {
               ? orders
               : [];
     // Both revisions begin the benchmark on the same returning profile.
+    const profile = new ProgressStore().profile;
+    delete profile.tutorial;
+    profile.completed = [...completed];
+    if (trail) profile.workshop = { owned: ['ice'], equipped: { slad: 'ice' } };
     await page.addInitScript(
-      ({ key, completed }) =>
-        localStorage.setItem(key, JSON.stringify({ completed })),
-      { key: legacyProgressKey, completed },
+      ({ key, saved }) => localStorage.setItem(key, saved),
+      { key: legacyProgressKey, saved: JSON.stringify(profile) },
     );
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -374,6 +378,7 @@ async function runTrial(trial: number) {
       quality: lite ? 'lite' : 'full',
       rain,
       gameSpeed,
+      trail,
       scriptMsPerFrame,
       sampleSeconds,
       travelledPx,
@@ -429,6 +434,6 @@ const route = warsaw
         : '-sygnalizacja-on'
       : '';
 await writeFile(
-  `test-results/performance${route}${gameSpeed === '100' ? '' : '-speed-' + gameSpeed}${light === 'night' ? '-night' : ''}${lite ? '-lite' : ''}${rain ? '-rain' : ''}.json`,
+  `test-results/performance${route}${gameSpeed === '100' ? '' : '-speed-' + gameSpeed}${light === 'night' ? '-night' : ''}${lite ? '-lite' : ''}${trail ? '-trail' : ''}${rain ? '-rain' : ''}.json`,
   JSON.stringify(runs === 1 ? trials[0] : summary, null, 2),
 );

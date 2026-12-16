@@ -8,7 +8,7 @@ import { dialogueFileSchema, portraitEmotions } from '../src/content/dialogues';
 import { portraitArt } from '../tools/portrait-art';
 import { encodeSprite, spriteArt, Tile } from '../tools/sprite-art';
 import { drawRider, helmets } from '../src/render/riderGenerator';
-import { paints, patterns } from '../src/content/workshop';
+import { paints, patterns, decals, rewards } from '../src/content/workshop';
 import { encodeSpriteSheet } from '../tools/sprite-png';
 import {
   helmetColors,
@@ -281,4 +281,22 @@ test('the workshop keeps paint and pattern distinct for each free helmet and dir
     for (const seen of variations.values())
       expect(seen.size).toBe((paints.length + 1) * (patterns.length + 1));
   }
+});
+
+test('every frame decal is distinct in all 16 directions, even with the default frame', () => {
+  const designs = [undefined, ...decals, ...rewards];
+  const directions = Array.from(
+    { length: riderDirections },
+    () => new Set<string>(),
+  );
+  for (const naklejka of designs) {
+    const tile = new Tile(32, 32);
+    drawRider(tile, idleRiderPose, 0, helmets.gold, { naklejka });
+    const strip = new PNG({ width: 32 * riderDirections, height: 32 });
+    tile.writeDirections(strip, 0, riderDirections);
+    directions.forEach((seen, i) =>
+      seen.add(frame(strip, i, 32, 32).data.toString('hex')),
+    );
+  }
+  for (const seen of directions) expect(seen.size).toBe(designs.length);
 });
