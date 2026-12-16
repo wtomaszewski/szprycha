@@ -5,7 +5,7 @@ import { cyan, gold, ink, mint, pink, white } from './spritePalette.ts';
 type Decal = NonNullable<Outfit['naklejka']>;
 
 // Five pixels fit between the saddle and the rear reflector. Use the same
-// silhouettes at integer scales on the stem, fitting stand and shop tiles.
+// silhouettes at integer scales on the handlebar, fitting stand and shop tiles.
 const motifs: Record<Decal, [number, ...number[]]> = {
   star: [gold, 0b00100, 0b11111, 0b01110, 0b01010, 0b10001],
   bolt: [cyan, 0b00110, 0b01100, 0b11111, 0b00110, 0b01100],

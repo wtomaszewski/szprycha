@@ -120,7 +120,7 @@ export function cockpit(outfit: Outfit = {}) {
   if (outfit.naklejka) {
     const tile = new PixelTile(c.createImageData(14, 14));
     drawDecal(tile, outfit.naklejka, 2, 2, 2);
-    c.putImageData(tile.image, 153, 47);
+    c.putImageData(tile.image, 184, 30);
   }
   return c.canvas;
 }

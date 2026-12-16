@@ -109,7 +109,7 @@ Przewijaj katalog niezależnie od podglądu. Na telefonie w pionie podgląd znaj
 
 Tab i Shift+Tab lub kierunki na padzie przenoszą fokus. Enter, Spacja lub A wybierają opcję. Escape lub B zamykają bieżące okno. Czytnik ekranu odczytuje stan kafelka, podsumowanie ceny i wynik operacji.
 
-Z góry i na placu widać barwę ramy, naklejkę i wzór na kasku. Z perspektywy rowerzysty naklejka jest pod licznikiem. Krótki ślad za tylnym kołem zanika w ciągu 0,45 s. Znika przy ustawieniu **Mniej efektów**, systemowym ograniczeniu ruchu lub jakości `lite`. Dzwonki korzystają z głośności efektów i respektują wyciszenie.
+Z góry i na placu widać barwę ramy, naklejkę i wzór na kasku. Z perspektywy rowerzysty naklejka jest po prawej stronie licznika. Krótki ślad za tylnym kołem zanika w ciągu 0,45 s. Znika przy ustawieniu **Mniej efektów**, systemowym ograniczeniu ruchu lub jakości `lite`. Dzwonki korzystają z głośności efektów i respektują wyciszenie.
 
 [Naklejka](screenshots/236-naklejka.png) · [Awatar](screenshots/236-awatar.png) · [Telefon w pionie](screenshots/236-telefon.png) · [Telefon w poziomie](screenshots/236-poziomo.png) · [Ślad opon](screenshots/236-slad.png) · [Plac](screenshots/236-plac.png) · [Z kierownicy](screenshots/236-kierownica.png) · [Detal ramy](screenshots/236-detal.png)
 

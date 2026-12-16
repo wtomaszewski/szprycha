@@ -89,9 +89,12 @@ test('Kazik confirms the balance, equips purchases and keeps the bike after relo
     .poll(async () => limePixels(await page.screenshot({ clip })))
     .toBeGreaterThan(12);
   await page.screenshot({ path: info.outputPath('overhead.png') });
-  await page.screenshot({ clip, path: info.outputPath('detail.png') });
-  const detail = PNG.sync.read(await page.screenshot({ clip }));
-  expect(detail.data.includes(Buffer.from([255, 119, 168, 255]))).toBe(true);
+  const detail = await page.screenshot({
+    clip,
+    path: info.outputPath('detail.png'),
+  });
+  const heart = Buffer.from([255, 119, 168, 255]);
+  expect(PNG.sync.read(detail).data.includes(heart)).toBe(true);
   await page.keyboard.press('KeyV');
   await expect(page.locator('.handlebar')).toHaveCSS('opacity', '1');
   await expect(page.locator('.drive-notice')).toBeHidden({ timeout: 15000 });
@@ -105,7 +108,12 @@ test('Kazik confirms the balance, equips purchases and keeps the bike after relo
       ),
     )
     .toBeGreaterThan(80);
+  // Check the composited view so the radio cannot cover the decal.
   await page.screenshot({ path: info.outputPath('handlebar.png') });
+  const cockpit = await page.screenshot({
+    clip: { x: 720, y: 550, width: 96, height: 96 },
+  });
+  expect(PNG.sync.read(cockpit).data.includes(heart)).toBe(true);
   await page.keyboard.press('Escape');
   await button(page, pl.driving.menu).click();
   await button(page, pl.plac.title).click();
@@ -114,7 +122,8 @@ test('Kazik confirms the balance, equips purchases and keeps the bike after relo
     'data-plac-exercise',
     'PLAC-01',
   );
-  await page.screenshot({ path: info.outputPath('yard.png') });
+  const yard = await page.screenshot({ path: info.outputPath('yard.png') });
+  expect(PNG.sync.read(yard).data.includes(heart)).toBe(true);
 });
 
 function limePixels(png: Buffer) {
