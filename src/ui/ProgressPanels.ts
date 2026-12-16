@@ -10,6 +10,7 @@ import {
 } from './RidePreferences';
 import { audioSettings } from './AudioControls';
 import { touchLayoutEditor } from './TouchLayout';
+import { stickerIcon, weeklyCard } from './WeeklyChallenge';
 import { signIllustration } from './SignIllustration';
 
 function paragraph(text: string) {
@@ -73,7 +74,7 @@ export function progressPanels(
   for (const [label, render] of [
     [ui.m5c.album, () => album(progress, content)],
     [ui.m5c.achievements, () => achievements(progress, content)],
-    [ui.m5c.daily, () => daily(progress, content)],
+    [ui.m5c.daily, () => challenges(progress, content)],
     [ui.settings.title, settings],
   ] as const) {
     const button = document.createElement('button');
@@ -160,11 +161,13 @@ function achievements(progress: MissionProgress, content: GameContent) {
   return [list];
 }
 
-function daily(progress: MissionProgress, content: GameContent) {
+function challenges(progress: MissionProgress, content: GameContent) {
   if (!progress.milestones(content).canPlayDaily(progress.store.profile))
     return [paragraph(ui.m5c.dailyLocked)];
+  const weekly = progress.weeklyChallenge(content);
   const cards = document.createElement('ul');
-  cards.className = 'progress-cards';
+  cards.className = 'progress-cards daily-challenges';
+  cards.setAttribute('aria-label', ui.m5c.dailyTitle);
   for (const challenge of progress.dailyChallenges(content)) {
     const item = document.createElement('li');
     const meter = document.createElement('progress');
@@ -189,14 +192,14 @@ function daily(progress: MissionProgress, content: GameContent) {
     const name = translate(`m5c.stickerNames.${id}`);
     if (name === `m5c.stickerNames.${id}`) continue;
     const sticker = document.createElement('li');
-    const icon = document.createElement('span');
-    icon.className = `sticker-icon sticker-${id}`;
-    sticker.append(icon, name);
+    sticker.append(stickerIcon(id), name);
     stickers.append(sticker);
   }
   return [
-    paragraph(ui.m5c.dailyRest),
+    ...(weekly ? [weeklyCard(weekly)] : []),
+    heading(ui.m5c.dailyTitle),
     cards,
+    paragraph(ui.m5c.dailyRest),
     heading(ui.m5c.stickers),
     stickers.childElementCount ? stickers : paragraph(ui.m5c.noStickers),
   ];

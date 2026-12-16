@@ -1428,6 +1428,9 @@ export class City extends Scene {
       this.dailyOffers,
       this.phoneStory,
       this.collectibles?.preview,
+      this.mapId === defaultMap || this.examRide
+        ? undefined
+        : this.progress.weeklyChallenge(this.content, this.mapId),
     );
   }
 

@@ -326,7 +326,8 @@ html[data-gamepad-navigation]
 .ride-whistle,
 .ride-status-icon,
 .ride-pause-icon::before,
-.phone-icon {
+.phone-icon,
+.sticker-icon:is(.sticker-slonce, .sticker-ksiezyc, .sticker-sniezynka) {
   flex: none;
   width: var(--icon-size, 24px);
   height: var(--icon-size, 24px);
@@ -1289,6 +1290,35 @@ html[data-gamepad-navigation]
   color: var(--ui-muted);
 }
 
+.weekly-challenge {
+  margin-block: 10px 16px;
+  padding: 10px 14px;
+  background: var(--ui-panel);
+  border: 2px solid var(--ui-cyan);
+}
+.weekly-challenge h3 {
+  margin: 0;
+  color: var(--ui-accent);
+}
+.weekly-challenge strong {
+  display: block;
+  color: var(--ui-cyan);
+}
+.weekly-challenge > div,
+.weekly-challenge > p {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 6px 0 0;
+}
+.weekly-challenge .dialogue-portrait {
+  flex: none;
+}
+.weekly-challenge progress {
+  flex: 1;
+  min-width: 0;
+}
+.weekly-challenge progress,
 .progress-cards progress {
   width: 100%;
   accent-color: var(--ui-cyan);
@@ -1319,6 +1349,27 @@ html[data-gamepad-navigation]
   background: #ef7d57;
 }
 
+.sticker-icon:is(.sticker-slonce, .sticker-ksiezyc, .sticker-sniezynka) {
+  color: var(--ui-accent);
+  border: none;
+}
+.sticker-slonce {
+  --icon-frame: 2;
+}
+.sticker-ksiezyc {
+  --icon-frame: 3;
+}
+.sticker-sniezynka {
+  --icon-frame: 7;
+}
+@media (max-width: 560px) {
+  .daily-challenges {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .weekly-challenge {
+    padding: 8px;
+  }
+}
 .sticker-kolo {
   border-radius: 50%;
   background: #257179;

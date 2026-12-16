@@ -1,3 +1,4 @@
+import { weeklyCard, type WeeklyChallenge } from './WeeklyChallenge';
 import type { MissionDefinition } from '../content/missions';
 import type { DailyOrder } from '../gameplay/procedural/orders';
 import { translate, ui } from '../core/presentation';
@@ -13,6 +14,7 @@ export class MissionPhone {
   private readonly storyList = document.createElement('ul');
   private readonly dailyHeading = document.createElement('h3');
   private readonly dailyList = document.createElement('ul');
+  private readonly weekly = document.createElement('div');
   private readonly collection = document.createElement('p');
   private readonly list = document.createElement('ul');
   private starts: HTMLButtonElement[] = [];
@@ -59,6 +61,7 @@ export class MissionPhone {
     this.panel.append(
       header,
       this.collection,
+      this.weekly,
       this.storyHeading,
       this.storyList,
       this.dailyHeading,
@@ -96,7 +99,9 @@ export class MissionPhone {
     daily: readonly DailyOrder[] = [],
     story?: PhoneStory,
     collection?: string,
+    challenge?: WeeklyChallenge,
   ) {
+    this.weekly.replaceChildren(...(challenge ? [weeklyCard(challenge)] : []));
     this.collection.hidden = !collection;
     this.collection.textContent = collection ?? '';
     this.starts = [];
