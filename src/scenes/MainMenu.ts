@@ -59,11 +59,21 @@ export class MainMenu extends Scene {
       gameContent.misje,
       missionCity.safeParse(progress.selectedCity).data ?? 'warszawa',
     );
+    const chooseProfile = () => {
+      progress.rankings?.stop();
+      this.scene.start('Preload', { choose: true });
+    };
+    const switchProfile = document.createElement('button');
+    switchProfile.type = 'button';
+    switchProfile.textContent = ui.profiles.change;
+    switchProfile.disabled = progress.store.sessionOnly;
+    switchProfile.addEventListener('click', chooseProfile);
     const parents = parentZone(
       progress,
       gameContent.balans.zdrowe_granie,
       rankings.refresh,
       about.trigger,
+      chooseProfile,
     );
     const skills = skillMapButton(progress, gameContent);
     const quiz = quizPanel(progress, gameContent);
@@ -138,7 +148,11 @@ export class MainMenu extends Scene {
     title.tabIndex = -1;
     title.textContent = ui.title;
     const subtitle = document.createElement('p');
-    subtitle.textContent = ui.subtitle;
+    const showNickname = () => {
+      subtitle.textContent = `${ui.subtitle} · ${progress.store.profile.nickname}`;
+    };
+    showNickname();
+    parents.dialog.addEventListener('close', showNickname);
     intro.append(title, subtitle);
 
     const ride = document.createElement('div');
@@ -155,6 +169,7 @@ export class MainMenu extends Scene {
       skills.button,
       rankings.button,
       parents.button,
+      switchProfile,
       help.button,
       about.trigger(),
     );

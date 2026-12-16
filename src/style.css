@@ -2056,6 +2056,9 @@ html[data-gamepad-navigation]
     grid-auto-flow: column;
   }
 }
+.main-menu .menu-options button {
+  padding-inline: 1px;
+}
 .main-menu button {
   overflow-wrap: anywhere;
   min-width: 0;
@@ -3207,5 +3210,87 @@ html[data-reduced-effects]
   }
   .driving-ui:has(.handlebar) .control-hint > div {
     max-width: var(--controls-width);
+  }
+}
+
+.profile-picker {
+  position: fixed;
+  inset: var(--safe-insets);
+  margin: auto;
+  width: min(660px, var(--dialog-width));
+  height: fit-content;
+  max-height: var(--dialog-height);
+  overflow: auto;
+  display: grid;
+  gap: clamp(12px, 3dvh, 24px);
+  padding: clamp(12px, 4vw, 32px);
+  background: var(--ui-bg);
+  border: 2px solid var(--ui-border);
+  border-left: 6px solid var(--ui-cyan);
+  text-align: center;
+}
+
+.profile-picker h1 {
+  margin: 0;
+  color: var(--ui-accent);
+  overflow-wrap: anywhere;
+}
+
+.profile-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+
+.profile-cards button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 8px 12px;
+  background: var(--ui-panel);
+  font: var(--reading-large) / 1 var(--reading-font);
+}
+
+.profile-cards .ranking-avatar {
+  transform: scale(2);
+  margin-bottom: 8px;
+}
+
+.profile-picker > button {
+  justify-self: center;
+  min-width: min(100%, 216px);
+  font-size: var(--arcade-heading);
+  background: var(--ui-accent);
+  color: var(--ui-bg);
+}
+
+.profile-picker > button:disabled {
+  color: var(--ui-muted);
+  background: var(--ui-panel);
+  cursor: default;
+}
+
+.profile-picker p {
+  margin: 0;
+}
+
+.profile-picker :is(p, .profile-cards):empty {
+  display: none;
+}
+
+@media (max-height: 480px) {
+  .profile-picker {
+    padding: 12px;
+  }
+  .profile-cards button {
+    flex-direction: row;
+    padding: 8px 12px;
+    font-size: var(--reading-size);
+  }
+  .profile-cards .ranking-avatar {
+    transform: none;
+    margin: 0;
   }
 }

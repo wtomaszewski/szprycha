@@ -46,7 +46,7 @@ function labelled(text: string, select: HTMLSelectElement) {
   return label;
 }
 
-function avatar(color: HelmetColor) {
+export function avatar(color: HelmetColor) {
   const frame = riderFrame(helmetColors.indexOf(color), idleRiderPose, 0);
   const [width, height, columns] = spriteSheets.rider;
   const image = node('span');

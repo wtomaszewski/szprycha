@@ -2719,6 +2719,19 @@
     "breakMessage": "Czas na prawdziwy rower! Kask na głowę!",
     "dismiss": "Schowaj przypomnienie"
   },
+  "profiles": {
+    "title": "Wybierz profil",
+    "change": "Zmień profil",
+    "add": "Nowy profil",
+    "limit": "Masz już 4 profile. Profil możesz usunąć w Strefie Rodzica.",
+    "failed": "Nie udało się otworzyć profilu. Spróbuj ponownie.",
+    "remove": "Usuń profil z urządzenia",
+    "question": "Usunąć profil {nick} i wszystkie jego postępy? Tej czynności nie można cofnąć.",
+    "server": "Usuniemy też dane tego profilu z serwera rankingów.",
+    "confirm": "Tak, usuń profil",
+    "removing": "Usuwanie profilu…",
+    "removeFailed": "Profil został na urządzeniu. Sprawdź połączenie i spróbuj ponownie."
+  },
   "parentZone": {
     "title": "Strefa Rodzica",
     "gateTitle": "Sprawdzenie dla rodzica",

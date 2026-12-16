@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { generateNickname } from '../content/nicknames';
 import type { GameContent } from '../content/schemas';
-import { ui } from '../core/presentation';
+import { translate, ui } from '../core/presentation';
 import type { MissionProgress } from '../gameplay/MissionProgress';
 import { parentZoneConfig } from '../platform/parentZoneConfig';
 import { ageBands } from '../rules/types';
@@ -27,6 +27,7 @@ export function parentZone(
   balance: GameContent['balans']['zdrowe_granie'],
   rankingChanged: () => void,
   aboutButton: () => HTMLButtonElement,
+  onDeleted: () => void,
 ) {
   const open = button(labels.title);
   open.setAttribute('aria-haspopup', 'dialog');
@@ -45,11 +46,55 @@ export function parentZone(
   const body = document.createElement('div');
   dialog.append(header, body);
 
+  const remove = button(ui.profiles.remove);
+  remove.disabled = progress.store.sessionOnly;
+  let deleting = false;
+  dialog.addEventListener('cancel', (event) => {
+    if (deleting) event.preventDefault();
+  });
+  remove.addEventListener('click', () => {
+    const { profile } = progress.store;
+    const question = document.createElement('p');
+    question.textContent = translate('profiles.question', {
+      nick: profile.nickname,
+    });
+    if (profile.rankings) question.append(' ', ui.profiles.server);
+    const cancel = button(labels.removeCancel);
+    const confirm = button(ui.profiles.confirm);
+    question.id = 'delete-profile-question';
+    cancel.setAttribute('aria-describedby', question.id);
+    confirm.setAttribute('aria-describedby', question.id);
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    cancel.addEventListener('click', () => {
+      showSettings();
+      remove.focus();
+    });
+    confirm.addEventListener('click', async () => {
+      deleting = close.disabled = cancel.disabled = confirm.disabled = true;
+      status.textContent = ui.profiles.removing;
+      const deleted = await progress.deleteLocalProfile().catch(() => false);
+      deleting = close.disabled = cancel.disabled = confirm.disabled = false;
+      if (deleted) {
+        dialog.close();
+        onDeleted();
+        return;
+      }
+      rankingChanged();
+      status.textContent = ui.profiles.removeFailed;
+      cancel.focus();
+    });
+    body.replaceChildren(question, cancel, confirm, status);
+    body.scrollTop = 0;
+    cancel.focus();
+  });
+
   function showSettings() {
     title.textContent = labels.title;
     body.replaceChildren(
       ...settings(progress, balance, rankingChanged),
       aboutButton(),
+      remove,
     );
     body.scrollTop = 0;
     title.focus();
