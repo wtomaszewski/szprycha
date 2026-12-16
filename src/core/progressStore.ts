@@ -8,7 +8,12 @@ import {
   maxNicknameLength,
   migrateNickname,
 } from '../content/nicknames';
-import { campaignCity, missionCity, playableCity } from '../content/missions';
+import {
+  campaignCity,
+  missionCity,
+  playableCity,
+  type CampaignCity,
+} from '../content/missions';
 import type { GameContent } from '../content/schemas';
 import { placRecordsSchema } from '../gameplay/plac/placRecords';
 import { storyTemplates } from '../gameplay/procedural/storyTemplates';
@@ -214,10 +219,20 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 13;
+const profileVersion = 14;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
   selectedCity: campaignCity.optional(),
+  lastRideWasFree: z.boolean().optional(),
+  weekly: z
+    .strictObject({
+      week: z.number().int(),
+      cities: z.partialRecord(
+        campaignCity,
+        z.strictObject({ id, count, completed: z.boolean() }),
+      ),
+    })
+    .optional(),
   freeRideCity: playableCity.exclude(missionCity.options).optional(),
   bursztyny: z.array(id).optional(),
   szyszki: z.array(id).optional(),
@@ -274,6 +289,7 @@ class RideBatch {
   readonly kinds: RideVerdict['kind'][] = [];
   readonly balances: MasteryBalance[] = [];
   readonly days: string[] = [];
+  readonly cities: (CampaignCity | undefined)[] = [];
   readonly cleanSeries: number[] = [];
   readonly times: number[] = [];
   milestones?: Milestones;
@@ -287,7 +303,7 @@ class RideBatch {
       const series = this.cleanSeries[i]!;
       if (series >= 0)
         trackRankingXp(profile, weeklyVersion, this.times[i]!, () =>
-          this.milestones?.good(profile, rule, series, day),
+          this.milestones?.good(profile, rule, series, day, this.cities[i]),
         );
       applyMastery(
         profile.mastery,
@@ -416,7 +432,12 @@ function decodeProfile(
       ...rest,
     };
   }
-  if (raw && typeof raw === 'object' && 'version' in raw && raw.version === 12)
+  if (
+    raw &&
+    typeof raw === 'object' &&
+    'version' in raw &&
+    (raw.version === 12 || raw.version === 13)
+  )
     raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
   if (current.success) return { profile: current.data, reset: false };
@@ -677,6 +698,7 @@ export class ProgressStore {
     balance: MasteryBalance,
     day?: string,
     milestones?: Milestones,
+    city?: CampaignCity,
   ) {
     const batch = this.ride;
     const persistent = !this.sessionOnly;
@@ -695,9 +717,22 @@ export class ProgressStore {
         if (clean) {
           if (this.rankingXpVersion)
             trackRankingXp(this.profile, this.rankingXpVersion, at, () =>
-              milestones!.good(this.profile, ruleId, eligibleSeries, rideDay),
+              milestones!.good(
+                this.profile,
+                ruleId,
+                eligibleSeries,
+                rideDay,
+                city,
+              ),
             );
-          else milestones!.good(this.profile, ruleId, eligibleSeries, rideDay);
+          else
+            milestones!.good(
+              this.profile,
+              ruleId,
+              eligibleSeries,
+              rideDay,
+              city,
+            );
         }
         applyMastery(
           this.profile.mastery,
@@ -712,6 +747,7 @@ export class ProgressStore {
           batch.kinds.push(kind);
           batch.balances.push(balance);
           batch.days.push(rideDay);
+          batch.cities.push(city);
           batch.cleanSeries.push(eligibleSeries);
           if (this.rankingXpVersion) batch.times.push(at);
         }

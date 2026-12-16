@@ -1,6 +1,6 @@
 import type { Condition, GameContent } from '../content/schemas';
 import type { ProgressProfile } from '../core/progressStore';
-import type { MissionDefinition } from '../content/missions';
+import type { CampaignCity, MissionDefinition } from '../content/missions';
 import { moduleMastery, type ModuleId } from './mastery';
 import { reputationXp } from './reputation';
 import { seriesMultiplier } from './SafetySeries';
@@ -9,6 +9,7 @@ type Template = GameContent['wyzwania']['wyzwania'][number];
 type Challenge = Template & { module: ModuleId };
 type DailyBalance = GameContent['balans']['wyzwania_dzienne'];
 type Trigger = 'ride' | 'photo' | 'mission' | 'quiz';
+type WeeklyTemplate = GameContent['wyzwania']['tygodniowe'][number];
 type Day = NonNullable<ProgressProfile['daily']>;
 type Achievement = GameContent['osiagniecia']['osiagniecia'][number];
 
@@ -46,6 +47,23 @@ export function generateDailyChallenges(
   ].slice(0, balance.liczba);
 }
 
+// Count ISO weeks continuously from Monday of 1970-W01. The input is already
+// a local calendar day. UTC arithmetic avoids daylight-saving and year boundaries.
+export function isoWeekIndex(day: string) {
+  return Math.floor(
+    (Date.parse(day) - Date.UTC(1969, 11, 29)) / (7 * 86400000),
+  );
+}
+
+function awardChallenge(
+  profile: ProgressProfile,
+  tokens: number,
+  sticker: string,
+) {
+  profile.progression.tokens += tokens;
+  if (!profile.stickers.includes(sticker)) profile.stickers.push(sticker);
+}
+
 function respondsTo(condition: Condition, trigger: Trigger): boolean {
   if ('all' in condition)
     return condition.all.some((child) => respondsTo(child, trigger));
@@ -67,6 +85,7 @@ function respondsTo(condition: Condition, trigger: Trigger): boolean {
 }
 
 export class Milestones {
+  private readonly weeklyByCity = new Map<CampaignCity, WeeklyTemplate[]>();
   private readonly challenges: Challenge[];
   private readonly templatesById: Map<string, Challenge>;
   private readonly rulesByModule = new Map<ModuleId, string[]>();
@@ -92,6 +111,12 @@ export class Milestones {
     this.templatesById = new Map(
       this.challenges.map((item) => [item.id, item]),
     );
+    for (const template of content.wyzwania.tygodniowe) {
+      const city = template.miasto;
+      let pool = this.weeklyByCity.get(city);
+      if (!pool) this.weeklyByCity.set(city, (pool = []));
+      pool.push(template);
+    }
     const active = content.osiagniecia.osiagniecia.filter(
       ({ aktywne }) => aktywne,
     );
@@ -139,8 +164,46 @@ export class Milestones {
     });
   }
 
-  good(profile: ProgressProfile, rule: string, series: number, date: string) {
+  weekly(profile: ProgressProfile, city: CampaignCity, week: number) {
+    if (!this.canPlayDaily(profile)) return;
+    if (profile.weekly && profile.weekly.week > week) return;
+    if (profile.weekly?.week !== week) profile.weekly = { week, cities: {} };
+    const pool = this.weeklyByCity.get(city)!;
+    let entry = profile.weekly.cities[city];
+    if (!entry) {
+      // Rotate from a stable offset so consecutive weeks always differ.
+      const offset = seededOrder(city, String(profile.nicknameSeed));
+      const template = pool[(offset + week) % pool.length]!;
+      entry = profile.weekly.cities[city] = {
+        id: template.id,
+        count: 0,
+        completed: false,
+      };
+    }
+    const template = pool.find((item) => item.id === entry.id);
+    if (template) return { template, entry };
+  }
+
+  good(
+    profile: ProgressProfile,
+    rule: string,
+    series: number,
+    date: string,
+    city?: CampaignCity,
+  ) {
     const day = this.daily(profile, date);
+    if (city) {
+      const goal = this.weekly(profile, city, isoWeekIndex(date));
+      if (
+        goal &&
+        !goal.entry.completed &&
+        goal.template.good === rule &&
+        ++goal.entry.count >= goal.template.ile
+      ) {
+        goal.entry.completed = true;
+        awardChallenge(profile, goal.template.zetony, goal.template.naklejka);
+      }
+    }
     profile.goodHabits[rule] = (profile.goodHabits[rule] ?? 0) + 1;
     if (series > profile.achievementSeries) profile.achievementSeries = series;
     this.awardAchievements(profile, 'ride');
@@ -150,9 +213,11 @@ export class Milestones {
       const template = this.templatesById.get(entry.id);
       if (template?.good !== rule || ++entry.count < template.ile) continue;
       entry.completed = true;
-      profile.progression.tokens += this.content.balans.wyzwania_dzienne.zetony;
-      if (!profile.stickers.includes(template.naklejka))
-        profile.stickers.push(template.naklejka);
+      awardChallenge(
+        profile,
+        this.content.balans.wyzwania_dzienne.zetony,
+        template.naklejka,
+      );
     }
   }
 

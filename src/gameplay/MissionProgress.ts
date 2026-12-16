@@ -17,7 +17,7 @@ import {
 } from '../content/missions';
 import type { GameContent } from '../content/schemas';
 import { BreakReminder } from '../progression/breakReminder';
-import { Milestones } from '../progression/milestones';
+import { isoWeekIndex, Milestones } from '../progression/milestones';
 import {
   ProgressStore,
   type CampaignRide,
@@ -98,6 +98,28 @@ export class MissionProgress {
     return milestones.dailyCards(
       profile.daily?.date === date ? profile.daily : undefined,
     );
+  }
+
+  get challengeCity() {
+    return this.store.profile.lastRideWasFree
+      ? this.freeRideCity
+      : this.selectedCity;
+  }
+
+  weeklyChallenge(
+    content: GameContent,
+    city = this.challengeCity,
+    date = localDay(new Date()),
+  ) {
+    const milestones = this.milestones(content);
+    const profile = this.store.profile;
+    if (!milestones.canPlayDaily(profile)) return;
+    const week = isoWeekIndex(date);
+    const goal =
+      profile.weekly?.week === week && profile.weekly.cities[city]
+        ? milestones.weekly(profile, city, week)
+        : this.store.change((p) => milestones.weekly(p, city, week));
+    if (goal) return { ...goal.template, ...goal.entry };
   }
 
   photograph(content: GameContent, code: string, image: string) {
@@ -263,8 +285,9 @@ export class MissionProgress {
     longest: number,
     balance: GameContent['balans']['mastery'],
     day?: string,
+    city?: CampaignCity,
   ) {
-    this.store.recordRide(verdicts, longest, balance, day, this.catalog);
+    this.store.recordRide(verdicts, longest, balance, day, this.catalog, city);
   }
 
   recordControlAnswer(
@@ -364,9 +387,11 @@ export class MissionProgress {
 
   async selectCity(city: PlayableCity, freeRide = false) {
     this.store.change((profile) => {
-      if (freeRide && city !== 'warszawa' && city !== 'wroclaw')
+      if (freeRide && city !== 'warszawa' && city !== 'wroclaw') {
         profile.freeRideCity = city;
-      else {
+        profile.lastRideWasFree = true;
+      } else {
+        delete profile.lastRideWasFree;
         if (freeRide) delete profile.freeRideCity;
         if (isCampaignCity(city)) profile.selectedCity = city;
       }

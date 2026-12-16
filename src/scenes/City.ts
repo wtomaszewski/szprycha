@@ -1580,7 +1580,13 @@ export class City extends Scene {
       const verdicts = creditGoodVerdicts
         ? batch
         : batch.filter(({ kind }) => kind !== 'good');
-      this.progress.recordRide(verdicts, longest, this.content.balans.mastery);
+      this.progress.recordRide(
+        verdicts,
+        longest,
+        this.content.balans.mastery,
+        undefined,
+        this.mapId === defaultMap ? undefined : this.mapId,
+      );
     }
     this.missionVerdictBatches.length = 0;
   }
@@ -2502,6 +2508,8 @@ export class City extends Scene {
           this.tickVerdicts,
           this.series.longest,
           this.content.balans.mastery,
+          undefined,
+          this.mapId === defaultMap ? undefined : this.mapId,
         );
       }
       this.attention.step(this.tickVerdicts, !this.water && rider.speed > 0);
