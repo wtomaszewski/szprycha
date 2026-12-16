@@ -1,8 +1,10 @@
 # Postęp projektu
 
-Stan na 16.12.2026.
+Stan na 17.12.2026.
 
-M15a (#232) — [Warsztat Pana Kazika](docs/08_ux_sterowanie_audio.md#warsztat-232) pozwala kupować za żetony kolory ramy, wzory kasku i brzmienia dzwonka. Zapis v18 rozdziela zakupy i aktywne dodatki między profilami. Naklejki na rower, ślady opon i avatary pozostają na M15b.
+M15b (#236) — [Warsztat](docs/08_ux_sterowanie_audio.md#warsztat-232) obsługuje naklejki na ramę, zdobyte nagrody, zanikające ślady opon i dwa portrety w wyborze profilu i rankingach. Nowe pola są opcjonalne w zapisie v18. Ślady wyłączają się przy ograniczeniu efektów i w trybie `lite`.
+
+M15a (#232) — [Warsztat Pana Kazika](docs/08_ux_sterowanie_audio.md#warsztat-232) pozwala kupować za żetony kolory ramy, wzory kasku i brzmienia dzwonka. Zapis v18 rozdziela zakupy i aktywne dodatki między profilami.
 
 Zgłoszenie #228 — [Profile lokalne](docs/08_ux_sterowanie_audio.md#profile-lokalne-228) pozwalają czterem graczom korzystać z jednego urządzenia. Każdy ma osobny zapis v17, ustawienia rodzica i zgodę na rankingi. Dotychczasowy profil zachowuje postęp. Usuwanie wymaga bramki rodzica i potwierdzenia.
 

@@ -103,17 +103,19 @@ Boot → wybór profilu (do 4 profili lokalnych, avatar + nick z generatora) →
 
 ### Warsztat (#232)
 
-W menu wybierz **Warsztat**. Pan Kazik pokazuje wszystkie kolory ramy, wzory kasku i brzmienia dzwonka. Wybierz kafelek, aby obejrzeć rower lub użyć **Posłuchaj**. Przy zakupie sprawdź cenę, saldo i liczbę żetonów po transakcji. Okno potwierdzenia zaczyna od **Anuluj**. Po zakupie wybierz **Załóż**. Przycisk **Zdejmij** przywraca domyślną ramę, jednolity kask lub poprzedni darmowy dzwonek. Trzy darmowe kolory kasku nadal wybierasz w menu. Wybór darmowego brzmienia w ustawieniach zdejmuje brzmienie z Warsztatu.
+W menu wybierz **Warsztat**. Pan Kazik pokazuje kolory ramy, wzory kasku, brzmienia dzwonka, naklejki na ramę, ślady opon i awatary. Wybierz kafelek, aby obejrzeć rower lub użyć **Posłuchaj**. Przy zakupie sprawdź cenę, saldo i liczbę żetonów po transakcji. Okno potwierdzenia zaczyna od **Anuluj**. Po zakupie wybierz **Załóż**. Przycisk **Zdejmij** przywraca domyślną ramę, jednolity kask lub poprzedni darmowy dzwonek. Trzy darmowe kolory kasku nadal wybierasz w menu. Wybór darmowego brzmienia w ustawieniach zdejmuje brzmienie z Warsztatu.
+
+Przewijaj katalog niezależnie od podglądu. Na telefonie w pionie podgląd znajduje się nad kafelkami, w poziomie obok nich. Wybierz naklejkę lub ślad, żeby zobaczyć je na podglądzie roweru. Zdobyte naklejki mają od razu przycisk **Załóż**. Wybór awatara pokazuje powiększony portret. Po założeniu zobaczysz go w wyborze profilu i po wysłaniu kolejnego wyniku w rankingach, jeśli rodzic je włączył. **Zdejmij** przywraca darmowy wizerunek rowerzysty w wybranym kolorze kasku.
 
 Tab i Shift+Tab lub kierunki na padzie przenoszą fokus. Enter, Spacja lub A wybierają opcję. Escape lub B zamykają bieżące okno. Czytnik ekranu odczytuje stan kafelka, podsumowanie ceny i wynik operacji.
 
-Z góry i na placu widać barwę ramy oraz wzór na kasku. Z perspektywy rowerzysty kolor i wzór powtarzają się na kierownicy. Dzwonki korzystają z głośności efektów i respektują wyciszenie.
+Z góry i na placu widać barwę ramy, naklejkę i wzór na kasku. Z perspektywy rowerzysty naklejka jest pod licznikiem. Krótki ślad za tylnym kołem zanika w ciągu 0,45 s. Znika przy ustawieniu **Mniej efektów**, systemowym ograniczeniu ruchu lub jakości `lite`. Dzwonki korzystają z głośności efektów i respektują wyciszenie.
 
-[Komputer](screenshots/232-komputer.png) · [Telefon w pionie](screenshots/232-telefon.png) · [Telefon w poziomie](screenshots/232-poziomo.png) · [Z góry](screenshots/232-gora.png) · [Z kierownicy](screenshots/232-kierownica.png)
+[Naklejka](screenshots/236-naklejka.png) · [Awatar](screenshots/236-awatar.png) · [Telefon w pionie](screenshots/236-telefon.png) · [Telefon w poziomie](screenshots/236-poziomo.png) · [Ślad opon](screenshots/236-slad.png) · [Plac](screenshots/236-plac.png) · [Z kierownicy](screenshots/236-kierownica.png) · [Detal ramy](screenshots/236-detal.png)
 
 ### Profile lokalne (#228)
 
-Przy jednym profilu gra otwiera go automatycznie. Przy dwóch, trzech lub czterech wyświetla po starcie kafelki z nickiem i rowerzystą w wybranym kasku. Tab i Shift+Tab zmieniają fokus, Enter lub Spacja wybiera profil. Czytnik ekranu odczytuje nick i kolor kasku.
+Przy jednym profilu gra otwiera go automatycznie. Przy dwóch, trzech lub czterech wyświetla po starcie kafelki z nickiem i rowerzystą w wybranym kasku lub portretem z Warsztatu. Tab i Shift+Tab zmieniają fokus, Enter lub Spacja wybiera profil. Czytnik ekranu odczytuje nick oraz kolor kasku lub nazwę portretu.
 
 W menu obok podtytułu widać nick gracza. **Zmień profil** otwiera ten sam ekran wyboru. **Nowy profil** losuje nick, dobiera kask z gry i uruchamia pierwszą jazdę w Miasteczku. Po utworzeniu czterech profili przycisk staje się nieaktywny.
 

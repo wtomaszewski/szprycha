@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M15 — Warsztat (#236)
+
+Portrety w rankingach pojawiają się przy kolejnym zaakceptowanym wyniku. [Zgodność ze starszym serwerem i klientem](docs/BUILD_SERVER.md) pozwala wdrażać obie części osobno. Warsztat odczytuje Złotą koronę z pola `stickers` pod identyfikatorem `sezon` użytym w #235. Przyznawanie tej nagrody należy do Sezonu.
+
 ## M14 — zdarzenia na trasie (#220)
 
 Do nagrania według procedury #93 są trzy kwestie z [manifestu](assets/voice/manifest.json) o identyfikatorach `trafficEvents.roboty_drogowe`, `trafficEvents.dorozka` i `trafficEvents.ptaki_na_sciezce`. Zaktualizowano tylko teksty i hashe. Nie generowano nagrań ani nowych efektów dźwiękowych.
