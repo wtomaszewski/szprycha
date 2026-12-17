@@ -68,6 +68,8 @@ Panel nauczyciela M10d używa systemowego fontu przeglądarki. Zrzuty `docs/scre
 
 Zrzuty sklepowe w `store/` i podglądy `docs/screenshots/90-*` pochodzą z lokalnego buildu gry w Playwright. Grafika promocyjna korzysta ze zrzutu gry, ikony z `tools/app-icons.ts` oraz lokalnych fontów OFL 1.1. Istniejące grafiki sprzed #133 zachowują wygląd Pixelify Sans, a generator używa lokalnych Press Start 2P i VT323. Ikona sklepowa powstaje z tego samego generatora M9.
 
+W zestawie #258 `npm run store:assets` tworzy 44 kadry gry, w tym przegląd w Garażu i album z licznikami kolekcji. Rower, postać, portret Pana Kazika, ilustracje i zdjęcia znaków pochodzą z gry. Grafika promocyjna wykorzystuje aktualny kadr nocny. Zestaw korzysta z lokalnych fontów Press Start 2P i VT323 na SIL OFL 1.1. Bez nowych zasobów zewnętrznych.
+
 ## Kontrola M11–M16 · 17.12.2026 · #242
 
 Uzupełnienie rejestru zasobów własnych na [licencji projektu](../LICENSE) dla `fb28c42`.
