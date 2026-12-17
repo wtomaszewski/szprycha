@@ -181,6 +181,24 @@ it.each([
   expect(progress.recordLicence(content, exam())).toBe(false);
   expect(progress.store.profile.licence).toBeUndefined();
   expect(progress.store.profile.licencePassed).toBe(false);
+  expect(progress.store.profile.achievementXp.legenda).toBeUndefined();
+});
+
+it('awards Legenda immediately on passing and pays only once across retakes', () => {
+  const progress = new MissionProgress();
+  progress.store.change(ready);
+  progress.restoreAchievements(content);
+  const { achievementXp } = progress.store.profile;
+  const tokens = progress.tokens;
+  expect(achievementXp.legenda).toBeUndefined();
+
+  expect(progress.recordLicence(content, exam())).toBe(true);
+  expect(achievementXp.legenda).toBe(400);
+  expect(progress.tokens).toBe(tokens + 200);
+
+  expect(progress.recordLicence(content, exam())).toBe(true);
+  expect(achievementXp.legenda).toBe(400);
+  expect(progress.tokens).toBe(tokens + 200);
 });
 
 it('requires all conditions in one city and saves only the first completed exam scores and date', async () => {
@@ -212,6 +230,7 @@ it('requires all conditions in one city and saves only the first completed exam 
   ).toBe(true);
   await progress.store.flush();
   const loaded = new MissionProgress(await ProgressStore.open(factory));
+  expect(loaded.store.profile.achievementXp.legenda).toBe(400);
   expect(loaded.rank(content)?.id).toBe('legenda');
   expect(loaded.unlocks(content)).toContain('zloty_dzwonek');
   expect(loaded.store.profile.licence).toEqual({

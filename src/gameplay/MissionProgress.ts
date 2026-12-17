@@ -47,6 +47,8 @@ import {
   licenceRequirements,
   type ExamResult,
 } from './exam/exam';
+import type { Ghost, scorePlac } from './plac/PlacRun';
+import { rankPlac } from './plac/placRecords';
 import { reviewCard, type QuizQuestion } from './quiz/leitner';
 
 type MissionReward = {
@@ -214,10 +216,37 @@ export class MissionProgress {
     );
   }
 
+  restoreAchievements(content: GameContent) {
+    const milestones = this.milestones(content);
+    if (milestones.hasPendingProgress(this.store.profile))
+      this.store.change((profile) => milestones.awardProgress(profile));
+  }
+
+  recordPlac(
+    content: GameContent,
+    score: ReturnType<typeof scorePlac>,
+    ghost: Ghost,
+  ) {
+    if (!this.store.canRank || !score.clean) return;
+    const milestones = this.milestones(content);
+    this.store.change((profile) => {
+      profile.plac = rankPlac(
+        profile.plac,
+        milestones.courseKey,
+        content.balans.plac,
+        score,
+        ghost,
+      )!;
+      milestones.awardProgress(profile);
+    });
+  }
+
   complete(mission: MissionDefinition, reward?: MissionReward) {
     return this.store.change((profile) => {
-      if (!profile.completed.includes(mission.id))
+      if (!profile.completed.includes(mission.id)) {
         profile.completed.push(mission.id);
+        if (!mission.poboczna) this.catalog?.awardProgress(profile);
+      }
       if (!reward) return 0;
       if (reward.campaignRide && isCampaignCity(mission.miasto))
         (profile.campaignRides ??= {})[mission.miasto] = reward.campaignRide;
@@ -483,6 +512,7 @@ export class MissionProgress {
     return this.store.change((profile) => {
       if (!isEligible(profile)) return false;
       profile.licencePassed = true;
+      this.milestones(content).awardProgress(profile);
       profile.licence ??= {
         date,
         theory: { correct: result.theory.correct, total: result.theory.total },
