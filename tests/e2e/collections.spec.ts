@@ -45,6 +45,7 @@ for (const mobile of [false, true])
         const dialog = page.getByRole('dialog', { name: item.label });
         const counter = page.getByRole('status', {
           name: pl.driving[item.field],
+          exact: true,
         });
         const q = bank.pytania.find((q) => q.id === item.question)!;
         const screenshot = async (name: string) => {

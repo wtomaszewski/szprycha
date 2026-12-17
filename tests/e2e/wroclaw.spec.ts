@@ -44,7 +44,10 @@ test('opens Wrocław from the map of Poland and saves collected gnomes', async (
   await startAt(page, spawn);
   const canvas = await openWroclaw(page);
   await expect(canvas).toHaveAttribute('data-x', String(spawn.x));
-  const collection = page.getByRole('status', { name: pl.driving.gnomes });
+  const collection = page.getByRole('status', {
+    name: pl.driving.gnomes,
+    exact: true,
+  });
   await expect(collection).toHaveText(`${pl.driving.gnomes} 0/100`);
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');

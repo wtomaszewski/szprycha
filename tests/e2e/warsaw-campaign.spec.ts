@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { chooseCity } from './city-picker';
 import pl from '../../i18n/pl.json' with { type: 'json' };
@@ -171,6 +172,23 @@ test('corrects an unsafe first-aid choice and unlocks the convoy after reload', 
   await expect(order(page, 'WAW-A3-06')).toHaveCount(0);
 });
 
+async function walkIntoCrowd(page: Page, id: 'WAW-B-02' | 'WAW-B-04') {
+  const instructions = page.getByRole('status', {
+    name: pl.misje[id].tytul,
+  });
+  await expect(instructions).toHaveText(pl.misje[id].cel2);
+  await page.keyboard.press('KeyX');
+  await expect(canvas(page)).toHaveAttribute('data-walking', 'true');
+  await page.keyboard.down('ArrowUp');
+  try {
+    await expect(instructions).toHaveText(pl.misje[id].cel3, {
+      timeout: 15_000,
+    });
+  } finally {
+    await page.keyboard.up('ArrowUp');
+  }
+}
+
 for (const id of sideOrders) {
   test(`SzprychaApp offers all seven Warsaw side orders and starts ${id}`, async ({
     page,
@@ -207,22 +225,18 @@ for (const id of sideOrders) {
     await expect(page.locator('.mission-panel')).toContainText(
       id === 'WAW-B-07' ? pl.misje[id].cel1 : pl.misje[id].cel2,
     );
+    const notice = page.getByRole('status', { name: pl.rules.notice });
+    if (id === 'WAW-B-02')
+      await expect(notice).toHaveText(pl.trafficEvents.spacerowicze);
     if (id === 'WAW-B-02' || id === 'WAW-B-04') {
-      await page.keyboard.press('KeyX');
-      await expect(canvas(page)).toHaveAttribute('data-walking', 'true');
-      await page.keyboard.down('ArrowUp');
-      try {
-        await expect(page.locator('.mission-panel')).toContainText(
-          pl.misje[id].cel3,
-          { timeout: 15_000 },
-        );
-      } finally {
-        await page.keyboard.up('ArrowUp');
-      }
+      await walkIntoCrowd(page, id);
     }
     if (id === 'WAW-B-06') {
       await useSimpleControls(page);
       await setRideClockRate(page, 3);
+      await expect(notice).toHaveText(pl.trafficEvents.widzowie, {
+        timeout: 45_000,
+      });
       await expect(page.locator('.mission-panel')).toContainText(
         pl.misje[id].cel5,
         { timeout: 75_000 },
@@ -232,3 +246,41 @@ for (const id of sideOrders) {
     await page.screenshot({ path: test.info().outputPath(`${id}.png`) });
   });
 }
+
+test('mounting in the crowd explains the failure with reduced effects', async ({
+  page,
+  baseURL,
+}) => {
+  await seedProgress(page, baseURL, {
+    completed: [...completedAct1, ...acts.slice(0, 5)],
+    reducedEffects: true,
+    colorblind: true,
+  });
+  await page.goto('/');
+  await openPhone(page);
+  await order(page, 'WAW-B-04').click();
+  await dialogue(page)
+    .getByRole('button', { name: pl.dialogueUi.skip })
+    .click();
+  await walkIntoCrowd(page, 'WAW-B-04');
+  const failure = page.getByRole('dialog', { name: pl.missionFailure.title });
+  await page.keyboard.down('Space');
+  await expect(canvas(page)).toHaveAttribute('data-speed', '0');
+  await page.keyboard.up('Space');
+  await page.keyboard.press('KeyX');
+  await expect(failure).toHaveAccessibleDescription(
+    `${pl.missionFailure.reasons.jazda_w_tlumie} ${pl.missionFailure.tips.jazda_w_tlumie}`,
+  );
+  await expect(failure.getByRole('heading')).toHaveCSS(
+    'animation-name',
+    'none',
+  );
+  for (const name of [pl.missionFailure.retry, pl.missionFailure.exit])
+    await expect(failure.getByRole('button', { name })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .include('.mission-failure')
+    .withRules(['color-contrast'])
+    .analyze();
+  expect(violations).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('crowd.png') });
+});

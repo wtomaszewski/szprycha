@@ -39,7 +39,9 @@ export class MissionHud {
   ) {
     const panel = document.createElement('section');
     panel.className = 'mission-panel';
+    this.title.id = 'mission-title';
     this.instruction.setAttribute('role', 'status');
+    this.instruction.setAttribute('aria-labelledby', this.title.id);
     this.parcel.className = 'mission-parcel';
     this.shocks.max = 1;
     this.shocks.value = 0;

@@ -1550,6 +1550,10 @@
       "text": "Ilu rowerzystów może jechać w jednej kolumnie?",
       "hash": "a62f3259eebe7b8d20025704af5694c469f40f0e5c0ff2534f1722052055c369"
     },
+    "misje.WAW-B-04.cel2": {
+      "text": "Zsiądź przed ruszeniem i poprowadź rower chodnikiem obok kibiców.",
+      "hash": "6c5971da9c425df31fd58be97aadd54e19656f7610b8207492b71917b3074d8d"
+    },
     "misje.WAW-T-01.powrot_stop": {
       "text": "Wróć i zatrzymaj się całkowicie przed linią STOP.",
       "hash": "3643187a7164c57f8858f9567904f252c2514d98004afc4e29a46c16e84141cf"
@@ -1761,6 +1765,10 @@
     "misje.ZAK-B-05.wyjasnieniePrzejazd": {
       "text": "Upewnij się, że wjazd jest bezpieczny, nawet gdy na przejeździe masz pierwszeństwo.",
       "hash": "9475d28997d96ddf1607115e91bd302629c96f0162781f5dada25db76c83e0bc"
+    },
+    "missionFailure.tips.jazda_w_tlumie": {
+      "text": "Zatrzymaj się przed grupą i prowadź rower, aż ją miniesz.",
+      "hash": "060a007eaa8e791d6521dc4279d5086feaa58fe97c4c607d3cfa32665384464a"
     },
     "missionResults.gloryVoice": {
       "text": "Misja ukończona. Zobacz swój dobry nawyk w momencie chwały!",

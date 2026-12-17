@@ -91,7 +91,10 @@ test('resumes after training and saves a spool after its riddle', async ({
   const canvas = page.locator('canvas[data-map="lodz"]');
   await expect(canvas).toHaveAttribute('data-mission', 'LOD-A1-02');
   await skipDialogue(page);
-  const counter = page.getByRole('status', { name: pl.driving.szpulki });
+  const counter = page.getByRole('status', {
+    name: pl.driving.szpulki,
+    exact: true,
+  });
   await expect(counter).toHaveText(`${pl.driving.szpulki} 0/4`);
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');

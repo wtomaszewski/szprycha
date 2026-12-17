@@ -131,7 +131,10 @@ test('resumes after free-ride training and saves a wooden collectible after its 
   const canvas = page.locator('canvas[data-map="poznan"]');
   await expect(canvas).toHaveAttribute('data-mission', 'POZ-A1-02');
   await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
-  const count = page.getByRole('status', { name: pl.driving.rogale });
+  const count = page.getByRole('status', {
+    name: pl.driving.rogale,
+    exact: true,
+  });
   await expect(count).toHaveText(`${pl.driving.rogale} 0/4`);
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');

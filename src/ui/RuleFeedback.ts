@@ -56,6 +56,7 @@ export class RuleFeedback {
     this.edge.setAttribute('aria-hidden', 'true');
     this.strip.className = 'drive-notice';
     this.text.setAttribute('role', 'status');
+    this.text.setAttribute('aria-label', ui.rules.notice);
     this.strip.append(this.text);
     corner.append(this.badge);
     parent.append(this.counts, this.strip, this.edge);

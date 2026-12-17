@@ -57,6 +57,8 @@ export function collectLines(
     ...voiceNoticeIds,
     'trafficEvents.spacerowicze',
     'trafficEvents.widzowie',
+    'misje.WAW-B-04.cel2',
+    'missionFailure.tips.jazda_w_tlumie',
     'garage.intro',
     'garage.good',
     'garage.ready',
