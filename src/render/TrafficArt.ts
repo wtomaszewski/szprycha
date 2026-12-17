@@ -12,6 +12,8 @@ import {
   pedestrianSeasonRows,
   pedestrianTypes,
   riderDirections,
+  riderFrame,
+  riderPose,
   smallVehicleTypes,
   spriteDirection,
   spriteSheets,
@@ -78,6 +80,7 @@ export class TrafficArt {
     variant: number,
     mapId: string,
     cycleBody?: CycleBody,
+    private readonly chase = false,
   ) {
     let key: SpriteSheet =
       kind === 'bus' || kind === 'tractor'
@@ -135,6 +138,7 @@ export class TrafficArt {
           : variant % cyclistVariants;
         break;
     }
+    if (chase) key = 'rider';
     const [width, height] = spriteSheets[key];
     this.nose = this.rear ? height : height / 2;
     this.reach = Math.hypot(width / 2, this.nose);
@@ -175,6 +179,19 @@ export class TrafficArt {
         );
         break;
       case 'cyclist':
+        if (this.chase) {
+          const signal =
+            pose.maneuver === 'right' ? 1 : pose.maneuver === 'left' ? -1 : 0;
+          useFrame(
+            image,
+            riderFrame(
+              2,
+              riderPose(pose.stride, signal, 0, false, -1),
+              spriteDirection(pose.heading, riderDirections),
+            ),
+          );
+          break;
+        }
         if (image.texture.key !== 'traffic-cyclist')
           image.setTexture('traffic-cyclist');
         drawCyclist(image, pose.heading, pose.stride, this.row);

@@ -95,10 +95,10 @@ export const routes = {
   ],
   'WRO-A2-05': [at(3304, 3056, { photo: true }), at(4136, 3056)],
   'WRO-A2-06': [
-    at(1080, 2848),
-    at(928, 2848, { signal: 'right' }),
-    at(928, 2800),
-    at(928, 2710),
+    at(2860, 2776, { crossingGreen: 'poludnie-przejazd' }),
+    at(1260, 2776, { maxInput: 0.5, coast: true }),
+    at(1080, 2776, { signal: 'right', maxInput: 0.5 }),
+    at(1080, 2678),
   ],
   'WRO-A3-01': [
     at(928, 2620, { railOpen: 'zachod-kolej-bez-zapor' }),

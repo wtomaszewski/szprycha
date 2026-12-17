@@ -539,6 +539,8 @@ crossings.push(
 );
 zone('ddr-rynek-polnoc', 3488, 1568, 32, 128, 'bike_path', 'bike');
 zone('ddr-rynek-poludnie', 3488, 1824, 32, 64, 'bike_path', 'bike');
+zone('ddr-poludnie-zachod', 1056, 2752, 1536, 48, 'bike_path', 'bike');
+zone('ddr-pod-torami', 1056, 2624, 48, 128, 'bike_path', 'bike');
 zone('ddr-poludnie-wschod', 2784, 2752, 320, 48, 'bike_path', 'bike');
 signalCrossing('rynek-zebra', 3408, 1684, standaloneCrossingTiming);
 signalCrossing('rynek-przejazd', 3532, 1684, standaloneCrossingTiming);

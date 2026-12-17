@@ -140,17 +140,21 @@ export class MissionHud {
 
     if (!target) return;
 
-    setText(
-      this.instruction,
-      checkpointHint ??
-        (helmetFastened || preparing || inspecting
-          ? target.eventWaypoint
-            ? ui.missionUi.eventWaypoint
-            : target.goal.opis
-              ? translate(target.goal.opis, this.orderText)
-              : ui.missionUi.goals[target.goal.typ]
-          : ui.missionUi.helmetHint),
-    );
+    let instruction = checkpointHint;
+    if (!instruction) {
+      if (!helmetFastened && !preparing && !inspecting)
+        instruction = ui.missionUi.helmetHint;
+      else if (target.eventWaypoint)
+        instruction =
+          target.goal.typ === 'dogon'
+            ? translate(target.goal.prowadz)
+            : ui.missionUi.eventWaypoint;
+      else
+        instruction = target.goal.opis
+          ? translate(target.goal.opis, this.orderText)
+          : ui.missionUi.goals[target.goal.typ];
+    }
+    setText(this.instruction, instruction);
     const seconds =
       remainingSeconds === undefined
         ? Math.floor(elapsedSeconds)

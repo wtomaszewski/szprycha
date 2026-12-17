@@ -8,6 +8,7 @@ import type {
 import type { GameContent } from '../content/schemas.ts';
 import { MissionScore } from '../progression/missionScore.ts';
 import { missionStars, type Stars } from '../progression/missionRewards.ts';
+import { MissionChase, type ChaseWorld } from './MissionChase.ts';
 import type { MissionRace } from './MissionRace.ts';
 import { TICKS_PER_SECOND, type Vec2, type Verdict } from '../rules/types.ts';
 import {
@@ -83,6 +84,7 @@ export function reachedMissionPoint(area: Box, position: Vec2): boolean {
 /** One step per simulation tick. Positions and map areas use metres. */
 export class MissionSystem {
   readonly start: MissionSpawn;
+  readonly chase?: MissionChase;
   readonly walkingZone?: {
     area: Box;
     group: NonNullable<MissionDefinition['strefa_prowadzenia']>['grupa'];
@@ -125,8 +127,9 @@ export class MissionSystem {
 
   constructor(
     readonly definition: MissionDefinition,
-    world: Pick<WorldModel, 'pois' | 'zones' | 'triggers'> &
-      Partial<Pick<WorldModel, 'signs' | 'raceRoutes'>>,
+    world: Pick<WorldModel, 'pois' | 'triggers'> &
+      ChaseWorld &
+      Partial<Pick<WorldModel, 'signs'>>,
     private readonly balance: Pick<
       GameContent['balans'],
       'misja' | 'combo' | 'gwiazdki'
@@ -153,6 +156,8 @@ export class MissionSystem {
     let area = poi(definition.start.poi);
     this.start = spawnAt(area);
     this.checkpoint = { spawn: this.start, goalIndex: 0 };
+    const first = definition.cele[0];
+    if (first?.typ === 'dogon') this.chase = new MissionChase(first, world);
     this.goals = definition.cele.map((goal) => {
       if ('poi' in goal && goal.poi) area = poi(goal.poi);
       if (goal.typ === 'sfotografuj') {
@@ -162,7 +167,7 @@ export class MissionSystem {
             `Mission ${definition.id}: sign ${goal.znak} is outside its photo POI`,
           );
       }
-      return { goal, area, position: boxCenter(area) };
+      return { goal, area, position: this.chase?.rider.pos ?? boxCenter(area) };
     });
     this.goalTicks = this.goals.map(() => 0);
     this.checkpoints = definition.checkpointy.map(poi);
@@ -239,7 +244,7 @@ export class MissionSystem {
       this.forcedWaypoint = {
         ...target,
         area: pending.area,
-        position: pending.position,
+        position: this.chase?.rider.pos ?? pending.position,
         eventWaypoint: true,
       };
     return this.forcedWaypoint;
@@ -516,18 +521,20 @@ export class MissionSystem {
       this.finish({ status: 'failed', reason: 'jazda_w_tlumie' });
       return;
     }
-    const atTarget = this.preparingBike
-      ? Boolean(
-          equipment?.helmet &&
-          equipment.lights &&
-          (!this.preparingVest || equipment.vest),
-        )
-      : target.goal.typ === 'sfotografuj'
-        ? this.photos.has(target.goal.znak)
-        : target.goal.typ === 'wybor'
-          ? Boolean(this.choice?.correct)
-          : reachedMissionPoint(target.area, position) &&
-            (!this.collectibleTarget || collectibleFound);
+    const atTarget = this.chase
+      ? this.chase.canCatch(position, speed)
+      : this.preparingBike
+        ? Boolean(
+            equipment?.helmet &&
+            equipment.lights &&
+            (!this.preparingVest || equipment.vest),
+          )
+        : target.goal.typ === 'sfotografuj'
+          ? this.photos.has(target.goal.znak)
+          : target.goal.typ === 'wybor'
+            ? Boolean(this.choice?.correct)
+            : reachedMissionPoint(target.area, position) &&
+              (!this.collectibleTarget || collectibleFound);
     if (
       target.goal.typ === 'wybor' &&
       speed === 0 &&
@@ -565,6 +572,7 @@ export class MissionSystem {
           !forcedPending?.() &&
           (!this.race || this.race.opponentScore !== undefined)))
     ) {
+      this.chase?.stop();
       this.goalIndex++;
       this.choice = undefined;
       this.requiredHabitSeen = false;

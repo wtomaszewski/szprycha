@@ -53,7 +53,8 @@ export function wroclawMissionSites({
     ['sky-pas-koniec', 4136, 3056, east],
     ['sky-aleja-zachod', 2400, 2848, west],
     ['sky-za', 2810, 3056, east],
-    ['zachod-od-centrum', 1080, 2848, west],
+    ['mapa-start', 3024, 2776, west],
+    ['zachod-od-centrum', 1080, 2776, west],
     ['zachod-luk', 928, 2800, north],
     ['zachod-kolej-start', 928, 2710, north],
     ['zachod-kolej-miedzy', 928, 2410, north],
@@ -114,6 +115,17 @@ export function wroclawMissionSites({
       ),
     ],
     raceRoutes: [
+      polyline(
+        'mapa-gangu',
+        [
+          [2880, 2776],
+          [2128, 2776],
+          [1584, 2776],
+          [1080, 2776],
+          [1080, 2640],
+        ],
+        { speed: 3.8 },
+      ),
       polyline(
         'turbo-odra',
         [

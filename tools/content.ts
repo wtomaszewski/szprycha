@@ -143,6 +143,9 @@ export async function readContent(root = process.cwd()) {
       ...mission.cele.flatMap((goal) => [
         goal.opis,
         goal.wskazowka_powrotu,
+        ...(goal.typ === 'dogon'
+          ? [goal.prowadz, `dialogi.postacie.${goal.postac}`]
+          : []),
         ...(goal.typ === 'wybor'
           ? [goal.pytanie, ...goal.odpowiedzi, goal.wyjasnienie]
           : []),
