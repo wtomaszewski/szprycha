@@ -193,5 +193,25 @@ export function streetArt() {
   oval(blue, 25, 19, 4);
   box(white, 26, 17, 2, 2);
   box(yellow, 29, 19, 4, 2);
+  // Three spectators with plain scarves and fringed ends.
+  frame = streetFrames.fans;
+  for (const [x, y, coat, hair, scarf] of [
+    [8, 8, navy, chestnut, gold],
+    [24, 2, teal, brown, grey],
+    [40, 6, steel, gold, 0xff77a8],
+  ] as const) {
+    box(ink, x - 5, y + 28, 4, 11);
+    box(ink, x + 1, y + 28, 4, 11);
+    box(ink, x - 8, y + 13, 16, 19);
+    box(coat, x - 7, y + 15, 14, 15);
+    oval(ink, x, y + 8, 7, 8);
+    oval(sand, x, y + 9, 6, 6);
+    oval(hair, x, y + 5, 6, 4);
+    box(ink, x - 3, y + 9, 1.5, 2);
+    box(ink, x + 2, y + 9, 1.5, 2);
+    box(scarf, x - 6, y + 15, 12, 4);
+    box(scarf, x + 1, y + 18, 5, 9);
+    for (const offset of [1, 3, 5]) box(scarf, x + offset, y + 27, 1, 2);
+  }
   return sheet;
 }

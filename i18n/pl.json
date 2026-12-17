@@ -532,6 +532,7 @@
     "retry": "Jeszcze raz od początku",
     "exit": "Wyjście do menu",
     "reasons": {
+      "jazda_w_tlumie": "Przejazd przez grupę",
       "major": "Poważny błąd w przejeździe",
       "dowolny_blad": "Próba bez błędów przerwana",
       "uwaga_drogowki": "Pytanie kontrolne bez poprawnej odpowiedzi",
@@ -540,6 +541,7 @@
       "wynik_wyscigu": "Za mało punktów, by wygrać wyścig"
     },
     "tips": {
+      "jazda_w_tlumie": "Zatrzymaj się przed grupą i prowadź rower, aż ją miniesz.",
       "major": "Zwolnij i sprawdź znaki przed kolejnym manewrem.",
       "dowolny_blad": "Jedź spokojnie i zostaw sobie czas na reakcję.",
       "uwaga_drogowki": "Zwolnij i stosuj wskazówkę z pytania kontrolnego.",
@@ -551,6 +553,7 @@
   "trafficEvents": {
     "roboty_drogowe": "A-14 ostrzega o robotach drogowych – zwolnij i wybierz objazd albo bezpiecznie omiń zapory.",
     "dorozka": "Dorożka jedzie powoli – poczekaj, aż będzie dość miejsca na bezpieczne wyprzedzanie.",
+    "spacerowicze": "Na alejce są piesi i pawie – zatrzymaj się i poprowadź rower.",
     "ptaki_na_sciezce": "Ptaki na ścieżce – zwolnij i daj im czas, żeby ustąpiły z drogi.",
     "czytaj_oznakowanie": "Rozejrzyj się i sprawdź oznakowanie.",
     "cwiczenie_trasy": "Zwolnij i uważnie obserwuj drogę.",
@@ -1880,6 +1883,48 @@
       "trening3": "Dojedź do linii kończącej okrążenie.",
       "trening4": "Wjedź na drugie okrążenie."
     },
+    "WAW-B-01": {
+      "tytul": "Zapiekanka na gorąco",
+      "opis": "Zawieź zapiekankę z praskiej budki na Powiśle bez żadnego błędu.",
+      "cel1": "Odbierz zapiekankę z budki.",
+      "cel2": "Poprowadź rower obok stoisk i rusz w stronę znaku STOP.",
+      "cel3": "Zatrzymaj się przy linii STOP i przepuść auta.",
+      "cel4": "Pokaż skręt w prawo i zsiądź przed pasami przy moście.",
+      "cel5": "Przeprowadź rower przez pasy i jedź drogą dla rowerów na moście.",
+      "cel6": "Zsiądź przed pasami przy zamku.",
+      "cel7": "Przeprowadź rower i przygotuj się do jazdy na światłach.",
+      "cel8": "Poczekaj na zielone i przejedź prosto.",
+      "cel9": "Przez rynek wróć na drogę dla rowerów nad rzeką.",
+      "cel10": "Dostarcz zapiekankę na Powiśle."
+    },
+    "WAW-B-02": {
+      "tytul": "Pawie mają pierwszeństwo?",
+      "opis": "Dowieź do pawilonu kruche jajko z porcelany i przepuść spacerowiczów z pawiami.",
+      "cel1": "Odbierz porcelanowe jajko.",
+      "cel2": "Zsiądź przed pawiami i poprowadź rower obok spacerowiczów.",
+      "cel3": "Miń pawie pieszo, a potem rusz łagodnie do zakrętu.",
+      "cel4": "Oddaj jajko w pawilonie."
+    },
+    "WAW-B-03": {
+      "tytul": "Neonowa noc na Pradze",
+      "opis": "Sprawdź po zmroku, czy świecą neony przy bramie, na bazarze i przy warsztacie.",
+      "cel1": "Zapnij kask i włącz obie lampki.",
+      "cel2": "Od świecącej bramy rusz do neonu na bazarze.",
+      "cel3": "Poprowadź rower obok stoisk do drogi na północ.",
+      "cel4": "Zatrzymaj się przed skrzyżowaniem.",
+      "cel5": "Sprawdź ostatni neon przy warsztacie."
+    },
+    "WAW-B-04": {
+      "tytul": "Kibice na moście",
+      "opis": "Zawieź zgubiony szalik pod stadion i poprowadź rower wśród kibiców.",
+      "cel1": "Odbierz zgubiony szalik.",
+      "cel2": "Zsiądź przed kibicami i prowadź rower w tłumie.",
+      "cel3": "Przeprowadź rower przez pasy przy moście.",
+      "cel4": "Podejdź do przejścia przy bazarze i przepuść pieszych.",
+      "cel5": "Przeprowadź rower po zebrze.",
+      "cel6": "Wróć na rower przy drodze dla rowerów.",
+      "cel7": "Oddaj szalik przy wejściu."
+    },
     "KRA-A1-01": {
       "tytul": "Zaproszenia pod Plantami",
       "opis": "Dowieź zaproszenia na festyn z zachodniej na wschodnią stronę Rynku.",
@@ -2685,6 +2730,22 @@
       "koniec_tekst": "Oddaję sterownik Szprysze i pomogę Kazikowi zbudować plac manewrowy.",
       "swieto": "Tyle rowerów i każdy zostawia innym miejsce, przywracam światła na całej trasie!",
       "epilog": "Witaj w ekipie, Klemensie, czeka na nas nowy plac manewrowy."
+    },
+    "WAW-B-01": {
+      "start_tekst": "Ser jeszcze skwierczy, ale na czerwonym spokojnie poczekaj na zielone!",
+      "koniec_tekst": "Ale pachnie! Wystarczyło czasu i na bezpieczną drogę, i na gorącą kolację."
+    },
+    "WAW-B-02": {
+      "start_tekst": "Paw rozłożył ogon na całą alejkę! Zsiądź i daj miejsce ptakom oraz pieszym.",
+      "koniec_tekst": "Ani jednej rysy na jajku, a paw nawet nie złożył ogona!"
+    },
+    "WAW-B-03": {
+      "start_tekst": "Neony już świecą, a Twoje lampki? Włącz obie, zanim ruszysz.",
+      "koniec_tekst": "Trzy neony i dwie lampki – cała Praga błyszczy!"
+    },
+    "WAW-B-04": {
+      "start_tekst": "Kibice idą na mecz, więc zejdź z roweru przed tłumem i prowadź go też na pasach.",
+      "koniec_tekst": "Szalik wrócił do właściciela, a za taki spacer należą Ci się brawa!"
     },
     "KRA-B-01": {
       "start": "Witaj w Krakowie! Przygotuj rower na wieczorny kurs. Jutro przy Sukiennicach pojawi się nasz festyn.",

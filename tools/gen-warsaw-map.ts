@@ -677,7 +677,15 @@ objectLayer('pois', [
   rect('podejscie_do_stop', 1100, 546, 52, 55, { heading: -Math.PI / 2 }),
   rect('przez_stop', 1101, 322, 51, 56),
   rect('blok_haliny', 1268, 217, 64, 62),
-  rect('kiosk_zapiekanki', 1490, 943, 0, 0),
+  rect('kiosk_zapiekanki', 1554, 974, 0, 0, { heading: Math.PI }),
+  rect('neon_brama', 844, 940, 48, 52, { heading: Math.PI / 2 }),
+  rect('neon_warsztat', 783, 206, 56, 48, { heading: Math.PI / 2 }),
+  rect('pawie_alejka', 3232, 3024, 64, 112),
+  rect('kibice_start', 2410, 350, 0, 0, { heading: Math.PI }),
+  rect('kibice_most', 2176, 320, 144, 64),
+  rect('most_poludnie', 2176, 530, 64, 48),
+  rect('kibice_bazar', 1496, 986, 44, 36),
+  rect('kibice_za_bazarem', 1496, 1172, 44, 40),
   rect('start_turbo', 1968, 355, 0, 0, { heading: 0 }),
   rect('przed_mostem', 2220, 324, 64, 60),
   rect('most_ddr', 2552, 324, 72, 60, { heading: 0 }),
@@ -808,6 +816,14 @@ objectLayer('traffic_routes', [
     { kind: 'pedestrian', speed: 1.5 },
   ),
   polyline(
+    'spacer-lazienki',
+    [
+      [3340, 3100],
+      [3234, 3100],
+    ],
+    { kind: 'pedestrian', speed: 1.1, event_only: true },
+  ),
+  polyline(
     'pieszy-bazar',
     [
       [1518, 997],
@@ -835,6 +851,7 @@ objectLayer('traffic_controls', [
 ]);
 objectLayer('crossings', [
   ...extension.crossings,
+  rect('zebra-most', 2176, 384, 64, 128, { kind: 'pedestrian', axis: 'y' }),
   rect('zebra-pasaz', 1259, 384, 43, 128, { kind: 'pedestrian', axis: 'y' }),
   rect('zebra-bazar', 1496, 1024, 44, 128, { kind: 'pedestrian', axis: 'y' }),
   rect('zebra-targowa', 2888, 503, 52, 42, { kind: 'pedestrian', axis: 'y' }),

@@ -700,3 +700,127 @@
   nagrody: { zetony: 45, xp: 650 }
   dialog_start: dialogi.WAW-A3-06.start
   dialog_koniec: dialogi.WAW-A3-06.koniec
+
+- id: WAW-B-01
+  miasto: warszawa
+  akt: 1
+  poboczna: true
+  tytul: misje.WAW-B-01.tytul
+  opis: misje.WAW-B-01.opis
+  zleceniodawca: pani_halina
+  typ: dostawa_na_czas
+  wymagania: { misje_ukonczone: [WAW-A1-06] }
+  start: { poi: kiosk_zapiekanki }
+  ruch_ai: false
+  cele:
+    - { typ: odbierz, przedmiot: zapiekanka, opis: misje.WAW-B-01.cel1 }
+    - { typ: dojedz, poi: cp_bazar, opis: misje.WAW-B-01.cel2 }
+    - { typ: dojedz, poi: podejscie_do_stop, opis: misje.WAW-B-01.cel3 }
+    - { typ: dojedz, poi: most_poludnie, opis: misje.WAW-B-01.cel4 }
+    - { typ: dojedz, poi: most_ddr, opis: misje.WAW-B-01.cel5 }
+    - { typ: dojedz, poi: pod_zebra, opis: misje.WAW-B-01.cel6 }
+    - { typ: dojedz, poi: posterunek_oli, opis: misje.WAW-B-01.cel7 }
+    - { typ: dojedz, poi: za_skrzyzowaniem, opis: misje.WAW-B-01.cel8 }
+    - { typ: dojedz, poi: starowka_lacznik, opis: misje.WAW-B-01.cel9 }
+    - { typ: oddaj, poi: bulwar_polnoc, przedmiot: zapiekanka, opis: misje.WAW-B-01.cel10 }
+  limit_s: 260
+  warunki_porazki: [dowolny_blad, czas_minal]
+  checkpointy: [cp_bazar, most_ddr, za_skrzyzowaniem]
+  reguly_cwiczone: [PIER-02, GDZIE-01, SYG-01]
+  zdarzenia_wymuszone:
+    - { typ: pojazd_na_skrzyzowaniu, przy: podejscie_do_stop, regula: PIER-02 }
+  par_s: 180
+  min_dobre_nawyki: 2
+  nagrody: { zetony: 30, xp: 440 }
+  dialog_start: dialogi.WAW-B-01.start
+  dialog_koniec: dialogi.WAW-B-01.koniec
+
+- id: WAW-B-02
+  miasto: warszawa
+  akt: 2
+  poboczna: true
+  tytul: misje.WAW-B-02.tytul
+  opis: misje.WAW-B-02.opis
+  zleceniodawca: lena_mapa
+  typ: delikatna_przesylka
+  wymagania: { misje_ukonczone: [WAW-A2-04] }
+  start: { poi: lazienki_frank_start }
+  ruch_ai: false
+  cele:
+    - { typ: odbierz, przedmiot: jajko, opis: misje.WAW-B-02.cel1 }
+    - { typ: dojedz, poi: pawie_alejka, opis: misje.WAW-B-02.cel2 }
+    - { typ: dojedz, poi: lazienki_aleja, opis: misje.WAW-B-02.cel3 }
+    - { typ: oddaj, poi: lazienki_pawilon, przedmiot: jajko, opis: misje.WAW-B-02.cel4 }
+  przesylka: { delikatna: true }
+  strefa_prowadzenia: { poi: pawie_alejka, grupa: pawie }
+  premia_czasowa: false
+  warunki_porazki: [dowolny_blad]
+  checkpointy: [lazienki_aleja]
+  reguly_cwiczone: [GDZIE-11, PIER-04, MAN-08]
+  zdarzenia_wymuszone:
+    - { typ: spacerowicze, przy: lazienki_frank_start, regula: GDZIE-11 }
+  par_s: 125
+  min_dobre_nawyki: 0
+  nagrody: { zetony: 25, xp: 360 }
+  dialog_start: dialogi.WAW-B-02.start
+  dialog_koniec: dialogi.WAW-B-02.koniec
+
+- id: WAW-B-03
+  miasto: warszawa
+  akt: 2
+  poboczna: true
+  tytul: misje.WAW-B-03.tytul
+  opis: misje.WAW-B-03.opis
+  zleceniodawca: pan_kazik
+  typ: nocny
+  wymagania: { misje_ukonczone: [WAW-A2-05] }
+  start: { poi: neon_brama, noc: true }
+  ruch_ai: false
+  cele:
+    - { typ: przygotuj_rower, opis: misje.WAW-B-03.cel1 }
+    - { typ: dojedz, poi: kiosk_zapiekanki, opis: misje.WAW-B-03.cel2 }
+    - { typ: dojedz, poi: cp_bazar, opis: misje.WAW-B-03.cel3 }
+    - { typ: dojedz, poi: podejscie_do_stop, opis: misje.WAW-B-03.cel4 }
+    - { typ: dojedz, poi: neon_warsztat, opis: misje.WAW-B-03.cel5 }
+  warunki_porazki: [dowolny_blad]
+  checkpointy: [kiosk_zapiekanki, cp_bazar]
+  reguly_cwiczone: [MSC-04, WYP-04, WYP-05]
+  zdarzenia_wymuszone:
+    - { typ: kontrola_swiatel, przy: neon_brama, regula: WYP-04 }
+  par_s: 125
+  min_dobre_nawyki: 1
+  nagrody: { zetony: 25, xp: 330 }
+  dialog_start: dialogi.WAW-B-03.start
+  dialog_koniec: dialogi.WAW-B-03.koniec
+
+- id: WAW-B-04
+  miasto: warszawa
+  akt: 1
+  poboczna: true
+  tytul: misje.WAW-B-04.tytul
+  opis: misje.WAW-B-04.opis
+  zleceniodawca: sierzant_ola
+  typ: wyzwanie
+  wymagania: { misje_ukonczone: [WAW-A1-05] }
+  start: { poi: kibice_start }
+  ruch_ai: false
+  cele:
+    - { typ: odbierz, przedmiot: szalik, opis: misje.WAW-B-04.cel1 }
+    - { typ: dojedz, poi: kibice_most, opis: misje.WAW-B-04.cel2 }
+    - { typ: dojedz, poi: most_poludnie, opis: misje.WAW-B-04.cel3, wymagany_nawyk: GDZIE-06 }
+    - { typ: dojedz, poi: kibice_bazar, opis: misje.WAW-B-04.cel4 }
+    - { typ: dojedz, poi: kibice_za_bazarem, opis: misje.WAW-B-04.cel5, wymagany_nawyk: GDZIE-06 }
+    - { typ: dojedz, poi: stadion_trening_zachod, opis: misje.WAW-B-04.cel6 }
+    - { typ: oddaj, poi: stadion_wjazd, przedmiot: szalik, opis: misje.WAW-B-04.cel7 }
+  strefa_prowadzenia: { poi: kibice_most, grupa: kibice }
+  premia_czasowa: false
+  warunki_porazki: [dowolny_blad]
+  checkpointy: [most_poludnie, kibice_za_bazarem]
+  reguly_cwiczone: [PIER-04, GDZIE-05, GDZIE-06]
+  zdarzenia_wymuszone:
+    - { typ: pieszy_na_pasach, przy: kibice_bazar, regula: PIER-04 }
+  par_s: 145
+  min_dobre_nawyki: 2
+  nagrody: { zetony: 25, xp: 370 }
+  dialog_start: dialogi.WAW-B-04.start
+  dialog_koniec: dialogi.WAW-B-04.koniec

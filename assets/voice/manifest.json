@@ -554,6 +554,38 @@
       "text": "Tyle rowerów i każdy zostawia innym miejsce, przywracam światła na całej trasie!",
       "hash": "ae827f9e08e77a53daec52aef10d62e73cc58723cb1d26c48f7a46b7bfd55e7d"
     },
+    "dialogi.WAW-B-01.koniec_tekst": {
+      "text": "Ale pachnie! Wystarczyło czasu i na bezpieczną drogę, i na gorącą kolację.",
+      "hash": "64e61bfe2a4b83addb49f8607dec49945a251f0b475091d77abc6e2f8c345796"
+    },
+    "dialogi.WAW-B-01.start_tekst": {
+      "text": "Ser jeszcze skwierczy, ale na czerwonym spokojnie poczekaj na zielone!",
+      "hash": "0eb152ff1b19506c74c81ffaf014fe63964e15edf121bc685db641935f0ece7e"
+    },
+    "dialogi.WAW-B-02.koniec_tekst": {
+      "text": "Ani jednej rysy na jajku, a paw nawet nie złożył ogona!",
+      "hash": "e5181167b88c5a76a4c7e69171cd206c7ee32b8db1cb6bf4161694684b3a32fc"
+    },
+    "dialogi.WAW-B-02.start_tekst": {
+      "text": "Paw rozłożył ogon na całą alejkę! Zsiądź i daj miejsce ptakom oraz pieszym.",
+      "hash": "8952c20515b1a3c1f0a76cc6cc0d0b0fe3b8eae5794d79ab903c2d061300605d"
+    },
+    "dialogi.WAW-B-03.koniec_tekst": {
+      "text": "Trzy neony i dwie lampki – cała Praga błyszczy!",
+      "hash": "b2274cfd933eff4875d9a478d87b0fbf4e83b2af404eb4120e243de0cb9b9b04"
+    },
+    "dialogi.WAW-B-03.start_tekst": {
+      "text": "Neony już świecą, a Twoje lampki? Włącz obie, zanim ruszysz.",
+      "hash": "dfed9432d66dbc8e2cff64ce65b3952cf4739904df903ca1d1730e384ce7a6e7"
+    },
+    "dialogi.WAW-B-04.koniec_tekst": {
+      "text": "Szalik wrócił do właściciela, a za taki spacer należą Ci się brawa!",
+      "hash": "91cd1b665f493121baff57230c68df8194e6f9e5dc96784fa580469b7e79a70e"
+    },
+    "dialogi.WAW-B-04.start_tekst": {
+      "text": "Kibice idą na mecz, więc zejdź z roweru przed tłumem i prowadź go też na pasach.",
+      "hash": "57d2f3cc7b81b78da92923330c7f6eeb875b5ad88427677927a64b856b09e4e7"
+    },
     "dialogi.WAW-T-01.meta": {
       "text": "Pełne zatrzymanie przed STOP zaliczone!",
       "hash": "8d4d93659a3cac21b57303334e3b0ea2b561da66fc4ccdee43aa51e2ff5da491"
@@ -3257,6 +3289,10 @@
     "trafficEvents.roboty_drogowe": {
       "text": "A-14 ostrzega o robotach drogowych – zwolnij i wybierz objazd albo bezpiecznie omiń zapory.",
       "hash": "d88ad7fdb7b3fba522644c7bd7183186d08b0744fb794f339ee92b6c248c2ada"
+    },
+    "trafficEvents.spacerowicze": {
+      "text": "Na alejce są piesi i pawie – zatrzymaj się i poprowadź rower.",
+      "hash": "75b06444b89724ae19b145bfd1c9eddb5d17c0ad5831a935edaf20cd61147d22"
     },
     "weekly.dj.gdansk_przystanek": {
       "text": "Z tramwaju wysiadają goście pokazu nad Motławą – zatrzymaj się przed przystankiem bez wysepki i przepuść pasażerów!",

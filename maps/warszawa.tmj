@@ -27,7 +27,7 @@
     }
   ],
   "nextlayerid": 27,
-  "nextobjectid": 564,
+  "nextobjectid": 574,
   "layers": [
     {
       "id": 1,
@@ -43431,16 +43431,136 @@
           "id": 399,
           "name": "kiosk_zapiekanki",
           "type": "",
-          "x": 1490,
-          "y": 943,
+          "x": 1554,
+          "y": 974,
           "width": 0,
           "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "heading",
+              "type": "float",
+              "value": 3.141592653589793
+            }
+          ]
+        },
+        {
+          "id": 400,
+          "name": "neon_brama",
+          "type": "",
+          "x": 844,
+          "y": 940,
+          "width": 48,
+          "height": 52,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "heading",
+              "type": "float",
+              "value": 1.5707963267948966
+            }
+          ]
+        },
+        {
+          "id": 401,
+          "name": "neon_warsztat",
+          "type": "",
+          "x": 783,
+          "y": 206,
+          "width": 56,
+          "height": 48,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "heading",
+              "type": "float",
+              "value": 1.5707963267948966
+            }
+          ]
+        },
+        {
+          "id": 402,
+          "name": "pawie_alejka",
+          "type": "",
+          "x": 3232,
+          "y": 3024,
+          "width": 64,
+          "height": 112,
           "rotation": 0,
           "visible": true,
           "properties": []
         },
         {
-          "id": 400,
+          "id": 403,
+          "name": "kibice_start",
+          "type": "",
+          "x": 2410,
+          "y": 350,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "heading",
+              "type": "float",
+              "value": 3.141592653589793
+            }
+          ]
+        },
+        {
+          "id": 404,
+          "name": "kibice_most",
+          "type": "",
+          "x": 2176,
+          "y": 320,
+          "width": 144,
+          "height": 64,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 405,
+          "name": "most_poludnie",
+          "type": "",
+          "x": 2176,
+          "y": 530,
+          "width": 64,
+          "height": 48,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 406,
+          "name": "kibice_bazar",
+          "type": "",
+          "x": 1496,
+          "y": 986,
+          "width": 44,
+          "height": 36,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 407,
+          "name": "kibice_za_bazarem",
+          "type": "",
+          "x": 1496,
+          "y": 1172,
+          "width": 44,
+          "height": 40,
+          "rotation": 0,
+          "visible": true,
+          "properties": []
+        },
+        {
+          "id": 408,
           "name": "start_turbo",
           "type": "",
           "x": 1968,
@@ -43458,7 +43578,7 @@
           ]
         },
         {
-          "id": 401,
+          "id": 409,
           "name": "przed_mostem",
           "type": "",
           "x": 2220,
@@ -43470,7 +43590,7 @@
           "properties": []
         },
         {
-          "id": 402,
+          "id": 410,
           "name": "most_ddr",
           "type": "",
           "x": 2552,
@@ -43488,7 +43608,7 @@
           ]
         },
         {
-          "id": 403,
+          "id": 411,
           "name": "przyczolek_mostu",
           "type": "",
           "x": 2848,
@@ -43500,7 +43620,7 @@
           "properties": []
         },
         {
-          "id": 404,
+          "id": 412,
           "name": "pod_zebra",
           "type": "",
           "x": 3120,
@@ -43512,7 +43632,7 @@
           "properties": []
         },
         {
-          "id": 405,
+          "id": 413,
           "name": "za_zebra",
           "type": "",
           "x": 3152,
@@ -43524,7 +43644,7 @@
           "properties": []
         },
         {
-          "id": 406,
+          "id": 414,
           "name": "kolumna",
           "type": "",
           "x": 3000,
@@ -43536,7 +43656,7 @@
           "properties": []
         },
         {
-          "id": 407,
+          "id": 415,
           "name": "lodziarnia",
           "type": "",
           "x": 3067,
@@ -43554,7 +43674,7 @@
           ]
         },
         {
-          "id": 408,
+          "id": 416,
           "name": "kamienny_rynek",
           "type": "",
           "x": 3160,
@@ -43566,7 +43686,7 @@
           "properties": []
         },
         {
-          "id": 409,
+          "id": 417,
           "name": "przed_deptakiem",
           "type": "",
           "x": 3490,
@@ -43578,7 +43698,7 @@
           "properties": []
         },
         {
-          "id": 410,
+          "id": 418,
           "name": "przewodnik",
           "type": "",
           "x": 3750,
@@ -43590,7 +43710,7 @@
           "properties": []
         },
         {
-          "id": 411,
+          "id": 419,
           "name": "patrol_start",
           "type": "",
           "x": 3248,
@@ -43608,7 +43728,7 @@
           ]
         },
         {
-          "id": 412,
+          "id": 420,
           "name": "posterunek_oli",
           "type": "",
           "x": 3300,
@@ -43626,7 +43746,7 @@
           ]
         },
         {
-          "id": 413,
+          "id": 421,
           "name": "za_skrzyzowaniem",
           "type": "",
           "x": 3540,
@@ -43638,7 +43758,7 @@
           "properties": []
         },
         {
-          "id": 414,
+          "id": 422,
           "name": "foto_znak",
           "type": "",
           "x": 3678,
@@ -43650,7 +43770,7 @@
           "properties": []
         },
         {
-          "id": 415,
+          "id": 423,
           "name": "podpis_zakloczacza",
           "type": "",
           "x": 3798,
@@ -43673,7 +43793,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 416,
+          "id": 424,
           "name": "turbo-stadion",
           "type": "",
           "x": 1856,
@@ -43741,7 +43861,7 @@
           ]
         },
         {
-          "id": 417,
+          "id": 425,
           "name": "turbo-most",
           "type": "",
           "x": 1968,
@@ -44027,7 +44147,7 @@
           ]
         },
         {
-          "id": 418,
+          "id": 426,
           "name": "pojazd-na-sygnale-praga",
           "type": "",
           "x": 1824,
@@ -44074,7 +44194,7 @@
           ]
         },
         {
-          "id": 419,
+          "id": 427,
           "name": "auto-z-prawej",
           "type": "",
           "x": 416,
@@ -44115,7 +44235,7 @@
           ]
         },
         {
-          "id": 420,
+          "id": 428,
           "name": "auto-na-glownej",
           "type": "",
           "x": 963,
@@ -44156,7 +44276,7 @@
           ]
         },
         {
-          "id": 421,
+          "id": 429,
           "name": "pieszy-brama",
           "type": "",
           "x": 797,
@@ -44194,7 +44314,7 @@
           ]
         },
         {
-          "id": 422,
+          "id": 430,
           "name": "rowerzysta-most",
           "type": "",
           "x": 2480,
@@ -44232,7 +44352,7 @@
           ]
         },
         {
-          "id": 423,
+          "id": 431,
           "name": "pieszy-zamkowy",
           "type": "",
           "x": 3195,
@@ -44265,7 +44385,7 @@
           ]
         },
         {
-          "id": 424,
+          "id": 432,
           "name": "turysci-rynek",
           "type": "",
           "x": 3266,
@@ -44303,7 +44423,7 @@
           ]
         },
         {
-          "id": 425,
+          "id": 433,
           "name": "spacer-deptak",
           "type": "",
           "x": 3570,
@@ -44336,7 +44456,45 @@
           ]
         },
         {
-          "id": 426,
+          "id": 434,
+          "name": "spacer-lazienki",
+          "type": "",
+          "x": 3340,
+          "y": 3100,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "pedestrian"
+            },
+            {
+              "name": "speed",
+              "type": "float",
+              "value": 1.1
+            },
+            {
+              "name": "event_only",
+              "type": "bool",
+              "value": true
+            }
+          ],
+          "polyline": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": -106,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "id": 435,
           "name": "pieszy-bazar",
           "type": "",
           "x": 1518,
@@ -44484,7 +44642,7 @@
           ]
         },
         {
-          "id": 427,
+          "id": 436,
           "name": "auto-kamienice",
           "type": "",
           "x": 0,
@@ -44522,7 +44680,7 @@
           ]
         },
         {
-          "id": 428,
+          "id": 437,
           "name": "auto-droga-glowna",
           "type": "",
           "x": 0,
@@ -44738,7 +44896,30 @@
           ]
         },
         {
-          "id": 429,
+          "id": 438,
+          "name": "zebra-most",
+          "type": "",
+          "x": 2176,
+          "y": 384,
+          "width": 64,
+          "height": 128,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "kind",
+              "type": "string",
+              "value": "pedestrian"
+            },
+            {
+              "name": "axis",
+              "type": "string",
+              "value": "y"
+            }
+          ]
+        },
+        {
+          "id": 439,
           "name": "zebra-pasaz",
           "type": "",
           "x": 1259,
@@ -44761,7 +44942,7 @@
           ]
         },
         {
-          "id": 430,
+          "id": 440,
           "name": "zebra-bazar",
           "type": "",
           "x": 1496,
@@ -44784,7 +44965,7 @@
           ]
         },
         {
-          "id": 431,
+          "id": 441,
           "name": "zebra-targowa",
           "type": "",
           "x": 2888,
@@ -44807,7 +44988,7 @@
           ]
         },
         {
-          "id": 432,
+          "id": 442,
           "name": "zebra-rynek",
           "type": "",
           "x": 3392,
@@ -44830,7 +45011,7 @@
           ]
         },
         {
-          "id": 433,
+          "id": 443,
           "name": "zebra-za-zamkiem",
           "type": "",
           "x": 3678,
@@ -44853,7 +45034,7 @@
           ]
         },
         {
-          "id": 434,
+          "id": 444,
           "name": "zebra-zamek",
           "type": "",
           "x": 3152,
@@ -44876,7 +45057,7 @@
           ]
         },
         {
-          "id": 435,
+          "id": 445,
           "name": "przejazd-przy-moscie",
           "type": "",
           "x": 3392,
@@ -44910,7 +45091,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 436,
+          "id": 446,
           "name": "parking-bazar",
           "type": "",
           "x": 1404,
@@ -44922,7 +45103,7 @@
           "properties": []
         },
         {
-          "id": 437,
+          "id": 447,
           "name": "parking-osiedle",
           "type": "",
           "x": 606,
@@ -45677,7 +45858,7 @@
           ]
         },
         {
-          "id": 438,
+          "id": 448,
           "name": "sasiad",
           "type": "",
           "x": 180,
@@ -45700,7 +45881,7 @@
           ]
         },
         {
-          "id": 439,
+          "id": 449,
           "name": "kamienica-lewa",
           "type": "",
           "x": 627,
@@ -45733,7 +45914,7 @@
           ]
         },
         {
-          "id": 440,
+          "id": 450,
           "name": "kamienica-prawa",
           "type": "",
           "x": 844,
@@ -45766,7 +45947,7 @@
           ]
         },
         {
-          "id": 441,
+          "id": 451,
           "name": "warsztat",
           "type": "",
           "x": 860,
@@ -45789,7 +45970,7 @@
           ]
         },
         {
-          "id": 442,
+          "id": 452,
           "name": "oficyna",
           "type": "",
           "x": 562,
@@ -45812,7 +45993,7 @@
           ]
         },
         {
-          "id": 443,
+          "id": 453,
           "name": "brama-lewa",
           "type": "",
           "x": 667,
@@ -45835,7 +46016,7 @@
           ]
         },
         {
-          "id": 444,
+          "id": 454,
           "name": "brama-prawa",
           "type": "",
           "x": 932,
@@ -45858,7 +46039,7 @@
           ]
         },
         {
-          "id": 445,
+          "id": 455,
           "name": "halina",
           "type": "",
           "x": 1344,
@@ -45881,7 +46062,7 @@
           ]
         },
         {
-          "id": 446,
+          "id": 456,
           "name": "szkola",
           "type": "",
           "x": 617,
@@ -45904,7 +46085,7 @@
           ]
         },
         {
-          "id": 447,
+          "id": 457,
           "name": "fabryka",
           "type": "",
           "x": 1527,
@@ -45942,7 +46123,7 @@
           ]
         },
         {
-          "id": 448,
+          "id": 458,
           "name": "fabryka-wieza",
           "type": "",
           "x": 1678,
@@ -45980,7 +46161,7 @@
           ]
         },
         {
-          "id": 449,
+          "id": 459,
           "name": "bazar-warzywa",
           "type": "",
           "x": 1321,
@@ -46003,7 +46184,7 @@
           ]
         },
         {
-          "id": 450,
+          "id": 460,
           "name": "bazar-kwiaty",
           "type": "",
           "x": 1391,
@@ -46026,7 +46207,7 @@
           ]
         },
         {
-          "id": 451,
+          "id": 461,
           "name": "bazar-pierogi",
           "type": "",
           "x": 1461,
@@ -46049,7 +46230,7 @@
           ]
         },
         {
-          "id": 452,
+          "id": 462,
           "name": "kiosk",
           "type": "",
           "x": 1532,
@@ -46072,7 +46253,7 @@
           ]
         },
         {
-          "id": 453,
+          "id": 463,
           "name": "pylon-mostu",
           "type": "",
           "x": 2528,
@@ -46095,7 +46276,7 @@
           ]
         },
         {
-          "id": 454,
+          "id": 464,
           "name": "kolumna-cokol",
           "type": "",
           "x": 3068,
@@ -46118,7 +46299,7 @@
           ]
         },
         {
-          "id": 455,
+          "id": 465,
           "name": "kolumna-trzon",
           "type": "",
           "x": 3081,
@@ -46141,7 +46322,7 @@
           ]
         },
         {
-          "id": 456,
+          "id": 466,
           "name": "zamek",
           "type": "",
           "x": 3596,
@@ -46179,7 +46360,7 @@
           ]
         },
         {
-          "id": 457,
+          "id": 467,
           "name": "wieza-zamkowa",
           "type": "",
           "x": 3601,
@@ -46217,7 +46398,7 @@
           ]
         },
         {
-          "id": 458,
+          "id": 468,
           "name": "lodziarnia",
           "type": "",
           "x": 2993,
@@ -46240,7 +46421,7 @@
           ]
         },
         {
-          "id": 459,
+          "id": 469,
           "name": "kamienica-rynek-1",
           "type": "",
           "x": 3205,
@@ -46273,7 +46454,7 @@
           ]
         },
         {
-          "id": 460,
+          "id": 470,
           "name": "kamienica-rynek-2",
           "type": "",
           "x": 3275,
@@ -46306,7 +46487,7 @@
           ]
         },
         {
-          "id": 461,
+          "id": 471,
           "name": "kamienica-rynek-3",
           "type": "",
           "x": 3357,
@@ -46339,7 +46520,7 @@
           ]
         },
         {
-          "id": 462,
+          "id": 472,
           "name": "kamienica-rynek-4",
           "type": "",
           "x": 3445,
@@ -46372,7 +46553,7 @@
           ]
         },
         {
-          "id": 463,
+          "id": 473,
           "name": "barbakan-baszta",
           "type": "",
           "x": 3762,
@@ -46395,7 +46576,7 @@
           ]
         },
         {
-          "id": 464,
+          "id": 474,
           "name": "barbakan-mur",
           "type": "",
           "x": 3684,
@@ -46447,7 +46628,7 @@
           ]
         },
         {
-          "id": 465,
+          "id": 475,
           "name": "stadion-obrys-1",
           "type": "",
           "x": 1309,
@@ -46465,7 +46646,7 @@
           ]
         },
         {
-          "id": 466,
+          "id": 476,
           "name": "stadion-obrys-2",
           "type": "",
           "x": 1274,
@@ -46483,7 +46664,7 @@
           ]
         },
         {
-          "id": 467,
+          "id": 477,
           "name": "stadion-obrys-3",
           "type": "",
           "x": 1251,
@@ -46501,7 +46682,7 @@
           ]
         },
         {
-          "id": 468,
+          "id": 478,
           "name": "stadion-obrys-4",
           "type": "",
           "x": 1233,
@@ -46519,7 +46700,7 @@
           ]
         },
         {
-          "id": 469,
+          "id": 479,
           "name": "stadion-obrys-5",
           "type": "",
           "x": 1219,
@@ -46537,7 +46718,7 @@
           ]
         },
         {
-          "id": 470,
+          "id": 480,
           "name": "stadion-obrys-6",
           "type": "",
           "x": 1207,
@@ -46555,7 +46736,7 @@
           ]
         },
         {
-          "id": 471,
+          "id": 481,
           "name": "stadion-obrys-7",
           "type": "",
           "x": 1198,
@@ -46573,7 +46754,7 @@
           ]
         },
         {
-          "id": 472,
+          "id": 482,
           "name": "stadion-obrys-8",
           "type": "",
           "x": 1190,
@@ -46591,7 +46772,7 @@
           ]
         },
         {
-          "id": 473,
+          "id": 483,
           "name": "stadion-obrys-9",
           "type": "",
           "x": 1183,
@@ -46609,7 +46790,7 @@
           ]
         },
         {
-          "id": 474,
+          "id": 484,
           "name": "stadion-obrys-10",
           "type": "",
           "x": 1178,
@@ -46627,7 +46808,7 @@
           ]
         },
         {
-          "id": 475,
+          "id": 485,
           "name": "stadion-obrys-11",
           "type": "",
           "x": 1174,
@@ -46645,7 +46826,7 @@
           ]
         },
         {
-          "id": 476,
+          "id": 486,
           "name": "stadion-obrys-12",
           "type": "",
           "x": 1171,
@@ -46663,7 +46844,7 @@
           ]
         },
         {
-          "id": 477,
+          "id": 487,
           "name": "stadion-obrys-13",
           "type": "",
           "x": 1169,
@@ -46681,7 +46862,7 @@
           ]
         },
         {
-          "id": 478,
+          "id": 488,
           "name": "stadion-obrys-14",
           "type": "",
           "x": 1168,
@@ -46699,7 +46880,7 @@
           ]
         },
         {
-          "id": 479,
+          "id": 489,
           "name": "stadion-obrys-15",
           "type": "",
           "x": 1168,
@@ -46717,7 +46898,7 @@
           ]
         },
         {
-          "id": 480,
+          "id": 490,
           "name": "stadion-obrys-16",
           "type": "",
           "x": 1169,
@@ -46735,7 +46916,7 @@
           ]
         },
         {
-          "id": 481,
+          "id": 491,
           "name": "stadion-obrys-17",
           "type": "",
           "x": 1171,
@@ -46753,7 +46934,7 @@
           ]
         },
         {
-          "id": 482,
+          "id": 492,
           "name": "stadion-obrys-18",
           "type": "",
           "x": 1174,
@@ -46771,7 +46952,7 @@
           ]
         },
         {
-          "id": 483,
+          "id": 493,
           "name": "stadion-obrys-19",
           "type": "",
           "x": 1178,
@@ -46789,7 +46970,7 @@
           ]
         },
         {
-          "id": 484,
+          "id": 494,
           "name": "stadion-obrys-20",
           "type": "",
           "x": 1183,
@@ -46807,7 +46988,7 @@
           ]
         },
         {
-          "id": 485,
+          "id": 495,
           "name": "stadion-obrys-21",
           "type": "",
           "x": 1190,
@@ -46825,7 +47006,7 @@
           ]
         },
         {
-          "id": 486,
+          "id": 496,
           "name": "stadion-obrys-22",
           "type": "",
           "x": 1198,
@@ -46843,7 +47024,7 @@
           ]
         },
         {
-          "id": 487,
+          "id": 497,
           "name": "stadion-obrys-23",
           "type": "",
           "x": 1207,
@@ -46861,7 +47042,7 @@
           ]
         },
         {
-          "id": 488,
+          "id": 498,
           "name": "stadion-obrys-24",
           "type": "",
           "x": 1219,
@@ -46879,7 +47060,7 @@
           ]
         },
         {
-          "id": 489,
+          "id": 499,
           "name": "stadion-obrys-25",
           "type": "",
           "x": 1233,
@@ -46897,7 +47078,7 @@
           ]
         },
         {
-          "id": 490,
+          "id": 500,
           "name": "stadion-obrys-26",
           "type": "",
           "x": 1251,
@@ -46915,7 +47096,7 @@
           ]
         },
         {
-          "id": 491,
+          "id": 501,
           "name": "stadion-obrys-27",
           "type": "",
           "x": 1274,
@@ -46933,7 +47114,7 @@
           ]
         },
         {
-          "id": 492,
+          "id": 502,
           "name": "stadion-obrys-28",
           "type": "",
           "x": 1309,
@@ -46951,7 +47132,7 @@
           ]
         },
         {
-          "id": 493,
+          "id": 503,
           "name": "bariera-mostu",
           "type": "",
           "x": 2241,
@@ -46969,7 +47150,7 @@
           ]
         },
         {
-          "id": 494,
+          "id": 504,
           "name": "wisla-polnoc",
           "type": "",
           "x": 2240,
@@ -46987,7 +47168,7 @@
           ]
         },
         {
-          "id": 495,
+          "id": 505,
           "name": "wisla-poludnie",
           "type": "",
           "x": 2240,
@@ -47005,7 +47186,7 @@
           ]
         },
         {
-          "id": 496,
+          "id": 506,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1820,
@@ -47023,7 +47204,7 @@
           ]
         },
         {
-          "id": 497,
+          "id": 507,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1796,
@@ -47041,7 +47222,7 @@
           ]
         },
         {
-          "id": 498,
+          "id": 508,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1783,
@@ -47059,7 +47240,7 @@
           ]
         },
         {
-          "id": 499,
+          "id": 509,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1775,
@@ -47077,7 +47258,7 @@
           ]
         },
         {
-          "id": 500,
+          "id": 510,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1770,
@@ -47095,7 +47276,7 @@
           ]
         },
         {
-          "id": 501,
+          "id": 511,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1768,
@@ -47113,7 +47294,7 @@
           ]
         },
         {
-          "id": 502,
+          "id": 512,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1770,
@@ -47131,7 +47312,7 @@
           ]
         },
         {
-          "id": 503,
+          "id": 513,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1775,
@@ -47149,7 +47330,7 @@
           ]
         },
         {
-          "id": 504,
+          "id": 514,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1783,
@@ -47167,7 +47348,7 @@
           ]
         },
         {
-          "id": 505,
+          "id": 515,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1796,
@@ -47185,7 +47366,7 @@
           ]
         },
         {
-          "id": 506,
+          "id": 516,
           "name": "obrzez-wyspy",
           "type": "",
           "x": 1820,
@@ -47214,7 +47395,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 507,
+          "id": 517,
           "name": "wyspa-ronda",
           "type": "",
           "x": 1763,
@@ -47248,7 +47429,7 @@
       "y": 0,
       "objects": [
         {
-          "id": 508,
+          "id": 518,
           "name": "praga",
           "type": "",
           "x": 0,
@@ -47260,7 +47441,7 @@
           "properties": []
         },
         {
-          "id": 509,
+          "id": 519,
           "name": "wisla",
           "type": "",
           "x": 2240,
@@ -47272,7 +47453,7 @@
           "properties": []
         },
         {
-          "id": 510,
+          "id": 520,
           "name": "stare-miasto",
           "type": "",
           "x": 2816,
@@ -47598,7 +47779,7 @@
           ]
         },
         {
-          "id": 511,
+          "id": 521,
           "name": "pylon",
           "type": "",
           "x": 2537,
@@ -47616,7 +47797,7 @@
           ]
         },
         {
-          "id": 512,
+          "id": 522,
           "name": "stadion-narodowy",
           "type": "",
           "x": 1168,
@@ -47635,7 +47816,7 @@
           "ellipse": true
         },
         {
-          "id": 513,
+          "id": 523,
           "name": "rabata-stadion-poludnie",
           "type": "",
           "x": 1646,
@@ -47653,7 +47834,7 @@
           ]
         },
         {
-          "id": 514,
+          "id": 524,
           "name": "rabata-stadion-wschod",
           "type": "",
           "x": 2120,
@@ -47671,7 +47852,7 @@
           ]
         },
         {
-          "id": 561,
+          "id": 571,
           "name": "neon-brama",
           "type": "",
           "x": 746,
@@ -47689,7 +47870,7 @@
           ]
         },
         {
-          "id": 562,
+          "id": 572,
           "name": "neon-warsztat",
           "type": "",
           "x": 921,
@@ -47707,7 +47888,7 @@
           ]
         },
         {
-          "id": 563,
+          "id": 573,
           "name": "neon-bazar",
           "type": "",
           "x": 1419,
@@ -48857,7 +49038,7 @@
           ]
         },
         {
-          "id": 515,
+          "id": 525,
           "name": "prop-tree-594-322",
           "type": "",
           "x": 594,
@@ -48880,7 +49061,7 @@
           ]
         },
         {
-          "id": 516,
+          "id": 526,
           "name": "prop-tree-824-320",
           "type": "",
           "x": 824,
@@ -48903,7 +49084,7 @@
           ]
         },
         {
-          "id": 517,
+          "id": 527,
           "name": "prop-tree-987-303",
           "type": "",
           "x": 987,
@@ -48926,7 +49107,7 @@
           ]
         },
         {
-          "id": 518,
+          "id": 528,
           "name": "prop-tree-578-533",
           "type": "",
           "x": 578,
@@ -48949,7 +49130,7 @@
           ]
         },
         {
-          "id": 519,
+          "id": 529,
           "name": "prop-tree-903-563",
           "type": "",
           "x": 903,
@@ -48972,7 +49153,7 @@
           ]
         },
         {
-          "id": 520,
+          "id": 530,
           "name": "prop-tree-1201-308",
           "type": "",
           "x": 1201,
@@ -48995,7 +49176,7 @@
           ]
         },
         {
-          "id": 521,
+          "id": 531,
           "name": "prop-tree-1316-370",
           "type": "",
           "x": 1316,
@@ -49018,7 +49199,7 @@
           ]
         },
         {
-          "id": 522,
+          "id": 532,
           "name": "prop-tree-1364-348",
           "type": "",
           "x": 1364,
@@ -49041,7 +49222,7 @@
           ]
         },
         {
-          "id": 523,
+          "id": 533,
           "name": "prop-tree-995-839",
           "type": "",
           "x": 995,
@@ -49064,7 +49245,7 @@
           ]
         },
         {
-          "id": 524,
+          "id": 534,
           "name": "prop-tree-1224-780",
           "type": "",
           "x": 1224,
@@ -49087,7 +49268,7 @@
           ]
         },
         {
-          "id": 525,
+          "id": 535,
           "name": "prop-lamp-554-379",
           "type": "",
           "x": 554,
@@ -49110,7 +49291,7 @@
           ]
         },
         {
-          "id": 526,
+          "id": 536,
           "name": "prop-lamp-805-379",
           "type": "",
           "x": 805,
@@ -49133,7 +49314,7 @@
           ]
         },
         {
-          "id": 527,
+          "id": 537,
           "name": "prop-lamp-994-379",
           "type": "",
           "x": 994,
@@ -49156,7 +49337,7 @@
           ]
         },
         {
-          "id": 528,
+          "id": 538,
           "name": "prop-lamp-1168-518",
           "type": "",
           "x": 1168,
@@ -49179,7 +49360,7 @@
           ]
         },
         {
-          "id": 529,
+          "id": 539,
           "name": "prop-lamp-882-518",
           "type": "",
           "x": 882,
@@ -49202,7 +49383,7 @@
           ]
         },
         {
-          "id": 530,
+          "id": 540,
           "name": "prop-bench-692-536",
           "type": "",
           "x": 692,
@@ -49225,7 +49406,7 @@
           ]
         },
         {
-          "id": 531,
+          "id": 541,
           "name": "prop-bike-rack-1020-549",
           "type": "",
           "x": 1020,
@@ -49248,7 +49429,7 @@
           ]
         },
         {
-          "id": 532,
+          "id": 542,
           "name": "prop-kiosk-965-546",
           "type": "",
           "x": 965,
@@ -49271,7 +49452,7 @@
           ]
         },
         {
-          "id": 533,
+          "id": 543,
           "name": "prop-cafe-3100-749",
           "type": "",
           "x": 3100,
@@ -49294,7 +49475,7 @@
           ]
         },
         {
-          "id": 534,
+          "id": 544,
           "name": "prop-bike-rack-3356-735",
           "type": "",
           "x": 3356,
@@ -49317,7 +49498,7 @@
           ]
         },
         {
-          "id": 535,
+          "id": 545,
           "name": "prop-bench-1246-321",
           "type": "",
           "x": 1246,
@@ -49340,7 +49521,7 @@
           ]
         },
         {
-          "id": 536,
+          "id": 546,
           "name": "prop-bin-720-535",
           "type": "",
           "x": 720,
@@ -49363,7 +49544,7 @@
           ]
         },
         {
-          "id": 537,
+          "id": 547,
           "name": "prop-bollard-782-369",
           "type": "",
           "x": 782,
@@ -49386,7 +49567,7 @@
           ]
         },
         {
-          "id": 538,
+          "id": 548,
           "name": "prop-bollard-843-369",
           "type": "",
           "x": 843,
@@ -49409,7 +49590,7 @@
           ]
         },
         {
-          "id": 539,
+          "id": 549,
           "name": "prop-shelter-1472-530",
           "type": "",
           "x": 1472,
@@ -49432,7 +49613,7 @@
           ]
         },
         {
-          "id": 540,
+          "id": 550,
           "name": "prop-bin-1505-529",
           "type": "",
           "x": 1505,
@@ -49455,7 +49636,7 @@
           ]
         },
         {
-          "id": 541,
+          "id": 551,
           "name": "prop-lamp-1290-1008",
           "type": "",
           "x": 1290,
@@ -49478,7 +49659,7 @@
           ]
         },
         {
-          "id": 542,
+          "id": 552,
           "name": "prop-bench-1204-1006",
           "type": "",
           "x": 1204,
@@ -49501,7 +49682,7 @@
           ]
         },
         {
-          "id": 543,
+          "id": 553,
           "name": "prop-bin-1233-1006",
           "type": "",
           "x": 1233,
@@ -49524,7 +49705,7 @@
           ]
         },
         {
-          "id": 544,
+          "id": 554,
           "name": "prop-tree-759-1221",
           "type": "",
           "x": 759,
@@ -49547,7 +49728,7 @@
           ]
         },
         {
-          "id": 545,
+          "id": 555,
           "name": "prop-tree-1750-3256",
           "type": "",
           "x": 1750,
@@ -49570,7 +49751,7 @@
           ]
         },
         {
-          "id": 546,
+          "id": 556,
           "name": "prop-tree-1748-3316",
           "type": "",
           "x": 1748,
@@ -49593,7 +49774,7 @@
           ]
         },
         {
-          "id": 547,
+          "id": 557,
           "name": "prop-bench-1729-3274",
           "type": "",
           "x": 1729,
@@ -49616,7 +49797,7 @@
           ]
         },
         {
-          "id": 548,
+          "id": 558,
           "name": "prop-bike-rack-1696-3310",
           "type": "",
           "x": 1696,
@@ -49639,7 +49820,7 @@
           ]
         },
         {
-          "id": 549,
+          "id": 559,
           "name": "prop-tree-2190-2714",
           "type": "",
           "x": 2190,
@@ -49662,7 +49843,7 @@
           ]
         },
         {
-          "id": 550,
+          "id": 560,
           "name": "prop-tree-2184-2842",
           "type": "",
           "x": 2184,
@@ -49685,7 +49866,7 @@
           ]
         },
         {
-          "id": 551,
+          "id": 561,
           "name": "prop-bench-2152-2738",
           "type": "",
           "x": 2152,
@@ -49708,7 +49889,7 @@
           ]
         },
         {
-          "id": 552,
+          "id": 562,
           "name": "prop-lamp-583-1164",
           "type": "",
           "x": 583,
@@ -49731,7 +49912,7 @@
           ]
         },
         {
-          "id": 553,
+          "id": 563,
           "name": "prop-lamp-720-1011",
           "type": "",
           "x": 720,
@@ -49754,7 +49935,7 @@
           ]
         },
         {
-          "id": 554,
+          "id": 564,
           "name": "prop-lamp-2204-314",
           "type": "",
           "x": 2204,
@@ -49777,7 +49958,7 @@
           ]
         },
         {
-          "id": 555,
+          "id": 565,
           "name": "prop-lamp-2379-318",
           "type": "",
           "x": 2379,
@@ -49800,7 +49981,7 @@
           ]
         },
         {
-          "id": 556,
+          "id": 566,
           "name": "prop-lamp-2625-318",
           "type": "",
           "x": 2625,
@@ -49823,7 +50004,7 @@
           ]
         },
         {
-          "id": 557,
+          "id": 567,
           "name": "prop-lamp-2744-516",
           "type": "",
           "x": 2744,
@@ -49846,7 +50027,7 @@
           ]
         },
         {
-          "id": 558,
+          "id": 568,
           "name": "prop-lamp-3050-665",
           "type": "",
           "x": 3050,
@@ -49869,7 +50050,7 @@
           ]
         },
         {
-          "id": 559,
+          "id": 569,
           "name": "prop-lamp-3286-655",
           "type": "",
           "x": 3286,
@@ -49892,7 +50073,7 @@
           ]
         },
         {
-          "id": 560,
+          "id": 570,
           "name": "prop-lamp-3545-702",
           "type": "",
           "x": 3545,

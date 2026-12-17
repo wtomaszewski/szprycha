@@ -37,7 +37,7 @@ test('M14 street sprites reproduce the local atlas in the project palette', () =
   expect(manifest.assets.find((a) => a.id === 'street-events')).toMatchObject({
     width: sheet.width,
     height: sheet.height,
-    frames: 5,
+    frames: 6,
   });
   const palette = new Set(
     readFileSync('assets/palette.hex', 'utf8')
