@@ -88,9 +88,13 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
   let selected: Item = content.warsztat[0]!;
   let pending = false;
   const price = (item: Item) =>
-    translate('workshop.price', { price: String(item.cena) });
+    item.id === 'bellGold'
+      ? labels.forLicence
+      : translate('workshop.price', { price: String(item.cena) });
   const owned = (item: Item) =>
-    item.cena === 0 || profile.workshop.owned.includes(item.id);
+    item.cena === 0
+      ? available(profile, item, ranks)
+      : profile.workshop.owned.includes(item.id);
   const wearing = (item: Item) =>
     profile.workshop.equipped[item.kategoria] === item.id;
 
@@ -110,11 +114,14 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
     const item = selected;
     const locked = !available(profile, item, ranks);
     const short = tokens < item.cena;
-    const status = locked
-      ? translate('workshop.rank', { rank: `skillMap.ranks.${item.ranga}` })
-      : short
-        ? translate('workshop.need', { count: String(item.cena - tokens) })
-        : price(item);
+    const status =
+      item.id === 'bellGold'
+        ? labels.forLicence
+        : locked
+          ? translate('workshop.rank', { rank: `skillMap.ranks.${item.ranga}` })
+          : short
+            ? translate('workshop.need', { count: String(item.cena - tokens) })
+            : price(item);
     name.textContent = translate(item.nazwa);
     info.textContent = owned(item)
       ? wearing(item)
@@ -129,11 +136,12 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
       preview.replaceChildren(bike);
     }
     listen.hidden = item.kategoria !== 'dzwonek';
-    action.textContent = owned(item)
-      ? wearing(item)
-        ? labels.remove
-        : labels.equip
-      : labels.buy;
+    action.textContent =
+      item.cena === 0 || owned(item)
+        ? wearing(item)
+          ? labels.remove
+          : labels.equip
+        : labels.buy;
     action.disabled = pending || (!owned(item) && (short || locked));
   }
 

@@ -15,7 +15,7 @@ Wszystkie wartości liczbowe trzymaj w `content/balans.yaml` (łatwe strojenie).
 
 ### Warsztat (M15, #232 i #236)
 
-W `content/warsztat.yaml` każdy przedmiot ma stałą stawkę z `balans.warsztat`. Eksport do gry zamienia ją na liczbę żetonów. Limonka kosztuje 40 żetonów, czyli tyle, ile dają dwie różne misje po dwie gwiazdki albo cztery po jednej. Koral, Pasek i Kryształ kosztują po 60. Groszki i Miedź kosztują po 90 i wymagają rangi Kurier. Cały katalog widać od początku. Bez losowania, rotacji, terminów i prawdziwych pieniędzy.
+W `content/warsztat.yaml` każdy płatny przedmiot ma stałą stawkę z `balans.warsztat`. Eksport do gry zamienia ją na liczbę żetonów. Limonka kosztuje 40 żetonów, czyli tyle, ile dają dwie różne misje po dwie gwiazdki albo cztery po jednej. Koral, Pasek i Kryształ kosztują po 60. Groszki i Miedź kosztują po 90 i wymagają rangi Kurier. Złoty dzwonek odblokowuje zdana Licencja Szprychy, także w starszych zapisach. Nie można go kupić za żetony. Cały katalog widać od początku. Bez losowania, rotacji, terminów i prawdziwych pieniędzy.
 
 Gwiazdka, Błyskawica, Serce i Liść kosztują po 40 żetonów. Ślady Szron i Żar kosztują po 60, a portrety Kometa i Echo po 90. Można założyć jedną naklejkę na ramę, jeden ślad i jeden awatar. Zdobyte rzadkie naklejki z wyzwań i Sezonu trafiają do wyboru bez opłaty. Pozostają w kolekcji także po zdjęciu z ramy.
 

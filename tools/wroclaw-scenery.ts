@@ -233,7 +233,8 @@ export function wroclawScenery({
         `kamienica-rynek-${i + 1}`,
         2976 + i * 119,
         2232,
-        90,
+        // Leave the passage from Plac Solny open west of the town hall.
+        i === 0 ? 64 : 90,
         102,
         3 + (i % 3),
         'tile',

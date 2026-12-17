@@ -42,6 +42,7 @@ it('generates distinct, bounded effects and reproduces seeded samples exactly', 
     ...bicycleBells,
     'bellGlass',
     'bellCopper',
+    'bellGold',
     'brake',
     'cobbles',
     'tram',
@@ -159,7 +160,7 @@ it('keeps the duration and RMS of the base bell for workshop chimes', () => {
     Math.sqrt(
       samples.reduce((sum, value) => sum + value * value, 0) / samples.length,
     );
-  for (const name of ['bellGlass', 'bellCopper'] as const) {
+  for (const name of ['bellGlass', 'bellCopper', 'bellGold'] as const) {
     const samples = synthesize(name, 42);
     expect(samples.length).toBe(base.length);
     expect(rms(samples) / rms(base)).toBeCloseTo(1, 2);
