@@ -8,12 +8,6 @@ Przegląd dotyczy dziennych dostaw, odbiorów i wyścigów. Zachowano dotychczas
 
 Zachowano identyfikatory krasnali z v19, także przy przeniesieniu figurki na legalną trasę. W obu miastach zagadkę otwiera podejście z prowadzonym rowerem, jak w misjach. Pytania pochodzą z istniejącego banku. Przy weryfikacji przed wydaniem należy uwzględnić oznaczone w nim reguły WYP-06, GDZIE-08, GDZIE-10, GDZIE-11, SYG-02, PIER-04, PIER-05, MAN-08 i MAN-12. Dziesięć ciekawostek `driving.mermaidFacts` dodano do manifestu lektora. Na razie są wyświetlane jako tekst, do nagrania według procedury #93.
 
-## M18 — Hulajnogi elektryczne (#248, osobna gałąź `feat/248-hulajnoga`)
-
-Na jeden kurs przypada jeden pojazd. Na warszawskich bulwarach trasa zaczyna się w dzielnicy Łazienki-Mokotów. Szansa na hulajnogę wynosi tam 50% w dzień, 20% o zmroku i 10% nocą. Wartości w `content/balans.yaml` służą do strojenia ruchu. Zdarzenia fabularne, pobocza, riksze i rowery cargo zachowują dotychczasową obsadę. Każda postać na hulajnodze ma zapięty kask (KASK-01). Bez zmian przepisów i nowych kwestii lektora.
-
-Do konsultacji pozostają GDZIE-08, PIER-04 i MAN-05, oznaczone w danych do weryfikacji. W szczególności obecny komunikat PIER-04 wymienia pieszych i rowerzystów. W #248 ten sam werdykt obejmuje też hulajnogi na przejazdach.
-
 ## M17 — Garaż Pana Kazika (#240)
 
 Do nagrania według procedury #93 są trzy kwestie Kazika z [manifestu](assets/voice/manifest.json) — `garage.intro`, `garage.good` i `garage.ready`. Odświeżono tylko teksty i hashe. Błędy korzystają z istniejących reguł M01.
