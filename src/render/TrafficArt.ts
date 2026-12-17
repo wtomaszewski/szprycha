@@ -4,6 +4,7 @@ import type { AgentState, CycleBody } from '../rules/types';
 import { emergencyLightPhase } from './emergencyLights';
 import {
   cyclistVariants,
+  scooterOutfits,
   emergencyTypes,
   largeVehicleTypes,
   pedalFrames,
@@ -73,7 +74,7 @@ export class TrafficArt {
 
   constructor(
     scene: Scene,
-    private readonly kind: AgentState['kind'],
+    kind: AgentState['kind'],
     variant: number,
     mapId: string,
     cycleBody?: CycleBody,
@@ -127,6 +128,7 @@ export class TrafficArt {
       case 'pedestrian':
         this.row = variant % pedestrianTypes.length;
         break;
+      case 'escooter':
       case 'cyclist':
         this.row = cycleBody
           ? cyclistVariants + (cycleBody === 'cargo' ? 1 : 0)
@@ -158,12 +160,23 @@ export class TrafficArt {
     }
     if (!visible) return;
     image.setPosition(x, y);
-    switch (this.kind) {
+    switch (pose.kind) {
       case 'tram':
         image.setRotation(pose.tramFront + Math.PI / 2);
         rear!.setPosition(x, y).setRotation(pose.tramRear + Math.PI / 2);
         break;
+      case 'escooter':
+        if (image.texture.key !== 'traffic-escooter')
+          image.setTexture('traffic-escooter');
+        useFrame(
+          image,
+          (pose.trips % scooterOutfits.length) * riderDirections +
+            spriteDirection(pose.heading, riderDirections),
+        );
+        break;
       case 'cyclist':
+        if (image.texture.key !== 'traffic-cyclist')
+          image.setTexture('traffic-cyclist');
         drawCyclist(image, pose.heading, pose.stride, this.row);
         break;
       case 'pedestrian':

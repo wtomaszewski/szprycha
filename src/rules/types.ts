@@ -43,7 +43,14 @@ export type CycleBody = (typeof cycleBodies)[number];
 export interface AgentState {
   id: string;
   kind:
-    'pedestrian' | 'cyclist' | 'car' | 'bus' | 'tractor' | 'tram' | 'emergency';
+    | 'pedestrian'
+    | 'cyclist'
+    | 'escooter'
+    | 'car'
+    | 'bus'
+    | 'tractor'
+    | 'tram'
+    | 'emergency';
   pos: Vec2;
   heading: number;
   speed: number;
@@ -58,6 +65,10 @@ export interface AgentState {
   cycleBody?: CycleBody;
   yieldingAtCrossing?: boolean;
   junctionProgress?: number; // signed distance along the movement from the stop line
+}
+
+export function isCycle(kind: AgentState['kind']) {
+  return kind === 'cyclist' || kind === 'escooter';
 }
 
 export const weatherKinds = [

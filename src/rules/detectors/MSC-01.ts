@@ -1,4 +1,5 @@
 import {
+  isCycle,
   TICKS_PER_SECOND,
   verdict,
   type AgentState,
@@ -129,7 +130,7 @@ export class RailwayDetector {
     for (const agent of agents) {
       if (
         (agent.kind !== 'car' &&
-          agent.kind !== 'cyclist' &&
+          !isCycle(agent.kind) &&
           agent.kind !== 'bus' &&
           agent.kind !== 'tractor') ||
         agent.speed <= 0 ||

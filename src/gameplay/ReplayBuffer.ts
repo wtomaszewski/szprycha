@@ -19,6 +19,7 @@ export interface ReplayProp {
 }
 
 export interface ReplayActor extends ReplayProp {
+  kind: AgentState['kind'];
   speed: number;
   signalActive: boolean;
   stride: number;
@@ -71,6 +72,7 @@ export class ReplayBuffer {
       actions: { signal: null, looking: false, bell: false, lights: false },
       actors: Array.from({ length: actorCount }, () => ({
         ...pose(),
+        kind: 'car' as const,
         speed: 0,
         signalActive: false,
         stride: 0,
@@ -139,6 +141,7 @@ export class ReplayBuffer {
     for (let i = 0; i < actors.length; i++) {
       const source = actors[i]!;
       const pose = frame.actors[i]!;
+      pose.kind = source.kind;
       pose.x = source.pos.x;
       pose.y = source.pos.y;
       pose.heading = source.heading;

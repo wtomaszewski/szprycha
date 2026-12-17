@@ -567,6 +567,7 @@ export class City extends Scene {
             !definition
           ? 'ambient'
           : 'scheduled',
+      this.environment.time,
     );
     this.trafficEvents = new TrafficEvents(
       this.world,
@@ -722,6 +723,7 @@ export class City extends Scene {
       tram: 0,
       pedestrian: 0,
       cyclist: 0,
+      escooter: 0,
       emergency: 0,
     };
     this.actors = this.agents.map(
@@ -835,7 +837,6 @@ export class City extends Scene {
         this.world,
         buildings,
         props,
-        this.agents,
         this.textures.get('street-events').getSourceImage() as HTMLImageElement,
         this.progress.store.profile.workshop.equipped,
       );

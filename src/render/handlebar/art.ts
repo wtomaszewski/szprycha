@@ -1,3 +1,4 @@
+import { scooterOutfits } from '../spriteFrames';
 import { drawDecal } from '../decals';
 import { PixelTile } from '../PixelTile';
 import type { Outfit } from '../../content/workshop';
@@ -195,7 +196,45 @@ export function participant(
   side: boolean,
   back: boolean,
   scale: number,
+  outfit = 0,
 ) {
+  if (kind === 'escooter') {
+    const { jacket, helmet } = scooterOutfits[outfit]!;
+    const { c, box, oval } = spriteArt(side ? 20 : 12, 24, scale);
+    const x = side ? 8 : 6;
+    // Deck, shoes and a single standing rider with a closed helmet strap.
+    if (side) {
+      box(ink, 2, 20, 16, 2);
+      box(steel, 4, 20, 12, 1);
+      oval(ink, 3, 22, 2);
+    }
+    const bar = side ? 16 : x;
+    oval(ink, bar, 22, 2);
+    box(ink, x - 3, 13, 6, 7);
+    box('#3b5dc9', x - 2, 14, 4, 5);
+    box(ink, x - 4, 19, 8, 2);
+    box(steel, x - 3, 19, 6, 1);
+    box(ink, x - 4, 7, 8, 8);
+    box('#' + jacket.toString(16), x - 3, 8, 6, 6);
+    box(white, x - 2, 13, 4, 1);
+    oval(ink, x, 4, 4);
+    if (!back || side) {
+      box('#e8c39e', x - 3, 3, 6, 4);
+      for (const dx of [-3, 2]) box(ink, x + dx, 4, 1, 3);
+      for (const dx of [-2, 1]) box(ink, x + dx, 4, 1, 1);
+      box(steel, x - 1, 7, 2, 1);
+    }
+    oval('#' + helmet.toString(16), x, 2, 4, 2);
+    box(white, x - 2, 1, 2, 1);
+    box(dark, x - 1, 2, 2, 1);
+    box(ink, bar - 1, 11, 2, 11);
+    box(steel, bar, 12, 1, 8);
+    box(ink, side ? x : 0, 10, side ? 10 : 12, 2);
+    box('#e8c39e', side ? bar : 1, 10, 2, 2);
+    if (!side) box('#e8c39e', 9, 10, 2, 2);
+    box(back && !side ? red : white, bar - 1, back && !side ? 20 : 10, 2, 1);
+    return c.canvas;
+  }
   const person = kind === 'pedestrian',
     bike = kind === 'cyclist';
   const long = kind === 'tram' || kind === 'bus';

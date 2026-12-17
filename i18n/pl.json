@@ -419,6 +419,7 @@
       "kinds": {
         "pedestrian": "pieszy",
         "cyclist": "rowerzysta",
+        "escooter": "hulajnoga",
         "tram": "tramwaj"
       }
     },

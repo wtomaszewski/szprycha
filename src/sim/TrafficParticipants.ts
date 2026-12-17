@@ -1,6 +1,8 @@
+import { orderSeed } from '../gameplay/procedural/seed';
 import type { GameContent } from '../content/schemas';
 import type { IntersectionManager } from '../rules/priority/IntersectionManager';
 import {
+  isCycle,
   TICKS_PER_SECOND,
   type AgentState,
   type EnvState,
@@ -20,6 +22,7 @@ import type {
   TramStop,
 } from '../rules/world/TrafficRoutes';
 import {
+  contains,
   distanceToLine,
   type Box,
   type Crossing,
@@ -27,6 +30,7 @@ import {
   type WorldModel,
 } from '../rules/world/WorldModel';
 import {
+  DEFAULT_SEED,
   TrafficSimulation,
   type TrafficConditions,
   type ClearingArea,
@@ -65,6 +69,10 @@ interface RouteActor {
   route: TrafficRoute;
   footprint: Footprint;
   outward: Journey;
+  scooter?: {
+    journey: Journey;
+    share: Record<EnvState['time'], number>;
+  };
   returnLeg?: Journey;
   journey: Journey;
   distance: number;
@@ -129,13 +137,15 @@ export class TrafficParticipants {
     speed: 0,
   };
   private tick = 0;
+  private tripSeed = DEFAULT_SEED;
 
   constructor(
     private readonly world: WorldModel,
     private readonly manager: IntersectionManager,
     private readonly settings: GameContent['balans']['silnik'],
-    seed?: number,
+    private readonly seed = DEFAULT_SEED,
     private readonly mode: 'ambient' | 'scheduled' | 'mission-only' = 'ambient',
+    private readonly startTime: EnvState['time'] = 'day',
   ) {
     this.road = new TrafficSimulation(
       world,
@@ -152,7 +162,31 @@ export class TrafficParticipants {
       const kind = route.kind === 'passenger' ? 'pedestrian' : route.kind;
       const footprint = agentFootprint({ kind, cycleBody: route.cycle_body });
       const outward = journey(route.path, reverse, route, footprint);
+      // Ordinary bike paths are validated by buildTrafficRoutes. Keep event
+      // riders, cargo bikes, rickshaws and rural shoulders exclusively for bikes.
+      let scooter: RouteActor['scooter'];
+      if (
+        kind === 'cyclist' &&
+        !route.event_only &&
+        !route.cycle_body &&
+        !route.rural_edge
+      ) {
+        const district = world.districts.find((area) =>
+          contains(area, route.path.start, EPSILON),
+        );
+        const { dzielnice, udzial } = settings.hulajnoga;
+        scooter = {
+          journey: journey(
+            route.path,
+            reverse,
+            route,
+            trafficFootprints.escooter,
+          ),
+          share: (district && dzielnice[district.id]) ?? udzial,
+        };
+      }
       return {
+        scooter,
         agent: {
           id: route.id,
           kind,
@@ -199,7 +233,8 @@ export class TrafficParticipants {
     this.reset();
   }
 
-  reset(seed?: number) {
+  reset(seed = this.seed) {
+    this.tripSeed = seed;
     this.tick = 0;
     this.road.reset(seed);
     for (const actor of this.actors) {
@@ -335,7 +370,7 @@ export class TrafficParticipants {
     actor.agent.signalActive = actor.route.kind === 'emergency';
   }
 
-  private restart(actor: RouteActor, at: number) {
+  private restart(actor: RouteActor, at: number, time = this.startTime) {
     actor.agent.active = false;
     actor.agent.signalActive = false;
     actor.agent.speed = 0;
@@ -350,6 +385,16 @@ export class TrafficParticipants {
     actor.distance = 0;
     actor.startsAt = at;
     actor.journey = actor.outward;
+    if (actor.scooter) {
+      // Draw once per trip, independently of car spawning and frame rate.
+      const draw =
+        orderSeed(`${this.tripSeed}:${actor.route.id}:${actor.agent.trips}`) /
+        2 ** 32;
+      const scooter = draw < actor.scooter.share[time];
+      actor.agent.kind = scooter ? 'escooter' : 'cyclist';
+      actor.footprint = trafficFootprints[actor.agent.kind];
+      if (scooter) actor.journey = actor.scooter.journey;
+    }
     actor.gateIndex = 0;
     actor.crossing = undefined;
     actor.junctionIndex = 0;
@@ -454,10 +499,11 @@ export class TrafficParticipants {
     } = actor;
     if (actor.departureAt !== undefined && at < actor.departureAt) return;
     const gate = gates[actor.gateIndex];
-    const speed =
-      agent.kind === 'cyclist' && gate && gate.entry - actor.distance < 2
-        ? Math.min(2.6, actor.route.speed)
-        : actor.route.speed;
+    let speed = actor.route.speed;
+    if (agent.kind === 'escooter')
+      speed = Math.min(speed, this.settings.hulajnoga.predkosc_max_kmh / 3.6);
+    if (isCycle(agent.kind) && gate && gate.entry - actor.distance < 2)
+      speed = Math.min(2.6, speed);
     let room = path.length - actor.distance;
     agent.intent = agent.kind === 'pedestrian' ? 'walking' : 'driving';
     if (
@@ -514,7 +560,7 @@ export class TrafficParticipants {
         agent.speed = 0;
         actor.departureAt = at + actor.route.repeat_s;
       }
-    } else this.restart(actor, at + 2);
+    } else this.restart(actor, at + 2, env.time);
   }
 
   private driveSpecial(
@@ -618,7 +664,7 @@ export class TrafficParticipants {
           distance,
           walker.pos,
           (route.kind === 'bus' || route.kind === 'tractor') &&
-            walker.kind === 'cyclist'
+            isCycle(walker.kind)
             ? Math.max(0.1, this.world.cyclingClearance)
             : 0.1,
           footprint,
@@ -751,13 +797,18 @@ export class TrafficParticipants {
     playerGap: number,
   ) {
     const agent = actor.agent;
+    const scooter =
+      agent.kind === 'escooter' ? this.settings.hulajnoga : undefined;
+    const acceleration = scooter?.przyspieszenie_ms2 ?? 2.5;
+    const braking = scooter?.hamowanie_ms2 ?? 4;
+    // Approach a stop at 75% of available braking, retaining a safety margin.
     const target = Math.min(
       speed,
-      Math.sqrt(6 * Math.max(0, Math.min(room, playerGap))),
+      Math.sqrt(2 * 0.75 * braking * Math.max(0, Math.min(room, playerGap))),
     );
     const nextSpeed = Math.max(
-      agent.speed - 4 * STEP,
-      Math.min(agent.speed + 2.5 * STEP, target),
+      agent.speed - braking * STEP,
+      Math.min(agent.speed + acceleration * STEP, target),
     );
     const travel = Math.max(0, Math.min(room, playerGap, nextSpeed * STEP));
     agent.protectiveBrake = playerGap + EPSILON < Math.min(room, speed * 0.6);

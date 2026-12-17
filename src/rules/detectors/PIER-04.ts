@@ -1,4 +1,4 @@
-import { verdict, type AgentState, type RiderState } from '../types';
+import { isCycle, verdict, type AgentState, type RiderState } from '../types';
 import {
   contains,
   type Crossing,
@@ -69,7 +69,7 @@ export class TurningCrossingDetector {
       const person = agents.find(
         (agent) =>
           ((agent.kind === 'pedestrian' && crossing.kind !== 'bike') ||
-            (agent.kind === 'cyclist' && crossing.kind !== 'pedestrian')) &&
+            (isCycle(agent.kind) && crossing.kind !== 'pedestrian')) &&
           (contains(crossing, agent.pos) || agent.crossingId === crossing.id) &&
           Math.hypot(agent.pos.x - rider.pos.x, agent.pos.y - rider.pos.y) <= 4,
       );

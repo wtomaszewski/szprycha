@@ -238,22 +238,24 @@ export class RuleDebugOverlay {
           `  ${id} · ${maneuver ? label.maneuvers[maneuver] : label.exit} · ${label.intents[intent]}${destination ? ` → ${destination}` : ''}`,
       ),
       label.participants,
-      ...(['pedestrian', 'cyclist', 'tram'] as const).map((kind) => {
-        const candidates = routed.filter((agent) => agent.kind === kind);
-        const count =
-          candidates.length +
-          (kind === 'cyclist'
-            ? participants.road.agents.filter((agent) => agent.kind === kind)
-                .length
-            : 0);
-        if (kind === 'pedestrian')
-          candidates.sort(
-            (a, b) =>
-              Number(Boolean(b.crossingId)) - Number(Boolean(a.crossingId)),
-          );
-        const agent = candidates[0];
-        return `  ${label.kinds[kind]} ×${count} · ${agent ? label.intents[agent.intent] : '—'}${agent?.stopId ? ` · ${label.boarding}` : ''}`;
-      }),
+      ...(['pedestrian', 'cyclist', 'escooter', 'tram'] as const).map(
+        (kind) => {
+          const candidates = routed.filter((agent) => agent.kind === kind);
+          const count =
+            candidates.length +
+            (kind === 'cyclist'
+              ? participants.road.agents.filter((agent) => agent.kind === kind)
+                  .length
+              : 0);
+          if (kind === 'pedestrian')
+            candidates.sort(
+              (a, b) =>
+                Number(Boolean(b.crossingId)) - Number(Boolean(a.crossingId)),
+            );
+          const agent = candidates[0];
+          return `  ${label.kinds[kind]} ×${count} · ${agent ? label.intents[agent.intent] : '—'}${agent?.stopId ? ` · ${label.boarding}` : ''}`;
+        },
+      ),
       `  ${label.emergency} · ${participants.emergencyEvents.some(({ signalActive }) => signalActive) ? label.emergencyOn : '—'}`,
       '',
       label.history,

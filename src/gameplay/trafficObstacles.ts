@@ -1,5 +1,5 @@
-import type { AgentState } from '../rules/types';
-import { footprintInPixels } from '../rules/world/Footprint';
+import { isCycle, type AgentState } from '../rules/types';
+import { agentFootprint, footprintInPixels } from '../rules/world/Footprint';
 import type { Obstacle } from './bicycle';
 
 type TrafficPose = AgentState & {
@@ -36,6 +36,12 @@ export function placeTrafficObstacles(
     if (agent.active === false) {
       obstacle.x = obstacle.y = -1000;
       continue;
+    }
+    // A bike route can carry a different vehicle on its next trip.
+    if (isCycle(agent.kind)) {
+      const body = agentFootprint(agent);
+      obstacle.width = (2 * body.halfLength) / metersPerPixel;
+      obstacle.height = (2 * body.halfWidth) / metersPerPixel;
     }
     const heading =
       (index === 0 ? agent.tramHeadings?.front : agent.tramHeadings?.rear) ??

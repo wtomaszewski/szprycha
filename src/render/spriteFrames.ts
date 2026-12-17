@@ -1,3 +1,4 @@
+import { burgundy, royal, brown, gold, white, cyan } from './spritePalette.ts';
 import { cycleBodies } from '../rules/types.ts';
 
 export const riderDirections = 16;
@@ -38,6 +39,11 @@ export const pedestrianTypes = [
   'teen',
 ] as const;
 export const cyclistVariants = 3;
+export const scooterOutfits = [
+  { jacket: burgundy, helmet: gold },
+  { jacket: royal, helmet: white },
+  { jacket: brown, helmet: cyan },
+] as const;
 export const pedestrianSeasonRows = walkFrames * pedestrianTypes.length;
 const riderColumns = 4 * riderDirections;
 
@@ -54,6 +60,7 @@ export const spriteSheets = {
   ],
   'rider-water': [32, 32, 16, helmetColors.length],
   'rider-lights': [32, 32, riderDirections, 32],
+  'traffic-escooter': [32, 32, riderDirections, scooterOutfits.length],
   'traffic-cyclist': [
     32,
     32,

@@ -243,6 +243,8 @@ const challengesSchema = z.strictObject({
     )
     .min(1),
 });
+const trafficShare = z.record(z.enum(['day', 'dusk', 'night']), ratio);
+
 export const balanceSchema = z.strictObject({
   warsztat: pricesSchema,
   misja: z.strictObject({
@@ -355,6 +357,13 @@ export const balanceSchema = z.strictObject({
   }),
   silnik: z
     .strictObject({
+      hulajnoga: z.strictObject({
+        predkosc_max_kmh: positive.max(20),
+        przyspieszenie_ms2: z.number().gt(2.5),
+        hamowanie_ms2: z.number().gt(4),
+        udzial: trafficShare,
+        dzielnice: z.record(id, trafficShare),
+      }),
       ttc_minor_s: positive,
       ttc_major_s: positive,
       sygnalizacja_min_przed_s: positive,
