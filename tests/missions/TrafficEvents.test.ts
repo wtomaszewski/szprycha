@@ -14,6 +14,7 @@ import { RuleEngine } from '../../src/rules/RuleEngine';
 import type { EnvState, RiderState } from '../../src/rules/types';
 import { WorldModel } from '../../src/rules/world/WorldModel';
 import { TrafficParticipants } from '../../src/sim/TrafficParticipants';
+import { eventText } from '../../src/ui/TrafficEventNotice';
 import { readContent } from '../../tools/content';
 
 const content = await readContent();
@@ -65,6 +66,24 @@ function force(events: TrafficEvents, id: TrafficEventId, player: RiderState) {
 }
 
 describe('traffic encounters', () => {
+  it.each([
+    ['WAW-A3-06', 'O wygranej decydują punkty za bezpieczną jazdę.'],
+    ['WRO-A2-06', 'Zachowaj odstęp i sygnalizuj manewry ręką.'],
+  ])('shows the correct start_finalu notice in %s', (id, text) => {
+    const mission = content.misje.find((m) => m.id === id)!;
+    const event = mission.zdarzenia_wymuszone.find(
+      (e) => e.typ === 'start_finalu',
+    )!;
+    const { events } = setup();
+    const player = rider(900, 1370);
+    events.force(
+      event,
+      { id: event.przy, ...player.pos, width: 0, height: 0 },
+      player,
+    );
+    expect(eventText(events.notice)).toBe(text);
+  });
+
   it.each(eventIds)('%s refers only to existing rules', (id) => {
     const known = new Set(content.przepisy.przepisy.map(({ id }) => id));
     expect(eventRules[id].length).toBeGreaterThan(0);

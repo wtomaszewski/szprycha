@@ -140,6 +140,7 @@ export async function readContent(root = process.cwd()) {
     const keys = [
       mission.tytul,
       mission.opis,
+      ...mission.zdarzenia_wymuszone.map((event) => event.komunikat),
       ...mission.cele.flatMap((goal) => [
         goal.opis,
         goal.wskazowka_powrotu,

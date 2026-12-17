@@ -175,7 +175,14 @@ export const missionSchema = z
     checkpointy: z.array(id).default([]),
     reguly_cwiczone: z.array(id).min(1),
     zdarzenia_wymuszone: z
-      .array(z.strictObject({ typ: id, przy: id, regula: id }))
+      .array(
+        z.strictObject({
+          typ: id,
+          przy: id,
+          regula: id,
+          komunikat: key.optional(),
+        }),
+      )
       .default([]),
     par_s: seconds,
     premia_czasowa: z.literal(false).optional(),

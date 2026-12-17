@@ -594,7 +594,7 @@
     "przejazd_kolejowy": "Przed torami zwolnij, sprawdź obie strony i zwróć uwagę na sygnały ostrzegawcze.",
     "po_zdarzeniu": "Ktoś się przewrócił – zatrzymaj się w bezpiecznym miejscu.",
     "start_kolumny": "Jedziemy jeden za drugim i zostawiamy miejsce innym.",
-    "start_finalu": "Zachowaj odstęp i sygnalizuj manewry ręką.",
+    "start_finalu": "O wygranej decydują punkty za bezpieczną jazdę.",
     "widzowie": "Widzowie idą na pokaz gwiazd – ustąp im i poprowadź rower."
   },
   "progression": {
@@ -1439,6 +1439,7 @@
       "tytul": "Ślady gangu",
       "opis": "Kuba z gangu zgubił mapę. Jedź za nim do zakrętu na Zachodzie i oddaj mu ją na postoju.",
       "cel1": "Zatrzymaj się przy Kubie i oddaj mu mapę.",
+      "odstep": "Zachowaj odstęp i sygnalizuj manewry ręką.",
       "prowadz": "Jedź za Kubą do zakrętu na Zachodzie. Zachowaj odstęp."
     },
     "WRO-A3-01": {
