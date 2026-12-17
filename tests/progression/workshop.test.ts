@@ -7,7 +7,7 @@ import {
   inventorySchema,
 } from '../../src/content/workshop';
 import { ProgressStore } from '../../src/core/progressStore';
-import { workshopAction } from '../../src/progression/workshop';
+import { available, workshopAction } from '../../src/progression/workshop';
 import { readContent } from '../../tools/content';
 
 const {
@@ -175,4 +175,40 @@ it('only fits earned challenge and season decals for free, one at a time', async
     );
   }
   expect(store.profile.progression.tokens).toBe(0);
+});
+
+it('unlocks gold immediately on passing the licence and never sells it', async () => {
+  const store = new ProgressStore();
+  const gold = warsztat.find((item) => item.id === 'bellGold')!;
+  store.profile.progression.tokens = 500;
+  store.profile.quizXp = 50000;
+  expect(available(store.profile, gold, rangi)).toBe(false);
+  expect(await buy(store, gold)).toBe('locked');
+  expect(await workshopAction(store, gold, 'equip', rangi)).toBe('locked');
+  store.profile.licencePassed = true;
+  expect(available(store.profile, gold, rangi)).toBe(true);
+  expect(await buy(store, gold)).toBe('owned');
+  expect(store.profile.workshop.owned).toEqual([]);
+  expect(await workshopAction(store, gold, 'equip', rangi)).toBe('equipped');
+  expect(store.profile.progression.tokens).toBe(500);
+});
+
+it('lets a returning v18 licence holder equip gold and persists the selection', async () => {
+  const gold = warsztat.find((item) => item.id === 'bellGold')!;
+  const db = new IDBFactory();
+  const store = await ProgressStore.open(db, {
+    getItem: () =>
+      JSON.stringify({
+        ...new ProgressStore().profile,
+        version: 18,
+        licencePassed: true,
+      }),
+    removeItem: () => {},
+  });
+  expect(available(store.profile, gold, rangi)).toBe(true);
+  expect(await workshopAction(store, gold, 'equip', rangi)).toBe('equipped');
+  expect((await ProgressStore.open(db)).profile.workshop).toEqual({
+    owned: ['bellGold'],
+    equipped: { dzwonek: 'bellGold' },
+  });
 });

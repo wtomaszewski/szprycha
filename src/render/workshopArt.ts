@@ -86,9 +86,21 @@ function helmet(
 
 function bell(tile: PixelTile, id: Outfit['dzwonek']) {
   tile.oval(3, 5, 17, 16, ink);
-  tile.oval(4, 6, 15, 14, id === 'bellGlass' ? cyan : tan);
+  tile.oval(
+    4,
+    6,
+    15,
+    14,
+    id === 'bellGold' ? gold : id === 'bellGlass' ? cyan : tan,
+  );
   tile.rect(2, 15, 19, 6, ink);
   tile.rect(3, 16, 17, 1, steel);
+  if (id === 'bellGold') {
+    tile.rect(3, 16, 17, 1, gold);
+    tile.rect(4, 17, 15, 2, orange);
+    tile.line(14, 9, 16, 13, orange, 2);
+    tile.rect(10, 4, 3, 2, gold);
+  }
   tile.line(6, 11, 9, 8, white, 2);
   tile.rect(19, 5, 4, 3, gold);
   tile.line(20, 7, 18, 12, ink);

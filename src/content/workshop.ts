@@ -3,7 +3,8 @@ import { portraits } from './avatars.ts';
 
 export const paints = ['lime', 'coral'] as const;
 export const patterns = ['stripe', 'dots'] as const;
-export const chimes = ['bellGlass', 'bellCopper'] as const;
+const paidChimes = ['bellGlass', 'bellCopper'] as const;
+export const chimes = [...paidChimes, 'bellGold'] as const;
 export const decals = ['star', 'bolt', 'heart', 'leaf'] as const;
 export const rewards = ['slonce', 'ksiezyc', 'sniezynka', 'sezon'] as const;
 export const trails = ['ice', 'ember'] as const;
@@ -29,7 +30,7 @@ const fields = {
 };
 export const workshopSchema = z
   .array(
-    z.discriminatedUnion('kategoria', [
+    z.union([
       z.strictObject({
         ...fields,
         kategoria: z.literal('rama'),
@@ -43,7 +44,14 @@ export const workshopSchema = z
       z.strictObject({
         ...fields,
         kategoria: z.literal('dzwonek'),
-        id: z.enum(chimes),
+        id: z.enum(paidChimes),
+      }),
+      z.strictObject({
+        ...fields,
+        kategoria: z.literal('dzwonek'),
+        id: z.literal('bellGold'),
+        cena: z.literal(0),
+        ranga: z.literal('legenda'),
       }),
       z.strictObject({
         ...fields,

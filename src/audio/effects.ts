@@ -22,6 +22,7 @@ const effects = {
   bellLow: bell(890, 1428),
   bellGlass: bell(1320, 2640),
   bellCopper: bell(990, 1980),
+  bellGold: bell(1175, 1760),
   bump: [
     ['sine', 0, 0.12, 145, 48, 0.28, 3],
     ['noise', 0, 0.045, 0, 0, 0.12, 3],

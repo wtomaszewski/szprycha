@@ -10,6 +10,7 @@ export function available(profile: ProgressProfile, item: Item, ranks: Ranks) {
   const rank = ranks.find(({ id }) => id === item.ranga);
   return (
     !!rank &&
+    (item.id !== 'bellGold' || rank.odblokuj.includes('zloty_dzwonek')) &&
     (rank.xp === null
       ? profile.licencePassed
       : reputationXp(profile) >= rank.xp)
@@ -25,9 +26,11 @@ function apply(
   ranks: Ranks,
 ) {
   const { owned, equipped } = profile.workshop;
-  // A challenge prize enters the inventory on first use, never via checkout.
+  // A prize enters the inventory on first use, never via checkout.
   if (item.cena === 0) {
-    if (!profile.stickers.includes(item.id)) return 'missing';
+    if (item.id === 'bellGold') {
+      if (!available(profile, item, ranks)) return 'locked';
+    } else if (!profile.stickers.includes(item.id)) return 'missing';
     if (action === 'buy') return 'owned';
     if (!owned.includes(item.id)) owned.push(item.id);
   }

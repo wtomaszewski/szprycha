@@ -256,3 +256,29 @@ test('buys and equips all new styles, swaps in a prize and shows the portrait in
     workshop: { equipped: { naklejka: 'slonce', slad: 'ice', avatar: 'echo' } },
   });
 });
+
+test('gold bell shows the licence requirement and becomes wearable without checkout', async ({
+  page,
+  baseURL,
+}, info) => {
+  await seedProgress(page, baseURL, { hints: 'finish' });
+  await page.goto('/');
+  const open = button(page, labels.title);
+  await open.click();
+  const gold = button(page, labels.items.gold + ' ' + labels.forLicence);
+  await gold.click();
+  await expect(button(page, labels.equip)).toBeDisabled();
+  await expect(button(page, labels.buy)).toHaveCount(0);
+  await expect(page.getByRole('group', { name: labels.preview })).toContainText(
+    labels.forLicence,
+  );
+  await page.screenshot({ path: info.outputPath('locked.png') });
+  await profile(page, { licencePassed: true });
+  await page.reload();
+  await open.click();
+  await button(page, labels.items.gold + ' ' + labels.owned).click();
+  await button(page, labels.equip).click();
+  await expect(button(page, labels.remove)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('equipped.png') });
+  expect((await profile(page)).workshop.equipped.dzwonek).toBe('bellGold');
+});

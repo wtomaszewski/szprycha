@@ -5,6 +5,7 @@
 - { id: dots, kategoria: kask, cena: pro, nazwa: workshop.items.dots, ranga: kurier }
 - { id: bellGlass, kategoria: dzwonek, cena: classic, nazwa: workshop.items.glass }
 - { id: bellCopper, kategoria: dzwonek, cena: pro, nazwa: workshop.items.copper, ranga: kurier }
+- { id: bellGold, kategoria: dzwonek, nazwa: workshop.items.gold, ranga: legenda }
 - { id: star, kategoria: naklejka, cena: start, nazwa: workshop.items.star }
 - { id: bolt, kategoria: naklejka, cena: start, nazwa: workshop.items.bolt }
 - { id: heart, kategoria: naklejka, cena: start, nazwa: workshop.items.heart }
