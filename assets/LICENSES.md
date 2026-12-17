@@ -47,6 +47,8 @@ Teksty kwestii są autorskie (`content/`, `i18n/pl.json`). Audio wygenerował lo
 | Radio Szprycha FM 2.0 i próbki odsłuchowe                                               | `src/audio/radio/`, `tools/radio/generate.ts` i `src/audio/Radio.ts`. Własna synteza muzyki i dżingli (`generated/radio/*.mp3`) oraz próbek OGG. Bez zewnętrznych sampli i plików MIDI.  |
 | Teksty lektora i porady Dzwonek Talk                                                    | `voice/manifest.json`, `content/`, `i18n/pl.json`. Własne teksty gry.                                                                                                                    |
 
+Skróty M21a we Wrocławiu (#275) powstają w `tools/gen-wroclaw-map.ts` i `tools/wroclaw-scenery.ts` z własnych kafelków, brył i znaków gry. Zrzuty `docs/screenshots/275-*.png` pochodzą z lokalnej gry uruchomionej w Chromium przez Playwright.
+
 Naklejka Sezonu `generated/season-crown.png` powstaje w `tools/ui-art.ts` i `tools/gen-placeholders.ts`. Podobnie jak zrzuty `docs/screenshots/234-*.png` z lokalnej gry w Playwright jest zasobem własnym na licencji projektu.
 
 Sylwetka Giewontu w `generated/giewont.png` pochodzi z `tools/zakopane-art.ts` i `tools/gen-placeholders.ts`. Drewniane wille, mostki i mur oporowy Zakopanego generują `tools/gen-zakopane-map.ts`, `tools/zakopane-scenery.ts`, `src/render/BlockArt.ts` i `src/render/MapDecorations.ts`. Zrzuty `docs/screenshots/141-*` pochodzą z lokalnej gry uruchomionej przez Playwright. Wszystkie te elementy są zasobami własnymi na warunkach licencji projektu.

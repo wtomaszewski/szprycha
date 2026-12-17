@@ -212,6 +212,19 @@ W B-02, B-04 i B-06 pole `strefa_prowadzenia` wskazuje obszar POI i grupę widoc
 
 **Poboczne Wrocław (8):** 100 krasnali (kolekcja w wolnej jeździe, każdy krasnal = mini-zagadka drogowa) · Fontanna o zmroku (nocny) · Mostowy maraton (12 mostów, wąskie przejazdy) · Dworcowy kurier (wielopunktowa) · Kontraruch na Nadodrzu (B-2 + T-22) · Lody na Wyspie Słodowej (na czas) · Japoński Ogród (delikatna, piesi) · Wyzwanie: Rondo ×5 bez błędu.
 
+### Skróty we Wrocławiu (M21a)
+
+W sześciu misjach fabularnych krótszą drogę oznaczono z obu stron znakiem B-1 bez wyjątku dla rowerów. Wjazd rowerem oznacza błąd drobny (`ZNAK-B1`), utratę 150 punktów i całej premii za czas. Wolno zsiąść i przeprowadzić rower.
+
+| Misja | Odcinek z B-1 | Trasa na trzy gwiazdki |
+|---|---|---|
+| [WRO-A1-02](screenshots/275-solny.png) | `wro-skrot-solny` między kamienicami | Poprowadź rower zachodnią stroną Rynku do Dzwoneczka. |
+| WRO-A1-03 | `wro-skrot-nadodrze` za zebrą | Po przejściu przez zebrę dojdź do drogi dla rowerów i skręć na bulwar. |
+| [WRO-A2-01](screenshots/275-kladka.png) | `wro-skrot-kladka` nad Odrą | Po zjeździe z ronda skorzystaj z mostu na zachód od kładki. |
+| WRO-A2-02 | `wro-skrot-zoo` przy stawie | Jedź dalej ciągiem pieszo-rowerowym, potem poprowadź rower do wejścia do Afrykarium. |
+| [WRO-A3-02](screenshots/275-wynik.png) | `wro-skrot-zachod` przy obwodnicy | Od znaku B-9 poprowadź rower na północ do bocznej drogi i jedź nią na wschód. |
+| WRO-A3-06 | `wro-skrot-ratusz` przy Rynku | Po powrocie z południa przejdź chodnikiem wzdłuż północnej krawędzi Rynku. |
+
 ## Kampania — KRAKÓW
 
 | Etap | Misje | Ćwiczenia |
