@@ -146,10 +146,13 @@ test('resumes the campaign and saves an obwarzanek after its quiz', async ({
     .getByRole('button', { name: pl.driving.classic, exact: true })
     .click();
   await page.keyboard.press('Escape');
-  const collection = page.getByRole('status', { name: pl.driving.obwarzanki });
+  const collection = page.getByRole('status', {
+    name: pl.driving.obwarzanki,
+    exact: true,
+  });
   await expect(collection).toHaveText('Obwarzanki 0/7');
   await expect(
-    page.getByRole('status', { name: pl.driving.gnomes }),
+    page.getByRole('status', { name: pl.driving.gnomes, exact: true }),
   ).toHaveCount(0);
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');

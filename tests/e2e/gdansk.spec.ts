@@ -140,7 +140,10 @@ test('resumes Gdańsk after training and saves amber only after a correct answer
     },
   );
   const canvas = page.locator('canvas[data-map="gdansk"]');
-  const counter = page.getByRole('status', { name: pl.driving.bursztyny });
+  const counter = page.getByRole('status', {
+    name: pl.driving.bursztyny,
+    exact: true,
+  });
   const startWalking = async () => {
     await chooseCity(page, 'gdansk', 'campaign');
     await expect(canvas).toHaveAttribute('data-mission', 'GDA-A1-02');

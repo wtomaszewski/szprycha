@@ -685,7 +685,7 @@ for (const map of newMaps) {
     }
 
     const label = pl.driving[map.counter];
-    const count = page.getByRole('status', { name: label });
+    const count = page.getByRole('status', { name: label, exact: true });
     await expect(count).toHaveText(`${label} 2/${map.total}`);
     const phone = dialog(page, pl.phone.title);
     if (pad) await pad.tap(8);

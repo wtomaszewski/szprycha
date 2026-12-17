@@ -214,7 +214,10 @@ test('reuses completed training and restores the wooden spruce after its riddle'
   const canvas = page.locator('canvas[data-map="zakopane"]');
   await expect(canvas).toHaveAttribute('data-mission', 'ZAK-A1-02');
   await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
-  const count = page.getByRole('status', { name: pl.driving.swierki });
+  const count = page.getByRole('status', {
+    name: pl.driving.swierki,
+    exact: true,
+  });
   await expect(count).toHaveText(`${pl.driving.swierki} 0/4`);
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');

@@ -192,7 +192,10 @@ test('resumes the campaign, saves a pine cone after its riddle and keeps it afte
   const canvas = page.locator('canvas[data-map="wies"]');
   await expect(canvas).toHaveAttribute('data-mission', 'WIE-A1-02');
   await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
-  const count = page.getByRole('status', { name: pl.driving.szyszki });
+  const count = page.getByRole('status', {
+    name: pl.driving.szyszki,
+    exact: true,
+  });
   await expect(count).toHaveText('Szyszki 0/4');
   await page.keyboard.press('KeyX');
   await expect(canvas).toHaveAttribute('data-walking', 'true');
