@@ -1,3 +1,4 @@
+import { drawDecal } from './decals.ts';
 import {
   ink,
   shadow,
@@ -183,5 +184,15 @@ export function drawRider(
   if (look) {
     tile.rect(headX - 3, y + 5, 2, look, complexion);
     tile.rect(headX - 2, y + 5, 1, 1, shade);
+  }
+  if (outfit.naklejka) {
+    drawDecal(tile, outfit.naklejka, bikeX - 2, 19);
+    // Keep the painted stays visible on either side of the decal.
+    if (outfit.rama) {
+      const paint = framePaint[outfit.rama];
+      tile.rect(bikeX - 3, 19, 1, 5, paint);
+      tile.rect(bikeX + 3, 19, 1, 5, paint);
+    }
+    tile.rect(bikeX - 1, 24, 3, 1, burgundy);
   }
 }

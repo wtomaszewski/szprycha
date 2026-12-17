@@ -1,3 +1,4 @@
+import { seedProgress } from './helpers/profile';
 import { devices, expect, test, type Page } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import {
@@ -160,8 +161,12 @@ test('queues a clean Arcade run offline, syncs after reload and deletes only the
   page,
   context,
   request,
+  baseURL,
 }) => {
   test.setTimeout(60_000);
+  await seedProgress(page, baseURL, {
+    workshop: { owned: ['comet'], equipped: { avatar: 'comet' } },
+  });
   const apiCalls: string[] = [];
   page.on('request', (request) => {
     if (request.url().startsWith(api)) apiCalls.push(request.method());
@@ -212,6 +217,7 @@ test('queues a clean Arcade run offline, syncs after reload and deletes only the
   expect((await response.request().allHeaders()).authorization).toBe(
     'Bearer ' + before.profileId,
   );
+  expect(response.request().postDataJSON().avatarId).toBe('comet');
   expect(response.request().postDataJSON().score).toMatchObject({
     kind: 'plac',
     minor: 0,
@@ -223,7 +229,11 @@ test('queues a clean Arcade run offline, syncs after reload and deletes only the
     .toBe(0);
   await openRankings.click();
   await page.getByRole('tab', { name: rankings.boards.plac }).click();
-  await expect(page.getByRole('cell', { name: before.nickname })).toBeVisible();
+  await expect(
+    page
+      .getByRole('cell', { name: before.nickname })
+      .locator('canvas.ranking-avatar'),
+  ).toBeVisible();
   await expect(page.getByText(/^Twoja pozycja:/)).toBeVisible();
   await close(page);
 

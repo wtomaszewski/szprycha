@@ -1,3 +1,5 @@
+import { drawDecal } from '../decals';
+import { PixelTile } from '../PixelTile';
 import type { Outfit } from '../../content/workshop';
 import { framePaint } from '../riderGenerator';
 import { symbols } from '../../../tools/signal-symbols';
@@ -115,6 +117,11 @@ export function cockpit(outfit: Outfit = {}) {
   box(mint, 146, 28, 28, 17);
   box(gold, 152, 49, 6, 2);
   box(red, 162, 49, 6, 2);
+  if (outfit.naklejka) {
+    const tile = new PixelTile(c.createImageData(14, 14));
+    drawDecal(tile, outfit.naklejka, 2, 2, 2);
+    c.putImageData(tile.image, 184, 30);
+  }
   return c.canvas;
 }
 

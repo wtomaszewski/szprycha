@@ -55,6 +55,9 @@ export class Plac extends Scene {
   private titles!: ReadonlyMap<string, string>;
   private controls!: DrivingControls;
   private art!: PlacArt;
+  private readonly reducedMotion = matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  );
   private riderArt!: RiderArt;
   private ghostArt!: GameObjects.Image;
   private readonly ghostPose: GhostPose = [0, 0, 0];
@@ -557,6 +560,8 @@ export class Plac extends Scene {
         reflectiveVest: this.progress.store.profile.reflectiveVest,
       },
       false,
+      this.reducedMotion.matches || this.progress.store.profile.reducedEffects,
+      this.progress.store.profile.graphicsQuality === 'lite',
     );
     this.art.update(run.id, detector, (ticks + this.completedAt) * FIXED_STEP);
     const speed = `${Math.round(rider.speed * METERS_PER_PIXEL * 3.6)} ${ui.driving.unit}`;

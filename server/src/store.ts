@@ -1,3 +1,4 @@
+import type { AvatarId } from '../../src/content/avatars.ts';
 import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import {
@@ -14,7 +15,7 @@ import type { RankingRules } from './rules.ts';
 interface Placement {
   position: number;
   nickname: string;
-  avatarId: string;
+  avatarId: AvatarId;
   legend?: boolean;
   value: number;
 }

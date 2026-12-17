@@ -25,6 +25,12 @@ function apply(
   ranks: Ranks,
 ) {
   const { owned, equipped } = profile.workshop;
+  // A challenge prize enters the inventory on first use, never via checkout.
+  if (item.cena === 0) {
+    if (!profile.stickers.includes(item.id)) return 'missing';
+    if (action === 'buy') return 'owned';
+    if (!owned.includes(item.id)) owned.push(item.id);
+  }
   if (action === 'buy') {
     if (owned.includes(item.id)) return 'owned';
     if (!available(profile, item, ranks)) return 'locked';

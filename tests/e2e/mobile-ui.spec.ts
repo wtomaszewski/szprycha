@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
-import { cityPin } from './city-picker';
+import { cityPin, waitForCity } from './city-picker';
 import {
   progressDatabase,
   progressRecordKey,
@@ -151,7 +151,7 @@ test.describe('canvas on a 740 × 390 touch viewport', () => {
     await page
       .getByRole('button', { name: pl.driving.title, exact: true })
       .tap();
-    await expect(canvas).toHaveAttribute('data-scene', 'City');
+    await waitForCity(page);
     await expect(
       page.locator('.touch-controls').getByLabel(pl.driving.joystick),
     ).toBeVisible();

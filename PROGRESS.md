@@ -6,9 +6,11 @@ M17 (#240) — [Garaż Pana Kazika](docs/03_misje.md#garaż-pana-kazika-240) otw
 
 M16 (#234) — [Legenda Szprychy i Sezon](docs/04_punktacja_rankingi.md#legenda-szprychy-i-sezon-234). Po Licencji można wyświetlić tytuł przy nicku i jeździć w tygodniowych zestawach we wszystkich ośmiu miastach. Profil v19 zachowuje postępy z v17 i v18, w tym zakupy i aktywne dodatki Warsztatu, widoczność tytułu oraz zlecenia Sezonu. Serwer obsługuje opcjonalną flagę rangi. Bez nowych zależności i kwestii lektora.
 
-HUD (#237) — [opcjonalna minimapa](docs/08_ux_sterowanie_audio.md#hud) pokazuje ulice, kierunek jazdy, trasę i punkt objazdu M14. Ustawienie jest domyślnie wyłączone i nie wymaga migracji profilu. Egzamin próbny i widok z kierownicy ukrywają mapę.
+M15b (#236) — [Warsztat](docs/08_ux_sterowanie_audio.md#warsztat-232) obsługuje naklejki na ramę, zdobyte nagrody, zanikające ślady opon i dwa portrety w wyborze profilu i rankingach. Profil v19 zachowuje dodatki przy wczytywaniu zapisów v17 i v18. Ślady wyłączają się przy ograniczeniu efektów i w trybie `lite`.
 
-M15a (#232) — [Warsztat Pana Kazika](docs/08_ux_sterowanie_audio.md#warsztat-232) pozwala kupować za żetony kolory ramy, wzory kasku i brzmienia dzwonka. Zapis v18 rozdziela zakupy i aktywne dodatki między profilami. Naklejki na rower, ślady opon i avatary pozostają na M15b.
+M15a (#232) — [Warsztat Pana Kazika](docs/08_ux_sterowanie_audio.md#warsztat-232) pozwala kupować za żetony kolory ramy, wzory kasku i brzmienia dzwonka. Zapis v18 rozdziela zakupy i aktywne dodatki między profilami.
+
+HUD (#237) — [opcjonalna minimapa](docs/08_ux_sterowanie_audio.md#hud) pokazuje ulice, kierunek jazdy, trasę i punkt objazdu M14. Ustawienie jest domyślnie wyłączone i nie wymaga migracji profilu. Egzamin próbny i widok z kierownicy ukrywają mapę.
 
 Zgłoszenie #228 — [Profile lokalne](docs/08_ux_sterowanie_audio.md#profile-lokalne-228) pozwalają czterem graczom korzystać z jednego urządzenia. Każdy ma osobny zapis v17, ustawienia rodzica i zgodę na rankingi. Dotychczasowy profil zachowuje postęp. Usuwanie wymaga bramki rodzica i potwierdzenia.
 
