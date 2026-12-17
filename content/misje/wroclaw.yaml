@@ -90,6 +90,7 @@
   reguly_cwiczone: [MAN-08, GDZIE-05]
   zdarzenia_wymuszone:
     - { typ: turysci_na_starowce, przy: rynek-parkowanie, regula: GDZIE-05 }
+  skrot: { odcinek: wro-skrot-solny }
   par_s: 125
   min_dobre_nawyki: 0
   nagrody: { zetony: 25, xp: 330 }
@@ -119,6 +120,7 @@
   reguly_cwiczone: [PIER-04, GDZIE-06]
   zdarzenia_wymuszone:
     - { typ: pieszy_na_pasach, przy: zebra-poludnie, regula: PIER-04 }
+  skrot: { odcinek: wro-skrot-nadodrze }
   par_s: 125
   min_dobre_nawyki: 0
   nagrody: { zetony: 25, xp: 330 }
@@ -220,6 +222,7 @@
   reguly_cwiczone: [PIER-08, GDZIE-01]
   zdarzenia_wymuszone:
     - { typ: cwiczenie_trasy, przy: hala-rondo-zachod, regula: PIER-08 }
+  skrot: { odcinek: wro-skrot-kladka }
   par_s: 125
   min_dobre_nawyki: 0
   nagrody: { zetony: 30, xp: 440 }
@@ -247,6 +250,7 @@
   reguly_cwiczone: [GDZIE-11, GDZIE-08, MAN-08]
   zdarzenia_wymuszone:
     - { typ: cwiczenie_trasy, przy: zoo-ciag, regula: GDZIE-11 }
+  skrot: { odcinek: wro-skrot-zoo }
   par_s: 125
   min_dobre_nawyki: 0
   nagrody: { zetony: 30, xp: 440 }
@@ -401,6 +405,7 @@
   reguly_cwiczone: [GDZIE-09, ZNAK-B9]
   zdarzenia_wymuszone:
     - { typ: czytaj_oznakowanie, przy: zachod-tablica, regula: ZNAK-B9 }
+  skrot: { odcinek: wro-skrot-zachod }
   par_s: 125
   min_dobre_nawyki: 0
   nagrody: { zetony: 35, xp: 550 }
@@ -541,6 +546,7 @@
   zdarzenia_wymuszone:
     - { typ: start_kolumny, przy: bulwar-dalej, regula: MSC-05 }
     - { typ: polecenie_oli, przy: poludnie-ola, regula: SYG-03 }
+  skrot: { odcinek: wro-skrot-ratusz }
   par_s: 125
   min_dobre_nawyki: 0
   nagrody: { zetony: 35, xp: 550 }

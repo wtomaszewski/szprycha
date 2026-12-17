@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+M21a (#275) — [sześć misji Wrocławia](docs/03_misje.md#skróty-we-wrocławiu-m21a) ma skróty z zakazem ruchu B-1, po dwa w każdym akcie. Testy porównują przejazdy na trzy gwiazdki z szybszą jazdą przez zakaz. Każdy skrót odbiera jedną gwiazdkę i premię za czas. Zdarzenia we Wsi i lesie oraz w LOD-B-02 pozostają w M21b.
+
 M20b (#267) — [Warszawa ma komplet zadań pobocznych](docs/03_misje.md#poboczne-warszawa). Do siedmiu zleceń w SzprychaApp dochodzi kolekcja syrenek z M19. Nowe trasy obejmują dostawę na dwie stacje bez presji czasu, delikatną soczewkę i pięć okrążeń praskiego ronda. Testy sprawdzają wzorowe przejazdy i porażki bez nagród. Schemat zapisu pozostaje w wersji 21. Siedem kwestii czeka na nagranie.
 
 M20a (#266) — [cztery poboczne zlecenia Warszawy](docs/03_misje.md#poboczne-warszawa) są dostępne po wybranych misjach aktów 1 i 2. Symulacja obejmuje dostawę z zapasem na światła, delikatny ładunek w Łazienkach, nocny kurs i prowadzenie roweru w tłumie. Zapis pozostaje w wersji 21. Dziewięć kwestii czeka na nagranie.
