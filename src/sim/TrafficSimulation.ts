@@ -92,6 +92,7 @@ export interface ClearingArea {
 }
 
 export interface TrafficConditions {
+  coachSweep?: Box;
   priorityAgents: readonly AgentState[];
   occupiedJunctions: ReadonlySet<Intersection>;
   clearingAreas: readonly ClearingArea[];
@@ -699,6 +700,11 @@ export class TrafficSimulation {
           this.crossingGap(car, area, stopMargin),
         );
     }
+    if (conditions?.coachSweep)
+      pedestrianGap = Math.min(
+        pedestrianGap,
+        this.crossingGap(car, conditions.coachSweep),
+      );
     const yieldingToEmergency =
       !car.committed &&
       !car.crossing &&

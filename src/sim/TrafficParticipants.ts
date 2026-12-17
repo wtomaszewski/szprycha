@@ -1,3 +1,5 @@
+import { coachHint, coachPose, stepCoach } from '../gameplay/ReversingCoach';
+import { RIDER_RADIUS } from '../gameplay/bicycle';
 import { orderSeed } from '../gameplay/procedural/seed';
 import type { GameContent } from '../content/schemas';
 import type { IntersectionManager } from '../rules/priority/IntersectionManager';
@@ -136,6 +138,10 @@ export class TrafficParticipants {
     heading: 0,
     speed: 0,
   };
+  readonly coach?: AgentState;
+  private coachTick = 0;
+  private coachHinted = false;
+  showCoachHint = false;
   private tick = 0;
   private tripSeed = DEFAULT_SEED;
 
@@ -147,6 +153,15 @@ export class TrafficParticipants {
     private readonly mode: 'ambient' | 'scheduled' | 'mission-only' = 'ambient',
     private readonly startTime: EnvState['time'] = 'day',
   ) {
+    const area = world.coachSweep;
+    if (area)
+      this.coach = {
+        id: area.id,
+        kind: 'bus',
+        pos: coachPose(area, 0),
+        heading: 0,
+        speed: 0,
+      };
     this.road = new TrafficSimulation(
       world,
       manager,
@@ -237,6 +252,14 @@ export class TrafficParticipants {
     this.tripSeed = seed;
     this.tick = 0;
     this.road.reset(seed);
+    this.coachTick = 0;
+    this.showCoachHint = this.coachHinted = false;
+    this.conditions.coachSweep = undefined;
+    if (this.coach && this.world.coachSweep) {
+      this.coach.pos = coachPose(this.world.coachSweep, 0);
+      this.coach.signalActive = false;
+      this.coach.speed = 0;
+    }
     for (const actor of this.actors) {
       actor.agent.trips = 0;
       this.restart(
@@ -310,6 +333,34 @@ export class TrafficParticipants {
     return true;
   }
 
+  private updateCoach(area: Box, coach: AgentState, player?: RiderState) {
+    const occupied =
+      !this.conditions.coachSweep &&
+      (this.roadUserIn(area, 0) ||
+        this.routed.some(
+          (agent) => agent.active && footprintReachesBox(agent, area),
+        ));
+    this.coachTick = stepCoach(
+      area,
+      this.coachTick,
+      occupied,
+      RIDER_RADIUS * this.world.metersPerPixel,
+      player,
+    );
+    const pose = coachPose(area, this.coachTick);
+    coach.speed = Math.abs(coach.pos.x - pose.x) * TICKS_PER_SECOND;
+    coach.pos.x = pose.x;
+    coach.signalActive = pose.reversing;
+    if (pose.reversing) this.conditions.coachSweep = area;
+    if (this.coachTick === 0) {
+      this.conditions.coachSweep = undefined;
+      this.coachHinted = false;
+    }
+    this.showCoachHint =
+      !this.coachHinted && !!player && coachHint(area, this.coachTick, player);
+    if (this.showCoachHint) this.coachHinted = true;
+  }
+
   step(env: EnvState, player?: RiderState, eventObstacle?: AgentState) {
     const at = this.tick / TICKS_PER_SECOND;
     this.footAndBike.length = 0;
@@ -317,6 +368,8 @@ export class TrafficParticipants {
     this.occupiedJunctions.clear();
     this.clearingAreas.length = 0;
     this.activeEmergency.length = 0;
+    if (this.coach && this.world.coachSweep)
+      this.updateCoach(this.world.coachSweep, this.coach, player);
     if (player) {
       this.playerAhead.x =
         player.pos.x + Math.cos(player.heading) * player.speed * 0.55;
@@ -797,6 +850,17 @@ export class TrafficParticipants {
     playerGap: number,
   ) {
     const agent = actor.agent;
+    const sweep = this.conditions.coachSweep;
+    if (sweep)
+      room = Math.min(
+        room,
+        actor.journey.path.boxAhead(
+          actor.distance,
+          sweep,
+          0.15,
+          actor.footprint,
+        ),
+      );
     const scooter =
       agent.kind === 'escooter' ? this.settings.hulajnoga : undefined;
     const acceleration = scooter?.przyspieszenie_ms2 ?? 2.5;

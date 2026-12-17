@@ -252,13 +252,15 @@ export class HandlebarCamera {
       kind: AgentState['kind'],
       heading: number,
       trips = 0,
+      reversing = false,
     ) => {
       const cos = Math.cos(heading - angle);
       const side = Math.abs(cos) < 0.7;
       const back = cos > 0;
       const outfit = kind === 'escooter' ? trips % scooterOutfits.length : 0;
-      const sprite = this.sizes(kind + side + back + outfit, (scale) =>
-        participant(kind, side, back, scale, outfit),
+      const sprite = this.sizes(
+        kind + side + back + outfit + reversing,
+        (scale) => participant(kind, side, back, scale, outfit, reversing),
       );
       const long = kind === 'tram' || kind === 'bus';
       const width =
@@ -282,7 +284,14 @@ export class HandlebarCamera {
       add(point, sprite, width, long ? 3 : 1.7);
     };
     frame.actors.forEach((pose) => {
-      if (pose.active) actor(pose, pose.kind, pose.heading, pose.trips);
+      if (pose.active)
+        actor(
+          pose,
+          pose.kind,
+          pose.heading,
+          pose.trips,
+          pose.kind === 'bus' && pose.signalActive,
+        );
     });
     for (const car of this.world.parkedCars)
       actor(

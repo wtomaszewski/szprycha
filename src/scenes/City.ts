@@ -138,11 +138,7 @@ import {
   WorldModel,
   type PointOfInterest,
 } from '../rules/world/WorldModel';
-import {
-  TrafficParticipants,
-  type RoutedAgent,
-} from '../sim/TrafficParticipants';
-import type { RoadTrafficAgent } from '../sim/TrafficSimulation';
+import { TrafficParticipants } from '../sim/TrafficParticipants';
 import { CityCollectibles } from '../render/CityCollectibles';
 import { drawCyclist, loadTrafficArt, TrafficArt } from '../render/TrafficArt';
 import { RiderArt } from '../render/RiderArt';
@@ -272,7 +268,7 @@ export class City extends Scene {
   private palaceReflection?: PalaceReflection;
   private sirenArt!: GameObjects.Graphics;
   private readonly activeAgents: AgentState[] = [];
-  private agents!: readonly (RoadTrafficAgent | RoutedAgent | AgentState)[];
+  private agents!: readonly (AgentState & { active?: boolean })[];
   private actorObstacles!: Obstacle[][];
   private actors!: TrafficArt[];
   private collectibles?: CityCollectibles;
@@ -711,6 +707,7 @@ export class City extends Scene {
       ...this.traffic.road.agents,
       ...this.traffic.routed,
       ...(chase ? [chase.rider] : []),
+      ...(this.traffic.coach ? [this.traffic.coach] : []),
     ];
     this.replay = new ReplayBuffer(this.agents.length, propIds.length);
     this.glory =
@@ -755,6 +752,7 @@ export class City extends Scene {
           mapId,
           agent.cycleBody,
           agent === chase?.rider,
+          agent === this.traffic.coach ? this.world.metersPerPixel : undefined,
         ),
     );
     this.chaseLabel = chase
@@ -1205,6 +1203,7 @@ export class City extends Scene {
       this.mapChunks = [];
       const c = this.game.canvas;
       delete c.dataset.map;
+      delete c.dataset.reversingCoach;
       delete c.dataset.mission;
       delete c.dataset.x;
       delete c.dataset.y;
@@ -2648,7 +2647,13 @@ export class City extends Scene {
     );
     this.activeAgents.length = 0;
     for (const agent of this.agents)
-      if (!('active' in agent) || agent.active) this.activeAgents.push(agent);
+      if (agent !== this.traffic.coach && agent.active !== false)
+        this.activeAgents.push(agent);
+    if (
+      this.traffic.showCoachHint &&
+      this.progress.store.profile.hints !== 'finish'
+    )
+      this.message({ id: '', text: ui.driving.coachHint });
     if (cyclist) this.activeAgents.push(cyclist);
     this.mission?.chase?.step(
       rider.pos,
@@ -3086,6 +3091,14 @@ export class City extends Scene {
     const x = String(Math.round(r.x));
     const y = String(Math.round(r.y));
     const pxPerSecond = String(r.speed);
+    const coach = this.traffic.coach;
+    if (coach) {
+      const center = coach.signalActive
+        ? String(Math.round(coach.pos.x / this.world.metersPerPixel))
+        : '';
+      if (canvas.dataset.reversingCoach !== center)
+        canvas.dataset.reversingCoach = center;
+    }
     if (canvas.dataset.x !== x) canvas.dataset.x = x;
     if (canvas.dataset.y !== y) canvas.dataset.y = y;
     if (canvas.dataset.speed !== pxPerSecond)
@@ -3297,6 +3310,7 @@ export class City extends Scene {
     const sirenArt = this.sirenArt.clear();
     let reflected = false;
     let sirenVolume = 0;
+    let reversingNearby = false;
     let tramNearby = false;
     let bearing = 0;
     for (let index = 0; index < this.agents.length; index++) {
@@ -3331,6 +3345,12 @@ export class City extends Scene {
         (x - r.x) ** 2 + (y - r.y) ** 2 < 225 ** 2
       )
         tramNearby = true;
+      if (
+        agent === this.traffic.coach &&
+        pose.signalActive &&
+        (x - r.x) ** 2 + (y - r.y) ** 2 < 225 ** 2
+      )
+        reversingNearby = true;
       if (pose.active && agent.kind === 'emergency' && pose.signalActive) {
         const volume = Math.max(0, 1 - Math.hypot(x - r.x, y - r.y) / 560);
         if (volume > sirenVolume) {
@@ -3353,6 +3373,7 @@ export class City extends Scene {
         this.rulesRider.pos,
         this.environment,
         tramNearby,
+        reversingNearby,
       );
     const time = night ? 'night' : 'day';
     const canvas = this.game.canvas;
