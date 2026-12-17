@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+M22 (#282) — [Skróty Turbo](docs/03_misje.md#konsekwencje-skrótów-turbo-m22) kończą się korkiem na moście, zatrzymaniem przez Olę przy stadionie i nawrotem nad Odrą. Powtórka zachowuje ruch rywala i komunikat. Wyniki pokazują potrącenie za znak. Testy obejmują trzy wzorowe przejazdy i stratę czasu rywala. Sześć kwestii czeka na nagranie.
+
 M21b (#278) — dziewięć misji [Wsi i lasu](docs/03_misje.md#zdarzenia-wymuszone-we-wsi-i-lesie-m21b) i łódzkie `LOD-B-02` mają wymuszone zdarzenia w istniejących punktach map. Jedynym wyjątkiem pozostają trzy zagadki z `WIE-A1-02`. Testy sprawdzają komplet gwiazdek na wszystkich 11 trasach oraz werdykty za błędy. [Raport pokrycia](docs/coverage.md) podaje liczbę misji ze zdarzeniami i wymienia wyjątki.
 
 M21a (#275) — [sześć misji Wrocławia](docs/03_misje.md#skróty-we-wrocławiu-m21a) ma skróty z zakazem ruchu B-1, po dwa w każdym akcie. Testy porównują przejazdy na trzy gwiazdki z szybszą jazdą przez zakaz. Każdy skrót odbiera jedną gwiazdkę i premię za czas. Zdarzenia we Wsi i lesie oraz w LOD-B-02 pozostają w M21b.

@@ -21,6 +21,8 @@ Teksty kwestii są autorskie (`content/`, `i18n/pl.json`). Audio wygenerował lo
 
 ## Zasoby własne projektu
 
+W M22 (#282) komunikaty i powtórki korzystają z własnego portretu Turbo w pozie „worried” (`src/render/portraitArt.ts`) oraz klatek jazdy i prowadzenia roweru (`src/render/riderGenerator.ts`). Generator projektu tworzy też arkusz aut `traffic-car.png`. Scena `src/render/RivalArt.ts` pokazuje kolejkę aut ze światłami hamowania, barwi rowerzystę i dodaje imię. Bez logotypów i oznaczeń służb.
+
 | Pliki i elementy                                                                        | Kod źródłowy                                                                                                                                                                             |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Zdarzenia M14 w `generated/street-events.png` oraz zrzuty `docs/screenshots/220-*`      | Własna grafika z `tools/street-art.ts` i `tools/gen-placeholders.ts`. Zrzuty z lokalnej gry w Chromium.                                                                                  |
