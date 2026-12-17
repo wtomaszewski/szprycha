@@ -2804,6 +2804,14 @@
     "removeFailed": "Profil został na urządzeniu. Sprawdź połączenie i spróbuj ponownie."
   },
   "parentZone": {
+    "progress": "Postępy",
+    "practice": "Warto poćwiczyć",
+    "empty": "Po pierwszych ćwiczeniach pojawią się tu przepisy do powtórki.",
+    "mission": "Misja „{title}”",
+    "garage": "Garaż",
+    "passed": "Licencja Szprychy zdobyta",
+    "pending": "Licencja Szprychy jeszcze przed Wami",
+    "noPrint": "Druk i zapis do PDF są niedostępne w tej wersji aplikacji.",
     "title": "Strefa Rodzica",
     "gateTitle": "Sprawdzenie dla rodzica",
     "gateInstruction": "Poproś dorosłego o rozwiązanie działania. Wybierz cyfry i zatwierdź wynik.",

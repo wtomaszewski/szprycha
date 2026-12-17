@@ -74,7 +74,7 @@ export class MainMenu extends Scene {
     switchProfile.addEventListener('click', chooseProfile);
     const parents = parentZone(
       progress,
-      gameContent.balans.zdrowe_granie,
+      gameContent,
       rankings.refresh,
       about.trigger,
       chooseProfile,
