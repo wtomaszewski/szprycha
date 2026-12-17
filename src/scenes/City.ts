@@ -1670,10 +1670,11 @@ export class City extends Scene {
           this.content,
           mission.inspection,
           {
+            tryDeparture: () => mission.finishInspection() || !!mission.result,
             finish: () => {
-              mission.finishInspection();
+              if (mission.result) return this.presentMissionResult();
               this.updateMissionHud();
-              this.missionHud?.focusEquipment();
+              if (!this.missionHud?.focusEquipment()) this.controls.focusRide();
             },
             exit: () => this.scene.start('MainMenu'),
           },

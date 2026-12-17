@@ -11,6 +11,7 @@ import {
   type ModuleId,
 } from '../../progression/mastery';
 import type { Vec2 } from '../../rules/types';
+import { garageRules } from '../garage/Inspection';
 import type { QuizQuestion } from '../quiz/leitner';
 import { ClientGenerator, type DailyClient } from './clients';
 import { orderSeed } from './seed';
@@ -23,6 +24,9 @@ import {
 } from './storyTemplates';
 
 export { orderSeed } from './seed';
+
+export const seasonGeneratorVersion = 2;
+const inspectionRules = [...new Set(Object.values(garageRules))];
 
 export const orderKinds = [
   'delivery',
@@ -56,6 +60,7 @@ type Content = Pick<
 >;
 type Candidate = Pick<DailyOrder, 'kind' | 'route' | 'clientPosition'> & {
   night?: boolean;
+  inspection?: boolean;
   sign?: CertifiedRoute['signs'][number];
   ruleId: string;
   module: ModuleId;
@@ -80,6 +85,7 @@ export function dailyRivalScoreLimit(balance: Content['balans']['misja']) {
 
 export class DailyOrderGenerator {
   private readonly clients: ClientGenerator;
+  private readonly roadCandidates: readonly Candidate[];
   private readonly candidates: readonly Candidate[];
   private readonly rulesByModule = new Map<ModuleId, string[]>();
   private readonly questionsByRule = new Map<string, QuizQuestion[]>();
@@ -109,8 +115,7 @@ export class DailyOrderGenerator {
       kind: OrderKind,
       route: CertifiedRoute,
       ruleIds: readonly string[],
-      night = false,
-      sign?: Candidate['sign'],
+      options: Pick<Candidate, 'night' | 'sign' | 'inspection'> = {},
     ) => {
       const clientPosition = catalog.clientPositions[route.steps[0]!.poi.id];
       if (!clientPosition) return;
@@ -122,8 +127,8 @@ export class DailyOrderGenerator {
             route,
             ruleId,
             module,
-            night,
-            sign,
+            night: false,
+            ...options,
             clientPosition,
           });
       }
@@ -148,12 +153,20 @@ export class DailyOrderGenerator {
       }
       for (const sign of route.signs) {
         const ruleId = signRules[sign.code];
-        if (route.safeStop && ruleId)
-          add('photo', route, [ruleId], false, sign);
+        if (route.safeStop && ruleId) add('photo', route, [ruleId], { sign });
       }
     }
     for (const route of catalog.nightRoutes)
-      add('delivery', route, ['WYP-04', 'WYP-05', 'MSC-04'], true);
+      add('delivery', route, ['WYP-04', 'WYP-05', 'MSC-04'], { night: true });
+    // Stories and pre-M17b seasons must replay the original pool in its original order.
+    this.roadCandidates = candidates.slice();
+    for (const route of catalog.routes) {
+      if (route.race) add('race', route, inspectionRules, { inspection: true });
+      else {
+        add('delivery', route, inspectionRules, { inspection: true });
+        add('pickup', route, inspectionRules, { inspection: true });
+      }
+    }
     this.candidates = candidates;
   }
 
@@ -228,9 +241,11 @@ export class DailyOrderGenerator {
     week: number,
     nicknameSeed: number,
     mastery: Record<string, number>,
+    version: 1 | 2 = seasonGeneratorVersion,
   ) {
     const seed = orderSeed(`${this.city}/season/${week}/${nicknameSeed}`);
-    const ranked = this.candidates
+    const pool = version === 1 ? this.roadCandidates : this.candidates;
+    const ranked = pool
       .map((candidate) => ({
         candidate,
         value: mastery[candidate.ruleId] ?? 0,
@@ -275,7 +290,7 @@ export class DailyOrderGenerator {
     const kinds: readonly OrderKind[] = template.kinds;
     const total = kinds.length;
     const stages = kinds.map((kind, step) =>
-      this.candidates
+      this.roadCandidates
         .filter((candidate) => candidate.kind === kind && !candidate.night)
         .map((candidate) => ({
           candidate,
@@ -333,7 +348,7 @@ export class DailyOrderGenerator {
   }
 
   private create(
-    { kind, route, ruleId, night, sign, clientPosition }: Candidate,
+    { kind, route, ruleId, night, sign, clientPosition, inspection }: Candidate,
     seed: number,
     storyClient?: DailyClient,
     story?: StoryOrder,
@@ -359,6 +374,8 @@ export class DailyOrderGenerator {
     const client = storyClient ?? this.clients.atPoi(this.city, start);
     const labels = story ? storyStepKey(story) : `procedural.templates.${kind}`;
     const goals: MissionGoal[] = [];
+    if (inspection)
+      goals.push({ typ: 'przeglad_garaz', opis: 'misje.WAW-T-02.garaz' });
     if (night) goals.push({ typ: 'przygotuj_rower' });
     if (kind === 'delivery' || kind === 'fragile')
       goals.push({
@@ -408,6 +425,7 @@ export class DailyOrderGenerator {
       !sign &&
       !route.race &&
       !night &&
+      !inspection &&
       !route.proof.habits.includes(ruleId)
         ? this.questionsByRule.get(ruleId)
         : undefined;

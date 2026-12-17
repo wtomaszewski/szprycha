@@ -226,7 +226,7 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 20;
+const profileVersion = 21;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
   workshop: inventorySchema.catch(emptyInventory),
@@ -251,6 +251,7 @@ const profileSchema = krakowProfileSchema.extend({
       cities: z.partialRecord(
         campaignCity,
         z.strictObject({
+          generatorVersion: z.literal([1, 2]).default(1),
           mastery: z.record(id, z.number().min(0).max(100)),
           orders: z.array(z.strictObject({ id, done: z.boolean() })).length(3),
         }),
@@ -496,7 +497,8 @@ function decodeProfile(
       raw.version === 16 ||
       raw.version === 17 ||
       raw.version === 18 ||
-      raw.version === 19)
+      raw.version === 19 ||
+      raw.version === 20)
   )
     raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);

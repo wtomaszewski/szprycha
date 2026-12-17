@@ -2180,6 +2180,7 @@
       "finish": "Dzięki za pomoc!"
     },
     "templates": {
+      "garage": "Najpierw przegląd u Pana Kazika.",
       "delivery": {
         "title": "Dostawa na czas",
         "description": "Odbierz {item} i dostarcz przesyłkę na czas. Cel: {place}."

@@ -174,6 +174,8 @@ export class MissionPhone {
     if (order.opis) {
       const description = document.createElement('p');
       description.textContent = translate(order.opis, daily?.text);
+      if (daily && order.cele[0]?.typ === 'przeglad_garaz')
+        description.prepend(ui.procedural.templates.garage + ' ');
       item.append(description);
     }
     list.append(item);

@@ -134,6 +134,7 @@ export class MissionSystem {
       this.inspection = new Inspection(
         orderSeed(definition.id),
         definition.typ === 'przeglad',
+        definition.reguly_cwiczone[0],
       );
     this.score = new MissionScore(balance, initialStreak);
     const poi = (id: string) => {
@@ -251,11 +252,21 @@ export class MissionSystem {
   }
 
   finishInspection() {
-    if (
-      this.goalTarget?.goal.typ !== 'przeglad_garaz' ||
-      this.inspection?.remaining !== 0
-    )
+    if (this.goalTarget?.goal.typ !== 'przeglad_garaz' || !this.inspection)
       return false;
+    const error = this.inspection.departureError();
+    if (error) {
+      // Only an unsafe departure counts as a violation in a clean-ride order.
+      if (
+        error.kind === 'major' &&
+        this.failureConditions.has('dowolny_blad')
+      ) {
+        const verdict = { ...error, pos: this.start };
+        this.verdicts.push(verdict);
+        this.finish({ status: 'failed', reason: 'dowolny_blad', verdict });
+      }
+      return false;
+    }
     this.goalIndex++;
     // A rewind on the road must not award mastery for the same inspection twice.
     this.checkpoint.goalIndex = this.goalIndex;

@@ -2,9 +2,11 @@
 
 Stan na 17.12.2026.
 
+M17b (#256) — [Zlecenia dnia](docs/03_misje.md#zlecenia-dnia) i Sezon dobierają przegląd u Pana Kazika do słabo opanowanych reguł wyposażenia. Pomyłki można poprawić bez utraty premii za czas jazdy. Profil v21 zachowuje kolekcje z M19 oraz rozpoczęte zestawy Sezonu wraz z identyfikatorami i stanem ukończenia.
+
 M19 (#249) — [Kolekcje w wolnej jeździe](docs/03_misje.md#kolekcje-w-wolnej-jeździe-m19). Warszawa ma 10 syrenek z ciekawostkami, Wrocław 100 krasnali z zagadkami. Generatory przypisują pytania do miejsc, a walidator sprawdza legalne trasy. Album i znaczniki pokazują postęp profilu v20. Syreni Śpiew i Krasnologia przyznają nagrody raz, także za wcześniejszy komplet krasnali.
 
-M17 (#240) — [Garaż Pana Kazika](docs/03_misje.md#garaż-pana-kazika-240) otwiera WAW-T-02 i jest dostępny jako trening w Warsztacie. Siedem miejsc na rysunku ćwiczy KASK-01, WYP-01..03 i KONTROLA-01. Postęp trafia do profilu v19. Kolejnym krokiem jest losowanie przeglądu w zleceniach proceduralnych i Sezonie z zachowaniem rozpoczętych zestawów.
+M17 (#240) — [Garaż Pana Kazika](docs/03_misje.md#garaż-pana-kazika-240) otwiera WAW-T-02 i jest dostępny jako trening w Warsztacie. Siedem miejsc na rysunku ćwiczy KASK-01, WYP-01..03 i KONTROLA-01. Postęp trafia do profilu v19.
 
 Osiągnięcia (#241) — Złoty Plac za złoty rekord całego placu przy tempie 100%, Turbo nawrócony za akt 3 w dowolnym mieście, Obywatel Dwóch Miast za kampanie Warszawy i Wrocławia oraz Legenda Szprychy za Licencję. Przy wczytaniu profil otrzymuje brakujące osiągnięcia, żetony i XP tylko raz.
 
