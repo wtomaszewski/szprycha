@@ -11,11 +11,15 @@
 
 ### Przepisy do powtórki w klasie (#254)
 
-Przy włączonych przez rodzica rankingach gra wysyła podczas dołączania do klasy i aktualizacji jej wyników maksymalnie 5 różnych identyfikatorów przepisów do ćwiczenia. Na podstawie postępów dopuszczonych do rankingu gra wybiera najsłabiej opanowane spośród ćwiczonych przepisów. Uwzględnia tylko wyniki poniżej progu opanowania modułu (`licencja.mastery_min_modul` w `content/balans.yaml`, obecnie 70%). Lista nie zawiera opisów, liczby błędów, czasu ani miejsca zdarzeń.
+**Wysyłka.** Po włączeniu rankingów przez rodzica [klient](../src/rankings/RankingClient.ts) dołącza pole `practiceRuleIds` do zgłoszenia do klasy (`POST /v1/class/join`) i aktualizacji wyników (`PUT /v1/class/progress`). Lista zawiera do 5 różnych identyfikatorów przepisów. Gra [wybiera](../src/progression/mastery.ts) te, które uczeń już ćwiczył i opanował najsłabiej. Bierze pod uwagę tylko wyniki dopuszczone do rankingu, niższe od progu `licencja.mastery_min_modul` w `content/balans.yaml` (obecnie 70%). Lista nie zawiera ocen, odpowiedzi, liczby błędów, czasu ani miejsca zdarzeń.
 
-Serwer przechowuje bieżącą listę przy członkostwie, aby ją zastępować i liczyć każdego ucznia najwyżej raz na przepis. Tylko nauczyciel prowadzący klasę otrzymuje raport. Widzi do 10 przepisów wskazanych przez co najmniej 3 uczniów każdy, od najczęściej wskazywanego. Raport podaje liczbę uczniów bez nicków, etykiet i identyfikatorów członkostwa. Uczniowie nie otrzymują list ani raportu.
+**Przechowywanie.** [Serwer](../server/src/classes.ts) wiąże wpis w tabeli `class_practice` z członkostwem ucznia. Przechowuje ostatnią listę i informacje o tym, które z jej pozycji pomijać po resecie. Każda przesłana lista zastępuje poprzednią. Pusta lista czyści wskazania, a brak pola u starszego klienta pozostawia je bez zmian. Wpis nie ma terminu wygaśnięcia i pozostaje w bazie do usunięcia członkostwa.
 
-Reset wyłącza z raportu dotychczasowe wskazania. Wyłączenie rankingów wstrzymuje wysyłkę. Opuszczenie klasy, usunięcie profilu z serwera, klasy lub konta nauczyciela usuwa powiązane listy.
+**Reset klasy.** Serwer oznacza bieżące wskazania jako stan początkowy i pomija je w raporcie. Jeśli uczeń dotąd nie przesłał listy lub dołącza po resecie, jego pierwsza lista wyznacza stan początkowy. Przepis z tego stanu liczy się ponownie, gdy zniknie z listy ucznia i na nią wróci.
+
+**Widoczność.** Tylko nauczyciel prowadzący klasę otrzymuje [raport](../src/teacher/main.ts). Obejmuje on do 10 przepisów, od najczęściej wskazywanego. Każdy musi wystąpić u co najmniej 3 różnych uczniów. Panel pokazuje tytuł przepisu, moduł i liczbę uczniów. Raport nie zawiera nicków, etykiet ani identyfikatorów członkostwa. Osobna tabela wyników z nickami nie zawiera list przepisów. Uczniowie nie otrzymują list ani raportu.
+
+**Usuwanie.** Wyłączenie rankingów wstrzymuje wysyłkę i pozostawia wpis na serwerze. Opuszczenie klasy lub [usunięcie profilu z serwera](../server/src/store.ts) usuwa członkostwo wraz z listą i stanem początkowym. Usunięcie klasy lub konta nauczyciela usuwa te dane wszystkich uczniów w usuwanych klasach.
 
 ### Profile na wspólnym urządzeniu (#228)
 
@@ -34,7 +38,7 @@ Po włączeniu rankingów gra może przesłać flagę widoczności tytułu „Le
 | Tylko lokalnie | Indeks profili, zakupy i wyposażenie Warsztatu, żetony, naklejki, zestawy Sezonu i ich postęp, szczegóły wyzwań i kart quizu, ustawienia minimapy, kamery, podpowiedzi, tempa i blokad rodzica, tryb dla daltonistów. Tytuł w wyborze profilu gra wylicza przy odczycie. |
 | Ranking po zgodzie dla wybranego profilu | UUID w nagłówku autoryzacji. `POST /v1/scores` przesyła wygenerowany nick, identyfikator awatara i wynik określony przez [schemat](../src/content/rankings.ts). Obejmuje on typ, wersję, ziarno, skrót danych wejściowych i pola właściwe dla tablicy, np. czas i błędy lub tydzień i XP. Przejazd w zwolnionym tempie nie kwalifikuje się. Stałe `speedPercent: 100` w wyniku przejazdu potwierdza normalne tempo. |
 | Legenda | Tylko gdy `GET /v1/rules` zwróci `legend` w `features` i gracz ma Licencję, wynik może zawierać dodatkowe pole logiczne `legend`. Zmianę widoczności przesyła też `PUT /v1/profile/title` z samą flagą. Serwer bez tej funkcji nie otrzymuje flagi ani osobnego żądania. |
-| Klasa po dołączeniu | Kod przy dołączaniu, później identyfikator członkostwa, wygenerowany nick, XP i zbiorcze wyniki modułów M01–M08. Szczegółowa historia odpowiedzi i poziomy poszczególnych reguł pozostają lokalne. |
+| Klasa po dołączeniu | Kod przy dołączaniu, później identyfikator członkostwa, wygenerowany nick, XP i zbiorcze wyniki modułów M01–M08. Od #255 także do 5 identyfikatorów przepisów do powtórki. Szczegółowa historia odpowiedzi i poziomy poszczególnych reguł pozostają lokalne. |
 
 [Klient](../tests/rankings/client.test.ts) sprawdza pełne treści wysyłanych wyników dla trzech wariantów serwera, osobną zgodę oraz usunięcie profilu z wyposażeniem i Sezonem bez naruszania drugiego zapisu. [Testy serwera](../server/tests/api.test.ts) obejmują odrzucenie pól lokalnych i dowolnego tekstu oraz usunięcie wyników, tytułu i członkostwa. [Testy zapisu](../tests/progression/save.test.ts) sprawdzają fizyczne usunięcie rekordu w IndexedDB i adapterze Preferences. Zakres kontroli obejmuje kod i lokalny serwer testowy. Retencję logów oraz kopii zapasowych musi potwierdzić operator. [Szablon dla sklepów](../legal/deklaracje-sklepowe.md).
 
@@ -80,4 +84,4 @@ Automatyczny profil grafiki uwzględnia dotyk, liczbę procesorów logicznych ud
 
 Przed włączeniem serwera ponownie oceń obie deklaracje według [szablonu wydawcy](../legal/deklaracje-sklepowe.md). Nawet opcjonalna synchronizacja po zgodzie oznacza transmisję danych. Do zakresu rankingów z audytu powyżej klasy dodają kod przy dołączeniu, identyfikator członkostwa, nick, XP i zbiorcze poziomy modułów. Sprawdź też dane konta dorosłego w panelu internetowym.
 
-**Plan po scaleniu #255 (zgłoszenie #254).** Przy dołączeniu i aktualizacji klasy klient ma przesyłać do pięciu identyfikatorów reguł do powtórki na członka. Nauczyciel ma widzieć tylko zbiorcze liczby dla reguł wskazanych przez co najmniej trzy osoby, bez przypisania do nicków. Agregacja w widoku nie usuwa powiązania na serwerze. Przed wydaniem sprawdź ostateczny zakres, retencję i usuwanie list oraz zaktualizuj politykę i formularze.
+W obu formularzach uwzględnij też [listę przepisów do powtórki](#przepisy-do-powtórki-w-klasie-254). Serwer przechowuje listę powiązaną z członkostwem, mimo że nauczyciel widzi w raporcie wyłącznie zbiorcze liczby bez nicków. Przed wydaniem zaktualizuj politykę prywatności i potwierdź u operatora terminy usuwania danych z logów i kopii zapasowych.

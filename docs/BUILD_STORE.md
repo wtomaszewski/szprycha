@@ -36,7 +36,7 @@ Generator tworzy 44 poziome zrzuty, grafikę promocyjną i ikonę. Dla każdej g
 - `07-wies-postoj-przed-torami.png` pokazuje oczekiwanie przed torami w trakcie przejazdu pociągu (MSC-01).
 - `08-lodz-odstep-od-rikszy.png` pokazuje oczekiwanie po prawej stronie Piotrkowskiej z zachowaniem odstępu od nadjeżdżającej rikszy (MAN-14).
 - **App Store** — `09-garaz-przeglad.png` przedstawia ten sam przegląd co kadr 05 w Google Play.
-- **App Store** — `10-kolekcje.png` pokazuje liczniki syrenek i krasnali w Albumie Znaków po rozwiązaniu zagadki przy warszawskiej syrence. Pochodzą ze świeżej sesji generatora.
+- **App Store** — `10-kolekcje.png` pokazuje znak C-13 i ciekawostkę o drodze dla rowerów po poprawnej odpowiedzi na zagadkę warszawskiej syrenki. Gracz zsiada z roweru przy figurce (ZNAK-C13).
 
 Zrzuty i grafika promocyjna są zapisywane jako PNG RGB. Ikona PNG RGBA korzysta z generatora ikon M9. Ikona App Store pochodzi z zestawu ikon projektu iOS tworzonego przez `npm run assets:mobile`. [Wymagania grafik Google Play](https://support.google.com/googleplay/android-developer/answer/9866151) · [Wymiary zrzutów App Store](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/)
 

@@ -143,8 +143,10 @@ async function captureDevice(
     await startTraining(x, y);
     await page.keyboard.press('KeyX');
     await expect(canvas).toHaveAttribute('data-walking', 'true');
-    await page.keyboard.press('KeyP');
-    await expect(page.getByText(pl.m5c.photoSaved)).toBeVisible();
+    await button(pl.m5c.camera).click();
+    await expect(page.getByText(pl.m5c.photoSaved)).toBeVisible({
+      timeout: 15_000,
+    });
     await page.keyboard.press('Escape');
     await button(pl.driving.menu).click();
   }
@@ -249,7 +251,7 @@ async function captureDevice(
       `,
       );
 
-      // Solve the question at syrenka-3 on foot, then open the real album.
+      // Capture the C-13 fact after solving the riddle on foot at syrenka-3.
       await setSpawn(page, 'warszawa', 2114, 350, 0);
       await menu();
       await button(pl.cityPicker.freeRide).click();
@@ -262,16 +264,25 @@ async function captureDevice(
       const question = bank.pytania.find(({ id }) => id === 'Q025')!;
       await expect(quiz).toContainText(question.pytanie);
       await button(question.odpowiedzi[question.poprawna]!).click();
+      await expect(quiz.getByRole('status')).toHaveText(
+        `${pl.quiz.correct} ${pl.driving.mermaidFacts['syrenka-3']}`,
+      );
+      await expect(quiz.locator('.question-prompt')).toHaveCSS('opacity', '1');
+      // Keep the collection counter and the spot on the map in view.
+      await save(
+        scenes.collections,
+        `
+        .ride-details > output[title] { display: inline; }
+        .control-question [role="status"] { text-wrap: balance; }
+        @media (max-height: 440px) {
+          .control-question { width: 46vw; margin-left: 12px; }
+        }
+      `,
+      );
       await button(pl.progression.continue).click();
       await expect(
         page.getByRole('status', { name: pl.driving.mermaids }),
       ).toContainText('1/10');
-      await page.keyboard.press('Escape');
-      await button(pl.driving.menu).click();
-      await button(pl.m5c.album).click();
-      await expect(album).toContainText(`${pl.driving.mermaids} 1/10`);
-      await expect(album).toContainText(`${pl.driving.gnomes} 0/100`);
-      await save(scenes.collections);
     }
 
     await photograph(1196, 492); // A-7

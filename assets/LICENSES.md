@@ -71,6 +71,8 @@ Zrzuty sklepowe w `store/` i podglądy `docs/screenshots/90-*` pochodzą z lokal
 
 W zestawie #258 `npm run store:assets` tworzy 44 kadry gry, w tym przegląd w Garażu i album z licznikami kolekcji. Rower, postać, portret Pana Kazika, ilustracje i zdjęcia znaków pochodzą z gry. Grafika promocyjna wykorzystuje aktualny kadr nocny. Zestaw korzysta z lokalnych fontów Press Start 2P i VT323 na SIL OFL 1.1. Bez nowych zasobów zewnętrznych.
 
+W zestawie #262 `npm run store:assets` ponownie generuje kadry z lokalnej gry po zmianie nagłówków Albumu Znaków i Mapy Umiejętności na VT323 (#261). Kadr kolekcji w App Store wykorzystuje zagadkę Q025, ilustrację znaku C-13, portret Sierżant Oli i ciekawostkę przy figurce `syrenka-3` z gry. Fonty i ich licencje pozostają bez zmian. Nie dodano zewnętrznych zasobów.
+
 ## Kontrola M11–M16 · 17.12.2026 · #242
 
 Uzupełnienie rejestru zasobów własnych na [licencji projektu](../LICENSE) dla `fb28c42`.
