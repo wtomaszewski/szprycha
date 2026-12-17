@@ -18,6 +18,7 @@ const sampleSeconds = Number(process.env.BENCH_SECONDS ?? 11);
 const sampleMs = sampleSeconds * 1000;
 if (!Number.isFinite(sampleMs) || sampleMs <= 0)
   throw new Error('BENCH_SECONDS must be positive');
+const minimap = process.env.BENCH_MINIMAP === '1';
 const gameSpeed = process.env.BENCH_SPEED ?? '100';
 if (!Object.hasOwn(pl.settings.gameSpeeds, gameSpeed))
   throw new Error('BENCH_SPEED must be 100, 75 or 50');
@@ -265,10 +266,19 @@ async function runTrial(trial: number) {
         await page
           .getByRole('button', { name: new RegExp(pl.driving.full, 'i') })
           .click();
-      if (gameSpeed !== '100' || hideCountdowns || fragment === 'kierownica') {
+      if (
+        minimap ||
+        gameSpeed !== '100' ||
+        hideCountdowns ||
+        fragment === 'kierownica'
+      ) {
         await page
           .getByText(pl.settings.accessibility, { exact: true })
           .click();
+        if (minimap)
+          await page
+            .getByRole('checkbox', { name: pl.settings.minimap })
+            .check();
         if (gameSpeed !== '100')
           await page
             .getByRole('combobox', { name: pl.settings.gameSpeed })
@@ -374,6 +384,7 @@ async function runTrial(trial: number) {
       quality: lite ? 'lite' : 'full',
       rain,
       gameSpeed,
+      minimap,
       scriptMsPerFrame,
       sampleSeconds,
       travelledPx,

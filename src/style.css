@@ -3652,3 +3652,33 @@ html[data-reduced-effects]
     width: 36px;
   }
 }
+
+.driving-ui {
+  --map-size: clamp(84px, 20vmin, 156px);
+}
+.minimap {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: var(--map-size);
+  background: #191d32ed;
+  border: 2px solid var(--ui-border);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.driving-ui:has(.minimap:not(.hidden)) .control-hint {
+  margin-left: calc(var(--map-size) + 6px);
+}
+@media (any-pointer: coarse), (max-width: 560px) {
+  .minimap {
+    bottom: calc(2 * var(--tap-size) + 28px);
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 560px) {
+  .minimap {
+    bottom: calc(3 * var(--tap-size) + var(--orientation-space) + 24px);
+  }
+}
+.minimap.hidden {
+  display: none;
+}
