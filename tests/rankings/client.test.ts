@@ -41,6 +41,7 @@ function addLocalData(p: ProgressProfile) {
     week: 43,
     cities: {
       warszawa: {
+        generatorVersion: 2,
         mastery: { 'KASK-01': 82 },
         orders: ['a', 'b', 'c'].map((id) => ({ id, done: false })),
       },

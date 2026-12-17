@@ -18,7 +18,7 @@ export class Inspection {
   private readonly faults = new Set<Part>();
   private readonly checked = new Set<Part>();
 
-  constructor(seed: number, tutorial = false) {
+  constructor(seed: number, tutorial = false, focus?: string) {
     // The tutorial always demonstrates both safety-critical failures.
     const draw = (pool: Part[], count: number) => {
       const ranked = pool.map((part) => ({
@@ -34,7 +34,15 @@ export class Inspection {
       this.faults.add('helmet');
       this.faults.add('brake');
       draw(['bell', 'reflector'], 1);
-    } else draw(['helmet', 'brake', 'bell', 'reflector'], 2);
+    } else {
+      const equipment: Part[] = ['helmet', 'brake', 'bell', 'reflector'];
+      const required = equipment.find((part) => garageRules[part] === focus);
+      if (required) this.faults.add(required);
+      draw(
+        equipment.filter((part) => part !== required),
+        2 - this.faults.size,
+      );
+    }
     draw(['tires', 'chain', 'saddle'], 1 + (seed & 1));
   }
 

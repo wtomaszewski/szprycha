@@ -3,6 +3,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { expect, it } from 'vitest';
 import { campaignCity, type CampaignCity } from '../../src/content/missions';
 import { ProgressStore } from '../../src/core/progressStore';
+import { parts } from '../../src/gameplay/garage/Inspection';
 import { MissionProgress } from '../../src/gameplay/MissionProgress';
 import { MissionSystem } from '../../src/gameplay/MissionSystem';
 import {
@@ -180,4 +181,152 @@ it('gates both unlocks, freezes weak rules per city, credits legal rides once an
   progress.completeSeasonOrder(content, first, run(first), next);
   expect(offers(monday)).toBeUndefined();
   expect(progress.tokens).toBe(content.balans.sezon.zetony);
+}, 30000);
+
+function weakRule(rule: string) {
+  return Object.fromEntries(
+    content.przepisy.przepisy.map(({ id }) => [id, id === rule ? 0 : 100]),
+  );
+}
+
+it('restores a v19 season with the same IDs and done flags, then switches pools next week', async () => {
+  const { generator } = setup('warszawa');
+  const mastery = weakRule('WYP-01');
+  // Captured on main before the garage pool was added.
+  const orders = [
+    { id: 'warszawa-season-delivery-k5tdyv', done: true },
+    { id: 'warszawa-season-pickup-bfoykf', done: false },
+    { id: 'warszawa-season-escort-1y5qkxg', done: true },
+  ];
+  const previous = {
+    ...new ProgressStore().profile,
+    version: 19,
+    nicknameSeed: 48,
+    licencePassed: true,
+    missionPoints: 40000,
+    season: { week, cities: { warszawa: { mastery, orders } } },
+  };
+  const db = new IDBFactory();
+  await ProgressStore.open(db, {
+    getItem: () => JSON.stringify(previous),
+    removeItem: () => {},
+  });
+  const store = await ProgressStore.open(db);
+  const progress = new MissionProgress(store);
+  const offers = (day: string) =>
+    progress.seasonOrders(content, generator, 'warszawa', day)!;
+  const restored = offers(sunday);
+  expect(
+    restored.map(({ order, done }) => ({ id: order.definition.id, done })),
+  ).toEqual(orders);
+  expect(
+    restored.every(
+      ({ order }) => order.definition.cele[0]?.typ !== 'przeglad_garaz',
+    ),
+  ).toBe(true);
+  expect(store.profile.season?.cities.warszawa?.generatorVersion).toBe(1);
+  store.change((p) => {
+    p.mastery = Object.fromEntries(
+      Object.entries(mastery).map(([rule, value]) => [
+        rule,
+        { value, goodToday: 0 },
+      ]),
+    );
+  });
+  const fresh = offers(next);
+  expect(store.profile.season?.cities.warszawa?.generatorVersion).toBe(2);
+  expect(fresh[0]!.order.definition.cele[0]?.typ).toBe('przeglad_garaz');
+  expect(fresh.every(({ done }) => !done)).toBe(true);
+  store.change((p) => {
+    p.mastery = {};
+  });
+  expect(offers(next)).toEqual(fresh);
+}, 30000);
+
+it('keeps inspection corrections outside the road timer and clean time bonus', () => {
+  const { generator, world } = setup('warszawa');
+  const generate = () => generator.generateSeason(week, 48, weakRule('WYP-01'));
+  const [order] = generate();
+  expect(generate()[0]).toEqual(order);
+  const { definition, route } = order!;
+  expect(definition.cele[0]?.typ).toBe('przeglad_garaz');
+  expect(definition.warunki_porazki).toContain('dowolny_blad');
+  expect(definition.par_s).toBe(
+    Math.max(30, Math.ceil(route.proof.seconds * 1.45)),
+  );
+  expect(validateRoute(world, content, route.steps)).toEqual(route.proof);
+  const run = (withInspection: boolean) => {
+    const mission = new MissionSystem(
+      withInspection
+        ? definition
+        : { ...definition, cele: definition.cele.slice(1) },
+      { ...world, pois: new Map(route.steps.map(({ poi }) => [poi.id, poi])) },
+      content.balans,
+      undefined,
+      0,
+      { cleanTimeBonus: true },
+    );
+    if (withInspection) {
+      const round = mission.inspection!;
+      expect(round.inspect('brake', 'leave')).toMatchObject({
+        kind: 'minor',
+        ruleId: 'WYP-01',
+      });
+      for (let i = 0; i < 10000; i++) mission.step(mission.start, []);
+      expect(mission.elapsedSeconds).toBe(0);
+      expect(mission.remainingSeconds).toBe(definition.limit_s);
+      for (const part of parts) {
+        if (part === 'tires') continue;
+        round.inspect(
+          part,
+          round.status(part) === 'fault' ? 'repair' : 'leave',
+        );
+      }
+      expect(round.departureError()?.kind).toBe('minor');
+      expect(mission.finishInspection()).toBe(false);
+      expect(mission.result).toBeUndefined();
+      round.inspect(
+        'tires',
+        round.status('tires') === 'fault' ? 'repair' : 'leave',
+      );
+      expect(mission.finishInspection()).toBe(true);
+    }
+    for (const { poi } of route.steps)
+      for (let i = 0; i < 3; i++) mission.step(poiCentre(poi), []);
+    return mission.result;
+  };
+  const result = run(true);
+  expect(result).toMatchObject({
+    status: 'completed',
+    timeBonus: content.balans.misja.bonus_czasu_max,
+  });
+  expect(result).toEqual(run(false));
+}, 30000);
+
+it('fails a clean-ride order on a major departure without a helmet', () => {
+  const { world, generator } = setup('warszawa');
+  const { definition, route } = generator.generateSeason(
+    week,
+    48,
+    weakRule('KASK-01'),
+  )[0]!;
+  const mission = new MissionSystem(
+    definition,
+    { ...world, pois: new Map(route.steps.map(({ poi }) => [poi.id, poi])) },
+    content.balans,
+  );
+  expect(mission.inspection!.inspect('helmet', 'leave')?.kind).toBe('minor');
+  expect(mission.result).toBeUndefined();
+  expect(mission.finishInspection()).toBe(false);
+  expect(mission.result).toMatchObject({
+    status: 'failed',
+    reason: 'dowolny_blad',
+    elapsedSeconds: 0,
+    timeBonus: 0,
+    verdict: {
+      ruleId: 'KASK-01',
+      kind: 'major',
+      evidence: { action: 'depart' },
+    },
+  });
 }, 30000);

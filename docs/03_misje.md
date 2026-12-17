@@ -108,6 +108,10 @@ Album pokazuje oba liczniki. Znalezione figurki dostają znacznik na mapie i min
 
 SzprychaApp pokazuje trzy oferty w Wolnej jeździe oraz w kampanii po ukończeniu wszystkich głównych misji danego miasta. Dzień według lokalnego kalendarza, miasto i zapisane ziarno profilu wyznaczają losowanie. W pierwszej ofercie pierwszeństwo mają reguły o najniższej łącznej wartości mastery reguły i modułu. Pozostałe oferty są ważone mastery i mają inne archetypy oraz trasy.
 
+Jeśli w pierwszej lub ważonej ofercie wypadnie KASK-01, WYP-01, WYP-02, WYP-03 albo KONTROLA-01, zlecenie zaczyna się od przeglądu u Pana Kazika (#256). Dotyczy to dziennych dostaw, odbiorów i wyścigów oraz nowych zestawów [Sezonu](04_punktacja_rankingi.md#legenda-szprychy-i-sezon-234). Dopisek w ofercie zapowiada przegląd. Ziarno zlecenia wyznacza usterki, wśród których zawsze jest jedna związana z wybraną regułą. Powtórzenie tego samego zlecenia daje ten sam układ.
+
+[Oferta w SzprychaApp](screenshots/256-zlecenie.png) · [Przegląd na telefonie](screenshots/256-garaz.png)
+
 Katalog powstaje podczas budowania gry na podstawie kierunkowego grafu pasów, ścieżek i punktów na mapach Tiled. Każdy odcinek i cała złożona trasa przechodzą symulację w silniku reguł, z kontrolą geometrii, kierunku, zatrzymania na STOP, świateł i zapór. Do katalogu trafiają wyłącznie przejazdy bez naruszeń. Zlecenia odbywają się bez losowych zdarzeń i ruchu tła, dzięki czemu gracz może odtworzyć sprawdzony przejazd. Przy przejściach wymagających prowadzenia roweru wskazówka w HUD przypomina o zsiadaniu.
 
 Generator wybiera dostawę, odbiór, eskortę, fotografowanie znaku, zbieranie przedmiotów, wyścig punktowy lub delikatną przesyłkę. Zlecenia nocne zaczynają się od przygotowania kasku i świateł. Pierwszą pomoc ćwiczy się przy bezpiecznym postoju na podstawie pytań z banku gry. Opisy składają się z szablonów w `i18n/pl.json`, które podstawiają miejsce, przedmiot i nadawcę. Całość działa offline.
@@ -256,6 +260,10 @@ Po pięciu szkoleniach kampania odblokowuje po dwie misje główne na akt. Post�
 ### Garaż Pana Kazika (#240)
 
 W WAW-T-02 najpierw sprawdzasz rower na rysunku. Zawsze trzeba poprawić kask i hamulec. Pozostałe usterki wynikają z ziarna misji. Po przeglądzie zapinasz kask i włączasz obie lampki do jazdy o zmroku. Dopiero wtedy ruszasz na plac. Reguły ćwiczenia są powiązane z celem w [raporcie pokrycia](coverage.md), a trzy reguły jazdy z `reguly_cwiczone` nadal zapowiada Ola.
+
+W Zleceniach dnia i Sezonie cel `przeglad_garaz` poprzedza trasę. Błędna decyzja albo pominięcie sprawdzenia sprawnego elementu daje `minor` z wyjaśnieniem. Można to poprawić również przy warunku `dowolny_blad`. Pominięcie kontroli opon, łańcucha lub siodełka też wymaga poprawki i pozostaje `minor`. Dopiero próba wyjazdu bez zapiętego kasku, sprawnego hamulca, dzwonka lub prawidłowego tylnego odblasku daje `major` i kończy próbę przy `dowolny_blad`. W pozostałych misjach Kazik zatrzymuje gracza do czasu usunięcia usterki.
+
+Decyzje w Garażu wpływają na mastery. Zegar trasy i rywal ruszają dopiero po przeglądzie. Czas spędzony w Garażu oraz poprawione pomyłki nie obniżają premii czasowej. Weryfikacja katalogu i wyliczenie `par_s` obejmują wyłącznie przejazd.
 
 W **Warsztacie → Przegląd przed jazdą** można powtarzać ćwiczenie z nowym układem usterek. Wskaż numer na rysunku dotykiem, myszą, klawiszem 1–7 lub wybierz go przez Tab i Enter albo krzyżakiem i przyciskiem A. Przeczytaj opis i zdecyduj, czy coś zmienić. Znacznik ✓ potwierdza sprawdzenie. Zegar daje minutę przy tempie 100%, 80 sekund przy 75% i dwie minuty przy 50%. Po tym czasie ćwiczenie trwa dalej bez kary. **Bez limitu** wyłącza zegar od razu.
 
