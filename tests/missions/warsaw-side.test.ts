@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { streetFrames, streetSprites } from '../../src/render/streetFrames';
+import { contains, type Box } from '../../src/rules/world/WorldModel';
 import { runMissionRoute } from './run-mission-route';
 import type { Waypoint } from './warsaw-routes';
 
@@ -50,8 +52,9 @@ const routes = {
     { x: 800, y: 230, walking: true },
   ],
   'WAW-B-04': [
-    { x: 2370, y: 350 },
-    { x: 2208, y: 350, walking: true },
+    { x: 1980, y: 256, walking: true },
+    { x: 2088, y: 256 },
+    { x: 2208, y: 256 },
     { x: 2208, y: 554 },
     { x: 2208, y: 790 },
     { x: 1600, y: 790 },
@@ -120,12 +123,59 @@ it('fails a night ride with the lights switched off after preparation', () => {
   });
 });
 
+function encloses(outer: Box, inner: Omit<Box, 'id'>) {
+  return (
+    contains(outer, inner) &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
+}
+
 for (const id of ['WAW-B-02', 'WAW-B-04'] as const) {
+  it(`keeps the entire walking area outside bike-only infrastructure in ${id}`, () => {
+    const { zones, mission, props } = runMissionRoute(id, routes[id]);
+    const { area } = mission.walkingZone!;
+    const overlaps = zones.filter(
+      (zone) =>
+        (zone.kind === 'bike_path' ||
+          zone.kind === 'bike_lane' ||
+          zone.sharedSide === 'bike') &&
+        area.x < zone.x + zone.width &&
+        area.x + area.width > zone.x &&
+        area.y < zone.y + zone.height &&
+        area.y + area.height > zone.y,
+    );
+    expect(overlaps).toEqual([]);
+    if (id === 'WAW-B-04') {
+      expect(
+        zones.some((zone) => zone.kind === 'sidewalk' && encloses(zone, area)),
+      ).toBe(true);
+      const fans = streetSprites.filter(
+        ({ frame }) => frame === streetFrames.fans,
+      );
+      expect(fans).toHaveLength(2);
+      for (const { index, width, height } of fans) {
+        const fan = props[index]!;
+        expect(fan.active).toBe(true);
+        expect(
+          encloses(area, {
+            x: fan.x - width / 2,
+            y: fan.y - height / 2,
+            width,
+            height,
+          }),
+        ).toBe(true);
+      }
+    }
+  });
+
   it(`does not reward riding through the group in ${id}`, () => {
     const route = routes[id].map((point) => ({ ...point, walking: false }));
     expect(runMissionRoute(id, route).mission.result).toMatchObject({
       status: 'failed',
-      reason: 'jazda_w_tlumie',
+      ...(id === 'WAW-B-02'
+        ? { reason: 'jazda_w_tlumie' }
+        : { verdict: { ruleId: 'GDZIE-04' } }),
       points: 0,
       stars: 0,
     });
@@ -135,7 +185,7 @@ for (const id of ['WAW-B-02', 'WAW-B-04'] as const) {
 it('rejects mounting again inside the crowd after reaching the walking goal', () => {
   const route = [
     ...routes['WAW-B-04'].slice(0, 2),
-    { x: 2208, y: 554, walking: false },
+    { x: 2088, y: 256, walking: false },
   ];
   expect(runMissionRoute('WAW-B-04', route).mission.result).toMatchObject({
     status: 'failed',

@@ -386,6 +386,8 @@ export function runMissionRoute(
     }
   }
   return {
+    zones: world.zones,
+    props: events.props,
     mission,
     fired,
     seenAgents,
