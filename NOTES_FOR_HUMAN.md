@@ -14,6 +14,10 @@ Do nagrania według procedury #93 są trzy kwestie Kazika z [manifestu](assets/v
 
 Przyjęto minutę na spokojny przegląd przy zwykłym tempie. Upływ czasu wyłącza zegar. KONTROLA-01 opisuje dobrą praktykę, więc pominięcie kontroli opon, łańcucha lub siodełka blokuje zakończenie ćwiczenia z `minor`. Wymóg kasku dotyczy w ćwiczeniu młodego kuriera.
 
+## Raport klasy (#254) — Wojtek
+
+Przed publikacją polityki prywatności przejrzyj z prawnikiem warianty z rankingami w `legal/`, [opis raportu](docs/09_prywatnosc_sklepy.md) i deklaracje sklepowe. Serwer wiąże z członkostwem do 5 identyfikatorów przepisów. Nauczyciel widzi tylko zbiorcze liczby od 3 uczniów na przepis. Sprawdź podstawę przetwarzania, okres przechowywania, w tym kopie zapasowe, i ryzyko rozpoznania osób w małych klasach przy porównywaniu kolejnych raportów.
+
 ## M16 — Legenda Szprychy (#234)
 
 Przyjęto 30 żetonów za komplet trzech legalnych przejazdów raz na miasto i tydzień. „Złota korona” trafia do kolekcji raz na profil. Wyzwanie DJ-a zachowuje odrębną nagrodę. Kwotę można zmienić w `content/balans.yaml`. Kolejność wdrażania gry i serwera rankingów jest dowolna. Klient sprawdza obsługę tytułów w [katalogu reguł](docs/BUILD_SERVER.md#kontrakt-api). Flaga tytułu jest deklaracją klienta i nie wpływa na miejsce w rankingu. Bez nowych nagrań.

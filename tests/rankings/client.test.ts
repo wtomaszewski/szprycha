@@ -181,7 +181,7 @@ describe('ranking consent and uploads', () => {
         clearInterval: vi.fn(),
       });
       try {
-        client.start([], balans.rangi);
+        client.start([], balans);
         store.change((p) => {
           addLocalData(p);
           p.avatarId = 'pink';
@@ -390,7 +390,7 @@ it('limits timed boards to eligible results and measures series and clean distan
   expect(qualifies({ ...mission, major: 1 })).toBe(false);
 });
 
-it('requires consent to join, publishes only class totals and can leave after opt-out', async () => {
+it('requires consent to join, publishes limited class progress and can leave after opt-out', async () => {
   const { client, store, db, fetcher } = await fixture();
   const memberId = crypto.randomUUID();
   const signal = new AbortController().signal;
@@ -414,6 +414,7 @@ it('requires consent to join, publishes only class totals and can leave after op
     code,
     nickname: store.profile.nickname,
     xp: 15,
+    practiceRuleIds: [],
     mastery: { M01: 0, M02: 0, M03: 0, M04: 0, M05: 0, M06: 0, M07: 0, M08: 0 },
   });
   fetcher.mockResolvedValueOnce(new Response(null, { status: 404 }));
@@ -561,4 +562,81 @@ it('ignores malformed features without discarding the score or sending a portrai
     avatarId: 'pink',
     score: expect.objectContaining(arcade),
   });
+});
+
+it('syncs only the five weakest ranked rule IDs with consent and membership', async () => {
+  const { client, store, fetcher, connect } = await fixture();
+  const { przepisy, balans } = await readContent();
+  const memberId = crypto.randomUUID();
+  vi.stubGlobal('window', {
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    setInterval: vi.fn(),
+    clearInterval: vi.fn(),
+  });
+  try {
+    client.start(przepisy.przepisy, balans);
+    store.change((profile) => {
+      profile.rankedMastery = Object.fromEntries(
+        [
+          'KASK-01',
+          'WYP-01',
+          'WYP-02',
+          'WYP-03',
+          'WYP-04',
+          'WYP-05',
+          'UNKNOWN',
+        ].map((key, i) => [
+          key,
+          { value: [5, 60, 10, 5, 0, 20, 0][i]!, goodToday: 0 },
+        ]),
+      );
+      profile.mastery = {
+        ...profile.rankedMastery,
+        'PIER-01': { value: 0, goodToday: 0 },
+      };
+    });
+    client.setEnabled(true);
+    connect();
+    await client.flush();
+    expect(fetcher).not.toHaveBeenCalled();
+    fetcher.mockResolvedValueOnce(Response.json({ memberId }, { status: 201 }));
+    await client.joinClass('23456789AC');
+    const body = (n: number) =>
+      JSON.parse(String(fetcher.mock.calls[n]![1]!.body));
+    expect(body(0).practiceRuleIds).toEqual([
+      'WYP-04',
+      'KASK-01',
+      'WYP-03',
+      'WYP-02',
+      'WYP-05',
+    ]);
+    store.change((p) => {
+      p.rankedMastery!['WYP-01']!.value = 0;
+      p.rankedMastery!['WYP-04']!.value = 60;
+    });
+    await client.flush();
+    expect(body(1)).toEqual({
+      memberId,
+      nickname: store.profile.nickname,
+      xp: 0,
+      mastery: body(0).mastery,
+      practiceRuleIds: ['WYP-01', 'KASK-01', 'WYP-03', 'WYP-02', 'WYP-05'],
+    });
+    store.change((p) => {
+      for (const entry of Object.values(p.rankedMastery!))
+        entry.value = balans.licencja.mastery_min_modul;
+    });
+    await client.flush();
+    expect(body(2).practiceRuleIds).toEqual([]);
+    client.setEnabled(false);
+    store.change((p) => {
+      p.rankedMastery = {};
+    });
+    await client.flush();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  } finally {
+    client.stop();
+    vi.unstubAllGlobals();
+  }
 });

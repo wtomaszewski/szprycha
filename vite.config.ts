@@ -10,6 +10,7 @@ import { buildContent } from './tools/content.ts';
 import { offlineApp } from './tools/offline.ts';
 import { radioAssets } from './tools/radio/assets.ts';
 
+const teacherRulesModule = 'virtual:teacher-rules';
 const rankingModule = 'virtual:ranking-versions';
 const noticesModule = 'virtual:third-party-notices';
 const routesModule = 'virtual:procedural-routes';
@@ -21,6 +22,7 @@ let notices: string;
 
 export default defineConfig(({ mode }) => {
   const url = rankingUrl(loadEnv(mode, process.cwd()).VITE_RANKING_URL);
+  let teacherRules: string;
   let dailyRoutes: string;
   let seasonRoutes: string;
   return {
@@ -74,17 +76,27 @@ export default defineConfig(({ mode }) => {
           checkFontCoverage(process.cwd());
           // Certify routes before serving the first ride. Keep the extra
           // cities in the lazy season panel, off the normal ride path.
-          const { warszawa, wroclaw, ...extra } = await buildOrderRoutes(
-            await buildContent(),
+          const content = await buildContent();
+          teacherRules = JSON.stringify(
+            content.przepisy.przepisy.map(({ id, modul, tytul }) => ({
+              id,
+              modul,
+              tytul,
+            })),
           );
+          const { warszawa, wroclaw, ...extra } =
+            await buildOrderRoutes(content);
           dailyRoutes = JSON.stringify({ warszawa, wroclaw });
           seasonRoutes = JSON.stringify(extra);
         },
         resolveId(id) {
+          if (id === teacherRulesModule) return '\0' + id;
           if (id === routesModule) return routesId;
           if (id === seasonModule) return seasonId;
         },
         load(id) {
+          if (id === '\0' + teacherRulesModule)
+            return `export default ${teacherRules};`;
           if (id === routesId) return `export default ${dailyRoutes};`;
           if (id === seasonId)
             return `import daily from '${routesModule}'; export default {...daily,...${seasonRoutes}};`;

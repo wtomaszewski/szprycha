@@ -23,6 +23,8 @@ Rodzic może włączyć opcjonalne rankingi w Strefie Rodzica. Gra działa takż
 
 Pełnoletni nauczyciel może założyć konto z własnym adresem e-mail, utworzyć klasę i przekazać kod rodzicom. Rodzic zatwierdza dołączenie kodem w Strefie Rodzica i może później opuścić klasę. Członkowie znajdują się w tabeli według XP i są widoczni pod wygenerowanymi nickami wraz z wynikami opanowania modułów. Nauczyciel ustala moment resetu i może zamknąć kod, wygenerować nowy, usunąć klasę albo konto z klasami. Etykiety przypisane do nicków pozostają w przeglądarce nauczyciela. [Uzupełnij obowiązki szkoły i zasady udostępniania kodów.]
 
+Przy włączonych rankingach gra przekazuje serwerowi dla każdego członka klasy listę do 5 identyfikatorów przepisów do ćwiczenia. Aby ułatwić planowanie lekcji, nauczyciel otrzymuje raport zbiorczy bez powiązania z nickami. Raport obejmuje do 10 przepisów wskazanych przez co najmniej 3 uczniów każdy. Uczniowie nie mają dostępu do raportu ani list innych osób. Reset klasy wyłącza wcześniejsze wskazania. Listy są usuwane wraz z członkostwem, profilem na serwerze, klasą lub kontem nauczyciela.
+
 ## Materiał edukacyjny
 
 Gra jest materiałem edukacyjnym pomocniczym. Stan prawny przyjęty w grze: [data]. Licencja Szprychy nie jest kartą rowerową.

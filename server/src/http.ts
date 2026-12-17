@@ -50,7 +50,8 @@ export function createRankingServer({
 }: Options) {
   const allowedOrigins = new Set(origins);
   const throttle = rateLimit(requestsPerMinute);
-  const classes = classRoutes(store.classes, now);
+  const { ruleIds, ...publicRules } = rules;
+  const classes = classRoutes(store.classes, now, new Set(ruleIds));
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
     res.setHeader('Cache-Control', 'no-store');
@@ -103,7 +104,10 @@ export function createRankingServer({
       throw new HttpError(401, 'profile_required');
 
     if (url.pathname === '/v1/rules')
-      return send(res, 200, { ...rules, features: ['legend', 'portraits'] });
+      return send(res, 200, {
+        ...publicRules,
+        features: ['legend', 'portraits'],
+      });
 
     if (url.pathname === '/v1/profile/title') {
       const parsed = rankingTitle.safeParse(await json(req));

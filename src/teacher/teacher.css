@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   font:
-    16px/1.5 system-ui,
+    100%/1.5 system-ui,
     sans-serif;
   color: #f5f2e8;
   background: #141a2b;
@@ -39,6 +39,7 @@ h3,
 p {
   margin: 0 0 8px;
 }
+h1,
 h2,
 h3 {
   line-height: 1.25;
@@ -124,6 +125,7 @@ button {
 button:hover {
   border-color: var(--mint);
 }
+a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 .table-scroll:focus-visible {
@@ -169,6 +171,42 @@ nav button[aria-current] {
     bold 1.35rem/1.6 ui-monospace,
     monospace;
   letter-spacing: 0.11em;
+  overflow-wrap: anywhere;
+}
+.practice-report {
+  overflow-wrap: anywhere;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.practice-report ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-report li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 16px;
+  background: #141a2b;
+  border-radius: 6px;
+}
+.practice-report li + li {
+  margin-top: 8px;
+}
+.practice-report h4 {
+  margin: 0 0 4px;
+}
+.practice-report a {
+  color: var(--mint);
+  text-underline-offset: 0.18em;
+}
+.practice-report strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 .class-actions {
   margin-top: 16px;
@@ -209,7 +247,11 @@ tbody td:nth-child(n + 4) {
 }
 @media (max-width: 630px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .practice-report li {
+    flex-direction: column;
+    align-items: flex-start;
   }
   .toolbar {
     justify-content: flex-start;

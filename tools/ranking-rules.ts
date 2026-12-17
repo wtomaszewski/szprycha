@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
-import { balanceSchema } from '../src/content/schemas.ts';
+import { balanceSchema, rulesSchema } from '../src/content/schemas.ts';
 import { missionCity, type MissionCity } from '../src/content/missions.ts';
 import { placSchema, type PlacCourse } from '../src/content/plac.ts';
 import { MAX_RIDING_SPEED, RIDER_RADIUS } from '../src/gameplay/bicycle.ts';
@@ -18,6 +18,7 @@ interface Timing {
 }
 
 export interface RankingRules {
+  ruleIds: string[];
   missions: Record<
     string,
     Timing & {
@@ -154,6 +155,7 @@ export async function buildRankingRules(root: string): Promise<RankingRules> {
     questionBonus: uwaga_drogowki.bonus_madra_glowa,
   };
   return {
+    ruleIds: rulesSchema.parse(parse(rules)).przepisy.map(({ id }) => id),
     missions: Object.fromEntries(
       rankedMissions.map((mission) => {
         const map = maps.get(mission.mapa ?? mission.miasto)!;

@@ -23,7 +23,7 @@ import { rankingVersions, versionFor, type RankingVersions } from './versions';
 
 import { classCode, membership, studentBoard } from '../content/classes';
 import { moduleId, type GameContent } from '../content/schemas';
-import { moduleMastery } from '../progression/mastery';
+import { moduleMastery, weakestRules } from '../progression/mastery';
 import { reputationXp, showsLegend } from '../progression/reputation';
 import { RankingHttpError, rankingRequest } from './request';
 
@@ -54,6 +54,7 @@ export class RankingClient {
   private nextAttempt = 0;
   private backoff = retryMs;
   private classRules: ClassRules = [];
+  private masteryThreshold = 0;
   private ranks?: GameContent['balans']['rangi'];
   private lastTitle?: boolean;
   private lastClassSync?: string;
@@ -96,8 +97,9 @@ export class RankingClient {
     );
   }
 
-  start(classRules: ClassRules, ranks?: GameContent['balans']['rangi']) {
-    this.ranks = ranks;
+  start(classRules: ClassRules, balance: GameContent['balans']) {
+    this.ranks = balance.rangi;
+    this.masteryThreshold = balance.licencja.mastery_min_modul;
     this.classRules = classRules;
     window.addEventListener('online', this.onOnline);
     this.timer = window.setInterval(() => void this.flush(), retryMs);
@@ -384,16 +386,12 @@ export class RankingClient {
   }
 
   private classProgress(profile: ProgressProfile) {
+    const mastery = profile.rankedMastery ?? profile.mastery;
     const values = moduleId.options.map((module) => {
       const rules = this.classRules
         .filter(({ modul }) => modul === module)
         .map(({ id }) => id);
-      return [
-        module,
-        Math.round(
-          moduleMastery(profile.rankedMastery ?? profile.mastery, rules),
-        ),
-      ] as const;
+      return [module, Math.round(moduleMastery(mastery, rules))] as const;
     });
     return {
       nickname: profile.nickname,
@@ -402,6 +400,11 @@ export class RankingClient {
         1_000_000,
       ),
       mastery: Object.fromEntries(values),
+      practiceRuleIds: weakestRules(
+        mastery,
+        this.classRules,
+        this.masteryThreshold,
+      ).map(({ id }) => id),
     };
   }
 
