@@ -90,6 +90,7 @@ it('rejects brand names in game content, the voice manifest, store copy and grap
       'i18n/**/*',
       'store/**/*',
       'tools/gen-*-map.ts',
+      'tools/warsaw-districts.ts',
       'tools/*-art.ts',
       'tools/signal-symbols.ts',
       'src/render/**/*.ts',
@@ -117,6 +118,8 @@ it('rejects brand names in game content, the voice manifest, store copy and grap
 it.each([
   'Zatrzymaj się przed zajezdnią Tramwajów Warszawskich.',
   'Na rogu stoi Toyota.',
+  'Metro-sprint',
+  'Kurier dla Kopernika',
   'Hulajnoga Bolt.',
   'Znak na radiowozie: POLICJA.',
   'Napis na karetce: Pogotowie.',

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { chooseCity } from './city-picker';
 import pl from '../../i18n/pl.json' with { type: 'json' };
+import { installRideClock, setRideClockRate } from './helpers/ride-clock';
 import { seedProgress } from './helpers/profile';
 import { campaignRoutes } from '../missions/warsaw-campaign-routes';
 import { warsawRoutes, type Waypoint } from '../missions/warsaw-routes';
@@ -17,7 +18,15 @@ const order = (page: Page, id: keyof typeof pl.misje) =>
     name: `${pl.phone.start} · ${pl.misje[id].tytul}`,
   });
 
-const sideOrders = ['WAW-B-01', 'WAW-B-02', 'WAW-B-03', 'WAW-B-04'] as const;
+const sideOrders = [
+  'WAW-B-01',
+  'WAW-B-02',
+  'WAW-B-03',
+  'WAW-B-04',
+  'WAW-B-05',
+  'WAW-B-06',
+  'WAW-B-07',
+] as const;
 const acts = Object.keys(campaignRoutes) as (keyof typeof campaignRoutes)[];
 const completedAct1 = ['WAW-T-01', ...Object.keys(warsawRoutes)];
 
@@ -56,21 +65,23 @@ for (const [index, id] of acts.entries()) {
   });
 }
 
-test('corrects an unsafe first-aid choice and unlocks the convoy after reload', async ({
-  page,
-  baseURL,
-}) => {
-  test.setTimeout(65_000);
-  const id = 'WAW-A3-04';
+async function useSimpleControls(page: Page) {
+  await page.keyboard.press('Escape');
+  await page
+    .getByRole('button', { name: pl.driving.classic, exact: true })
+    .click();
+  await page.keyboard.press('Escape');
+}
+
+async function followRoute(page: Page, id: string, route: Waypoint[]) {
   await page.addInitScript(
-    (points: Waypoint[]) => {
+    ({ mission, points }) => {
       let index = 0;
       Object.defineProperty(navigator, 'getGamepads', {
         value: () => {
           const data = document.querySelector('canvas')?.dataset;
           const point =
-            data?.mission === 'WAW-A3-04' &&
-            !document.querySelector('dialog[open]')
+            data?.mission === mission && !document.querySelector('dialog[open]')
               ? points[index]
               : undefined;
           const dx = (point?.x ?? 0) - Number(data?.x ?? 0);
@@ -84,7 +95,7 @@ test('corrects an unsafe first-aid choice and unlocks the convoy after reload', 
           const strength =
             data?.walking === 'true'
               ? 1
-              : Math.max(0.22, Math.min(1, distance / 130));
+              : Math.max(0.22, Math.min(point?.maxInput ?? 1, distance / 130));
           return [
             {
               connected: true,
@@ -102,6 +113,19 @@ test('corrects an unsafe first-aid choice and unlocks the convoy after reload', 
         },
       });
     },
+    { mission: id, points: route },
+  );
+}
+
+test('corrects an unsafe first-aid choice and unlocks the convoy after reload', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(65_000);
+  const id = 'WAW-A3-04';
+  await followRoute(
+    page,
+    id,
     campaignRoutes[id].filter(({ answer }) => answer === undefined),
   );
   await seedProgress(page, baseURL, {
@@ -115,11 +139,7 @@ test('corrects an unsafe first-aid choice and unlocks the convoy after reload', 
     .getByRole('button', { name: pl.dialogueUi.skip })
     .click();
 
-  await page.keyboard.press('Escape');
-  await page
-    .getByRole('button', { name: pl.driving.classic, exact: true })
-    .click();
-  await page.keyboard.press('Escape');
+  await useSimpleControls(page);
   const choices = page.getByRole('dialog', { name: pl.missionUi.choice });
   const choose = async (answer: string, feedback: string) => {
     await choices.getByRole('button', { name: answer, exact: true }).click();
@@ -152,10 +172,19 @@ test('corrects an unsafe first-aid choice and unlocks the convoy after reload', 
 });
 
 for (const id of sideOrders) {
-  test(`SzprychaApp offers all four Warsaw side orders and starts ${id}`, async ({
+  test(`SzprychaApp offers all seven Warsaw side orders and starts ${id}`, async ({
     page,
     baseURL,
   }) => {
+    if (id === 'WAW-B-06') {
+      test.setTimeout(90_000);
+      await installRideClock(page);
+      await followRoute(page, id, [
+        { x: 2880, y: 2024, maxInput: 0.31 },
+        { x: 2944, y: 1984, maxInput: 0.32 },
+        { x: 2944, y: 1790, walking: true },
+      ]);
+    }
     await seedProgress(page, baseURL, {
       completed: [...completedAct1, ...acts.slice(0, 5)],
     });
@@ -176,7 +205,7 @@ for (const id of sideOrders) {
       await page.keyboard.press('KeyL');
     }
     await expect(page.locator('.mission-panel')).toContainText(
-      pl.misje[id].cel2,
+      id === 'WAW-B-07' ? pl.misje[id].cel1 : pl.misje[id].cel2,
     );
     if (id === 'WAW-B-02' || id === 'WAW-B-04') {
       await page.keyboard.press('KeyX');
@@ -190,6 +219,15 @@ for (const id of sideOrders) {
       } finally {
         await page.keyboard.up('ArrowUp');
       }
+    }
+    if (id === 'WAW-B-06') {
+      await useSimpleControls(page);
+      await setRideClockRate(page, 3);
+      await expect(page.locator('.mission-panel')).toContainText(
+        pl.misje[id].cel5,
+        { timeout: 75_000 },
+      );
+      await expect(canvas(page)).toHaveAttribute('data-walking', 'true');
     }
     await page.screenshot({ path: test.info().outputPath(`${id}.png`) });
   });

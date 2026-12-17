@@ -387,6 +387,9 @@ export function runMissionRoute(
   }
   return {
     zones: world.zones,
+    pedestrianPaths: world.trafficRoutes
+      .filter(({ kind }) => kind === 'pedestrian')
+      .map(({ id, path }) => ({ id, points: path.points })),
     props: events.props,
     mission,
     fired,
