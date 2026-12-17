@@ -101,11 +101,14 @@ export async function readContent(root = process.cwd()) {
     .object({ warsztat: pricesSchema })
     .parse(files.balans);
   const catalog = z
-    .array(z.looseObject({ cena: pricesSchema.keyof() }))
+    .array(z.looseObject({ cena: pricesSchema.keyof().optional() }))
     .parse(files.warsztat);
   const content = contentSchema.parse({
     ...files,
-    warsztat: catalog.map((item) => ({ ...item, cena: prices[item.cena] })),
+    warsztat: catalog.map((item) => ({
+      ...item,
+      cena: item.cena ? prices[item.cena] : 0,
+    })),
     misje: missions,
     dialogi: {
       postacie: dialogueGroups.flatMap(({ postacie }) => postacie),
