@@ -165,6 +165,7 @@ import { MissionFailureDialog } from '../ui/MissionFailureDialog';
 import { MissionResults } from '../ui/MissionResults';
 import { MissionPhone, type PhoneStory } from '../ui/MissionPhone';
 import { DialogueWindow } from '../ui/DialogueWindow';
+import { companionDelay, emptyEscort, stepEscort } from '../gameplay/escort';
 import { ReplayBuffer, type ReplayFrame } from '../gameplay/ReplayBuffer';
 import { GloryReplay, type GloryClip } from '../gameplay/GloryReplay';
 import {
@@ -322,6 +323,7 @@ export class City extends Scene {
   private readonly compactResults = matchMedia('(max-width: 760px)');
   private rivalSprite?: GameObjects.Image;
   private rivalLabel?: GameObjects.Text;
+  private escort = emptyEscort;
   private companions: GameObjects.Image[] = [];
   private phone!: MissionPhone;
   private freeRide = false;
@@ -748,6 +750,7 @@ export class City extends Scene {
           .setDepth(17)
           .setTint(0xef7d57)
       : undefined;
+    this.escort = emptyEscort;
     this.companions = Array.from({ length: definition?.towarzysze ?? 0 }, () =>
       this.add.image(0, 0, 'traffic-cyclist').setDepth(17).setVisible(false),
     );
@@ -1943,6 +1946,7 @@ export class City extends Scene {
       this.replayDialog.button,
       {
         storyMessage,
+        repeated: this.escort.repeated,
         storyStep:
           Boolean(this.dailyOrder?.story) ||
           this.dailyOrder?.seasonWeek !== undefined,
@@ -2030,8 +2034,10 @@ export class City extends Scene {
       },
       (index) => {
         const answer = mission.answerChoice(index);
-        if (answer?.verdict)
+        if (answer?.verdict) {
           this.replays.capture(this.replay, [answer.verdict]);
+          this.updateEscort([answer.verdict]);
+        }
         if (answer)
           this.progress.recordQuizAnswer(
             answer.ruleId,
@@ -2527,6 +2533,19 @@ export class City extends Scene {
     }
   }
 
+  private updateEscort(verdicts: readonly Verdict[]) {
+    if (!this.companions.length) return;
+    const last = this.replay.size - 1;
+    this.escort = stepEscort(
+      this.escort,
+      this.replay.frame(last)!.at,
+      this.replay.frame(last - companionDelay)?.at,
+      verdicts,
+    );
+    for (const mistake of this.escort.notices)
+      this.feedback.escort(mistake.ruleId);
+  }
+
   private recordFrame(at = this.rules.at) {
     const actions = this.controls.actions;
     this.replay.record(
@@ -2711,6 +2730,7 @@ export class City extends Scene {
     this.updateRival();
     this.syncActorObstacles();
     this.recordFrame();
+    this.updateEscort(this.tickVerdicts);
     this.glory?.record(
       this.rules.at,
       this.tickVerdicts,
@@ -2769,6 +2789,7 @@ export class City extends Scene {
     this.listenForVerdicts();
     this.centerRideCamera(this.rider.x, this.rider.y);
     this.replay.clear();
+    this.escort = { ...emptyEscort, repeated: this.escort.repeated };
     this.recordFrame();
   }
 
@@ -3365,7 +3386,9 @@ export class City extends Scene {
       reduced,
     );
     for (const [index, sprite] of this.companions.entries()) {
-      const tail = this.replay.frame(this.replay.size - 1 - (index + 1) * 19);
+      const tail = this.replay.frame(
+        this.replay.size - 1 - (index + 1) * companionDelay,
+      );
       sprite.setVisible(Boolean(tail) && !reviewing);
       if (tail) {
         sprite.setPosition(tail.rider.x, tail.rider.y);

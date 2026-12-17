@@ -456,6 +456,16 @@
   "rules": {
     "notice": "Komunikat na trasie",
     "counts": "Werdykty",
+    "escort": "Grupa powtórzyła twój błąd — {rule}",
+    "escortHints": {
+      "MAN-02": "W prawo skręcaj blisko prawej krawędzi jezdni.",
+      "MAN-05": "Wyprzedzając z prawej strony wolno jadące auto, zachowaj szczególną ostrożność.",
+      "MAN-06": "Zostaw ponad metr odstępu od zaparkowanego auta na wypadek otwarcia drzwi.",
+      "MAN-09": "Trzymaj co najmniej jedną rękę na kierownicy, a nogi na pedałach.",
+      "MAN-10": "Na jednoosobowym rowerze nie zabieraj pasażera.",
+      "MAN-11": "Zatrzymaj się w bezpiecznym miejscu, zanim sięgniesz po telefon.",
+      "MAN-12": "Sprawdź, czy w tym miejscu wolno wyprzedzać."
+    },
     "rideTitles": {
       "GDZIE-08": "Jazda obok siebie",
       "PIER-04": "Ustąp pierwszeństwa przy skręcie"
@@ -726,6 +736,7 @@
     "travel": "Przejdź na mapę · {map}"
   },
   "missionResults": {
+    "escort": "Liczba błędów powtórzonych przez towarzyszy: {count}",
     "halinaTip": "Napiwek od Pani Haliny: +{count} żetonów",
     "glory": "Moment chwały",
     "noGlory": "W tej misji nie ma bezpiecznego fragmentu do powtórki.",

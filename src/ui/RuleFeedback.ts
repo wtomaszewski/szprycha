@@ -6,7 +6,7 @@ import {
 import { audio } from '../audio/GameAudio';
 import type { GameContent } from '../content/schemas';
 import type { HintLevel } from '../core/progressStore';
-import { ui } from '../core/presentation';
+import { translate, ui } from '../core/presentation';
 import { RideMessages } from '../gameplay/RideMessages';
 import type { TrafficEvents } from '../gameplay/TrafficEvents';
 import type { RuleEngine } from '../rules/RuleEngine';
@@ -80,6 +80,19 @@ export class RuleFeedback {
     return (
       this.lines.get(verdict.feedbackKey) ??
       this.lines.get(`przepisy.${verdict.ruleId}.feedback`)!
+    );
+  }
+
+  escort(ruleId: string) {
+    const rules: Readonly<Record<string, string>> = ui.rules.escortHints;
+    const introduction = this.content.dialogi.zapowiedzi.find(
+      ({ regula }) => regula === ruleId,
+    );
+    this.messages.escort(
+      translate('rules.escort', {
+        rule:
+          rules[ruleId] ?? introduction?.tekst ?? this.ruleTitle({ ruleId }),
+      }),
     );
   }
 

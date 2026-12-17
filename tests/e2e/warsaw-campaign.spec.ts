@@ -284,3 +284,35 @@ test('mounting in the crowd explains the failure with reduced effects', async ({
   expect(violations).toEqual([]);
   await page.screenshot({ path: test.info().outputPath('crowd.png') });
 });
+
+test('WAW-A3-02 repeats a wrong GDZIE-10 choice on the escort trail', async ({
+  page,
+  baseURL,
+}) => {
+  const id = 'WAW-A3-02';
+  await seedProgress(page, baseURL, {
+    completed: [...completedAct1, ...acts.slice(0, acts.indexOf(id))],
+    reducedEffects: true,
+  });
+  await page.goto('/');
+  await openPhone(page);
+  await order(page, id).click();
+  await dialogue(page)
+    .getByRole('button', { name: pl.dialogueUi.skip })
+    .click();
+  const choice = page.getByRole('dialog', { name: pl.missionUi.choice });
+  const story = pl.misje[id];
+  for (const answer of [story.cel1Odp1, story.cel1Odp2]) {
+    await choice.getByRole('button', { name: answer, exact: true }).click();
+    await choice.getByRole('button', { name: pl.progression.continue }).click();
+  }
+  await page.keyboard.down('KeyW');
+  await expect
+    .poll(async () => Number(await canvas(page).getAttribute('data-y')))
+    .toBeLessThan(3220);
+  const notice = page.getByRole('status', { name: pl.rules.notice });
+  await expect(notice).toHaveText(
+    pl.rules.escort.replace('{rule}', pl.dialogi.reguly['GDZIE-10']),
+  );
+  await page.screenshot({ path: 'test-results/283-eskorta.png' });
+});

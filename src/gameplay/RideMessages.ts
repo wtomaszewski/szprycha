@@ -6,7 +6,7 @@ const sentences = new Intl.Segmenter('pl', { granularity: 'sentence' });
 
 type Message = {
   line: VoiceLine;
-  source: 'rule' | 'notice' | 'radio';
+  source: 'rule' | 'notice' | 'radio' | 'escort';
   speak?: boolean;
   repeatKey?: string;
 };
@@ -72,6 +72,16 @@ export class RideMessages {
       }
     }
     return count;
+  }
+
+  escort(text: string) {
+    // Each arrival counts, even when the same rule recurs within the notice cooldown.
+    if (this.current?.source !== 'escort') this.current = undefined;
+    const index = this.pending.findIndex((item) => item.source !== 'escort');
+    this.pending.splice(index < 0 ? this.pending.length : index, 0, {
+      source: 'escort',
+      line: { id: '', text },
+    });
   }
 
   notice(at: number, line: VoiceLine) {
