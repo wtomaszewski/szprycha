@@ -36,7 +36,7 @@ const good = [{ ruleId: 'ZNAK-STOP', kind: 'good' }] as const;
 
 const uuidV4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const currentVersion = { version: 19, workshop: { owned: [], equipped: {} } };
+const currentVersion = { version: 20, workshop: { owned: [], equipped: {} } };
 const migratedIdentity = {
   gameSpeed: 100,
   profileId: expect.any(String) as unknown,
@@ -682,7 +682,7 @@ it('creates a v4 UUID when a WebView only exposes random bytes', () => {
 
 it('preserves an unsupported future save', async () => {
   const factory = new IDBFactory();
-  const future = { version: 20, data: 'future' };
+  const future = { version: 21, data: 'future' };
   await seed(factory, future);
   const store = await ProgressStore.open(factory);
   expect(store).toMatchObject({ reset: false, sessionOnly: true });
@@ -978,8 +978,8 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
   });
 });
 
-it.each([17, 18, 19])(
-  'loads v%i as v19 without losing workshop items, season progress or title visibility',
+it.each([17, 18, 19, 20])(
+  'loads v%i as v20 without losing workshop items, season progress or title visibility',
   async (version) => {
     const factory = new IDBFactory();
     const previous = {
@@ -987,6 +987,7 @@ it.each([17, 18, 19])(
       version,
       licencePassed: true,
       hideLegend: true,
+      gnomes: ['dzwoneczek', 'krasnal-100'],
       workshop: {
         owned: ['lime', 'dots', 'bellCopper', 'heart', 'ice', 'echo'],
         equipped: {
@@ -1014,7 +1015,7 @@ it.each([17, 18, 19])(
     await seed(factory, previous);
     const store = await ProgressStore.open(factory);
     expect(store.reset).toBe(false);
-    expect(store.profile).toEqual({ ...previous, version: 19 });
+    expect(store.profile).toEqual({ ...previous, version: 20 });
     expect((await store.listProfiles())[0]?.avatarId).toBe('echo');
     expect((await ProgressStore.open(factory)).profile).toEqual(store.profile);
   },

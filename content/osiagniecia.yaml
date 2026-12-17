@@ -5,8 +5,8 @@ osiagniecia:
   - { id: stop_znaczy_stop, nazwa: "STOP znaczy STOP", opis: "Zatrzymaj się na 25 znakach STOP", warunek: { good: ZNAK-STOP, ile: 25 }, zetony: 25 }
   - { id: nocny_marek, nazwa: "Nocny Marek", opis: "10 nocnych kursów bez błędu", warunek: { misje_typ: nocny, bez_bledow: true, ile: 10 }, zetony: 40 }
   - { id: kolekcjoner, nazwa: "Kolekcjoner Znaków", opis: "Uzupełnij cały Album Znaków", warunek: { album: 100 }, zetony: 100 }
-  - { id: krasnologia, nazwa: "Krasnologia", opis: "Znajdź 100 krasnali we Wrocławiu", warunek: { kolekcja: krasnale, ile: 100 }, aktywne: false, zetony: 100 }
-  - { id: syreni_spiew, nazwa: "Syreni Śpiew", opis: "Znajdź 10 syrenek w Warszawie", warunek: { kolekcja: syrenki, ile: 10 }, aktywne: false, zetony: 40 }
+  - { id: krasnologia, nazwa: "Krasnologia", opis: "Znajdź 100 krasnali we Wrocławiu", warunek: { kolekcja: krasnale, ile: 100 }, aktywne: true, zetony: 100 }
+  - { id: syreni_spiew, nazwa: "Syreni Śpiew", opis: "Znajdź 10 syrenek w Warszawie", warunek: { kolekcja: syrenki, ile: 10 }, aktywne: true, zetony: 40 }
   - { id: seria_5, nazwa: "Na pełnej serii", opis: "Osiągnij mnożnik ×5", warunek: { combo: 5 }, zetony: 20 }
   - { id: seria_100, nazwa: "Sto bez błędu", opis: "100 dobrych nawyków z rzędu", warunek: { seria: 100 }, zetony: 80 }
   - { id: zloty_plac, nazwa: "Złoty Plac", opis: "Złoto we wszystkich elementach placu manewrowego", warunek: { plac_zloto: all }, aktywne: true, zetony: 60 }

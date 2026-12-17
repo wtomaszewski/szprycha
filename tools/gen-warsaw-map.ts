@@ -80,7 +80,8 @@ const zones = [
   rect('road-nabrzeze', 2112, 1024, 128, 512, { kind: 'roadway' }),
   rect('jezdnia-zamkowa', 3392, 0, 128, mapHeight, { kind: 'roadway' }),
   rect('chodnik-zebra-polnoc', 3152, 288, 64, 96, { kind: 'sidewalk' }),
-  rect('chodnik-zebra-poludnie', 3152, 512, 64, 64, { kind: 'sidewalk' }),
+  rect('chodnik-zebra-poludnie', 3152, 512, 64, 128, { kind: 'sidewalk' }),
+  rect('chodnik-starowka-bulwary', 2912, 640, 64, 64, { kind: 'sidewalk' }),
   rect('uliczka-jednokierunkowa', 2880, 384, 64, 192, { kind: 'park_path' }),
   rect('kocie-lby', 3200, 640, 320, 128, {
     kind: 'living_zone',
@@ -571,7 +572,25 @@ objectLayer('signs', [
 ]);
 objectLayer('crossing_signals', extension.crossingSignals);
 objectLayer('triggers', []);
-objectLayer('collectibles', []);
+// The question and the fact share a local traffic situation (stable save IDs).
+const mermaids = [
+  [1518, 1168, 'Q013'], // bazaar zebra
+  [1600, 1168, 'Q036'], // C-12 + A-7
+  [2128, 350, 'Q025'], // C-13
+  [2560, 350, 'Q008'], // bridge cycleway
+  [3344, 340, 'Q035'], // approach to the cycle crossing
+  [3184, 560, 'Q010'], // pavement below the zebra
+  [3104, 672, 'Q014'], // D-40
+  [2880, 1264, 'Q017'], // shared path alongside the cycleway
+  [2880, 2176, 'Q077'], // end of the shared section
+  [2880, 3280, 'Q015'], // cycleway at the park
+] as const;
+objectLayer(
+  'collectibles',
+  mermaids.map(([x, y, question], i) =>
+    rect(`syrenka-${i + 1}`, x, y, 0, 0, { kind: 'mermaid', question }),
+  ),
+);
 objectLayer('spawns', [rect('player', 550, 1145, 0, 0, { heading: 0 })]);
 objectLayer('driveways', [
   rect('brama-kamienicy', 762, 271, 70, 151, { direction: 'S' }),

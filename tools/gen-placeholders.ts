@@ -1,3 +1,8 @@
+import { collectionArt } from './collection-art.ts';
+import {
+  collectionSize,
+  collectionCloseSize,
+} from '../src/render/collectionFrames.ts';
 import { streetArt } from './street-art.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { PNG } from 'pngjs';
@@ -12,6 +17,11 @@ import { portraitArt } from './portrait-art.ts';
 import { signImageFile } from '../src/content/signIllustrations.ts';
 
 await mkdir('assets/generated', { recursive: true });
+for (const size of [collectionSize, collectionCloseSize])
+  await writeFile(
+    `assets/generated/collections-${size}.png`,
+    PNG.sync.write(collectionArt(size)),
+  );
 await writeFile(
   'assets/generated/city-effects.png',
   PNG.sync.write(effectArt()),

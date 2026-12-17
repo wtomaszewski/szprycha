@@ -1122,6 +1122,46 @@
       "text": "UPS, zatrzymaj się przed przeszkodą i wybierz inną drogę.",
       "hash": "4fdb42ae9877484995126bb3a2b58025abc62acdfee947161009ab4237a60560"
     },
+    "driving.mermaidFacts.syrenka-1": {
+      "text": "Pasy przy bazarze to przejście dla pieszych, więc przeprowadź rower na drugą stronę.",
+      "hash": "50931579e0d50aba77fb63ed1ca406725bd910c628b80bebd225a107fc1f03ba"
+    },
+    "driving.mermaidFacts.syrenka-10": {
+      "text": "Obok drugiej osoby na rowerze możesz jechać tylko bez utrudniania ruchu i stwarzania zagrożenia.",
+      "hash": "e68b35537f1739700494dd516f4da9bc1a414953a76227882cfcae2741e14eaf"
+    },
+    "driving.mermaidFacts.syrenka-2": {
+      "text": "Przed tym rondem znak A-7 przy C-12 każe przepuścić osoby już jadące po rondzie.",
+      "hash": "31f5c1499a253835e184106e2f5281014293d447e0fbeddf1554ed9fe30e7ff6"
+    },
+    "driving.mermaidFacts.syrenka-3": {
+      "text": "Niebieskie koło z rowerem na znaku C-13 oznacza drogę dla rowerów.",
+      "hash": "b9ab6712c5e179fa6b70903751a11e74be4919fc54c6605d483ce35103f6d815"
+    },
+    "driving.mermaidFacts.syrenka-4": {
+      "text": "Na moście korzystaj z drogi dla rowerów, jeśli prowadzi w Twoim kierunku.",
+      "hash": "44c4640d521cf6cdb7abe786c6c5a54c015e3962274c9e06d64a72ce0227c29a"
+    },
+    "driving.mermaidFacts.syrenka-5": {
+      "text": "Na przejeździe dla rowerzystów można jechać, ale nie wolno wjeżdżać tuż przed autem.",
+      "hash": "35e01eb1568cdff8386fda0b348fb618f077669cdd979e50faf3352d4dc59298"
+    },
+    "driving.mermaidFacts.syrenka-6": {
+      "text": "Sam szeroki chodnik przy zamku nie wystarczy, by wolno było po nim jechać rowerem.",
+      "hash": "0a044c7ef7017f5cb68c78c5f4a6ef5e16a20a40b816cb127c562a9d6ca95362"
+    },
+    "driving.mermaidFacts.syrenka-7": {
+      "text": "Za znakiem D-40 piesi mają pierwszeństwo i mogą iść całą szerokością drogi.",
+      "hash": "c7c0b56a43176bcc2edc83f19aaafcfd513e10538989b2020d1fde3f6646ef91"
+    },
+    "driving.mermaidFacts.syrenka-8": {
+      "text": "Na znaku obok bulwaru symbole jeden nad drugim oznaczają wspólną drogę, na której ustępujesz pieszym.",
+      "hash": "151c685b682fad2e6a8000746fc89fd30a8e7f67450120e6da01c3f624844518"
+    },
+    "driving.mermaidFacts.syrenka-9": {
+      "text": "Pionowa kreska na znaku rozdziela drogę na dwie części, więc jedź po stronie symbolu roweru.",
+      "hash": "75f542ff4478bbbe570b081f9a3fca1149476a5b60873337628bebf0fbd53747"
+    },
     "driving.slowDown": {
       "text": "Zahamuj, zanim wsiądziesz lub zsiądziesz.",
       "hash": "62e89d2c19d0053d66099da453b07c6be15def14228b606a9e377e3bb8c8dd46"
