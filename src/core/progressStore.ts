@@ -226,7 +226,7 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 19;
+const profileVersion = 20;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
   workshop: inventorySchema.catch(emptyInventory),
@@ -270,6 +270,7 @@ const profileSchema = krakowProfileSchema.extend({
   freeRideCity: playableCity.exclude(missionCity.options).optional(),
   bursztyny: z.array(id).optional(),
   szyszki: z.array(id).optional(),
+  mermaids: z.array(id).optional(),
   rogale: z.array(id).optional(),
   szpulki: z.array(id).optional(),
   swierki: z.array(id).optional(),
@@ -494,7 +495,8 @@ function decodeProfile(
       raw.version === 15 ||
       raw.version === 16 ||
       raw.version === 17 ||
-      raw.version === 18)
+      raw.version === 18 ||
+      raw.version === 19)
   )
     raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);

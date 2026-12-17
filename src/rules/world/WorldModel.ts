@@ -289,10 +289,12 @@ export function lateralOffset(lane: Lane, pos: Vec2) {
 const collectibleProperties = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('gnome'),
-    variant: z.number().int().nonnegative().default(0),
+    question: z.string().regex(/^Q[0-9]+$/),
+    variant: z.number().int().min(0).max(19).default(0),
   }),
   z.object({
     kind: z.enum([
+      'mermaid',
       'obwarzanek',
       'bursztyn',
       'szyszka',
@@ -315,6 +317,7 @@ export class WorldModel {
   readonly zones: readonly Zone[];
   readonly pois: ReadonlyMap<string, PointOfInterest>;
   readonly triggers: ReadonlyMap<string, Box>;
+  readonly playerSpawn?: PointOfInterest;
   readonly collectibles: ReadonlyMap<string, CityCollectible>;
   readonly crossings: readonly Crossing[];
   readonly driveways: readonly Driveway[];
@@ -430,6 +433,12 @@ export class WorldModel {
         return { ...area, ...grade, downhill: sideVector[downhill] };
       }).values(),
     ];
+    const player = layer('spawns').find(({ name }) => name === 'player');
+    if (player)
+      this.playerSpawn = {
+        ...box(player),
+        heading: z.number().default(0).parse(properties(player).heading),
+      };
     this.triggers = namedAreas('triggers', box);
     this.collectibles = namedAreas('collectibles', (object) => ({
       ...box(object),

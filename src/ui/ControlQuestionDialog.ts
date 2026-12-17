@@ -1,5 +1,9 @@
 import { audio } from '../audio/GameAudio';
-import { localizedVoiceLine, questionVoiceLine } from '../audio/voiceLines';
+import {
+  localizedVoiceLine,
+  questionVoiceLine,
+  type VoiceLine,
+} from '../audio/voiceLines';
 import olaPortrait from '../../assets/generated/portraits/sierzant_ola.png?url';
 import { ui } from '../core/presentation';
 import type { ControlQuestion } from '../progression/RoadAttention';
@@ -82,6 +86,7 @@ export class ControlQuestionDialog {
       ),
     choice?: (index: number) => { correct: boolean } | undefined,
     label = choice ? ui.missionUi.choice : ui.progression.questionTitle,
+    fact?: VoiceLine,
   ) {
     const voiceLine = (field: 'pytanie' | 'wyjasnienie') =>
       'voiceKeys' in question
@@ -108,16 +113,17 @@ export class ControlQuestionDialog {
         if (!result) return;
         this.answers.hidden = true;
         this.feedback.hidden = false;
-        this.feedback.textContent =
-          result.correct && 'points' in result
-            ? `${ui.progression.wiseHead} +${result.points}`
-            : question.wyjasnienie;
-        audio.read(
-          'lesson',
+        const feedback =
           result.correct && 'points' in result
             ? localizedVoiceLine('progression.wiseHead')
-            : voiceLine('wyjasnienie'),
-        );
+            : result.correct && fact
+              ? fact
+              : voiceLine('wyjasnienie');
+        this.feedback.textContent =
+          result.correct && 'points' in result
+            ? `${feedback.text} +${result.points}`
+            : feedback.text;
+        audio.read('lesson', feedback);
         this.resume.hidden = false;
         this.resume.focus();
       });
