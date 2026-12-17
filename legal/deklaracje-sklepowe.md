@@ -27,6 +27,16 @@ Wydawca wypełnia IARC i ankietę wieku Apple dla faktycznej zawartości. W Appl
 
 - Po zgodzie rodzica dla danego profilu serwer rankingów otrzymuje UUID, wygenerowany nick, identyfikator awatara, wyniki i dane do ich sprawdzenia. Opcjonalnie otrzymuje flagę widoczności tytułu Legendy.
 - Przy dołączeniu do klasy dochodzi kod klasy, później identyfikator członkostwa. Gra przesyła nick, XP i zbiorcze poziomy opanowania modułów M01–M08. Osobno oceń konto dorosłego w panelu internetowym, w tym e-mail. Etykiety przypisane uczniom przez nauczyciela pozostają w jego przeglądarce.
-- **Planowany raport (#254, PR #255)** wymaga ponownego sprawdzenia po scaleniu. Projekt przewiduje wysyłkę do pięciu identyfikatorów przepisów do powtórki na członka klasy. Serwer ma zapisywać listę dla każdego członka. Nauczyciel zobaczy zbiorcze liczby bez nicków tylko dla przepisów wskazanych przez co najmniej trzy osoby. Uwzględnij transmisję i zapis w ocenie danych powiązanych z profilem.
+- Przy dołączeniu i aktualizacji wyników klasy gra wysyła też listę do 5 różnych identyfikatorów przepisów do powtórki (`practiceRuleIds`). Wybiera przepisy, które uczeń już ćwiczył i opanował najsłabiej. Pomija te, dla których uczeń osiągnął próg opanowania. Szczegółowe odpowiedzi i oceny poszczególnych przepisów pozostają na urządzeniu.
+
+### Raport klasy
+
+**Przechowywanie.** Serwer przechowuje ostatnią listę ucznia i oznaczenia wskazań pomijanych po resecie do czasu usunięcia członkostwa. Dane nie wygasają automatycznie. Nowa lista zastępuje poprzednią. Pusta lista czyści wskazania. Reset klasy wyłącza dotychczasowe wskazania z raportu, zachowując je jako stan początkowy.
+
+**Dostęp.** Raport widzi tylko nauczyciel prowadzący klasę. Zawiera on do 10 najczęściej wskazywanych przepisów wraz z liczbą uczniów. Każdy przepis musi pojawić się na listach co najmniej 3 różnych uczniów. Raport nie zawiera nicków, etykiet ani identyfikatorów uczniów. Indywidualne listy nie są dostępne w tabeli wyników z nickami. Uczniowie nie otrzymują raportu.
+
+**Usuwanie.** Wyłączenie rankingów wstrzymuje synchronizację i pozostawia zapis na serwerze. Opuszczenie klasy lub usunięcie profilu z serwera usuwa członkostwo wraz z listą i stanem początkowym. Usunięcie klasy lub konta nauczyciela usuwa te dane dla wszystkich członków usuwanych klas.
+
+### Ponowna ocena deklaracji
 
 W Data safety oceń identyfikatory użytkownika, aktywność w aplikacji i udostępnianie. W App Privacy oceń identyfikator użytkownika, dane rozgrywki i ich powiązanie z użytkownikiem. Potwierdź cele użycia, opcjonalność, odbiorców, szyfrowanie transmisji, logi, retencję i usuwanie danych. Porównaj z [audytem przepływu danych](../docs/09_prywatnosc_sklepy.md) i [checklistą wydawcy](../docs/BUILD_STORE.md).
