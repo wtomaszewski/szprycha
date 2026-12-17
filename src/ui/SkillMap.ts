@@ -5,6 +5,17 @@ import { masteryBadge } from '../progression/mastery';
 
 const number = new Intl.NumberFormat('pl-PL');
 
+export function moduleLevels(progress: MissionProgress, content: GameContent) {
+  return moduleId.options.map((module) => {
+    const value = progress.moduleMastery(module, content);
+    return {
+      module,
+      value,
+      percent: `${number.format(Math.floor(value * 10) / 10)}%`,
+    };
+  });
+}
+
 export function skillMapButton(
   progress: MissionProgress,
   content: GameContent,
@@ -53,15 +64,14 @@ export function skillMapButton(
     reputation.textContent = `${ui.skillMap.rank} ${rank ? translate(`skillMap.ranks.${rank.id}`) : '—'} · ${ui.skillMap.xp} ${number.format(progress.xp)}`;
 
     const modules = document.createElement('ul');
-    for (const module of moduleId.options) {
-      const value = progress.moduleMastery(module, content);
+    for (const { module, value, percent } of moduleLevels(progress, content)) {
       const badge = masteryBadge(value, content.balans.mastery);
       const row = document.createElement('li');
       const name = document.createElement('strong');
       name.textContent = ui.skillMap.modules[module];
       const level = document.createElement('span');
       level.className = `skill-badge ${badge}`;
-      level.textContent = `${number.format(Math.floor(value * 10) / 10)}% · ${ui.skillMap.badges[badge]}`;
+      level.textContent = `${percent} · ${ui.skillMap.badges[badge]}`;
       const meter = document.createElement('meter');
       meter.max = 100;
       meter.value = value;

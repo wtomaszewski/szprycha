@@ -6,6 +6,7 @@ import type { MissionProgress } from '../gameplay/MissionProgress';
 import { parentZoneConfig } from '../platform/parentZoneConfig';
 import { ageBands } from '../rules/types';
 import { gameSpeedPreference, hintPreference } from './RidePreferences';
+import { parentProgress } from './ParentProgress';
 import { classMembership } from './ClassMembership';
 
 const labels = ui.parentZone;
@@ -24,7 +25,7 @@ function button(text: string) {
 
 export function parentZone(
   progress: MissionProgress,
-  balance: GameContent['balans']['zdrowe_granie'],
+  content: GameContent,
   rankingChanged: () => void,
   aboutButton: () => HTMLButtonElement,
   onDeleted: () => void,
@@ -92,7 +93,12 @@ export function parentZone(
   function showSettings() {
     title.textContent = labels.title;
     body.replaceChildren(
-      ...settings(progress, balance, rankingChanged),
+      ...settings(
+        progress,
+        content.balans.zdrowe_granie,
+        rankingChanged,
+        parentProgress(progress, content, dialog),
+      ),
       aboutButton(),
       remove,
     );
@@ -190,6 +196,7 @@ function settings(
   progress: MissionProgress,
   balance: GameContent['balans']['zdrowe_granie'],
   rankingChanged: () => void,
+  report: HTMLElement,
 ) {
   const { store } = progress;
   const nickname = document.createElement('output');
@@ -288,7 +295,7 @@ function settings(
     gameSpeedPreference(store, true),
     lockPreference('gameSpeedLocked', labels.lockGameSpeed),
   );
-  const parts: HTMLElement[] = [identity, preferences];
+  const parts: HTMLElement[] = [identity, report, preferences];
 
   const client = progress.rankings;
   if (client) {
