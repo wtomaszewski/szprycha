@@ -262,6 +262,22 @@ function run(scenario: Scenario, ruleContent = content) {
   return received;
 }
 
+// Compare whole verdicts (including timing, evidence and highlights) for
+// ordinary traffic. Supervision of a child under ten and cargo bodies are
+// bicycle-specific scenarios.
+it.each(
+  scenarios.filter(({ agents }) =>
+    agents?.some(
+      (a) => a.kind === 'cyclist' && !a.cycleBody && a.ageBand !== 'under10',
+    ),
+  ),
+)('escooter matches cyclist – $name', (scenario) => {
+  const agents = scenario.agents!.map((a): Agent =>
+    a.kind === 'cyclist' ? { ...a, kind: 'escooter' } : a,
+  );
+  expect(run({ ...scenario, agents })).toEqual(run(scenario));
+});
+
 for (const file of files)
   describe(file.name, () => {
     for (const scenario of file.scenarios) {

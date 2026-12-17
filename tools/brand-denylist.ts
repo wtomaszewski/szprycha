@@ -1,4 +1,5 @@
 const names = [
+  'Bolt|Lime|Dott|TIER|Voi|Bird',
   String.raw`GTA(?:[\s-]*\d+)?|Grand\s+Theft\s+Auto|Rockstar`,
   String.raw`Policj(?:a|i|ę|ą|o|e|om|ami|ach)|PSP|Państwow\p{L}*\s+Straż\p{L}*\s+Pożarn\p{L}*|WORD|Pogotow(?:ie|ia|iu|iem)`,
   String.raw`PKP|MZA|ZTM|MPK|SKM|WKD|Polregio|Intercity|Flixbus|RegioJet|Polski\s+Bus|Leo\s+Express`,

@@ -297,43 +297,50 @@ it('rejects an AI road route where assigned cycle infrastructure exists', () => 
   ).toThrow('Illegal roadway cyclist route: equal-N');
 });
 
-it('holds the bike lane cyclist at the bike signal and keeps roadway cyclists to the right', () => {
-  const { world, sim } = simulate(undefined, (data) => {
-    data.properties.find(({ name }) => name === 'trafficCars')!.value = 0;
-  });
-  const onBikeLane = sim.routed.find(({ id }) => id === 'cyclist-bike-lane')!;
-  const onRoad = sim.road.agents.find(({ kind }) => kind === 'cyclist')!;
-  const crossing = world.crossings.find(
-    ({ id }) => id === 'cycle-lane-lights',
-  )!;
+it.each([
+  [1403, 'cyclist'],
+  [8, 'escooter'],
+] as const)(
+  'seed %i holds the bike lane %s at the signal and keeps roadway cyclists to the right',
+  (seed, kind) => {
+    const { world, sim } = simulate(seed, (data) => {
+      data.properties.find(({ name }) => name === 'trafficCars')!.value = 0;
+    });
+    const onBikeLane = sim.routed.find(({ id }) => id === 'cyclist-bike-lane')!;
+    expect(onBikeLane.kind).toBe(kind);
+    const onRoad = sim.road.agents.find(({ kind }) => kind === 'cyclist')!;
+    const crossing = world.crossings.find(
+      ({ id }) => id === 'cycle-lane-lights',
+    )!;
 
-  const roadLane = world.getLane(onRoad.laneId!)!;
-  expect(roadLane.parallelBikeInfra).toBeUndefined();
-  const right =
-    (onRoad.pos.y - roadLane.end.y) * roadLane.forward.x -
-    (onRoad.pos.x - roadLane.end.x) * roadLane.forward.y;
-  expect(right).toBeGreaterThan(0);
-  expect(right).toBeLessThan(roadLane.width / 2);
+    const roadLane = world.getLane(onRoad.laneId!)!;
+    expect(roadLane.parallelBikeInfra).toBeUndefined();
+    const right =
+      (onRoad.pos.y - roadLane.end.y) * roadLane.forward.x -
+      (onRoad.pos.x - roadLane.end.x) * roadLane.forward.y;
+    expect(right).toBeGreaterThan(0);
+    expect(right).toBeLessThan(roadLane.width / 2);
 
-  const held: EnvState = {
-    ...clear,
-    signalOverrides: { [crossing.id]: 'red' },
-  };
-  for (let tick = 0; tick < 20 * TICKS_PER_SECOND; tick++) sim.step(held);
-  expect(onBikeLane.intent).toBe('signal');
-  expect(onBikeLane.speed).toBe(0);
-  expect(onBikeLane.pos.x).toBeGreaterThan(crossing.x + crossing.width);
-  expect(onBikeLane.heading).toBeCloseTo(Math.PI);
-  const released: EnvState = {
-    ...clear,
-    signalOverrides: { [crossing.id]: 'green' },
-  };
-  let crossed = false;
-  for (let tick = 0; tick < 600; tick++) {
-    sim.step(released);
-    crossed ||=
-      onBikeLane.crossingId === crossing.id &&
-      contains(crossing, onBikeLane.pos);
-  }
-  expect(crossed).toBe(true);
-});
+    const held: EnvState = {
+      ...clear,
+      signalOverrides: { [crossing.id]: 'red' },
+    };
+    for (let tick = 0; tick < 20 * TICKS_PER_SECOND; tick++) sim.step(held);
+    expect(onBikeLane.intent).toBe('signal');
+    expect(onBikeLane.speed).toBe(0);
+    expect(onBikeLane.pos.x).toBeGreaterThan(crossing.x + crossing.width);
+    expect(onBikeLane.heading).toBeCloseTo(Math.PI);
+    const released: EnvState = {
+      ...clear,
+      signalOverrides: { [crossing.id]: 'green' },
+    };
+    let crossed = false;
+    for (let tick = 0; tick < 600; tick++) {
+      sim.step(released);
+      crossed ||=
+        onBikeLane.crossingId === crossing.id &&
+        contains(crossing, onBikeLane.pos);
+    }
+    expect(crossed).toBe(true);
+  },
+);

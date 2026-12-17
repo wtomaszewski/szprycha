@@ -18,6 +18,8 @@
 
 Testy obok scenariuszy sprawdzają tabelę deduplikacji, dane mapy, teksty werdyktów oraz identyczne odtworzenie logu próbek i sterowania rowerem.
 
+W M18 scenariusze ze zwykłym rowerzystą AI są powtarzane z hulajnogą elektryczną. Test porównuje pełne werdykty, w tym czas, odstęp i wskazanie uczestnika. Obejmuje m.in. GDZIE-08, PIER-04, PIER-06, MAN-04, MAN-05 i MSC-01. Wyjątek chodnikowy dla opiekuna dziecka poniżej 10 lat oraz spotkania z rikszą i rowerem cargo dotyczą wyłącznie rowerów.
+
 ### M3c, część 1
 
 | Detektor | Przypadki w YAML |
