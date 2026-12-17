@@ -181,6 +181,14 @@ GDZIE-10 jest oznaczone jako `quiz-only`. Swobodna jazda nie daje graczowi roli 
 
 Test pokrycia wymaga implementacji i co najmniej trzech scenariuszy dla każdej reguły `sim`, w tym scenariusza naruszenia oraz zachowania neutralnego lub poprawnego. KASK-01 ma przypisany garaż i sprawdzany scenariuszami obowiązek podczas jazdy.
 
+### Garaż (#240)
+
+`src/gameplay/garage/Inspection.ts` losuje usterki z ziarna, niezależnie od renderowania i zegara. Kask, hamulec, sygnał i tylny odblask odpowiadają KASK-01 i WYP-01..03. Opony, łańcuch i wysokość siodełka ćwiczą KONTROLA-01. Kask jest częścią zadania dla młodego kuriera. Warunki detektora podczas jazdy pozostają bez zmian.
+
+- Poprawna decyzja o naprawie lub pozostawieniu sprawnej części daje raz `good` za miejsce. Kolejna próba na tym samym sprawdzonym elemencie nie daje punktów.
+- Błędna poprawka i przeoczenie dają `minor`. Próba wyjazdu z brakiem obowiązkowego wyposażenia daje `major` za pierwszą taką usterkę. Samo pominięcie kontroli z KONTROLA-01 pozostaje `minor`.
+- Kazik zatrzymuje wyjazd i pokazuje treść `dla_dziecka` jednej reguły. Można od razu poprawić decyzję. Werdykty trafiają do mastery profilu z dziennym limitem i zasadami tempa gry. Nie zmieniają serii ani punktacji jazdy.
+
 ## 11. Priorytety werdyktów i deduplikacja
 
 Epizod wiąże kandydatów opisujących jedno zdarzenie. Wygrywa najpierw waga (`major` > `minor` > `good`), potem kolejność w tabeli. Osobne zdarzenia, np. brak kasku i niezasygnalizowany skręt, mają osobne werdykty.

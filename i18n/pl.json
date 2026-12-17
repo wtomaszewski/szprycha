@@ -184,6 +184,68 @@
   "loadError": "Nie udało się otworzyć warsztatu. Odśwież stronę i spróbuj ponownie.",
   "canvasLabel": "SZPRYCHA: Miejscy Kurierzy — menu główne",
   "footer": "BEZPIECZNIE DO CELU",
+  "garage": {
+    "title": "Garaż Pana Kazika",
+    "train": "Przegląd przed jazdą",
+    "back": "Wróć do Warsztatu",
+    "intro": "Sprawdź siedem miejsc na rysunku i popraw to, co nie działa.",
+    "good": "Tak jest! Sprawdź kolejne miejsce.",
+    "ready": "Wszystko sprawdzone, możemy ruszać!",
+    "time": "Bez limitu",
+    "count": "Sprawdzono {done} z 7",
+    "depart": "Wyjedź z garażu",
+    "finish": "Zakończ przegląd",
+    "leave": "Zostaw bez zmian",
+    "triangle": "Załóż czerwony trójkąt",
+    "checked": "Sprawdzono",
+    "skipped": "Pominięto",
+    "blocked": "Wyjazd wstrzymany",
+    "wrong": "Spróbuj ponownie",
+    "parts": {
+      "helmet": {
+        "name": "Kask",
+        "ok": "Kask leży prosto, pasek zapięty.",
+        "fault": "Na głowie brakuje kasku.",
+        "repair": "Załóż, dopasuj i zapnij kask"
+      },
+      "brake": {
+        "name": "Hamulec",
+        "ok": "Po ściśnięciu klamki koło staje.",
+        "fault": "Po ściśnięciu klamki koło dalej się kręci.",
+        "repair": "Wyreguluj hamulec z Kazikiem"
+      },
+      "bell": {
+        "name": "Dzwonek",
+        "ok": "Dzwonek delikatnie dzwoni.",
+        "fault": "Brakuje sygnału ostrzegawczego.",
+        "repair": "Zamontuj dzwonek"
+      },
+      "reflector": {
+        "name": "Tylny odblask",
+        "ok": "Z tyłu jest okrągły czerwony odblask.",
+        "fault": "Z tyłu brakuje odblasku.",
+        "repair": "Załóż okrągły czerwony odblask"
+      },
+      "tires": {
+        "name": "Opony",
+        "ok": "Ciśnienie w oponach jest dobre.",
+        "fault": "W przedniej oponie jest za mało powietrza.",
+        "repair": "Dopompuj oponę z Kazikiem"
+      },
+      "chain": {
+        "name": "Łańcuch",
+        "ok": "Łańcuch jest na swoim miejscu.",
+        "fault": "Łańcuch spadł.",
+        "repair": "Załóż łańcuch z Kazikiem"
+      },
+      "saddle": {
+        "name": "Siodełko",
+        "ok": "Wysokość jest dobrze dobrana.",
+        "fault": "Siodełko jest za wysoko.",
+        "repair": "Obniż siodełko z Kazikiem"
+      }
+    }
+  },
   "workshop": {
     "title": "Warsztat",
     "greeting": "Przymierz coś! Zmieniasz tylko wygląd i brzmienie.",
@@ -576,6 +638,7 @@
       "zbierz_szpulke": "Zsiądź z roweru i podejdź do szpulki.",
       "zbierz_bursztyn": "Zsiądź z roweru i podejdź do bursztynu.",
       "zbierz_krasnala": "Zsiądź z roweru i podejdź do krasnala.",
+      "przeglad_garaz": "Sprawdź rower w garażu.",
       "przygotuj_rower": "Załóż kask i włącz światła.",
       "sfotografuj": "Zrób zdjęcie znaku",
       "wybor": "Zatrzymaj się i odpowiedz."
@@ -1492,6 +1555,7 @@
     "WAW-T-02": {
       "tytul": "Przegląd u Kazika",
       "opis": "Załóż kask, włącz światła i sprawdź rower podczas próbnej jazdy.",
+      "garaz": "Zrób przegląd w garażu Pana Kazika.",
       "cel1": "Przygotuj rower do jazdy o zmroku. Załóż i zapnij kask oraz włącz oba światła.",
       "cel2": "Jedź prosto do pierwszego znacznika na placu.",
       "cel3": "Skręć w lewo i wróć do Kazika przez plac."

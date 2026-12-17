@@ -1,3 +1,5 @@
+import { Inspection } from './garage/Inspection.ts';
+import { orderSeed } from './procedural/seed.ts';
 import type {
   ForcedMissionEvent,
   MissionDefinition,
@@ -80,6 +82,7 @@ export function reachedMissionPoint(area: Box, position: Vec2): boolean {
 /** One step per simulation tick. Positions and map areas use metres. */
 export class MissionSystem {
   readonly start: MissionSpawn;
+  readonly inspection?: Inspection;
   private readonly goals: {
     goal: MissionGoal;
     area: Box;
@@ -127,6 +130,11 @@ export class MissionSystem {
     initialStreak = 0,
     private readonly options: { cleanTimeBonus?: boolean } = {},
   ) {
+    if (definition.cele[0]?.typ === 'przeglad_garaz')
+      this.inspection = new Inspection(
+        orderSeed(definition.id),
+        definition.typ === 'przeglad',
+      );
     this.score = new MissionScore(balance, initialStreak);
     const poi = (id: string) => {
       const point = world.pois.get(id);
@@ -240,6 +248,18 @@ export class MissionSystem {
       goal?.typ === 'zbierz_swierk'
       ? goal.poi
       : undefined;
+  }
+
+  finishInspection() {
+    if (
+      this.goalTarget?.goal.typ !== 'przeglad_garaz' ||
+      this.inspection?.remaining !== 0
+    )
+      return false;
+    this.goalIndex++;
+    // A rewind on the road must not award mastery for the same inspection twice.
+    this.checkpoint.goalIndex = this.goalIndex;
+    return true;
   }
 
   get preparingBike() {
@@ -401,7 +421,7 @@ export class MissionSystem {
     recoveringBike = false,
   ): TickEffects | undefined {
     const target = this.goalTarget;
-    if (!target) return;
+    if (!target || target.goal.typ === 'przeglad_garaz') return;
 
     this.fellInWater ||= recoveringBike;
     this.ticks++;

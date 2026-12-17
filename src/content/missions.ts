@@ -32,6 +32,13 @@ const goalFields = {
 };
 const missionGoal = z.discriminatedUnion('typ', [
   z.strictObject({
+    typ: z.literal('przeglad_garaz'),
+    opis: key,
+    limit_s: z.never().optional(),
+    wymagany_nawyk: z.never().optional(),
+    wskazowka_powrotu: z.never().optional(),
+  }),
+  z.strictObject({
     ...goalFields,
     typ: z.literal('przygotuj_rower'),
     wymagana_kamizelka: z.literal(true).optional(),
@@ -201,10 +208,13 @@ export const missionSchema = z
         message: 'Time limits and czas_minal must be configured together',
       });
 
+    const preparationIndex = mission.cele[0]?.typ === 'przeglad_garaz' ? 1 : 0;
     if (
       mission.cele.some(
         ({ typ }, i) =>
-          typ === 'przygotuj_rower' && (i !== 0 || mission.cele.length < 2),
+          (typ === 'przeglad_garaz' && (i !== 0 || mission.cele.length < 2)) ||
+          (typ === 'przygotuj_rower' &&
+            (i !== preparationIndex || i === mission.cele.length - 1)),
       )
     )
       ctx.addIssue({

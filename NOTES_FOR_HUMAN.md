@@ -6,6 +6,12 @@ Na jeden kurs przypada jeden pojazd. Na warszawskich bulwarach trasa zaczyna si�
 
 Do konsultacji pozostają GDZIE-08, PIER-04 i MAN-05, oznaczone w danych do weryfikacji. W szczególności obecny komunikat PIER-04 wymienia pieszych i rowerzystów. W #248 ten sam werdykt obejmuje też hulajnogi na przejazdach.
 
+## M17 — Garaż Pana Kazika (#240)
+
+Do nagrania według procedury #93 są trzy kwestie Kazika z [manifestu](assets/voice/manifest.json) — `garage.intro`, `garage.good` i `garage.ready`. Odświeżono tylko teksty i hashe. Błędy korzystają z istniejących reguł M01.
+
+Przyjęto minutę na spokojny przegląd przy zwykłym tempie. Upływ czasu wyłącza zegar. KONTROLA-01 opisuje dobrą praktykę, więc pominięcie kontroli opon, łańcucha lub siodełka blokuje zakończenie ćwiczenia z `minor`. Wymóg kasku dotyczy w ćwiczeniu młodego kuriera.
+
 ## M16 — Legenda Szprychy (#234)
 
 Przyjęto 30 żetonów za komplet trzech legalnych przejazdów raz na miasto i tydzień. „Złota korona” trafia do kolekcji raz na profil. Wyzwanie DJ-a zachowuje odrębną nagrodę. Kwotę można zmienić w `content/balans.yaml`. Kolejność wdrażania gry i serwera rankingów jest dowolna. Klient sprawdza obsługę tytułów w [katalogu reguł](docs/BUILD_SERVER.md#kontrakt-api). Flaga tytułu jest deklaracją klienta i nie wpływa na miejsce w rankingu. Bez nowych nagrań.

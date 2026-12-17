@@ -40,6 +40,7 @@
   start: { poi: garaz_start, kask_zapiety: false, zmrok: true }
   ruch_ai: false
   cele:
+    - { typ: przeglad_garaz, opis: misje.WAW-T-02.garaz }
     - { typ: przygotuj_rower, opis: misje.WAW-T-02.cel1 }
     - { typ: dojedz, poi: garaz_objazd, opis: misje.WAW-T-02.cel2 }
     - { typ: dojedz, poi: garaz_meta, opis: misje.WAW-T-02.cel3 }

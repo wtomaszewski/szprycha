@@ -1138,6 +1138,18 @@
       "text": "Jedź do kolejnych punktów i przestrzegaj przepisów po drodze.",
       "hash": "0cf82aaedb416792702d728e3e7502fe1ca8d42bacdd13558ee1b0b25c1005b4"
     },
+    "garage.good": {
+      "text": "Tak jest! Sprawdź kolejne miejsce.",
+      "hash": "a80aec61f4a0425d8381571298f23d5c64181e37503de934a2209497b73550b4"
+    },
+    "garage.intro": {
+      "text": "Sprawdź siedem miejsc na rysunku i popraw to, co nie działa.",
+      "hash": "bbacba869d950906bd7d3e159ec1d08e367fcee9473048883043dfa1887492d6"
+    },
+    "garage.ready": {
+      "text": "Wszystko sprawdzone, możemy ruszać!",
+      "hash": "42841eeb8ef9c831eadfaa1e266595867fe56b2982d4cc4ee550f92933c8469c"
+    },
     "m5c.noPhoto": {
       "text": "Zsiądź z roweru i zatrzymaj się blisko nowego znaku, poza jezdnią.",
       "hash": "db201651c30a04ffdab4d549030ae09164c7a6d5066f1b4f7b7af4725432d798"
