@@ -184,6 +184,23 @@ it.each([
   expect(progress.store.profile.achievementXp.legenda).toBeUndefined();
 });
 
+it('awards Legenda immediately on passing and pays only once across retakes', () => {
+  const progress = new MissionProgress();
+  progress.store.change(ready);
+  progress.restoreAchievements(content);
+  const { achievementXp } = progress.store.profile;
+  const tokens = progress.tokens;
+  expect(achievementXp.legenda).toBeUndefined();
+
+  expect(progress.recordLicence(content, exam())).toBe(true);
+  expect(achievementXp.legenda).toBe(400);
+  expect(progress.tokens).toBe(tokens + 200);
+
+  expect(progress.recordLicence(content, exam())).toBe(true);
+  expect(achievementXp.legenda).toBe(400);
+  expect(progress.tokens).toBe(tokens + 200);
+});
+
 it('requires all conditions in one city and saves only the first completed exam scores and date', async () => {
   const factory = new IDBFactory();
   const progress = new MissionProgress(await ProgressStore.open(factory));
