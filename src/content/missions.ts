@@ -150,6 +150,7 @@ export const missionSchema = z
     par_s: seconds,
     premia_czasowa: z.literal(false).optional(),
     min_dobre_nawyki: count,
+    napiwek: z.strictObject({ zetony: count.positive() }).optional(),
     nagrody: z.strictObject({
       zetony: count,
       xp: count,

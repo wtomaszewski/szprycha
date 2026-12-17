@@ -1,4 +1,9 @@
-import { displayNickname, missionClock, ui } from '../core/presentation';
+import {
+  displayNickname,
+  missionClock,
+  translate,
+  ui,
+} from '../core/presentation';
 import type { ProgressStore } from '../core/progressStore';
 import type { MissionResult } from '../gameplay/MissionSystem';
 
@@ -121,7 +126,7 @@ export class MissionResults {
   show(
     result: Extract<MissionResult, { status: 'completed' }>,
     title: string,
-    tokens: number,
+    { tokens, tip: tokenTip }: { tokens: number; tip?: number },
     wallet: number,
     rules: readonly RuleSummary[],
     habit: string | undefined,
@@ -212,6 +217,15 @@ export class MissionResults {
       textElement('p', displayNickname(this.store.profile.nickname, legend)),
       highlights,
     );
+    if (tokenTip) {
+      const label = translate('missionResults.halinaTip', {
+        count: String(tokenTip),
+      });
+      const row = textElement('p', label);
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', label);
+      overview.append(row);
+    }
     if (this.store.rideTempo.slowed)
       overview.append(textElement('p', ui.settings.slowRide));
     if (storyMessage) overview.append(textElement('p', storyMessage));

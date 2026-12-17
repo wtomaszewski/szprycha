@@ -1811,9 +1811,6 @@ export class City extends Scene {
           !progress.isAvailable(order, content),
       );
       const order = this.dailyOrder;
-      const clean =
-        !result.fellInWater &&
-        !result.verdicts.some(({ kind }) => kind !== 'good');
       const daily:
         ReturnType<MissionProgress['completeDailyOrder']> | undefined =
         order?.seasonWeek !== undefined
@@ -1826,18 +1823,16 @@ export class City extends Scene {
                 order.story,
               )
             : undefined;
-      const tokens =
-        daily?.tokens ??
-        progress.complete(definition, {
-          points: result.points,
-          stars: result.stars,
-          balance: this.content.balans.gwiazdki,
-          clean,
-          campaignRide:
-            !this.freeRide && !order && !definition.poboczna
-              ? this.campaignPosition(definition.id)
-              : undefined,
-        });
+      const payout =
+        daily ??
+        progress.completeRide(
+          definition,
+          result,
+          this.content.balans.gwiazdki,
+          !this.freeRide && !order && !definition.poboczna
+            ? this.campaignPosition(definition.id)
+            : undefined,
+        );
       const districtsOpened = this.districtGates?.update(
         progress.store.profile.completed,
       );
@@ -1875,7 +1870,7 @@ export class City extends Scene {
             ]
           : missionLines(this.content.dialogi, definition.dialog_koniec),
         () =>
-          this.showResults(result, definition, tokens, unlocked, storyMessage),
+          this.showResults(result, definition, payout, unlocked, storyMessage),
         { client: order?.client },
       );
     }
@@ -1891,7 +1886,7 @@ export class City extends Scene {
   private showResults(
     result: Extract<MissionResult, { status: 'completed' }>,
     definition: MissionDefinition,
-    tokens: number,
+    payout: { tokens: number; tip?: number },
     unlocked: boolean,
     storyMessage?: string,
   ) {
@@ -1939,7 +1934,7 @@ export class City extends Scene {
     results.show(
       result,
       translate(definition.tytul, this.dailyOrder?.text),
-      tokens,
+      payout,
       this.progress.tokens,
       rules,
       habit,

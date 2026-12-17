@@ -123,6 +123,7 @@
   tytul: misje.WAW-A1-03.tytul
   opis: misje.WAW-A1-03.opis
   zleceniodawca: pani_halina
+  napiwek: { zetony: 5 }
   typ: dostawa_na_czas
   wymagania: { ranga_min: zoltodziob, misje_ukonczone: [WAW-A1-02] }
   start: { poi: bazar_praga }
@@ -708,6 +709,7 @@
   tytul: misje.WAW-B-01.tytul
   opis: misje.WAW-B-01.opis
   zleceniodawca: pani_halina
+  napiwek: { zetony: 5 }
   typ: dostawa_na_czas
   wymagania: { misje_ukonczone: [WAW-A1-06] }
   start: { poi: kiosk_zapiekanki }

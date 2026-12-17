@@ -725,6 +725,7 @@
     "travel": "Przejdź na mapę · {map}"
   },
   "missionResults": {
+    "halinaTip": "Napiwek od Pani Haliny: +{count} żetonów",
     "glory": "Moment chwały",
     "noGlory": "W tej misji nie ma bezpiecznego fragmentu do powtórki.",
     "skip": "Pomiń animację",
