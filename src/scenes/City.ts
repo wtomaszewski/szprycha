@@ -2091,7 +2091,10 @@ export class City extends Scene {
               this.content.balans.mastery,
             );
         }
-        return { correct };
+        return {
+          correct,
+          outcome: correct ? ui.quiz.correct : ui.driving.collectionMiss,
+        };
       },
       collectibles.questionLabel,
       nearby.kind === 'mermaid'

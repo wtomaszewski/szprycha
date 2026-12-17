@@ -32,6 +32,10 @@ test('keyboard inspection updates mastery, keeps slow tempo local and supports u
   await audit(page);
   await button(page, labels.time).press('Enter');
   await expect(panel.getByRole('timer')).toBeHidden();
+  await expect(button(page, labels.time)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.keyboard.press('Shift+Tab');
   for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+Tab');
   await page.screenshot({ path: info.outputPath('desktop.png') });
@@ -61,7 +65,14 @@ test('gamepad selects a part and gives a rule-specific explanation for a triangu
   await expect(button(page, labels.triangle)).toBeFocused();
   await pad.tap(0);
   await expect(garage(page).getByRole('status')).toContainText(labels.wrong);
-  await expect(garage(page).getByRole('status')).toContainText('trójkąt');
+  const status = garage(page).getByRole('status');
+  await expect(status).toHaveAttribute('aria-atomic', 'true');
+  await expect(status).toContainText('trójkąt');
+  const announcement = await status.evaluateHandle(
+    (el) => el.lastElementChild!.firstChild!,
+  );
+  await pad.tap(0);
+  expect(await announcement.evaluate((node) => node.isConnected)).toBe(true);
   await audit(page);
 });
 
@@ -101,7 +112,14 @@ test.describe('touch inspection', () => {
     [390, 844],
     [667, 375],
   ] as const) {
-    test(`garage fits ${width} × ${height}`, async ({ page }, info) => {
+    test(`garage fits ${width} × ${height}`, async ({
+      page,
+      baseURL,
+    }, info) => {
+      await seedProgress(page, baseURL, {
+        colorblind: true,
+        reducedEffects: true,
+      });
       await page.setViewportSize({ width, height });
       await page.goto('/');
       await button(page, pl.workshop.title).tap();
@@ -110,6 +128,20 @@ test.describe('touch inspection', () => {
       await panel
         .getByRole('button', { name: new RegExp(labels.parts.reflector.name) })
         .tap();
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-reduced-effects',
+        '',
+      );
+      expect(
+        await panel.evaluate(
+          (el) => el.getAnimations({ subtree: true }).length,
+        ),
+      ).toBe(0);
+      const selected = panel.locator(
+        '.garage-board [aria-pressed="true"] span',
+      );
+      await expect(selected).not.toHaveCSS('border-radius', '50%');
+      await expect(panel.getByRole('status')).toHaveText(labels.intro);
       await audit(page);
       expect(
         await panel.evaluate((el) => {

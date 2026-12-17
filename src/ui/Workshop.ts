@@ -143,8 +143,11 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
     action.disabled = true;
     const result = await workshopAction(store, selected, operation, ranks);
     pending = false;
-    line.textContent = labels[result];
     render();
+    line.textContent =
+      result === 'bought'
+        ? `${labels.bought} ${balance.textContent}`
+        : labels[result];
     if (dialog.open && !action.disabled) action.focus();
   }
 

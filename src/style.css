@@ -1077,6 +1077,9 @@ html[data-gamepad-navigation]
 .control-question p {
   margin: 4px 0 8px;
 }
+.control-question [role='status']:empty {
+  margin: 0;
+}
 .control-question-prompt {
   font-size: var(--reading-size);
 }
@@ -1170,6 +1173,7 @@ html[data-gamepad-navigation]
 }
 
 .skill-map h2 {
+  font: var(--reading-large)/1.1 var(--reading-font);
   margin: 0;
   color: var(--ui-accent);
 }
@@ -1297,6 +1301,10 @@ html[data-gamepad-navigation]
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 4px 12px;
+}
+
+.album-cards li:not(.album-missing) h3 {
+  font: var(--reading-large)/1.1 var(--reading-font);
 }
 
 .album-images {
@@ -3441,6 +3449,7 @@ html[data-reduced-effects]
   inset: var(--safe-insets);
   margin: auto;
   width: min(820px, var(--dialog-width));
+  scroll-padding: 8px;
   padding: clamp(10px, 2vw, 22px);
 }
 .game-dialog.workshop[open] {
@@ -3739,7 +3748,6 @@ html[data-reduced-effects]
   background: transparent;
   display: grid;
   place-items: center;
-  border-radius: 50%;
 }
 .garage-board button span {
   display: grid;
@@ -3754,6 +3762,7 @@ html[data-reduced-effects]
   border-radius: 50%;
 }
 .garage-board button[aria-pressed='true'] span {
+  border-radius: 2px;
   background: var(--ui-cyan);
 }
 .garage-board button:disabled {
@@ -3806,6 +3815,10 @@ html[data-reduced-effects]
 .garage footer strong {
   color: var(--ui-cyan);
 }
+.garage footer button[aria-pressed='true']::before {
+  content: '✓ ';
+  font-family: sans-serif;
+}
 .garage footer button:last-child {
   background: var(--ui-accent);
   color: var(--ui-bg);
@@ -3854,7 +3867,11 @@ html[data-reduced-effects]
     grid-template-columns: 1fr 1fr;
   }
   .garage-panel:has(ol[hidden]) .garage-message:not(.garage-error) {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .garage-panel ol:not([hidden]) {
     row-gap: 4px;

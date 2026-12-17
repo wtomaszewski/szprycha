@@ -9,12 +9,16 @@ export async function inspectBike(
   input: 'click' | 'tap' | 'keyboard' = 'click',
 ) {
   const panel = garage(page);
-  for (const part of Object.values(pl.garage.parts)) {
+  for (const [index, part] of Object.values(pl.garage.parts).entries()) {
     const target = panel.getByRole('button', {
       name: new RegExp(` · ${part.name} · `),
     });
     const label = await target.getAttribute('aria-label');
     const fix = label?.includes(part.fault);
+    const name = `${index + 1} · ${part.name} · `;
+    await expect(target).toHaveAccessibleName(
+      name + (fix ? `${pl.garage.fault} · ${part.fault}` : part.ok),
+    );
     if (input === 'keyboard') {
       await expect(target).toBeFocused();
       await page.keyboard.press('Enter');
@@ -33,6 +37,9 @@ export async function inspectBike(
       await page.keyboard.press('Space');
     } else await choice[input]();
     await expect(target).toBeDisabled();
+    await expect(target).toHaveAccessibleName(
+      name + (fix ? pl.garage.repaired : pl.garage.checked),
+    );
   }
   const done = panel.getByRole('button', {
     name: new RegExp(`^(${pl.garage.depart}|${pl.garage.finish})$`),
