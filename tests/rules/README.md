@@ -18,6 +18,10 @@
 
 Testy obok scenariuszy sprawdzają tabelę deduplikacji, dane mapy, teksty werdyktów oraz identyczne odtworzenie logu próbek i sterowania rowerem.
 
+### M17 — przegląd przed jazdą
+
+Osobny tryb `garaz` ma [scenariusze w Vitest](../missions/garage.test.ts). Obejmują KASK-01, WYP-01..03, KONTROLA-01, trójkątny odblask, próbę wyjazdu z niesprawnym hamulcem lub bez kasku w WAW-T-02 oraz zapis mastery.
+
 ### M3c, część 1
 
 | Detektor | Przypadki w YAML |
