@@ -40,7 +40,7 @@ Teksty kwestii są autorskie (`content/`, `i18n/pl.json`). Audio wygenerował lo
 | Sylwetki budynków, dekoracje, oznakowanie drogowe, figurki krasnali i wyposażenie placu | `src/render/`, generatory map w `tools/`                                                                                                                                                 |
 | Reguły, pytania, dialogi i teksty interfejsu                                            | `content/`, `i18n/`. Przepisy opisane własnymi słowami. Źródła aktów prawnych w `docs/zrodla_i_stan_prawny.md`.                                                                          |
 | Efekty dźwiękowe, także dzwonki i neutralna syrena                                      | `src/audio/effects.ts`. Własny generator przebiegów, obwiedni i szumu z ustalonym ziarnem. Próbki powstają w pamięci podczas gry.                                                        |
-| Radio Szprycha FM 2.0 i próbki odsłuchowe                                               | `src/audio/radio/`, `tools/radio/` i `src/audio/Radio.ts`. Własna synteza muzyki i dżingli (`generated/radio/*.mp3`) oraz próbek OGG. Bez zewnętrznych sampli i plików MIDI.             |
+| Radio Szprycha FM 2.0 i próbki odsłuchowe                                               | `src/audio/radio/`, `tools/radio/generate.ts` i `src/audio/Radio.ts`. Własna synteza muzyki i dżingli (`generated/radio/*.mp3`) oraz próbek OGG. Bez zewnętrznych sampli i plików MIDI.  |
 | Teksty lektora i porady Dzwonek Talk                                                    | `voice/manifest.json`, `content/`, `i18n/pl.json`. Własne teksty gry.                                                                                                                    |
 
 Naklejka Sezonu `generated/season-crown.png` powstaje w `tools/ui-art.ts` i `tools/gen-placeholders.ts`. Podobnie jak zrzuty `docs/screenshots/234-*.png` z lokalnej gry w Playwright jest zasobem własnym na licencji projektu.
@@ -64,6 +64,21 @@ Ekran rankingów M10c używa klatek rowerzysty z istniejącego generatora i loka
 Panel nauczyciela M10d używa systemowego fontu przeglądarki. Zrzuty `docs/screenshots/83-*.png` wygenerował Playwright z lokalnym serwerem i danymi testowymi.
 
 Zrzuty sklepowe w `store/` i podglądy `docs/screenshots/90-*` pochodzą z lokalnego buildu gry w Playwright. Grafika promocyjna korzysta ze zrzutu gry, ikony z `tools/app-icons.ts` oraz lokalnych fontów OFL 1.1. Istniejące grafiki sprzed #133 zachowują wygląd Pixelify Sans, a generator używa lokalnych Press Start 2P i VT323. Ikona sklepowa powstaje z tego samego generatora M9.
+
+## Kontrola M11–M16 · 17.12.2026 · #242
+
+Uzupełnienie rejestru zasobów własnych na [licencji projektu](../LICENSE) dla `fb28c42`.
+
+| Element                                                             | Generator i źródło                                                                                                     |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Dorożka z koniem, gołąb, paw, ekipa robót, zapory i tymczasowy znak | `tools/street-art.ts` i `tools/gen-placeholders.ts` → `generated/street-events.png`                                    |
+| Piktogramy podpowiedzi i naklejki wyzwań dziennych i tygodniowych   | `tools/ui-art.ts` → `generated/ui-icons.png`. Osobno korona Sezonu → `generated/season-crown.png`                      |
+| Symbole faz na światłach i strzałki                                 | `tools/signal-symbols.ts`, `src/render/TrafficSignalArt.ts` i `src/render/handlebar/art.ts`                            |
+| Minimapa, grot, cel, punkt objazdu i linia trasy                    | `src/ui/Minimap.ts` i `src/gameplay/minimap.ts` tworzą geometrię SVG z mapy Tiled                                      |
+| Podgląd Warsztatu, portrety Pana Kazika i DJ-a Dzwonka              | `src/render/workshopArt.ts`, `tools/portrait-art.ts` i `src/render/portraitArt.ts` → portrety w `generated/portraits/` |
+| Zrzuty `docs/screenshots/242/`                                      | Lokalny Chromium, scenariusz wyboru profilu w `tests/e2e/accessibility.spec.ts`                                        |
+
+Wszystkie 47 plików PNG z manifestu odtworzono lokalnie z identycznym wynikiem bajt po bajcie. W zmianach względem `535e26a` nie znaleziono pobranych grafik, logotypów ani oznaczeń firm lub instytucji. Opis arkusza pojazdów w manifeście wskazuje typy pojazdów. Na rysunkach nie ma napisów. Fonty i nagrania zewnętrzne pozostały bez zmian. Zakupy naklejek, śladów opon i portretów M15b są do sprawdzenia po scaleniu #238.
 
 ## Audyt oznaczeń w #63
 
