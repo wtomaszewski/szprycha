@@ -322,7 +322,7 @@ Mapa [miasteczko.tmj](../maps/miasteczko.tmj)
 
 | Moduł | Pokrycie | Reguły z mapy | Reguły z misji |
 | --- | :---: | --- | --- |
-| M01 | ✓ | `WYP-04`, `WYP-05`, `WYP-06` | `KASK-01`, `WYP-04`, `WYP-05`, `WYP-06` |
+| M01 | ✓ | `WYP-04`, `WYP-05`, `WYP-06` | `KASK-01`, `KONTROLA-01`, `WYP-01`, `WYP-02`, `WYP-03`, `WYP-04`, `WYP-05`, `WYP-06` |
 | M02 | ✓ | `GDZIE-01`, `GDZIE-02`, `GDZIE-04`, `GDZIE-06` | `GDZIE-06` |
 | M03 | ✓ | `SYG-01`, `SYG-02`, `ZNAK-A7`, `ZNAK-D1`, `ZNAK-S2`, `ZNAK-STOP` | `ZNAK-STOP` |
 | M04 | ✓ | `PIER-01`, `PIER-02`, `PIER-05`, `PIER-06`, `PIER-07`, `PIER-09` | — |

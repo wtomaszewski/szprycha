@@ -3,6 +3,7 @@ import type { MissionDefinition } from '../../src/content/missions';
 import { readContent } from '../../tools/content';
 import { missionEnvironment } from '../../src/gameplay/missionEnvironment';
 import { MissionRace } from '../../src/gameplay/MissionRace';
+import { parts } from '../../src/gameplay/garage/Inspection';
 import { MissionSystem } from '../../src/gameplay/MissionSystem';
 import { TrafficEvents } from '../../src/gameplay/TrafficEvents';
 import {
@@ -116,6 +117,14 @@ export function runMissionRoute(
         missionContent,
       ),
   );
+  if (mission.inspection) {
+    for (const part of parts)
+      mission.inspection.inspect(
+        part,
+        mission.inspection.status(part) === 'fault' ? 'repair' : 'leave',
+      );
+    mission.finishInspection();
+  }
   let engine = new RuleEngine(world, missionContent, manager);
   const rider: Rider = {
     x: mission.start.x / scale,

@@ -55,6 +55,9 @@ export function collectLines(
 
   for (const key of [
     ...voiceNoticeIds,
+    'garage.intro',
+    'garage.good',
+    'garage.ready',
     ...streetEvents.map((id) => `trafficEvents.${id}`),
     ...Object.values(resultVoiceIds),
     examRideIntro,

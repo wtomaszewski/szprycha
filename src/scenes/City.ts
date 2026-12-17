@@ -153,6 +153,7 @@ import { radioControls } from '../ui/AudioControls';
 import { RuleFeedback } from '../ui/RuleFeedback';
 import { DrivingHud } from '../ui/DrivingHud';
 import { GoalArrow } from '../ui/GoalArrow';
+import { showGarage } from '../ui/Garage';
 import { Minimap } from '../ui/Minimap';
 import { showMinimap } from '../gameplay/minimap';
 import { ControlQuestionDialog } from '../ui/ControlQuestionDialog';
@@ -299,6 +300,7 @@ export class City extends Scene {
   private series!: SafetySeries;
   private attention!: RoadAttention;
   private readonly questionStop = new QuestionStop();
+  private garage?: HTMLDialogElement;
   private questionDialog!: ControlQuestionDialog;
   private city!: PlayableCity;
   private mapId!: MapId;
@@ -1172,6 +1174,8 @@ export class City extends Scene {
       this.review = undefined;
       this.replays.moments.length = 0;
       this.questionDialog.close();
+      this.garage?.remove();
+      this.garage = undefined;
       this.dialogue.destroy();
       this.dailyClientSprites?.destroy();
       this.dailyClientSprites = undefined;
@@ -1516,6 +1520,7 @@ export class City extends Scene {
   }
 
   private overlayKeyboard(event: KeyboardEvent) {
+    if (this.garage?.open) return true;
     if (this.questionDialog.open) {
       // Feedback keeps the ride paused, but a direction held here carries into the ride.
       if (this.questionDialog.awaitingResume)
@@ -1560,6 +1565,10 @@ export class City extends Scene {
       const dialog = activeDialog();
       if (dialog) gamepadMenu(dialog, justPressed);
     };
+    if (this.garage?.open) {
+      navigate();
+      return true;
+    }
     if (this.review) {
       if (justPressed(1)) this.closeReview();
       else navigate();
@@ -1651,7 +1660,25 @@ export class City extends Scene {
             },
           ]
         : lines,
-      () => this.missionHud?.focusEquipment(),
+      () => {
+        const mission = this.mission;
+        if (!mission?.inspection) return this.missionHud?.focusEquipment();
+        this.controls.clear();
+        this.garage = showGarage(
+          this.controls.root,
+          this.progress.store,
+          this.content,
+          mission.inspection,
+          {
+            finish: () => {
+              mission.finishInspection();
+              this.updateMissionHud();
+              this.missionHud?.focusEquipment();
+            },
+            exit: () => this.scene.start('MainMenu'),
+          },
+        );
+      },
       { client: order?.client, opening: true },
     );
   }
@@ -2808,7 +2835,10 @@ export class City extends Scene {
     const quiet = this.controls.paused || this.phone.open || document.hidden;
     audio.setActivity(
       !quiet && (!this.mission?.result || this.dialogue.open),
-      this.dialogue.open || this.questionDialog.open || this.missionInterrupted,
+      this.dialogue.open ||
+        this.questionDialog.open ||
+        !!this.garage?.open ||
+        this.missionInterrupted,
     );
     if (this.review) {
       if (!document.hidden) this.updateReview(delta);
@@ -2820,6 +2850,7 @@ export class City extends Scene {
     }
     if (
       quiet ||
+      this.garage?.open ||
       this.dialogue.open ||
       this.questionDialog.open ||
       this.missionInterrupted ||
