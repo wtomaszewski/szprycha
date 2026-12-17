@@ -213,6 +213,36 @@ dialogi:
       - postac: sierzant_ola
         emocja: proud
         tekst: dialogi.WAW-B-04.koniec_tekst
+  - id: dialogi.WAW-B-05.start
+    linie:
+      - postac: lena_mapa
+        emocja: neutral
+        tekst: dialogi.WAW-B-05.start_tekst
+  - id: dialogi.WAW-B-05.koniec
+    linie:
+      - postac: sierzant_ola
+        emocja: proud
+        tekst: dialogi.WAW-B-05.koniec_tekst
+  - id: dialogi.WAW-B-06.start
+    linie:
+      - postac: profesor_kwant
+        emocja: neutral
+        tekst: dialogi.WAW-B-06.start_tekst
+  - id: dialogi.WAW-B-06.koniec
+    linie:
+      - postac: sierzant_ola
+        emocja: proud
+        tekst: dialogi.WAW-B-06.koniec_tekst
+  - id: dialogi.WAW-B-07.start
+    linie:
+      - postac: sierzant_ola
+        emocja: neutral
+        tekst: dialogi.WAW-B-07.start_tekst
+  - id: dialogi.WAW-B-07.koniec
+    linie:
+      - postac: sierzant_ola
+        emocja: proud
+        tekst: dialogi.WAW-B-07.koniec_tekst
 zapowiedzi:
   - regula: KASK-01
     emocja: neutral

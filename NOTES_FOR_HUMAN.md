@@ -1,5 +1,13 @@
 # Notatki dla człowieka
 
+## M20b — Warszawa (#267)
+
+Do nagrania według procedury #93 jest siedem kwestii z `assets/voice/manifest.json`. Dla WAW-B-05, WAW-B-06 i WAW-B-07 są to `dialogi.<ID>.start_tekst` i `dialogi.<ID>.koniec_tekst` oraz wspólny dla widzów komunikat `trafficEvents.widzowie`. Do czasu nagrania gra pokazuje napisy.
+
+Przed wydaniem konsultant powinien sprawdzić MAN-08 i GDZIE-11, oznaczone w danych do weryfikacji. W B-06 pieszy porusza się po wspólnej drodze (GDZIE-11), a do samego wejścia prowadzi chodnik (GDZIE-05). Prowadzenie roweru przez grupę to warunek tego zlecenia. Droga dla rowerów wzdłuż Wisły pozostaje poza strefą prowadzenia.
+
+W B-05 warunkiem pierwszej dostawy jest wybór pasa rowerowego (GDZIE-01). Pozostałe trzy reguły mają zapowiedzi w dialogu. PIER-10 dotyczy zebry przy wysepce tramwajowej. W B-07 gracz wjeżdża na rondo przy znakach A-7 i C-12, więc ustępuje autu jadącemu po rondzie.
+
 ## M20a — Warszawa (#266)
 
 Do nagrania według procedury #93 jest dziewięć kwestii z `assets/voice/manifest.json`. Dla każdego z identyfikatorów WAW-B-01, WAW-B-02, WAW-B-03 i WAW-B-04 są to `dialogi.<ID>.start_tekst` i `dialogi.<ID>.koniec_tekst`. Dziewiąta kwestia to `trafficEvents.spacerowicze`. Do tego czasu gra wyświetla napisy.

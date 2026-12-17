@@ -12,21 +12,6 @@ const walking = { walking: true };
 const riding = { walking: false };
 const slow = { maxInput: 0.43 };
 const corner = { signal: 'left', ...slow } as const;
-const parade = [
-  at(4464, 1792, corner),
-  at(4464, 1872, corner),
-  at(4512, 1904, corner),
-  at(4576, 1904, corner),
-  at(4704, 1904, corner),
-  at(4752, 1856, corner),
-  at(4752, 1792, corner),
-  at(4752, 1712, corner),
-  at(4712, 1632, corner),
-  at(4640, 1616, corner),
-  at(4512, 1616, corner),
-  at(4464, 1664, corner),
-  at(4464, 1728, corner),
-];
 const routes = {
   'WRO-T-01': [
     at(424, 1065, { ...slow, helmet: true }),
@@ -72,8 +57,14 @@ const routes = {
     at(3024, 1912, walking),
   ],
   'WRO-A2-01': [
-    ...parade.slice(0, 7),
-    at(4896, 1792),
+    at(4464, 1792, slow),
+    at(4464, 1872, slow),
+    at(4512, 1904, slow),
+    at(4576, 1904, slow),
+    at(4704, 1904, slow),
+    at(4752, 1856, { ...slow, signal: 'right', until: 'signaled' }),
+    at(4752, 1792, { ...slow, signal: 'right' }),
+    at(4896, 1792, { signal: 'right' }),
     at(4896, 1640, walking),
     at(4670, 1540, walking),
     at(4640, 1460, riding),
@@ -259,13 +250,14 @@ it('unlocks the Wrocław campaign in order, independently of Warsaw and side mis
 
 it('can finish the Wrocław control ride within the licence limits', () => {
   const balance = missionContent.balans.licencja;
-  const { mission } = runMissionRoute(examRoute('wroclaw', balance), [
-    at(4384, 1792, { signal: 'right', wait: 1.6 }),
-    ...routes['WRO-A2-01'].map<Waypoint>((point, index) =>
-      index < 3 || (index >= 5 && index <= 7)
-        ? { ...point, signal: 'right', ...(index === 5 && { wait: 1.6 }) }
-        : point,
-    ),
+  const { mission } = runMissionRoute(
+    examRoute('wroclaw', balance),
+    routes['WRO-A2-01'],
+  );
+  expect(
+    mission.result?.verdicts.filter(({ ruleId }) => ruleId === 'MAN-01'),
+  ).toMatchObject([
+    { kind: 'good', evidence: { direction: 'right', signal: 'right' } },
   ]);
   expect(mission.result?.status).toBe('completed');
   const errors = mission.result!.verdicts.filter(({ kind }) => kind !== 'good');

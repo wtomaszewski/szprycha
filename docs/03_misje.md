@@ -155,7 +155,7 @@ Finał przyznaje 8–12 żetonów i naklejkę do kolekcji, raz na wątek w każd
 | WAW-A2-01 | Części dla sygnalizacji | dostawa na czas | Śródmieście (PKiN) | SYG-01, SYG-02, PIER-09 |
 | WAW-A2-02 | Zielona strzałka | wyzwanie | Śródmieście | ZNAK-S2, PIER-04 |
 | WAW-A2-03 | Przystanek bez wysepki | dostawa | Śródmieście | MSC-02, PIER-09 |
-| WAW-A2-04 | Delikatna przesyłka Profesora | delikatna | Powiśle (CNK) | GDZIE-01, GDZIE-08, MAN-04 |
+| WAW-A2-04 | Delikatna przesyłka Profesora | delikatna | Powiśle (planetarium) | GDZIE-01, GDZIE-08, MAN-04 |
 | WAW-A2-05 | Nocny kurs bulwarami | nocny | Bulwary | MSC-04, WYP-04, WYP-05 |
 | WAW-A2-06 | Detektyw na moście | detektyw | Most Świętokrzyski | GDZIE-01, GDZIE-02, ZNAK-C13 |
 | WAW-A3-01 | Ulewa w Łazienkach | pogoda | Łazienki | GDZIE-04, GDZIE-05, GDZIE-09 |
@@ -167,7 +167,7 @@ Finał przyznaje 8–12 żetonów i naklejkę do kolekcji, raz na wątek w każd
 
 ### Poboczne Warszawa
 
-W SzprychaApp są cztery zlecenia M20a (#266). Każde odblokowuje się po jednej misji fabularnej i nie jest wymagane do ukończenia kampanii. Błąd drogowy kończy próbę bez punktów i gwiazdek.
+W SzprychaApp jest siedem zleceń pobocznych z M20a (#266) i M20b (#267). Każde odblokowuje się po jednej misji fabularnej i nie jest wymagane do ukończenia kampanii. Błąd drogowy kończy próbę bez punktów i gwiazdek.
 
 | Zlecenie | Po misji | Zadanie | Reguły główne |
 |---|---|---|---|
@@ -175,10 +175,15 @@ W SzprychaApp są cztery zlecenia M20a (#266). Każde odblokowuje się po jednej
 | [WAW-B-02 · Pawie mają pierwszeństwo?](screenshots/266-WAW-B-02.png) | WAW-A2-04 | W Łazienkach przewieź porcelanowe jajko bez wstrząsów. Poprowadź rower obok pawi i spacerowiczów. | GDZIE-11, PIER-04, MAN-08 |
 | [WAW-B-03 · Neonowa noc na Pradze](screenshots/266-WAW-B-03.png) | WAW-A2-05 | Włącz obie lampki przed nocnym kursem od bramy przez bazar do warsztatu. | MSC-04, WYP-04, WYP-05 |
 | [WAW-B-04 · Kibice na moście](screenshots/266-WAW-B-04.png) | WAW-A1-05 | Zwróć szalik pod stadionem. Prowadź rower chodnikiem obok kibiców i po obu zebrach. | PIER-04, GDZIE-05, GDZIE-06 |
+| [WAW-B-05 · Sprint przez stacje](screenshots/267-WAW-B-05.png) | WAW-A2-03 | Odbierz plany na stacji Zachód. Poczekaj na zielone i dostarcz je do Centrum. Zabierz rozkłady na stację Wschód i ustąp pieszym przy wysepce. | GDZIE-01, GDZIE-02, PIER-10, SYG-01 |
+| [WAW-B-06 · Kurier do planetarium](screenshots/267-WAW-B-06.png) | WAW-A2-04 | Przewieź soczewkę po nierównym odcinku bulwarów. Zjedź na ciąg pieszo-rowerowy, zsiądź przed widzami i poprowadź rower do wejścia. | MAN-08, GDZIE-05, GDZIE-11 |
+| [WAW-B-07 · Wyzwanie: Rondo ×5 bez błędu](screenshots/267-WAW-B-07.png) | WAW-A1-03 | Przy A-7 ustąp autu na praskim rondzie i wjedź za nim. Zrób pięć okrążeń. Prawą ręką zasygnalizuj tylko zjazd w stronę bazaru. | PIER-08, MAN-01 |
 
-W B-02 i B-04 wyłączono premię za czas. Pole `strefa_prowadzenia` wskazuje obszar POI i grupę widoczną na trasie. Trzeba zsiąść przed grupą i przejść z rowerem cały odcinek. To warunek zlecenia. Za wsiadanie w tłumie gra przerywa próbę bez przypisywania dodatkowego wykroczenia.
+W B-02 i B-04…07 wyłączono premię za czas. „Sprint przez stacje” nie ma limitu czasu. Czekanie na światłach i przed zebrą nie kosztuje gwiazdek.
 
-„Syreni skarb” działa w wolnej jeździe od M19 jako kolekcja dziesięciu syrenek. Do M20b pozostały dostawa wielopunktowa (WAW-B-05), delikatna przesyłka do planetarium (WAW-B-06) i Wyzwanie: Rondo ×5 bez błędu (WAW-B-07).
+W B-02, B-04 i B-06 pole `strefa_prowadzenia` wskazuje obszar POI i grupę widoczną na trasie. Trzeba zsiąść przed grupą i przejść z rowerem cały odcinek. To warunek zlecenia. Za wsiadanie w tłumie gra przerywa próbę bez przypisywania dodatkowego wykroczenia.
+
+„Syreni skarb” działa w wolnej jeździe od M19 jako kolekcja dziesięciu syrenek. To ósme zadanie poboczne Warszawy.
 
 ## Lista misji MVP — WROCŁAW
 

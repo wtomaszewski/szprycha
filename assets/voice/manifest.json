@@ -586,6 +586,30 @@
       "text": "Kibice idą na mecz, więc zejdź z roweru przed tłumem i prowadź go też na pasach.",
       "hash": "57d2f3cc7b81b78da92923330c7f6eeb875b5ad88427677927a64b856b09e4e7"
     },
+    "dialogi.WAW-B-05.koniec_tekst": {
+      "text": "Obie koperty na miejscu, a piesi mieli czas przejść – brawo!",
+      "hash": "ee5ea834c0fa2e100c5c63f12d3f2b082d868dca8bb0d532de4141b3d209be81"
+    },
+    "dialogi.WAW-B-05.start_tekst": {
+      "text": "Masz dwie koperty i mnóstwo czasu, więc spokojnie poczekaj na zielone.",
+      "hash": "5ce9c0a3a1d7baebc0531b7eec3cad7ad8f2e7dd3e06c77223b57570d554333d"
+    },
+    "dialogi.WAW-B-06.koniec_tekst": {
+      "text": "Soczewka cała, a widzowie już na miejscach – czas na pokaz!",
+      "hash": "5bb8fbb6995b4399afdde2620109e3c3470e484d5269bbd69533189a099e316b"
+    },
+    "dialogi.WAW-B-06.start_tekst": {
+      "text": "Z tą soczewką pokażemy dzieciom gwiazdy – zwolnij przed nierównościami!",
+      "hash": "b640d6dabae6bb8ce64c6fe11d74da61dd631b3eb517e175f8acd8948f7840bc"
+    },
+    "dialogi.WAW-B-07.koniec_tekst": {
+      "text": "Pięć okrążeń bez błędu – tak jeździ mistrz ronda!",
+      "hash": "e239ff1b6061db96408fbdf1880086b142bafcff3cfe3509b07171a478fedc0f"
+    },
+    "dialogi.WAW-B-07.start_tekst": {
+      "text": "Przy znaku „ustąp pierwszeństwa” przepuść auto na rondzie, a potem rusz za nim.",
+      "hash": "1ec18530398413ec3ccf4e702636360dec4ff3e40813d8d589fe584c98d521b6"
+    },
     "dialogi.WAW-T-01.meta": {
       "text": "Pełne zatrzymanie przed STOP zaliczone!",
       "hash": "8d4d93659a3cac21b57303334e3b0ea2b561da66fc4ccdee43aa51e2ff5da491"
@@ -3293,6 +3317,10 @@
     "trafficEvents.spacerowicze": {
       "text": "Na alejce są piesi i pawie – zatrzymaj się i poprowadź rower.",
       "hash": "75b06444b89724ae19b145bfd1c9eddb5d17c0ad5831a935edaf20cd61147d22"
+    },
+    "trafficEvents.widzowie": {
+      "text": "Widzowie idą na pokaz gwiazd – ustąp im i poprowadź rower.",
+      "hash": "a0367a30f0d09328051e023d1c02028e908ec1e9ea66911d331e4bdbadec54de"
     },
     "weekly.dj.gdansk_przystanek": {
       "text": "Z tramwaju wysiadają goście pokazu nad Motławą – zatrzymaj się przed przystankiem bez wysepki i przepuść pasażerów!",
