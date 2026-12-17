@@ -1,5 +1,11 @@
 # Notatki dla człowieka
 
+## M18 — Hulajnogi elektryczne (#248)
+
+Na jeden kurs przypada jeden pojazd. Na warszawskich bulwarach trasa zaczyna się w dzielnicy Łazienki-Mokotów. Szansa na hulajnogę wynosi tam 50% w dzień, 20% o zmroku i 10% nocą. Wartości w `content/balans.yaml` służą do strojenia ruchu. Zdarzenia fabularne, pobocza, riksze i rowery cargo zachowują dotychczasową obsadę. Każda postać na hulajnodze ma zapięty kask (KASK-01). Bez zmian przepisów i nowych kwestii lektora.
+
+Do konsultacji pozostają GDZIE-08, PIER-04 i MAN-05, oznaczone w danych do weryfikacji. W szczególności obecny komunikat PIER-04 wymienia pieszych i rowerzystów. W #248 ten sam werdykt obejmuje też hulajnogi na przejazdach.
+
 ## M16 — Legenda Szprychy (#234)
 
 Przyjęto 30 żetonów za komplet trzech legalnych przejazdów raz na miasto i tydzień. „Złota korona” trafia do kolekcji raz na profil. Wyzwanie DJ-a zachowuje odrębną nagrodę. Kwotę można zmienić w `content/balans.yaml`. Kolejność wdrażania gry i serwera rankingów jest dowolna. Klient sprawdza obsługę tytułów w [katalogu reguł](docs/BUILD_SERVER.md#kontrakt-api). Flaga tytułu jest deklaracją klienta i nie wpływa na miejsce w rankingu. Bez nowych nagrań.
