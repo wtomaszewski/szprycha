@@ -102,6 +102,10 @@ Boot → wybór profilu (do 4 profili lokalnych, avatar + nick z generatora) →
 **Ekran wyników misji:** gwiazdki (animacja), punkty z rozbiciem (dobre nawyki, błędy, czas), 1 przepis „do zapamiętania”, przycisk „Jeszcze raz po 3 gwiazdki”.
 **Strefa dla rodzica** (zablokowana prostym zadaniem matematycznym): postęp mastery w modułach, przepisy sprawiające trudność, limit czasu gry, włączanie rankingów online, eksport certyfikatu.
 
+Po rozwiązaniu zadania rodzic widzi nick aktywnego profilu i sekcję **Postępy** (#245). Paski M01–M08 mają wartości procentowe takie jak na Mapie Umiejętności. Lista „Warto poćwiczyć” zawiera do pięciu przećwiczonych przepisów o najniższym opanowaniu, również po próbie zakończonej wynikiem 0%. Przy remisie decyduje kolejność w `przepisy.yaml`. Pod opisem pojawiają się dostępne wskazówki do ćwiczeń (misja, Mądra Głowa, Garaż lub plac).
+
+Po zdobyciu Licencji można otworzyć certyfikat z nickiem, a w przeglądarce wydrukować go lub zapisać jako PDF. Data i wyniki pojawiają się, jeśli zapisano je w profilu. W aplikacji Capacitor bez obsługi druku rodzic widzi wyjaśnienie. Raport działa offline, tylko odczytuje lokalny profil i nie wysyła danych do serwera ani analityki.
+
 ### Warsztat (#232)
 
 W menu wybierz **Warsztat**. Pan Kazik pokazuje kolory ramy, wzory kasku, brzmienia dzwonka, naklejki na ramę, ślady opon i awatary. Wybierz kafelek, aby obejrzeć rower lub użyć **Posłuchaj**. Przy zakupie sprawdź cenę, saldo i liczbę żetonów po transakcji. Okno potwierdzenia zaczyna od **Anuluj**. Po zakupie wybierz **Załóż**. Przycisk **Zdejmij** przywraca domyślną ramę, jednolity kask lub poprzedni darmowy dzwonek. Trzy darmowe kolory kasku nadal wybierasz w menu. Wybór darmowego brzmienia w ustawieniach zdejmuje brzmienie z Warsztatu.

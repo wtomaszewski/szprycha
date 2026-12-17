@@ -2603,6 +2603,9 @@ html[data-reduced-effects]
   gap: 12px;
   margin-bottom: 10px;
 }
+.parent-zone header button {
+  flex-shrink: 0;
+}
 .parent-zone h2 {
   margin: 0;
   color: var(--ui-accent);
@@ -3721,4 +3724,45 @@ html[data-reduced-effects]
 }
 .minimap.hidden {
   display: none;
+}
+
+.parent-progress {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-panel);
+  overflow-wrap: anywhere;
+}
+.parent-progress :is(h3, h4, p, ul, ol) {
+  margin: 0;
+}
+.parent-progress :is(h3, h4) {
+  color: var(--ui-accent);
+  font-size: var(--arcade-heading);
+}
+.parent-progress ul {
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.parent-progress ul li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+}
+.parent-progress meter {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--ui-cyan);
+}
+.parent-progress ol {
+  padding-inline-start: 1.5em;
+}
+.parent-progress ol li + li {
+  margin-top: 10px;
+}
+.parent-progress small {
+  display: block;
+  color: var(--ui-cyan);
 }
