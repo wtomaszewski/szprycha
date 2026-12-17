@@ -184,6 +184,14 @@
   "loadError": "Nie udało się otworzyć warsztatu. Odśwież stronę i spróbuj ponownie.",
   "canvasLabel": "SZPRYCHA: Miejscy Kurierzy — menu główne",
   "footer": "BEZPIECZNIE DO CELU",
+  "minimap": {
+    "heading": "Kierunek jazdy: {direction}.",
+    "goal": "Cel: {direction}.",
+    "free": "Brak wyznaczonego celu.",
+    "detour": "Punkt objazdu: {direction}.",
+    "route": "Trasa zaznaczona linią przerywaną.",
+    "markers": "Brak wyznaczonej trasy."
+  },
   "workshop": {
     "title": "Warsztat",
     "greeting": "Przymierz coś! Zmieniasz tylko wygląd i brzmienie.",

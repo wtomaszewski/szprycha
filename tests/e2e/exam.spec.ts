@@ -61,6 +61,7 @@ test('earns, prints and reopens the licence entirely offline', async ({
       .filter(({ miasto, poboczna }) => miasto === 'warszawa' && !poboczna)
       .map(({ id }) => id),
     missionPoints: 40_000,
+    minimap: true,
     mastery: Object.fromEntries(
       content.przepisy.przepisy.map(({ id }) => [
         id,
@@ -186,6 +187,7 @@ test('earns, prints and reopens the licence entirely offline', async ({
     page.getByRole('checkbox', { name: pl.settings.signalCountdowns }),
   ).not.toBeChecked();
   await page.getByRole('button', { name: pl.driving.resume }).click();
+  expect(before.minimap).toBe(true);
   const drive = await game.evaluate(
     (game, { points, delta, approach }) => {
       const scene = game.scene.getScene('City');
@@ -193,6 +195,7 @@ test('earns, prints and reopens the licence entirely offline', async ({
         `return (${approach});`,
       )() as typeof import('../missions/warsaw-routes').approachWaypoint;
       const read = scene.controls.read;
+      let minimap = false;
       let point = 0;
       let waited = 0;
       scene.controls.read = () => {
@@ -214,9 +217,12 @@ test('earns, prints and reopens the licence entirely offline', async ({
           let i = 0;
           i < 2400 && !scene.resultPresented && !scene.review;
           i++
-        )
+        ) {
           scene.tickForTest(i * delta, delta);
+          minimap ||= !!document.querySelector('.minimap');
+        }
         return {
+          minimap,
           presented: scene.resultPresented,
           review: !!scene.review,
           rider: scene.rider,
@@ -229,6 +235,7 @@ test('earns, prints and reopens the licence entirely offline', async ({
     { points, delta: FIXED_STEP * 1000, approach: approachWaypoint.toString() },
   );
   expect(drive, JSON.stringify(drive)).toMatchObject({
+    minimap: false,
     presented: true,
     review: false,
     signalCountdowns: false,

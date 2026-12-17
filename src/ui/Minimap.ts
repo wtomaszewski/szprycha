@@ -1,3 +1,5 @@
+import { translate, ui } from '../core/presentation';
+import { compassDirection } from './GoalArrow';
 import { navigation, projection, streetOutline } from '../gameplay/minimap';
 import type { Detour } from '../gameplay/StreetSites';
 import type { Vec2 } from '../rules/types';
@@ -21,7 +23,8 @@ export class Minimap {
   ) {
     this.root.classList.add('minimap');
     this.root.setAttribute('viewBox', '0 0 160 160');
-    this.root.setAttribute('aria-hidden', 'true');
+    this.root.setAttribute('role', 'img');
+    this.root.setAttribute('aria-label', ui.settings.minimap);
     this.streets.setAttribute('d', streetOutline(world.zones));
     this.route.setAttribute('stroke-dasharray', '8 3');
     this.goal.setAttribute('d', 'M0 -12L12 0L0 12L-12 0Z');
@@ -56,6 +59,26 @@ export class Minimap {
     if (time < this.next) return;
     this.next = time + 250;
     const { route, waypoint } = this.navigate(pos, target, detour);
+    const describe = (point: Vec2) => {
+      const dx = point.x - pos.x;
+      const dy = point.y - pos.y;
+      return Math.hypot(dx, dy) < 0.5
+        ? ui.missionUi.atGoal
+        : compassDirection(Math.atan2(dy, dx));
+    };
+    const description = [
+      translate('minimap.heading', { direction: compassDirection(heading) }),
+      target
+        ? translate('minimap.goal', { direction: describe(target) })
+        : ui.minimap.free,
+      waypoint &&
+        translate('minimap.detour', { direction: describe(waypoint) }),
+      target && (route.length ? ui.minimap.route : ui.minimap.markers),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    if (this.root.getAttribute('aria-description') !== description)
+      this.root.setAttribute('aria-description', description);
     const points = [...route];
     if (target) points.push(target);
     if (waypoint) points.push(waypoint);

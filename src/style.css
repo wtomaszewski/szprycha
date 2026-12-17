@@ -225,6 +225,7 @@ button[aria-pressed='true'] {
   outline: 1px solid var(--ui-accent);
   color: var(--ui-accent);
 }
+.control-hint > div:focus-visible,
 :is(button, a[href], input, select, textarea, summary):focus-visible,
 html[data-gamepad-navigation]
   :is(button, a[href], input, select, textarea, summary):focus {
@@ -2934,7 +2935,11 @@ html[data-reduced-effects]
 
 .tutorial-panel {
   position: absolute;
-  inset: clamp(60px, 13dvh, 104px) 0 auto;
+  --tutorial-top: clamp(60px, 13dvh, 104px);
+  inset: var(--tutorial-top) 0 auto;
+  max-height: calc(100% - var(--tutorial-top) - 8px);
+  overflow-y: auto;
+  pointer-events: auto;
   margin-inline: auto;
   width: min(468px, calc(100% - 24px));
   box-sizing: border-box;
@@ -2991,7 +2996,7 @@ html[data-reduced-effects]
 
 @media (max-height: 440px) {
   .tutorial-panel {
-    top: 44px;
+    --tutorial-top: 44px;
     width: min(390px, calc(100% - 24px));
     gap: 6px;
     padding: 4px 8px;
