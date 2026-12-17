@@ -2,7 +2,9 @@
 
 Stan na 17.12.2026.
 
-Osiągnięcia (#241) — Złoty Plac za złoty rekord całego placu przy tempie 100%, Turbo nawrócony za akt 3 w dowolnym mieście, Obywatel Dwóch Miast za kampanie Warszawy i Wrocławia oraz Legenda Szprychy za Licencję. Przy wczytaniu profil v19 otrzymuje brakujące osiągnięcia, żetony i XP tylko raz. Krasnologia i Syreni Śpiew czekają na komplet znajdziek.
+M19 (#249) — [Kolekcje w wolnej jeździe](docs/03_misje.md#kolekcje-w-wolnej-jeździe-m19). Warszawa ma 10 syrenek z ciekawostkami, Wrocław 100 krasnali z zagadkami. Generatory przypisują pytania do miejsc, a walidator sprawdza legalne trasy. Album i znaczniki pokazują postęp profilu v20. Syreni Śpiew i Krasnologia przyznają nagrody raz, także za wcześniejszy komplet krasnali.
+
+Osiągnięcia (#241) — Złoty Plac za złoty rekord całego placu przy tempie 100%, Turbo nawrócony za akt 3 w dowolnym mieście, Obywatel Dwóch Miast za kampanie Warszawy i Wrocławia oraz Legenda Szprychy za Licencję. Przy wczytaniu profil v19 otrzymuje brakujące osiągnięcia, żetony i XP tylko raz.
 
 Strefa Rodzica (#245) — [Postępy](docs/08_ux_sterowanie_audio.md) pokazują opanowanie ośmiu modułów, przepisy do powtórki i stan Licencji. Certyfikat można wydrukować lub zapisać jako PDF w przeglądarce. Raport działa lokalnie bez migracji profilu.
 

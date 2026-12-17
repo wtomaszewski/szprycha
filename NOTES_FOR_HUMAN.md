@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M19 — Kolekcje (#249)
+
+Zachowano identyfikatory krasnali z v19, także przy przeniesieniu figurki na legalną trasę. W obu miastach zagadkę otwiera podejście z prowadzonym rowerem, jak w misjach. Pytania pochodzą z istniejącego banku. Przy weryfikacji przed wydaniem należy uwzględnić oznaczone w nim reguły WYP-06, GDZIE-08, GDZIE-10, GDZIE-11, SYG-02, PIER-04, PIER-05, MAN-08 i MAN-12. Dziesięć ciekawostek `driving.mermaidFacts` dodano do manifestu lektora. Na razie są wyświetlane jako tekst, do nagrania według procedury #93.
+
 ## M16 — Legenda Szprychy (#234)
 
 Przyjęto 30 żetonów za komplet trzech legalnych przejazdów raz na miasto i tydzień. „Złota korona” trafia do kolekcji raz na profil. Wyzwanie DJ-a zachowuje odrębną nagrodę. Kwotę można zmienić w `content/balans.yaml`. Kolejność wdrażania gry i serwera rankingów jest dowolna. Klient sprawdza obsługę tytułów w [katalogu reguł](docs/BUILD_SERVER.md#kontrakt-api). Flaga tytułu jest deklaracją klienta i nie wpływa na miejsce w rankingu. Bez nowych nagrań.
