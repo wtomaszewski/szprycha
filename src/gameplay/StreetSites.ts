@@ -22,7 +22,11 @@ export type StreetSite =
   | { type: 'works'; path: RoadPath; sign: Vec2; detour: Detour }
   | { type: 'carriage' | 'birds'; path: RoadPath };
 
-function accessible(world: WorldModel, edge: LaneEdge, locked: readonly Box[]) {
+export function accessible(
+  world: WorldModel,
+  edge: LaneEdge,
+  locked: readonly Box[],
+) {
   const lane = edge.lane;
   if (
     !lane ||

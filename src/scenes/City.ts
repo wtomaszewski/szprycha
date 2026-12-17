@@ -151,6 +151,8 @@ import { RuleFeedback } from '../ui/RuleFeedback';
 import { DrivingHud } from '../ui/DrivingHud';
 import { GoalArrow } from '../ui/GoalArrow';
 import { showGarage } from '../ui/Garage';
+import { Minimap } from '../ui/Minimap';
+import { showMinimap } from '../gameplay/minimap';
 import { ControlQuestionDialog } from '../ui/ControlQuestionDialog';
 import { QuestionStop, safeQuestionStop } from '../gameplay/QuestionStop';
 import { RoadAttention } from '../progression/RoadAttention';
@@ -280,6 +282,7 @@ export class City extends Scene {
   private mapChunks: GameObjects.Image[] = [];
   private ground?: ReturnType<typeof drawMapGround>;
   private mission?: MissionSystem;
+  private minimap?: Minimap;
   private campaignArrow?: GoalArrow;
   private detourArrow?: GoalArrow;
   private campaignPanel?: HTMLElement;
@@ -1166,6 +1169,7 @@ export class City extends Scene {
       this.phone.close();
       this.approach.reset();
       this.createHandlebar = this.handlebar = undefined;
+      this.minimap = undefined;
       this.controls.destroy();
       this.examRide = undefined;
       this.collectibles = undefined;
@@ -3149,6 +3153,28 @@ export class City extends Scene {
     this.cameraFocus.y += (targetY - this.cameraFocus.y) * blend;
     this.positionRideCamera();
     if (reviewing) this.resetHandlebar(true);
+    const profile = this.progress.store.profile;
+    if (
+      !reviewing &&
+      showMinimap(
+        profile.minimap,
+        !!this.examRide,
+        this.controls.handlebarActive,
+      )
+    ) {
+      this.minimap ??= new Minimap(
+        this.controls.root,
+        this.world,
+        profile.completed,
+      );
+      this.minimap.draw(
+        this.time.now,
+        this.rulesRider.pos,
+        r.heading,
+        this.mission?.target?.position ?? this.campaignTarget?.center,
+        this.trafficEvents.detour,
+      );
+    } else this.minimap?.hide();
     if (this.controls.handlebarActive)
       this.handlebar ??= this.createHandlebar?.();
     const covered = this.handlebar?.draw(
