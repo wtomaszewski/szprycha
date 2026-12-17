@@ -70,6 +70,7 @@ export class Preload extends Scene {
   }
 
   private activate(progress: MissionProgress, content: GameContent) {
+    progress.restoreAchievements(content);
     const url = rankingUrl(import.meta.env.VITE_RANKING_URL);
     if (url && versions) {
       progress.rankings = new RankingClient(progress.store, url, versions);

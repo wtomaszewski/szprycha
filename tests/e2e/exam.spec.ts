@@ -82,7 +82,16 @@ test('earns, prints and reopens the licence entirely offline', async ({
   await context.setOffline(true);
   await page.reload();
   const game = await fixedSceneTicks<DriveScene>(page, ['Plac', 'City']);
+  // The seeded Warsaw campaign already includes act 3. Wait for its
+  // retroactive reward to reach IndexedDB before comparing the theory result.
+  await expect
+    .poll(async () => (await profile(page)).achievementXp)
+    .toEqual({
+      turbo_nawrocony: 100,
+    });
   const before = await profile(page);
+  expect(before.progression.tokens).toBe(saved.progression.tokens + 50);
+  expect(before.licencePassed).toBe(false);
   await open.click();
   await panel.getByRole('button', { name: exam.startTheory }).click();
 
@@ -239,6 +248,11 @@ test('earns, prints and reopens the licence entirely offline', async ({
   const earned = await profile(page);
   expect(earned).toEqual({
     ...before,
+    achievementXp: { ...before.achievementXp, legenda: 400 },
+    progression: {
+      ...before.progression,
+      tokens: before.progression.tokens + 200,
+    },
     licencePassed: true,
     licence: {
       date: expect.any(String),
@@ -283,5 +297,8 @@ test('earns, prints and reopens the licence entirely offline', async ({
   await panel.getByRole('button', { name: exam.certificate }).click();
   await expect(certificate.locator('article')).toContainText(earned.nickname);
   await expect(certificate.getByRole('textbox')).toHaveCount(0);
+  const reopened = await profile(page);
+  expect(reopened.achievementXp).toEqual(earned.achievementXp);
+  expect(reopened.progression.tokens).toBe(earned.progression.tokens);
   expect(errors).toEqual([]);
 });
