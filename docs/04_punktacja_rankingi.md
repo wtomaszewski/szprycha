@@ -11,6 +11,8 @@ Wszystkie wartości liczbowe trzymaj w `content/balans.yaml` (łatwe strojenie).
 | **Żetony** | Waluta kosmetyczna | Gwiazdki, osiągnięcia, wyzwania dzienne, napiwki NPC | Warsztat: kolory ramy, naklejki, wzory kasków, dźwięki dzwonka, ślady opon, avatary |
 | **Mastery** | Opanowanie reguły (0–100) i modułu (średnia) | Poprawne zachowania w grze i odpowiedzi w quizie | Odblokowanie Licencji, „Mapa Umiejętności” |
 
+**Napiwki NPC** — Pani Halina daje dodatkowe 5 żetonów w misjach WAW-A1-03 i WAW-B-01 za ukończenie bez naruszeń przepisów, niedozwolonego skrótu ani wpadnięcia do wody. Napiwek przysługuje przy pierwszej wypłacie za gwiazdki i przy każdej poprawie ich liczby. Powtórzenie wyniku, gorszy wynik i porażka nie dają napiwku. Kwotę określa pole `napiwek.zetony` w danych misji.
+
 **Zasada nadrzędna:** wyposażenie obowiązkowe (kask, światła, odblask, dzwonek, hamulec) **nigdy nie jest do kupienia** — jest darmowe i trzeba je *założyć/włączyć*. Za żetony kupuje się tylko wygląd.
 
 ### Warsztat (M15, #232 i #236)

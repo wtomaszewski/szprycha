@@ -273,12 +273,43 @@ export class MissionProgress {
   }
 
   complete(mission: MissionDefinition, reward?: MissionReward) {
+    return this.recordCompletion(mission, reward).tokens;
+  }
+
+  completeRide(
+    mission: MissionDefinition,
+    result: MissionResult,
+    balance: MissionReward['balance'],
+    campaignRide?: CampaignRide,
+  ) {
+    if (result.status !== 'completed' || result.missionId !== mission.id)
+      return { tokens: 0, tip: 0 };
+    return this.recordCompletion(
+      mission,
+      {
+        points: result.points,
+        stars: result.stars,
+        balance,
+        clean:
+          !result.fellInWater &&
+          result.verdicts.every(({ kind }) => kind === 'good'),
+        campaignRide,
+      },
+      legalOrderRide(result),
+    );
+  }
+
+  private recordCompletion(
+    mission: MissionDefinition,
+    reward?: MissionReward,
+    legal = false,
+  ) {
     return this.store.change((profile) => {
       if (!profile.completed.includes(mission.id)) {
         profile.completed.push(mission.id);
         if (!mission.poboczna) this.catalog?.awardProgress(profile);
       }
-      if (!reward) return 0;
+      if (!reward) return { tokens: 0, tip: 0 };
       if (reward.campaignRide && isCampaignCity(mission.miasto))
         (profile.campaignRides ??= {})[mission.miasto] = reward.campaignRide;
       profile.missionPoints += Math.max(0, reward.points);
@@ -295,9 +326,10 @@ export class MissionProgress {
       );
       if (reward.stars !== 0 && reward.stars > previous)
         progression.bestStars[mission.id] = reward.stars;
-      progression.tokens += tokens;
+      const tip = tokens > 0 && legal ? (mission.napiwek?.zetony ?? 0) : 0;
+      progression.tokens += tokens + tip;
       if (reward.clean) this.catalog?.completeCleanMission(profile, mission);
-      return tokens;
+      return { tokens, tip };
     });
   }
 

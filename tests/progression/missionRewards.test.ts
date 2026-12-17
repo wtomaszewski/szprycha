@@ -1,3 +1,7 @@
+import { missionSchema } from '../../src/content/missions';
+import { missionContent, runMissionRoute } from '../missions/run-mission-route';
+import { warsawRoutes } from '../missions/warsaw-routes';
+import { zapiekankaRoute } from '../missions/halina-route';
 import { IDBFactory } from 'fake-indexeddb';
 import { ProgressStore } from '../../src/core/progressStore';
 import { expect, it } from 'vitest';
@@ -6,9 +10,8 @@ import {
   missionStars,
   tokensForImprovement,
 } from '../../src/progression/missionRewards';
-import { readContent } from '../../tools/content';
 
-const { balans, misje } = await readContent();
+const { balans, misje } = missionContent;
 const balance = balans.gwiazdki;
 const mission = { par_s: 30, min_dobre_nawyki: 3 };
 
@@ -91,4 +94,90 @@ it('restores the record, payouts and per-mission best stars on reload', async ()
   expect(new MissionProgress(await ProgressStore.open(factory)).tokens).toBe(
     55,
   );
+});
+
+it('only configures positive whole tips for Halina’s two orders', () => {
+  expect(
+    misje
+      .filter((m) => m.napiwek)
+      .map((m) => m.id)
+      .sort(),
+  ).toEqual(['WAW-A1-03', 'WAW-B-01']);
+  const order = misje.find((m) => m.id === 'WAW-A1-03')!;
+  expect(
+    missionSchema.parse({ ...order, napiwek: undefined }).napiwek,
+  ).toBeUndefined();
+  for (const zetony of [-1, 0, 1.5])
+    expect(
+      missionSchema.safeParse({ ...order, napiwek: { zetony } }).success,
+    ).toBe(false);
+});
+
+it('pays the tip only with an improved star award, including after reload', async () => {
+  const { definition, result } = runMissionRoute(
+    'WAW-B-01',
+    zapiekankaRoute,
+  ).mission;
+  expect(result).toMatchObject({ status: 'completed', stars: 3 });
+  const factory = new IDBFactory();
+  let progress = new MissionProgress(await ProgressStore.open(factory));
+  const twoStars = { ...result!, stars: 2 as const };
+  expect(progress.completeRide(definition, twoStars, balance)).toEqual({
+    tokens: 20,
+    tip: 5,
+  });
+  expect(progress.tokens).toBe(25);
+  await progress.store.flush();
+  progress = new MissionProgress(await ProgressStore.open(factory));
+  expect(progress.completeRide(definition, twoStars, balance)).toEqual({
+    tokens: 0,
+    tip: 0,
+  });
+  expect(progress.completeRide(definition, result!, balance)).toEqual({
+    tokens: 15,
+    tip: 5,
+  });
+  expect(progress.completeRide(definition, twoStars, balance)).toEqual({
+    tokens: 0,
+    tip: 0,
+  });
+  expect(progress.tokens).toBe(45);
+});
+
+it('pays nothing on failure and no tip for the forbidden passage', () => {
+  const progress = new MissionProgress();
+  const id = 'WAW-A1-03';
+  const { definition, result } = runMissionRoute(
+    id,
+    warsawRoutes[id].shortcut,
+  ).mission;
+  expect(result).toMatchObject({ status: 'completed', illegalShortcut: true });
+  expect(
+    progress.completeRide(
+      definition,
+      { ...result!, status: 'failed', reason: 'czas_minal' },
+      balance,
+    ),
+  ).toEqual({ tokens: 0, tip: 0 });
+  expect(progress.store.profile.completed).not.toContain(id);
+  expect(progress.tokens).toBe(0);
+  expect(progress.completeRide(definition, result!, balance).tip).toBe(0);
+  // The reference detour avoids B-1 but still misses a turn signal.
+  const detour = runMissionRoute(id, warsawRoutes[id].legal).mission.result!;
+  expect(progress.completeRide(definition, detour, balance).tip).toBe(0);
+  const clean = {
+    ...detour,
+    stars: 3 as const,
+    verdicts: detour.verdicts.filter((v) => v.kind === 'good'),
+  };
+  expect(
+    progress.completeRide(
+      definition,
+      { ...clean, illegalShortcut: true },
+      balance,
+    ).tip,
+  ).toBe(0);
+  expect(
+    new MissionProgress().completeRide(definition, clean, balance).tip,
+  ).toBe(5);
 });
