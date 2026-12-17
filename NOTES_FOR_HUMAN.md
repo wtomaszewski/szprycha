@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M17b — Garaż w zleceniach (#256)
+
+Przegląd dotyczy dziennych dostaw, odbiorów i wyścigów. Zachowano dotychczasowe przygotowanie do jazdy nocnej i przebieg wątków fabularnych. Dopisek o przeglądzie jest tekstem oferty. Zlecenia korzystają z tych samych kwestii Kazika i wyjaśnień co WAW-T-02, więc lista nagrań pozostaje bez zmian.
+
 ## M17 — Garaż Pana Kazika (#240)
 
 Do nagrania według procedury #93 są trzy kwestie Kazika z [manifestu](assets/voice/manifest.json) — `garage.intro`, `garage.good` i `garage.ready`. Odświeżono tylko teksty i hashe. Błędy korzystają z istniejących reguł M01.

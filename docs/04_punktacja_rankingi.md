@@ -91,6 +91,8 @@ Po zdaniu Licencji gra dodaje tytuł „Legenda Szprychy” przy nicku w menu, w
 
 W menu **Sezon** można wybrać dowolne z ośmiu miast. Panel pokazuje wyzwanie DJ-a Dzwonka z §9 i trzy zlecenia. Przy pierwszym otwarciu miasta w tygodniu gra zapisuje poziomy opanowania reguł. Wybiera trzy różne trasy i przepisy spośród najsłabiej opanowanych, które da się ćwiczyć na tej mapie. Remisy rozstrzyga generator na podstawie miasta, lokalnego tygodnia ISO i ziarna profilu. W poniedziałek nowy zestaw zastępuje poprzedni bez odliczania i kar za przerwę.
 
+Od M17b profil v20 zapisuje wersję generatora osobno dla każdego zestawu miasta. Wczytane zestawy bez wersji dostają wersję 1, zachowują kolejność i identyfikatory zadań oraz stan ukończenia. Nowe zestawy dostają wersję 2 i mogą zawierać [przegląd u Kazika](03_misje.md#garaż-pana-kazika-240), także przy pierwszym otwarciu innego miasta w tym samym tygodniu.
+
 Przejazd trzeba ukończyć bez naruszenia przepisów i bez wpadnięcia do wody. Pomyłkę w pytaniu na postoju można poprawić. Za komplet trzech zleceń w danym mieście profil dostaje raz w tygodniu 30 żetonów (`sezon.zetony` w `content/balans.yaml`). Pierwszy komplet daje też rzadką naklejkę „Złota korona”. Wyzwanie miasta zachowuje własny postęp i nagrody. Po włączeniu rankingów przycisk w panelu otwiera istniejące tablice sezonowe z §7.
 
 ## 7. Rankingi
