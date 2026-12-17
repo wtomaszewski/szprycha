@@ -177,7 +177,7 @@ W SzprychaApp jest siedem zleceń pobocznych z M20a (#266) i M20b (#267). Każde
 | [WAW-B-04 · Kibice na moście](screenshots/266-WAW-B-04.png) | WAW-A1-05 | Zwróć szalik pod stadionem. Prowadź rower chodnikiem obok kibiców i po obu zebrach. | PIER-04, GDZIE-05, GDZIE-06 |
 | [WAW-B-05 · Sprint przez stacje](screenshots/267-WAW-B-05.png) | WAW-A2-03 | Odbierz plany na stacji Zachód. Poczekaj na zielone i dostarcz je do Centrum. Zabierz rozkłady na stację Wschód i ustąp pieszym przy wysepce. | GDZIE-01, GDZIE-02, PIER-10, SYG-01 |
 | [WAW-B-06 · Kurier do planetarium](screenshots/267-WAW-B-06.png) | WAW-A2-04 | Przewieź soczewkę po nierównym odcinku bulwarów. Zjedź na ciąg pieszo-rowerowy, zsiądź przed widzami i poprowadź rower do wejścia. | MAN-08, GDZIE-05, GDZIE-11 |
-| [WAW-B-07 · Wyzwanie: Rondo ×5 bez błędu](screenshots/267-WAW-B-07.png) | WAW-A1-03 | Przy A-7 przepuść samochód na praskim rondzie. Zrób pięć okrążeń i zasygnalizuj zjazd w stronę bazaru. | PIER-08, MAN-01 |
+| [WAW-B-07 · Wyzwanie: Rondo ×5 bez błędu](screenshots/267-WAW-B-07.png) | WAW-A1-03 | Przy A-7 ustąp autu na praskim rondzie i wjedź za nim. Zrób pięć okrążeń. Prawą ręką zasygnalizuj tylko zjazd w stronę bazaru. | PIER-08, MAN-01 |
 
 W B-02 i B-04…07 wyłączono premię za czas. „Sprint przez stacje” nie ma limitu czasu. Czekanie na światłach i przed zebrą nie kosztuje gwiazdek.
 

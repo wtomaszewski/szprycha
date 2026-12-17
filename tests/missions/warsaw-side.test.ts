@@ -96,9 +96,8 @@ const routes = {
   ],
   'WAW-B-07': [
     { x: 1606, y: 1120, wait: 4 },
-    { x: 1606, y: 1120, signal: 'right', until: 'signaled' },
-    { x: 1670, y: 1120, signal: 'right' },
-    { x: 1666, y: 1170, signal: 'right', coast: true },
+    { x: 1670, y: 1120 },
+    { x: 1666, y: 1170, coast: true },
     ...Array.from({ length: 4 }, () => lap).flat(),
     ...lap.slice(0, -1),
     { x: 1664, y: 996, signal: 'right', until: 'signaled' },
@@ -156,7 +155,11 @@ for (const [id, route] of Object.entries(routes)) {
     if (id === 'WAW-B-07') {
       expect(seenAgents.has('auto-na-rondzie')).toBe(true);
       expect(habits).toContain('PIER-08');
-      expect(habits.filter((rule) => rule === 'MAN-01')).toHaveLength(2);
+      expect(
+        result!.verdicts.filter(({ ruleId }) => ruleId === 'MAN-01'),
+      ).toMatchObject([
+        { kind: 'good', evidence: { direction: 'right', signal: 'right' } },
+      ]);
       expect(
         definition.cele.slice(1, -1).map((goal) => 'poi' in goal && goal.poi),
       ).toEqual(
@@ -311,7 +314,7 @@ it.each([
     ),
   ],
   ['WAW-B-06', 'MAN-08', [{ x: 2880, y: 2024, maxInput: 1 }]],
-  ['WAW-B-07', 'PIER-08', [{ x: 1670, y: 1120, signal: 'right' }]],
+  ['WAW-B-07', 'PIER-08', [{ x: 1670, y: 1120 }]],
   [
     'WAW-B-07',
     'MAN-01',

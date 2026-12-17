@@ -1948,7 +1948,7 @@
     "WAW-B-07": {
       "tytul": "Wyzwanie: Rondo ×5 bez błędu",
       "opis": "Przejedź pięć pełnych okrążeń praskiego ronda i pokaż ręką, gdzie zjedziesz.",
-      "cel1": "Ustąp autu na rondzie i pokaż ręką skręt w prawo.",
+      "cel1": "Ustąp autu, które jedzie po rondzie, i wjedź za nim.",
       "cel2": "Okrążenie 1/5. Jedź południową stroną ronda.",
       "cel3": "Okrążenie 1/5. Kontynuuj jazdę wschodnią stroną.",
       "cel4": "Okrążenie 1/5. Przejedź północnym łukiem.",
