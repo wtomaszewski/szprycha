@@ -57,7 +57,9 @@ export class ControlQuestionDialog {
     line.append(portrait, speech);
 
     this.answers.className = 'control-question-answers';
+    this.feedback.id = 'control-question-feedback';
     this.feedback.setAttribute('role', 'status');
+    this.resume.setAttribute('aria-describedby', this.feedback.id);
     this.resume.type = 'button';
     this.resume.textContent = ui.progression.continue;
     this.resume.addEventListener('click', () => {
@@ -84,7 +86,9 @@ export class ControlQuestionDialog {
       (
         { id: string } | { voiceKeys: { pytanie: string; wyjasnienie: string } }
       ),
-    choice?: (index: number) => { correct: boolean } | undefined,
+    choice?: (
+      index: number,
+    ) => { correct: boolean; outcome?: string } | undefined,
     label = choice ? ui.missionUi.choice : ui.progression.questionTitle,
     fact?: VoiceLine,
   ) {
@@ -102,7 +106,6 @@ export class ControlQuestionDialog {
     this.question.replaceChildren(element);
     this.answers.hidden = false;
     this.feedback.textContent = '';
-    this.feedback.hidden = true;
     this.resume.hidden = true;
     this.buttons = question.odpowiedzi.map((text, index) => {
       const button = document.createElement('button');
@@ -112,7 +115,6 @@ export class ControlQuestionDialog {
         const result = choice ? choice(index) : this.answer(index);
         if (!result) return;
         this.answers.hidden = true;
-        this.feedback.hidden = false;
         const feedback =
           result.correct && 'points' in result
             ? localizedVoiceLine('progression.wiseHead')
@@ -122,7 +124,9 @@ export class ControlQuestionDialog {
         this.feedback.textContent =
           result.correct && 'points' in result
             ? `${feedback.text} +${result.points}`
-            : feedback.text;
+            : 'outcome' in result && result.outcome
+              ? `${result.outcome} ${feedback.text}`
+              : feedback.text;
         audio.read('lesson', feedback);
         this.resume.hidden = false;
         this.resume.focus();

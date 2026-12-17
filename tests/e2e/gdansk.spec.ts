@@ -180,7 +180,9 @@ test('resumes Gdańsk after training and saves amber only after a correct answer
       exact: true,
     })
     .click();
-  await expect(puzzle.getByRole('status')).toHaveText(question.wyjasnienie);
+  await expect(puzzle.getByRole('status')).toHaveText(
+    `${pl.driving.collectionMiss} ${question.wyjasnienie}`,
+  );
   await puzzle.getByRole('button', { name: pl.progression.continue }).click();
   await expect(counter).toHaveText('Bursztyny 0/6');
 

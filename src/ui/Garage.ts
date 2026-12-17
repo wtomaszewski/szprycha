@@ -12,6 +12,7 @@ import {
 } from '../gameplay/garage/Inspection';
 import { recordInspection } from '../gameplay/garage/progress';
 import { garageArt, pins } from '../render/workshopArt';
+import { inspectionLabels } from './inspectionLabels';
 import type { Verdict } from '../rules/types';
 
 const labels = ui.garage;
@@ -56,6 +57,7 @@ export function showGarage(
   const message = document.createElement('div');
   message.className = 'garage-message';
   message.setAttribute('role', 'status');
+  message.setAttribute('aria-atomic', 'true');
   const portrait = document.createElement('span');
   portrait.className = 'dialogue-portrait';
   portrait.style.backgroundImage = `url("${kazik}")`;
@@ -63,6 +65,7 @@ export function showGarage(
   message.append(portrait, line);
   function say(key: 'intro' | 'good' | 'ready') {
     message.classList.remove('garage-error');
+    if (line.textContent === labels[key]) return;
     line.textContent = labels[key];
     audio.read('lesson', localizedVoiceLine(`garage.${key}`));
   }
@@ -96,27 +99,19 @@ export function showGarage(
     mission?.finish();
   });
   const targets = new Map<Part, HTMLButtonElement>();
+  const partLabel = inspectionLabels(inspection);
   function draw() {
     garageArt(picture, profile.avatarId, profile.workshop.equipped, inspection);
     count.textContent = translate('garage.count', {
       done: String(parts.length - inspection.remaining),
     });
     for (const [part, target] of targets) {
-      const status = inspection.status(part);
-      const text = labels.parts[part];
-      target.disabled = status === 'checked';
+      target.disabled = inspection.status(part) === 'checked';
       legend.children[parts.indexOf(part)]!.classList.toggle(
         'checked',
         target.disabled,
       );
-      target.setAttribute(
-        'aria-label',
-        [
-          parts.indexOf(part) + 1,
-          text.name,
-          status === 'checked' ? labels.checked : text[status],
-        ].join(' · '),
-      );
+      target.setAttribute('aria-label', partLabel(part));
     }
   }
 
@@ -132,7 +127,9 @@ export function showGarage(
         : error.evidence.action === 'depart'
           ? labels.skipped
           : labels.wrong;
-    line.textContent = `${hint} · ${rule.dla_dziecka}`;
+    const explanation = `${hint} · ${rule.dla_dziecka}`;
+    if (line.textContent === explanation) return;
+    line.textContent = explanation;
     audio.read('lesson', ruleFeedbackLine(error.feedbackKey, rule.feedback));
   }
 
@@ -148,7 +145,7 @@ export function showGarage(
     legend.hidden = true;
     for (const [id, target] of targets)
       target.setAttribute('aria-pressed', String(id === part));
-    description.textContent = `${parts.indexOf(part) + 1}. ${text.name} · ${text[state]}`;
+    description.textContent = partLabel(part);
     choices.replaceChildren();
     function option(action: Action, label: string) {
       const choice = button(label, () => {
@@ -205,6 +202,7 @@ export function showGarage(
     clock.hidden = true;
   }
   const unlimited = button(labels.time, hideClock);
+  unlimited.setAttribute('aria-label', labels.time);
   footer.append(count, clock, unlimited, depart);
   const panel = document.createElement('div');
   panel.className = 'garage-panel';

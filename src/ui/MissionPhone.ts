@@ -171,11 +171,11 @@ export class MissionPhone {
       });
       item.append(client);
     }
+    const inspection = daily && order.cele[0]?.typ === 'przeglad_garaz';
     if (order.opis) {
       const description = document.createElement('p');
       description.textContent = translate(order.opis, daily?.text);
-      if (daily && order.cele[0]?.typ === 'przeglad_garaz')
-        description.prepend(ui.procedural.templates.garage + ' ');
+      if (inspection) description.prepend(ui.procedural.templates.garage + ' ');
       item.append(description);
     }
     list.append(item);
@@ -188,6 +188,8 @@ export class MissionPhone {
       'aria-label',
       `${ui.phone.start} · ${title.textContent}`,
     );
+    if (inspection)
+      button.setAttribute('aria-description', ui.procedural.templates.garage);
     button.disabled = mode === 'active';
     button.addEventListener('click', () => this.start(order.id));
     item.append(button);

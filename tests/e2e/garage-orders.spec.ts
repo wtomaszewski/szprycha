@@ -49,6 +49,9 @@ for (const input of ['keyboard', 'tap'] as const) {
         .getByRole('listitem')
         .first();
       await expect(offer).toContainText(pl.procedural.templates.garage);
+      await expect(offer.getByRole('button')).toHaveAccessibleDescription(
+        pl.procedural.templates.garage,
+      );
       await expect(offer).toContainText(pl.procedural.templates.pickup.title);
       await offer.scrollIntoViewIfNeeded();
       await page.screenshot({ path: info.outputPath('offer.png') });
@@ -57,6 +60,7 @@ for (const input of ['keyboard', 'tap'] as const) {
       const skip = dialogue.getByRole('button', { name: pl.dialogueUi.skip });
       await activate(skip);
       const panel = garage(page);
+      await expect(panel.locator('[aria-keyshortcuts="1"]')).toBeFocused();
       await expect(
         panel.getByRole('button', {
           name: new RegExp(pl.garage.parts.brake.fault),
@@ -124,15 +128,22 @@ test('season allows corrections but fails on unsafe departure', async ({
     mastery: await weakBrake(page),
   });
   await page.goto('/');
-  await page.getByRole('button', { name: pl.season.title }).click();
+  await page.getByRole('button', { name: pl.season.title }).press('Enter');
   const offer = page
     .getByRole('dialog', { name: pl.season.title })
     .getByRole('listitem')
     .first();
   await expect(offer).toContainText(pl.procedural.templates.garage);
-  await offer.getByRole('button').click();
-  await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
+  await expect(offer.getByRole('button')).toHaveAccessibleDescription(
+    pl.procedural.templates.garage,
+  );
+  await offer.getByRole('button').press('Enter');
+  await page.getByRole('button', { name: pl.dialogueUi.skip }).press('Enter');
   const panel = garage(page);
+  await expect(panel.locator('[aria-keyshortcuts="1"]')).toBeFocused();
+  await expect(panel.locator('[aria-keyshortcuts="2"]')).toHaveAccessibleName(
+    new RegExp(pl.garage.parts.brake.fault),
+  );
   await panel
     .getByRole('button', { name: new RegExp(pl.garage.parts.brake.name) })
     .click();

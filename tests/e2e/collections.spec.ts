@@ -62,6 +62,10 @@ for (const mobile of [false, true])
         };
         const approach = async () => {
           await chooseCity(page, item.city);
+          await expect(dialog).toBeHidden();
+          await expect(counter).toHaveText(
+            `${pl.driving[item.field]} 0/${item.total}`,
+          );
           if (mobile)
             await page
               .getByRole('button', { name: pl.driving.dismount, exact: true })
@@ -75,7 +79,13 @@ for (const mobile of [false, true])
               await page.keyboard.up('ArrowUp');
             }
           }
-          await expect(dialog).toContainText(q.pytanie);
+          await expect(dialog).toHaveAccessibleDescription(q.pytanie);
+          await expect(
+            dialog.getByText(q.pytanie, { exact: true }),
+          ).toBeFocused();
+          await expect(dialog.getByRole('button')).toHaveCount(
+            q.odpowiedzi.length,
+          );
         };
         await approach();
         await screenshot('question');
@@ -85,10 +95,16 @@ for (const mobile of [false, true])
         const resume = dialog.getByRole('button', {
           name: pl.progression.continue,
         });
+        const result = async (text: string) => {
+          await expect(dialog.getByRole('status')).toHaveText(text);
+          await expect(resume).toBeFocused();
+          await expect(resume).toHaveAccessibleDescription(text);
+        };
         if (!mobile) {
           const before = await readProfile(page);
-          await answer((q.poprawna + 1) % q.odpowiedzi.length).click();
-          await resume.click();
+          await answer((q.poprawna + 1) % q.odpowiedzi.length).press('Enter');
+          await result(`${pl.driving.collectionMiss} ${q.wyjasnienie}`);
+          await page.keyboard.press('Enter');
           await expect(counter).toContainText(`0/${item.total}`);
           const after = await readProfile(page);
           expect(after.mastery).toEqual(before.mastery);
@@ -97,9 +113,17 @@ for (const mobile of [false, true])
           await approach();
         }
         if (mobile) await answer(q.poprawna).tap();
-        else await answer(q.poprawna).click();
-        if (item.field === 'mermaids')
-          await expect(dialog).toContainText(pl.driving.mermaidFacts[item.id]);
+        else {
+          for (let i = 0; i <= q.poprawna; i++)
+            await page.keyboard.press('Tab');
+          await expect(answer(q.poprawna)).toBeFocused();
+          await page.keyboard.press('Enter');
+        }
+        const explanation =
+          item.field === 'mermaids'
+            ? pl.driving.mermaidFacts[item.id]
+            : q.wyjasnienie;
+        await result(`${pl.quiz.correct} ${explanation}`);
         await screenshot('answer');
         await audit();
         await resume.click();
@@ -110,9 +134,13 @@ for (const mobile of [false, true])
         await page
           .getByRole('button', { name: pl.m5c.album, exact: true })
           .click();
-        await expect(
-          page.getByRole('dialog', { name: pl.m5c.album }),
-        ).toContainText(`${pl.driving[item.field]} 1/${item.total}`);
+        const album = page.getByRole('dialog', { name: pl.m5c.album });
+        for (const { field, total } of cases) {
+          await expect(album).toContainText(
+            `${pl.driving[field]} ${field === item.field ? 1 : 0}/${total}`,
+          );
+        }
+        await audit();
         if (!mobile) await screenshot('album');
         await page.keyboard.press('Escape');
         await chooseCity(page, item.city);

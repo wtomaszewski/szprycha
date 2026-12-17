@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { missionSchema } from '../../src/content/missions';
+import { ui } from '../../src/core/presentation';
+import { inspectionLabels } from '../../src/ui/inspectionLabels';
 import { ProgressStore } from '../../src/core/progressStore';
 import {
   garageRules,
@@ -44,6 +46,21 @@ it('draws reproducible faults across all seven parts, using exactly the garage r
       .map((rule) => rule.id)
       .sort(),
   );
+});
+
+it('labels only successful repairs and keeps the distinction after other checks', () => {
+  const round = new Inspection(21);
+  const describe = inspectionLabels(round);
+  const fault = parts.find((p) => round.status(p) === 'fault')!;
+  const working = parts.find((p) => round.status(p) === 'ok')!;
+  const before = describe(fault);
+  expect(before).toContain(ui.garage.fault);
+  round.inspect(fault, 'leave');
+  expect(describe(fault)).toBe(before);
+  resolve(round, fault);
+  resolve(round, working);
+  expect(describe(working)).toContain(ui.garage.checked);
+  expect(describe(fault)).toContain(ui.garage.repaired);
 });
 
 it.each(parts)(

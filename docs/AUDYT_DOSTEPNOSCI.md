@@ -98,14 +98,47 @@ Dodatkowo przeszło 11 testów w `context-hints.spec.ts`, `control-hint.spec.ts`
 - Przewijana lista sterowania nie otrzymywała fokusu (`scrollable-region-focusable`). Ma widoczny fokus, a strzałki i spacja obsługują listę bez sterowania rowerem.
 - Po dodaniu profilu przycisk pomijania samouczka wypadał poniżej ekranu. Panel przewija się w dostępnej wysokości. Test sprawdza widoczność całego przycisku i kliknięcie. [Przed](screenshots/242/samouczek-przed.png) · [Po przewinięciu do przycisku](screenshots/242/samouczek-po.png)
 
-### Proponowane zgłoszenia i ograniczenia
-
-1. **Dokończyć kontrolę Warsztatu M15b.** Zakup i zakładanie naklejek, śladów opon i portretów są do sprawdzenia po scaleniu #238. Na początku audytu katalog zawierał ramy, kaski i dzwonki. Naklejki wyzwań i korona Sezonu są już dostępne jako nagrody.
-2. **Uzupełnić i odświeżyć nagrania lektora.** `npm run voice:check` zgłasza brak 402 plików (201 z 837 kwestii w dwóch formatach, w tym 36 zapowiedzi tygodniowych) oraz 7 nieaktualnych nagrań. Po nagraniu zweryfikować odsłuch, rozmiar i `voice:check -- --strict`.
-3. **Sprawdzić odczyt na urządzeniach.** Potwierdzić częstotliwość i zrozumiałość opisu trasy i objazdu z TalkBack oraz VoiceOver w WebView. Automaty obejmują DOM i dostępne nazwy w Chromium. Nie weryfikują odczytu głosowego ani całej grafiki na płótnie.
-
-Odtworzenie serii w repozytorium (Chromium Playwright lub ścieżka w `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`)
+Odtworzenie serii z #242 w repozytorium (Chromium Playwright lub ścieżka w `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`)
 
 ```sh
 npm run test:e2e -- --workers=1 accessibility.spec.ts minimap.spec.ts exam.spec.ts -g 'Wydanie 3|enables the minimap|earns, prints' --repeat-each=3
 ```
+
+### Uzupełnienie audytu w [#260](https://github.com/wtomaszewski/szprycha/issues/260)
+
+17.12.2026 · baza `cc9c617` · Chromium 156.0.8078.79. Zakres obejmuje klawiaturę, emulowany dotyk, drzewo dostępności i skany axe w oknach Warsztatu, Garażu, zagadek i Albumu. W zwykłej palecie kontrast żółtego nagłówka na granatowym tle wynosi 11,43:1, a na karcie znaku 7,40:1. Cyfry na znacznikach Garażu mają kontrast 11,43:1 na żółtym i 12,37:1 na turkusowym tle.
+
+| Ekran | Sprawdzenie | Wynik |
+| --- | --- | --- |
+| [Warsztat M15b](../tests/e2e/accessibility.spec.ts) | Serce, Szron i Kometa przy tekście 200%. Tab i Shift+Tab w katalogu i potwierdzeniu, Escape, cena i oba salda. | Domyślnie aktywne jest „Anuluj”. Escape wraca do „Kup”. Po zakupach za 40, 60 i 90 żetonów status podaje kolejno 150, 90 i 0. Fokus trafia na „Załóż”, a po założeniu na „Zdejmij”. |
+| [Garaż M17](../tests/e2e/garage.spec.ts) | Siedem punktów klawiaturą i dotykiem, 390 × 844 i 667 × 375 px. Tryb dla daltonistów, „Mniej efektów”, ręczne wyłączenie i upływ czasu. | Cele mają co najmniej `--tap-size` (44 × 44 px). Numer, nazwa i opis są dostępne po wybraniu punktu. Stan potwierdzają też kształt i znaczek ✓. Brak animacji w badanym oknie. „Bez limitu” ukrywa zegar i zachowuje przegląd. |
+| [Zlecenia dnia i Sezon M17b](../tests/e2e/garage-orders.spec.ts) | Start oferty z przeglądem hamulca, przejście przez dialog i wejście do Garażu. | Czytnik ma informację o przeglądzie na przycisku startu. Fokus trafia na kask. Po przeglądzie można zrealizować zlecenie dnia. W Sezonie można poprawić błąd przed wyjazdem. |
+| [Syrenki i krasnale M19](../tests/e2e/collections.spec.ts) | Podejście, zsiadanie, zagadka i wynik w Warszawie i Wrocławiu. Oba liczniki po ponownym otwarciu Albumu. | Fokus trafia na pytanie. Odpowiedzi są przyciskami. Po odpowiedzi „Ruszaj dalej” ma opis wyniku z wyjaśnieniem albo ciekawostką. Błąd nie dodaje figurki. Trafienie zmienia tylko odpowiedni licznik na 1/10 albo 1/100. |
+| Mapa Umiejętności i Album Znaków | Porównanie „ę” w tytule mapy i „ą” w „A-7 · Ustąp pierwszeństwa” w grze przy 844 × 390 px. | W Press Start 2P przy 16 i 8 px ogonek trudno odróżnić od kropki pytajnika. Nagłówki korzystają z lokalnego VT323 w rozmiarze `--reading-large` (domyślnie 32 px). Oba skalują się z rozmiarem tekstu. |
+
+### Poprawione w #260
+
+- Warsztat ogłasza saldo po zapisie. Przy powiększeniu tekstu przewijanie zostawia miejsce na obrys przycisku.
+- Garaż odróżnia „Usterka”, „Naprawiono” i „Sprawdzono”. Wybrany numer ma kwadratowy znacznik, a „Bez limitu” dodatkowy symbol. Komunikat Kazika pozostaje w drzewie dostępności na niskim ekranie. Powtórzenie tej samej odpowiedzi bez zmiany komunikatu nie aktualizuje ponownie regionu `status`.
+- W obu listach zleceń opis przycisku startu zapowiada przegląd. W zagadkach wynik jest podany wprost przed objaśnieniem, także dla wcześniejszych kolekcji.
+- Zmiana kroju dotyczy tytułu Mapy Umiejętności i nazw odkrytych znaków. Pliki fontów, ich glify oraz licencje pozostały bez zmian.
+
+| Widok przy 844 × 390 px | Przed | Po |
+| --- | --- | --- |
+| Warsztat, fokus na „Kup”, tekst 200% | [Przed](screenshots/260/warsztat-przed.png) | [Po](screenshots/260/warsztat-po.png) |
+| Garaż, odblask i „Bez limitu” | [Przed](screenshots/260/garaz-przed.png) | [Po](screenshots/260/garaz-po.png) |
+| Wynik zagadki syrenki | [Przed](screenshots/260/wynik-przed.png) | [Po](screenshots/260/wynik-po.png) |
+| Mapa Umiejętności | [Przed](screenshots/260/mapa-przed.png) | [Po](screenshots/260/mapa-po.png) |
+| Karta znaku A-7 | [Przed](screenshots/260/album-przed.png) | [Po](screenshots/260/album-po.png) |
+
+Aby powtórzyć kontrolę z #260 wraz z testami wspólnego okna zagadek, uruchom w katalogu projektu
+
+```sh
+npm run test:e2e -- --workers=2 accessibility.spec.ts garage.spec.ts garage-orders.spec.ts collections.spec.ts workshop.spec.ts gdansk.spec.ts -g 'M15b|ogoneks|workshop|Kazik|buys and equips|inspection|garage fits|reflector|WAW-T-02|collect and restore|season allows|dialog, kolekcja|saves amber|Album, Mapa'
+```
+
+### Proponowane zgłoszenia i ograniczenia
+
+1. **Uzupełnić i odświeżyć nagrania lektora.** `npm run voice:check` zgłasza brak 402 plików (201 z 837 kwestii w dwóch formatach, w tym 36 zapowiedzi tygodniowych) oraz 7 nieaktualnych nagrań. Po nagraniu zweryfikować odsłuch, rozmiar i `voice:check -- --strict`.
+2. **Sprawdzić odczyt na urządzeniach.** Potwierdzić częstotliwość i zrozumiałość opisu trasy i objazdu, salda, komunikatów Kazika i wyników zagadek z TalkBack oraz VoiceOver w WebView. Automaty obejmują DOM i dostępne nazwy w Chromium. Nie weryfikują odczytu głosowego ani całej grafiki na płótnie.
+3. **Sprawdzić hulajnogi po scaleniu M18.** W bazie audytu #260 nie było jeszcze [#250](https://github.com/wtomaszewski/szprycha/pull/250). Do sprawdzenia pozostają podpowiedzi i werdykty przy hulajnodze.

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { readingFont } from '../../src/core/fonts';
 import AxeBuilder from '@axe-core/playwright';
 import { PNG } from 'pngjs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -727,7 +729,9 @@ for (const map of newMaps) {
     else await page.keyboard.press('Enter');
     const proceed = button(puzzle, pl.progression.continue);
     await expect(proceed).toBeFocused();
-    await expect(puzzle.getByRole('status')).toHaveText(question.wyjasnienie);
+    await expect(puzzle.getByRole('status')).toHaveText(
+      `${pl.quiz.correct} ${question.wyjasnienie}`,
+    );
     if (pad) await pad.tap(0);
     else await page.keyboard.press('Enter');
     await expect(count).toHaveText(`${label} 3/${map.total}`);
@@ -1104,6 +1108,88 @@ test.describe('Wydanie 3', () => {
     await expect(button(panel, labels.equip)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
+  });
+
+  test('M15b purchases keep focus and announce the actual remaining balance', async ({
+    page,
+    baseURL,
+  }) => {
+    const labels = pl.workshop;
+    await seedProgress(page, baseURL, {
+      progression: { tokens: 190, bestStars: {}, longestSeries: 0 },
+    });
+    await openMenu(page);
+    const trigger = button(page, labels.title);
+    await useKeyboard(page, trigger);
+    const panel = dialog(page, labels.title);
+    for (const [item, price, before, after] of [
+      [labels.items.heart, 40, 190, 150],
+      [labels.items.ice, 60, 150, 90],
+      [labels.items.comet, 90, 90, 0],
+    ] as const) {
+      const tile = panel.getByRole('button', { name: new RegExp(item) });
+      await useKeyboard(page, tile);
+      const buy = button(panel, labels.buy);
+      await expectFocusLoop(page, button(panel, pl.skillMap.close), buy);
+      await useKeyboard(page, buy);
+      const confirmation = dialog(page, labels.ask.replace('{name}', item));
+      const cancel = button(confirmation, labels.cancel);
+      const confirm = button(confirmation, labels.confirm);
+      await expect(cancel).toBeFocused();
+      await expect(confirmation).toHaveAccessibleDescription(
+        [
+          labels.price.replace('{price}', String(price)),
+          labels.balance.replace('{count}', String(before)),
+          labels.after.replace('{count}', String(after)),
+        ].join(' · '),
+      );
+      await expectFocusLoop(page, cancel, confirm);
+      await page.keyboard.press('Escape');
+      await expect(buy).toBeFocused();
+      await expect(buy).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab');
+      await expect(confirm).toBeFocused();
+      await page.keyboard.press('Enter');
+      const equip = button(panel, labels.equip);
+      await expect(equip).toBeFocused();
+      await expect(equip).toBeInViewport({ ratio: 1 });
+      await expect(panel.getByRole('status')).toHaveText(
+        `${labels.bought} ${labels.balance.replace('{count}', String(after))}`,
+      );
+      await page.keyboard.press('Space');
+      await expect(button(panel, labels.remove)).toBeFocused();
+      await expect(tile).toContainText(labels.wearing);
+    }
+    await audit(page, panel, labels.title);
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('small headings with Polish ogoneks use the local reading font', async ({
+    page,
+    baseURL,
+  }) => {
+    const photo = readFileSync('assets/generated/signs/A-7.png').toString(
+      'base64',
+    );
+    await seedProgress(page, baseURL, {
+      signPhotos: { 'A-7': `data:image/png;base64,${photo}` },
+    });
+    await page.goto('/');
+    for (const [title, level] of [
+      [pl.skillMap.title, 2],
+      [pl.m5c.album, 3],
+    ] as const) {
+      await useKeyboard(page, button(page, title));
+      const panel = dialog(page, title);
+      const heading = panel.getByRole('heading', { level }).first();
+      await expect(heading).toContainText(level === 2 ? title : 'A-7');
+      await expect(heading).toHaveCSS('font-family', new RegExp(readingFont));
+      await expect(heading).toHaveCSS('font-size', '32px');
+      await audit(page, panel, title);
+      await page.keyboard.press('Escape');
+    }
   });
 
   test('season, weekly challenge and daily quiz', async ({ page, baseURL }) => {

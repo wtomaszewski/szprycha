@@ -206,6 +206,8 @@
     "leave": "Zostaw bez zmian",
     "triangle": "Załóż czerwony trójkąt",
     "checked": "Sprawdzono",
+    "fault": "Usterka",
+    "repaired": "Naprawiono",
     "skipped": "Pominięto",
     "blocked": "Wyjazd wstrzymany",
     "wrong": "Spróbuj ponownie",
@@ -405,6 +407,7 @@
     "obwarzanekQuestion": "Zagadka obwarzanka",
     "mermaids": "Syrenki",
     "mermaidsHint": "Zsiądź z roweru i rozwiąż zagadkę, żeby zebrać syrenkę.",
+    "collectionMiss": "Błędna odpowiedź. Spróbuj przy kolejnej wizycie.",
     "mermaidQuestion": "Zagadka syrenki",
     "mermaidFacts": {
       "syrenka-1": "Pasy przy bazarze to przejście dla pieszych, więc przeprowadź rower na drugą stronę.",
