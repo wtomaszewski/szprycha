@@ -27,6 +27,17 @@ Każdy profil ma własne ustawienia rodzica, losowy UUID rankingów i osobną zg
 
 Po włączeniu rankingów gra może przesłać flagę widoczności tytułu „Legenda Szprychy” dla istniejącego UUID. Sam tekst pochodzi z gry. Ukrycie tytułu w ustawieniach aktualizuje rankingi przy najbliższej synchronizacji za zgodą rodzica. Zestawy Sezonu i zapis poziomów opanowania reguł używany do ich doboru pozostają na urządzeniu.
 
+### Audyt przepływu danych M11–M16 · 17.12.2026 · #242
+
+| Zakres | Dane i warunek |
+| --- | --- |
+| Tylko lokalnie | Indeks profili, zakupy i wyposażenie Warsztatu, żetony, naklejki, zestawy Sezonu i ich postęp, szczegóły wyzwań i kart quizu, ustawienia minimapy, kamery, podpowiedzi, tempa i blokad rodzica, tryb dla daltonistów. Tytuł w wyborze profilu gra wylicza przy odczycie. |
+| Ranking po zgodzie dla wybranego profilu | UUID w nagłówku autoryzacji. `POST /v1/scores` przesyła wygenerowany nick, identyfikator awatara i wynik określony przez [schemat](../src/content/rankings.ts). Obejmuje on typ, wersję, ziarno, skrót danych wejściowych i pola właściwe dla tablicy, np. czas i błędy lub tydzień i XP. Przejazd w zwolnionym tempie nie kwalifikuje się. Stałe `speedPercent: 100` w wyniku przejazdu potwierdza normalne tempo. |
+| Legenda | Tylko gdy `GET /v1/rules` zwróci `legend` w `features` i gracz ma Licencję, wynik może zawierać dodatkowe pole logiczne `legend`. Zmianę widoczności przesyła też `PUT /v1/profile/title` z samą flagą. Serwer bez tej funkcji nie otrzymuje flagi ani osobnego żądania. |
+| Klasa po dołączeniu | Kod przy dołączaniu, później identyfikator członkostwa, wygenerowany nick, XP i zbiorcze wyniki modułów M01–M08. Szczegółowa historia odpowiedzi i poziomy poszczególnych reguł pozostają lokalne. |
+
+[Klient](../tests/rankings/client.test.ts) sprawdza pełne treści wysyłanych wyników dla trzech wariantów serwera, osobną zgodę oraz usunięcie profilu z wyposażeniem i Sezonem bez naruszania drugiego zapisu. [Testy serwera](../server/tests/api.test.ts) obejmują odrzucenie pól lokalnych i dowolnego tekstu oraz usunięcie wyników, tytułu i członkostwa. [Testy zapisu](../tests/progression/save.test.ts) sprawdzają fizyczne usunięcie rekordu w IndexedDB i adapterze Preferences. Zakres kontroli obejmuje kod i lokalny serwer testowy. Retencję logów oraz kopii zapasowych musi potwierdzić operator. [Szablon dla sklepów](../legal/deklaracje-sklepowe.md).
+
 ### PWA i jakość grafiki
 
 PWA pobiera mapy miast, playlisty stacji i nagrania lektora z tego samego źródła co grę. Pliki trafiają do lokalnego Cache Storage dopiero po użyciu danej funkcji. Menu, Miasteczko i treść lekcji są dostępne od pierwszej ukończonej instalacji. Aktualizacja zachowuje pobrane pliki o tej samej sumie kontrolnej.

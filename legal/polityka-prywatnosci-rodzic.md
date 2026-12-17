@@ -8,6 +8,12 @@
 - **Data obowiązywania** [data]
 - **Wersja gry** [wersja]
 
+## Wspólne urządzenie
+
+Na urządzeniu można mieć do czterech profili. Każdy użytkownik może wybrać dowolny z nich i zobaczyć jego postęp. Na urządzeniu zostają lista profili z czasem ostatniego użycia, żetony i wyposażenie Warsztatu, zadania Sezonu, naklejki, szczegóły odpowiedzi w quizie oraz ustawienia minimapy, kamery, tempa gry, podpowiedzi i dostępności.
+
+„Usuń profil z urządzenia” w Strefie Rodzica po potwierdzeniu usuwa wybrany zapis i jego wpis na liście. Pozostałe profile zostają. Jeśli profil korzystał z rankingów i nadal ma dane do usunięcia na serwerze, gra najpierw czeka na potwierdzenie z serwera. Po błędzie zachowuje profil na urządzeniu, aby rodzic mógł ponowić próbę.
+
 ## Wariant A — wydanie bez rankingów
 
 Gra nie zbiera danych graczy ani nie przesyła profilu lub postępów z urządzenia. Zapis gry, losowy identyfikator profilu (UUID), wygenerowany nick, identyfikator awatara, ustawienia i opcjonalny przedział wieku są przechowywane na urządzeniu. Przedział wieku dobiera wskazówki w grze. Zapis można usunąć w ustawieniach danych aplikacji lub witryny na urządzeniu.
@@ -16,11 +22,11 @@ Gra nie zawiera reklam, zewnętrznej analityki ani czatu. Linki do polityki pryw
 
 ## Wariant B — wydanie z rankingami
 
-Gra działa lokalnie. Rankingi online są domyślnie wyłączone. Rodzic może włączyć je w Strefie Rodzica. Po włączeniu do usługi rankingu trafiają UUID profilu, wygenerowany nick, identyfikator awatara i wyniki. Przedział wieku i pozostałe dane zapisane w grze zostają na urządzeniu. W rankingu inni gracze widzą [uzupełnij zakres publicznych danych, np. nick, awatar i wynik].
+Gra działa lokalnie. Rankingi online są domyślnie wyłączone. Rodzic może włączyć je w Strefie Rodzica. Zgoda dotyczy tylko wybranego profilu. Do usługi rankingu trafiają UUID profilu, wygenerowany nick, identyfikator awatara, wyniki i dane do ich sprawdzenia (m.in. wersja trasy, ziarno losowania i skrót danych wejściowych). Serwer obsługujący tytuł „Legenda Szprychy” może otrzymać informację, czy wyświetlać tytuł przy nicku. Po ukryciu tytułu gra aktualizuje tę informację przy kolejnej synchronizacji. Przedział wieku i pozostałe dane zapisane w grze zostają na urządzeniu. W rankingu inni gracze widzą [uzupełnij zakres publicznych danych, np. nick, awatar i wynik].
 
 Dane rankingu są przechowywane na serwerze w UE [operator, państwo, podmioty przetwarzające]. Cel przetwarzania: prowadzenie rankingów. Podstawa prawna: [uzupełnij]. Okres przechowywania: [uzupełnij]. Dane techniczne połączenia i logi: [uzupełnij po weryfikacji hostingu].
 
-Rodzic może wyłączyć ranking w Strefie Rodzica. Przycisk „Usuń profil z serwera” usuwa jednym naciśnięciem profil rankingowy i jego wyniki z usługi. [Uzupełnij zasady usuwania z kopii zapasowych i termin wykonania.] Na urządzeniu gra nadal może zachować lokalne postępy.
+Rodzic może wyłączyć ranking w Strefie Rodzica. Przycisk „Usuń profil z serwera” usuwa jednym naciśnięciem profil rankingowy i jego wyniki oraz tytuł z usługi. [Uzupełnij zasady usuwania z kopii zapasowych i termin wykonania.] Na urządzeniu gra nadal może zachować lokalne postępy.
 
 ### Klasa i konto nauczyciela
 

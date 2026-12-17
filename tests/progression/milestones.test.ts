@@ -1,3 +1,4 @@
+import { collectionIds } from '../../src/progression/collections';
 import { IDBDatabase, IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
 import { ProgressStore, type RideVerdict } from '../../src/core/progressStore';
@@ -192,10 +193,52 @@ describe('docs/04 §8 — achievements and collection', () => {
       progress.complete(mission, { ...reward, clean: true });
     expect(progress.store.profile.achievementXp).toEqual({ dobry_sasiad: 60 });
     expect(progress.store.profile.quiz.streak).toBe(0);
-    for (const id of ['syreni_spiew', 'krasnologia'])
-      expect(
-        content.osiagniecia.osiagniecia.find((a) => a.id === id)?.aktywne,
-      ).toBe(false);
+  });
+
+  it.each([
+    ['mermaids', 'syreni_spiew', 40],
+    ['gnomes', 'krasnologia', 100],
+  ] as const)(
+    'pays for %s once and keeps finds on the active profile',
+    async (field, award, tokens) => {
+      const factory = new IDBFactory();
+      const progress = configured(await ProgressStore.open(factory));
+      const ids = collectionIds[field];
+      const last = ids.at(-1)!;
+      progress.store.change((p) => {
+        p[field] = [...ids.slice(0, -1), ids[0]!, 'unknown'];
+      });
+      progress.restoreAchievements(content);
+      expect(progress.tokens).toBe(0);
+      progress.collect(content, field, last, ['GDZIE-01']);
+      progress.collect(content, field, last, ['GDZIE-01']);
+      await progress.store.flush();
+      const loaded = configured(await ProgressStore.open(factory));
+      loaded.restoreAchievements(content);
+      expect(loaded.store.profile[field]?.filter((id) => id === last)).toEqual([
+        last,
+      ]);
+      expect(loaded.tokens).toBe(tokens);
+      expect(loaded.store.profile.achievementXp).toEqual({
+        [award]: tokens * balans.osiagniecia.xp_za_zeton,
+      });
+      const second = (await loaded.store.addProfile())!;
+      expect(second.profile[field]).toBeUndefined();
+      expect(second.profile.achievementXp).toEqual({});
+      configured(second).collect(content, field, last, ['GDZIE-01']);
+      const first = (await second.selectProfile(loaded.store.localId))!;
+      expect(first.profile[field]).toEqual(loaded.store.profile[field]);
+      expect(second.profile[field]).toEqual([last]);
+    },
+  );
+
+  it('restores a full pre-M19 collection once', () => {
+    const progress = configured();
+    progress.store.profile.gnomes = [...collectionIds.gnomes];
+    progress.restoreAchievements(content);
+    progress.restoreAchievements(content);
+    expect(progress.tokens).toBe(100);
+    expect(progress.store.profile.achievementXp.krasnologia).toBe(200);
   });
 
   it('stores unique catalog photos, pays the full-album award once and restores it on reload', async () => {

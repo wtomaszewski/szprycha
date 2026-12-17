@@ -1022,3 +1022,240 @@ test('colorblind mode is keyboard accessible and survives reload', async ({
   await useKeyboard(page, button(page, pl.settings.title));
   await expect(toggle).toBeChecked();
 });
+
+test.describe('Wydanie 3', () => {
+  test.use({ viewport: { width: 844, height: 390 }, reducedMotion: 'reduce' });
+
+  async function doubleText(page: Page) {
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+  }
+
+  async function openMenu(page: Page) {
+    await page.goto('/');
+    await expect(button(page, pl.profiles.change)).toBeVisible();
+    await doubleText(page);
+  }
+
+  test('profile at startup and Legend title', async ({ page, baseURL }) => {
+    await seedProgress(page, baseURL, {
+      missionPoints: 40000,
+      licencePassed: true,
+    });
+    await openMenu(page);
+    await useKeyboard(page, button(page, pl.profiles.change));
+    await useKeyboard(page, button(page, pl.profiles.add));
+    const skip = button(page, pl.tutorial.skip);
+    await skip.focus();
+    await expect(skip).toBeInViewport({ ratio: 1 });
+    if (process.env.UPDATE_RELEASE_SCREENSHOTS)
+      await page.screenshot({ path: 'docs/screenshots/242/samouczek-po.png' });
+    await skip.click();
+    await expect(button(page, pl.profiles.change)).toBeVisible();
+    await page.reload();
+    const picker = page.getByRole('main', { name: pl.profiles.title });
+    await expect(picker).toBeVisible();
+    await doubleText(page);
+    await audit(page, picker, pl.profiles.title);
+    expect(
+      await picker.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    const tiles = picker.getByRole('button');
+    await expect(tiles.first()).toHaveAccessibleName(
+      new RegExp(pl.skillMap.ranks.legenda),
+    );
+    for (const tile of await tiles.all()) {
+      await page.keyboard.press('Tab');
+      await expect(tile).toBeFocused();
+      await expect(tile).toBeInViewport();
+    }
+  });
+
+  test('workshop and nested purchase', async ({ page, baseURL }) => {
+    const labels = pl.workshop;
+    await seedProgress(page, baseURL, {
+      progression: { tokens: 160, bestStars: {}, longestSeries: 0 },
+    });
+    await openMenu(page);
+    const trigger = button(page, labels.title);
+    await useKeyboard(page, trigger);
+    const panel = dialog(page, labels.title);
+    await expect(
+      panel.getByRole('button', { name: new RegExp(labels.items.lime) }),
+    ).toBeFocused();
+    await audit(page, panel, labels.title);
+    const buy = button(panel, labels.buy);
+    await expectFocusLoop(page, button(panel, pl.skillMap.close), buy);
+    await useKeyboard(page, buy);
+    const confirm = page.locator('.workshop-confirm');
+    await expect(button(confirm, labels.cancel)).toBeFocused();
+    await audit(page, confirm, labels.ask.replace('{name}', labels.items.lime));
+    await expect(confirm).toHaveAccessibleDescription(/40.*160.*120/);
+    await expectFocusLoop(
+      page,
+      button(confirm, labels.cancel),
+      button(confirm, labels.confirm),
+    );
+    await page.keyboard.press('Escape');
+    await expect(buy).toBeFocused();
+    await page.keyboard.press('Enter');
+    await useKeyboard(page, button(confirm, labels.confirm));
+    await expect(button(panel, labels.equip)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('season, weekly challenge and daily quiz', async ({ page, baseURL }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 22, 12));
+    await seedProgress(page, baseURL, {
+      nicknameSeed: 41,
+      missionPoints: 40000,
+      licencePassed: true,
+      selectedCity: 'warszawa',
+    });
+    await openMenu(page);
+    const trigger = button(page, pl.season.title);
+    await useKeyboard(page, trigger);
+    const season = dialog(page, pl.season.title);
+    await audit(page, season, pl.season.title);
+    await expect(button(season, pl.m5c.close)).toBeFocused();
+    const city = season.getByRole('combobox', { name: pl.rankings.city });
+    const rides = season.getByRole('button', {
+      name: new RegExp(pl.season.start),
+    });
+    await expect(rides).toHaveCount(3);
+    await expectFocusLoop(page, city, rides.last());
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await useKeyboard(page, button(page, pl.m5c.daily));
+    const daily = dialog(page, pl.m5c.daily);
+    await audit(page, daily, pl.m5c.daily);
+    const weekly = daily.getByRole('region', {
+      name: pl.weekly.title.replace('{city}', pl.cityPicker.warszawa),
+    });
+    await expect(weekly.getByRole('progressbar')).toHaveAccessibleName(/.+/);
+    const quiz = button(
+      daily,
+      pl.m5c.goToQuiz + ' · ' + pl.skillMap.modules.M03,
+    );
+    await expectFocusLoop(page, button(daily, pl.m5c.close), quiz);
+    await page.keyboard.press('Tab');
+    await expect(quiz).toBeFocused();
+    await page.keyboard.press('Enter');
+    const panel = dialog(page, pl.quiz.title);
+    await expect(panel.getByRole('heading', { level: 3 })).toBeFocused();
+    await audit(page, panel, pl.quiz.title);
+  });
+
+  test('parental speed lock and ride preferences', async ({
+    page,
+    baseURL,
+  }) => {
+    await seedProgress(page, baseURL, {
+      missionPoints: 40000,
+      licencePassed: true,
+    });
+    await openMenu(page);
+    const zone = parentZone(page);
+    await useKeyboard(page, zone.open);
+    await answer(zone.gate, (key) => useKeyboard(page, key));
+    const speed = page.getByRole('combobox', {
+      name: pl.settings.gameSpeed,
+      exact: true,
+    });
+    await speed.press('ArrowDown');
+    await page.keyboard.press('Tab');
+    const lock = zone.settings.getByRole('checkbox', {
+      name: pl.parentZone.lockGameSpeed,
+    });
+    await expect(lock).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(lock).toBeChecked();
+    await audit(page, zone.settings, pl.parentZone.title);
+    await expectFocusLoop(
+      page,
+      button(zone.settings, pl.m5c.close),
+      button(zone.settings, pl.profiles.remove),
+    );
+    await page.keyboard.press('Escape');
+    await useKeyboard(page, button(page, pl.settings.title));
+    const settings = dialog(page, pl.settings.title);
+    await expect(speed).toBeDisabled();
+    await expect(speed).toHaveValue('75');
+    await expect(speed).toHaveAccessibleDescription(
+      pl.settings.gameSpeedLocked,
+    );
+    await expectFocusLoop(
+      page,
+      button(settings, pl.m5c.close),
+      button(settings, pl.aboutGame.title),
+    );
+    await settings
+      .getByRole('checkbox', { name: pl.missionResults.highContrast })
+      .focus();
+    for (const name of [
+      pl.missionResults.colorblind,
+      pl.settings.minimap,
+      pl.settings.reducedEffects,
+      pl.settings.hideLegend,
+    ]) {
+      await page.keyboard.press('Tab');
+      const toggle = settings.getByRole('checkbox', { name });
+      await expect(toggle).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(toggle).toBeChecked();
+    }
+    await expect(
+      settings.getByRole('combobox', { name: pl.settings.hints }),
+    ).toBeEnabled();
+    await expect(
+      settings.getByRole('combobox', { name: pl.settings.camera }),
+    ).toHaveAccessibleDescription(new RegExp(pl.settings.handlebarHelp));
+    await audit(page, settings, pl.settings.title);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('main')).not.toContainText(
+      pl.skillMap.ranks.legenda,
+    );
+  });
+
+  for (const source of ['system', 'profile'] as const) {
+    test(
+      'minimap and handlebar with reduced motion (' + source + ')',
+      async ({ page, baseURL }) => {
+        await page.emulateMedia({
+          reducedMotion: source === 'system' ? 'reduce' : 'no-preference',
+        });
+        await seedProgress(page, baseURL, {
+          minimap: true,
+          reducedEffects: source === 'profile',
+          colorblind: true,
+        });
+        await openMenu(page);
+        await chooseCity(page, 'warszawa');
+        const hud = page.getByRole('main', { name: pl.driving.controls });
+        const map = hud.getByRole('img', { name: pl.settings.minimap });
+        await expect(map).toHaveAccessibleDescription(
+          new RegExp(pl.minimap.free),
+        );
+        await button(hud, pl.controlHint.title).focus();
+        await page.keyboard.press('Tab');
+        const list = hud.getByRole('group', { name: pl.controlHint.title });
+        await expect(list).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect
+          .poll(() => list.evaluate((el) => el.scrollTop))
+          .toBeGreaterThan(0);
+        await audit(page, hud, pl.driving.controls);
+        await page.keyboard.press('KeyV');
+        await expect(page.locator('.handlebar')).toHaveCSS('opacity', '1');
+        await expect(map).toHaveCount(0);
+        await audit(page, hud, pl.driving.controls);
+        await page.keyboard.press('KeyM');
+        const phone = page.locator('.mission-phone');
+        await expect(phone).toBeVisible();
+        await expect(phone).toHaveCSS('animation-name', 'none');
+      },
+    );
+  }
+});

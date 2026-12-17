@@ -1,3 +1,4 @@
+import { collectionCount, collectionIds } from '../progression/collections';
 import type { GameContent } from '../content/schemas';
 import { translate, ui } from '../core/presentation';
 import type { ModuleId } from '../progression/mastery';
@@ -131,6 +132,9 @@ function album(progress: MissionProgress, content: GameContent) {
   const parts: HTMLElement[] = [
     paragraph(
       `${ui.m5c.albumProgress} ${found.length} / ${content.znaki.znaki.length}`,
+    ),
+    paragraph(
+      `${ui.driving.mermaids} ${collectionCount(progress.store.profile, 'mermaids')}/${collectionIds.mermaids.length} · ${ui.driving.gnomes} ${collectionCount(progress.store.profile, 'gnomes')}/${collectionIds.gnomes.length}`,
     ),
     paragraph(ui.m5c.albumHint),
     paragraph(ui.m5c.signalCountdownHint),
