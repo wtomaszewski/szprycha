@@ -84,6 +84,9 @@ test('WRO-A2-06 follows Kuba, stops by him and returns the map', async ({
   );
   await page.evaluate(() => window.dispatchEvent(new Event('test:follow')));
   await expect(goal).toHaveText(pl.misje[id].cel1, { timeout: 50000 });
+  await expect(
+    page.getByText(pl.misje[id].odstep, { exact: true }),
+  ).toBeVisible();
   await expect(dialog).toContainText(pl.dialogi[id].koniec_tekst, {
     timeout: 15000,
   });

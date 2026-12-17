@@ -228,7 +228,7 @@ W B-02, B-04 i B-06 pole `strefa_prowadzenia` wskazuje obszar POI i grupę widoc
 
 ### Pościg-pomoc we Wrocławiu (M23)
 
-W [WRO-A2-06 „Ślady gangu”](screenshots/286-poscig-pomoc.png) Kuba gubi mapę. Jedź za nim drogą dla rowerów od przejazdu na Południu do zakrętu na Zachodzie. Strzałka pokazuje Kubę, a kwadrat oznacza punkt kontrolny `zachod-od-centrum`. Tu uruchamia się zdarzenie `start_finalu`. Zatrzymaj się na DDR w odległości do 2,5 m od Kuby, żeby oddać mapę. W podziękowaniu Kuba wskazuje kryjówkę za torami.
+W [WRO-A2-06 „Ślady gangu”](screenshots/286-poscig-pomoc.png) Kuba gubi mapę. Jedź za nim drogą dla rowerów od przejazdu na Południu do zakrętu na Zachodzie. Strzałka pokazuje Kubę, a kwadrat oznacza punkt kontrolny `zachod-od-centrum`. W tym miejscu zdarzenie `start_finalu` wyświetla wskazówkę `misje.WRO-A2-06.odstep` o odstępie i sygnalizowaniu manewrów. W wyścigach pozostaje komunikat o punktach za bezpieczną jazdę. Zatrzymaj się na DDR w odległości do 2,5 m od Kuby, żeby oddać mapę. W podziękowaniu Kuba wskazuje kryjówkę za torami.
 
 Jedyny cel misji `poscig_pomoc` ma typ `dogon`. Pola `postac`, `trasa` i `odleglosc_m` wskazują rowerzystę, polilinię z warstwy `race_routes` i promień spotkania w metrach. `prowadz` i `opis` wskazują instrukcje przed zdarzeniem i po nim. Kuba jedzie z prędkością 3,8 m/s, czeka na zielone, ustępuje pieszym i sygnalizuje skręt ręką. Przy odstępie ponad 15 m zaczeka w najbliższym punkcie trasy, a na końcu czeka bezterminowo.
 
