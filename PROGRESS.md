@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+M21b (#278) — dziewięć misji [Wsi i lasu](docs/03_misje.md#zdarzenia-wymuszone-we-wsi-i-lesie-m21b) i łódzkie `LOD-B-02` mają wymuszone zdarzenia w istniejących punktach map. Jedynym wyjątkiem pozostają trzy zagadki z `WIE-A1-02`. Testy sprawdzają komplet gwiazdek na wszystkich 11 trasach oraz werdykty za błędy. [Raport pokrycia](docs/coverage.md) podaje liczbę misji ze zdarzeniami i wymienia wyjątki.
+
 M20b (#267) — [Warszawa ma komplet zadań pobocznych](docs/03_misje.md#poboczne-warszawa). Do siedmiu zleceń w SzprychaApp dochodzi kolekcja syrenek z M19. Nowe trasy obejmują dostawę na dwie stacje bez presji czasu, delikatną soczewkę i pięć okrążeń praskiego ronda. Testy sprawdzają wzorowe przejazdy i porażki bez nagród. Schemat zapisu pozostaje w wersji 21. Siedem kwestii czeka na nagranie.
 
 M20a (#266) — [cztery poboczne zlecenia Warszawy](docs/03_misje.md#poboczne-warszawa) są dostępne po wybranych misjach aktów 1 i 2. Symulacja obejmuje dostawę z zapasem na światła, delikatny ładunek w Łazienkach, nocny kurs i prowadzenie roweru w tłumie. Zapis pozostaje w wersji 21. Dziewięć kwestii czeka na nagranie.

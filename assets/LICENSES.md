@@ -104,3 +104,7 @@ Autorskie grafiki pawia i kibiców w neutralnych szalikach pochodzą z generator
 ## M20b — Warszawa (#267)
 
 Zrzuty `docs/screenshots/267-*.png` pochodzą z lokalnej gry w Chromium. Trasy korzystają z własnych grafik gry. Wejście na stację oznaczają schody, a planetarium ma srebrną kopułę bez nazwy i logotypu.
+
+## M21b — Wieś i las oraz Łódź (#278)
+
+Zrzut `docs/screenshots/278-kontrola-swiatel.png` pochodzi z lokalnego buildu gry w Chromium. Test Playwright `tests/e2e/wies.spec.ts` pokazuje komunikat przy starcie `WIE-B-03`.
