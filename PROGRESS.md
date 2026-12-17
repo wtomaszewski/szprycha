@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+Osiągnięcia (#241) — Złoty Plac za złoty rekord całego placu przy tempie 100%, Turbo nawrócony za akt 3 w dowolnym mieście, Obywatel Dwóch Miast za kampanie Warszawy i Wrocławia oraz Legenda Szprychy za Licencję. Przy wczytaniu profil v19 otrzymuje brakujące osiągnięcia, żetony i XP tylko raz. Krasnologia i Syreni Śpiew czekają na komplet znajdziek.
+
 Strefa Rodzica (#245) — [Postępy](docs/08_ux_sterowanie_audio.md) pokazują opanowanie ośmiu modułów, przepisy do powtórki i stan Licencji. Certyfikat można wydrukować lub zapisać jako PDF w przeglądarce. Raport działa lokalnie bez migracji profilu.
 
 M16 (#234) — [Legenda Szprychy i Sezon](docs/04_punktacja_rankingi.md#legenda-szprychy-i-sezon-234). Po Licencji można wyświetlić tytuł przy nicku i jeździć w tygodniowych zestawach we wszystkich ośmiu miastach. Profil v19 zachowuje postępy z v17 i v18, w tym zakupy i aktywne dodatki Warsztatu, widoczność tytułu oraz zlecenia Sezonu. Serwer obsługuje opcjonalną flagę rangi. Bez nowych zależności i kwestii lektora.

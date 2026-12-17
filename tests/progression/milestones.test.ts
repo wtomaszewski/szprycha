@@ -33,6 +33,59 @@ function ride(
 }
 
 describe('docs/04 §8 — achievements and collection', () => {
+  it('requires all main missions of act 3 in one city and both named campaigns', () => {
+    const progress = configured();
+    const awards = progress.store.profile.achievementXp;
+    const act = content.misje.filter(
+      (m) => m.miasto === 'zakopane' && m.akt === 3 && !m.poboczna,
+    );
+    for (const mission of act.slice(1)) progress.complete(mission);
+    expect(awards.turbo_nawrocony).toBeUndefined();
+    progress.complete(act[0]!);
+    expect(awards.turbo_nawrocony).toBe(100);
+    for (const mission of content.misje.filter(
+      (m) => m.miasto === 'warszawa' && !m.poboczna,
+    ))
+      progress.complete(mission);
+    const second = content.misje.filter(
+      (m) => m.miasto === 'wroclaw' && !m.poboczna,
+    );
+    for (const mission of second.slice(1)) progress.complete(mission);
+    expect(awards.dwa_miasta).toBeUndefined();
+    progress.complete(second[0]!);
+    progress.complete(second[0]!);
+    expect(awards.dwa_miasta).toBe(200);
+    expect(progress.tokens).toBe(150);
+  });
+
+  it.each([false, true])(
+    'restores rewards once across reloads (licence %s)',
+    async (licencePassed) => {
+      const factory = new IDBFactory();
+      const store = await ProgressStore.open(factory);
+      store.change((profile) => {
+        profile.completed = content.misje
+          .filter(
+            (m) => !m.poboczna && ['warszawa', 'wroclaw'].includes(m.miasto),
+          )
+          .map((m) => m.id);
+        profile.licencePassed = licencePassed;
+      });
+      await store.flush();
+      for (let i = 0; i < 2; i++) {
+        const progress = new MissionProgress(await ProgressStore.open(factory));
+        progress.restoreAchievements(content);
+        expect(progress.store.profile.achievementXp).toEqual({
+          turbo_nawrocony: 100,
+          dwa_miasta: 200,
+          ...(licencePassed ? { legenda: 400 } : {}),
+        });
+        expect(progress.tokens).toBe(licencePassed ? 350 : 150);
+        await progress.store.flush();
+      }
+    },
+  );
+
   it('pays once at the data threshold and makes the reward count toward XP', () => {
     const progress = configured();
     const award = content.osiagniecia.osiagniecia.find(
@@ -139,7 +192,7 @@ describe('docs/04 §8 — achievements and collection', () => {
       progress.complete(mission, { ...reward, clean: true });
     expect(progress.store.profile.achievementXp).toEqual({ dobry_sasiad: 60 });
     expect(progress.store.profile.quiz.streak).toBe(0);
-    for (const id of ['zloty_plac', 'dwa_miasta', 'krasnologia'])
+    for (const id of ['syreni_spiew', 'krasnologia'])
       expect(
         content.osiagniecia.osiagniecia.find((a) => a.id === id)?.aktywne,
       ).toBe(false);
