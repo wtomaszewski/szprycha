@@ -54,4 +54,6 @@ Przepisz nazwę, opis i kategorię z [`content/sklep.yaml`](../content/sklep.yam
 - [ ] **Apple Kids Category.** Potwierdź grupę wiekową 9–11, bramkę przed linkami wychodzącymi oraz brak reklam, zakupów i zewnętrznej analityki. Uzupełnij klasyfikację wiekową i App Privacy jako „Data Not Collected” dla zweryfikowanego wariantu offline bez rankingów i klas.
 - [ ] Wgraj zrzuty do odpowiednich grup urządzeń oraz grafikę promocyjną i ikonę do Google Play. Obejrzyj podgląd kart obu sklepów.
 
+W wydaniu z rankingami i klasami zweryfikuj osobno Data safety i App Privacy. W opisie danych o postępach w grze uwzględnij XP, opanowanie modułów i listę do 5 identyfikatorów przepisów do ćwiczenia powiązaną na serwerze z członkostwem w klasie. Nauczyciel otrzymuje zestawienie przepisów bez nicków z progiem co najmniej 3 uczniów na przepis. Deklaracje o braku zbierania danych dotyczą wyłącznie wariantu offline.
+
 Jeśli konfiguracja wydania zmieni sposób użycia danych, dostosuj politykę prywatności i formularze do rzeczywistego działania paczki. [Założenia prywatności i klasyfikacji](09_prywatnosc_sklepy.md) · [Polityka licencji](LICENCJE.md)

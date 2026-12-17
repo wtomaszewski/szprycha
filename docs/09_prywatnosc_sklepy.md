@@ -9,6 +9,14 @@
 6. **Linki zewnętrzne** (polityka prywatności, strona projektu) wyłącznie w Strefie Rodzica, za bramką.
 7. **Dane na serwerze** w UE, możliwość usunięcia profilu z serwera jednym przyciskiem.
 
+### Przepisy do powtórki w klasie (#254)
+
+Przy włączonych przez rodzica rankingach gra wysyła podczas dołączania do klasy i aktualizacji jej wyników maksymalnie 5 różnych identyfikatorów przepisów do ćwiczenia. Wybiera najsłabiej opanowane spośród ćwiczonych przepisów na podstawie postępów dopuszczonych do rankingu. Lista nie zawiera opisów, liczby błędów, czasu ani miejsca zdarzeń.
+
+Serwer przechowuje bieżącą listę przy członkostwie, aby ją zastępować i liczyć każdego ucznia najwyżej raz na przepis. Tylko nauczyciel prowadzący klasę otrzymuje raport. Widzi do 10 przepisów wskazanych przez co najmniej 3 uczniów każdy, od najczęściej wskazywanego. Raport podaje liczbę uczniów bez nicków, etykiet i identyfikatorów członkostwa. Uczniowie nie otrzymują list ani raportu.
+
+Reset wyłącza z raportu dotychczasowe wskazania. Wyłączenie rankingów wstrzymuje wysyłkę. Opuszczenie klasy, usunięcie profilu z serwera, klasy lub konta nauczyciela usuwa powiązane listy.
+
 ### Profile na wspólnym urządzeniu (#228)
 
 Gra zapisuje lokalnie do czterech osobnych profili. Indeks zawiera klucz lokalny, wygenerowany nick, identyfikator awatara i czas ostatniego użycia. Dotychczasowy zapis staje się pierwszym profilem. Każdy użytkownik urządzenia może wybrać dowolny profil. Wybór służy do rozdzielenia postępów, a dostęp do ustawień rodzica wymaga rozwiązania zadania.

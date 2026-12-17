@@ -4,6 +4,8 @@ Stan na 17.12.2026.
 
 M17 (#240) — [Garaż Pana Kazika](docs/03_misje.md#garaż-pana-kazika-240) otwiera WAW-T-02 i jest dostępny jako trening w Warsztacie. Siedem miejsc na rysunku ćwiczy KASK-01, WYP-01..03 i KONTROLA-01. Postęp trafia do profilu v19. Kolejnym krokiem jest losowanie przeglądu w zleceniach proceduralnych i Sezonie z zachowaniem rozpoczętych zestawów.
 
+Panel nauczyciela (#254) — [raport przepisów do powtórki](docs/09_prywatnosc_sklepy.md) pokazuje do 10 przepisów od 3 uczniów na przepis, bez nicków, z materiałami do lekcji. Serwer aktualizuje bazę SQLite przy starcie. Bez migracji profilu gracza. Przed publikacją pozostaje przegląd polityki przez Wojtka. [Komputer](docs/screenshots/254-raport-klasy-desktop.png) · [Telefon](docs/screenshots/254-raport-klasy-phone.png)
+
 Osiągnięcia (#241) — Złoty Plac za złoty rekord całego placu przy tempie 100%, Turbo nawrócony za akt 3 w dowolnym mieście, Obywatel Dwóch Miast za kampanie Warszawy i Wrocławia oraz Legenda Szprychy za Licencję. Przy wczytaniu profil v19 otrzymuje brakujące osiągnięcia, żetony i XP tylko raz. Krasnologia i Syreni Śpiew czekają na komplet znajdziek.
 
 Strefa Rodzica (#245) — [Postępy](docs/08_ux_sterowanie_audio.md) pokazują opanowanie ośmiu modułów, przepisy do powtórki i stan Licencji. Certyfikat można wydrukować lub zapisać jako PDF w przeglądarce. Raport działa lokalnie bez migracji profilu.
