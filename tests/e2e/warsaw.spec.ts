@@ -1,3 +1,4 @@
+import { zapiekankaRoute } from '../missions/halina-route';
 import { inspectBike } from './helpers/garage';
 import { expect as playwrightExpect, test, type Page } from '@playwright/test';
 import { chooseCity } from './city-picker';
@@ -26,7 +27,7 @@ const skip = (page: Page) =>
   dialogue(page).getByRole('button', { name: pl.dialogueUi.skip }).click();
 const phone = (page: Page) =>
   page.getByRole('dialog', { name: pl.phone.title });
-const order = (page: Page, id: WarsawMissionId) =>
+const order = (page: Page, id: WarsawMissionId | 'WAW-B-01') =>
   phone(page).getByRole('button', {
     name: `${pl.phone.start} · ${pl.misje[id].tytul}`,
   });
@@ -63,7 +64,13 @@ async function installGamepad(page: Page) {
         const coasting = active?.coast && !switchingMode;
         const arrived = Boolean(
           active &&
-          (distance < (active.photo ? 7 : gentle ? 11 : 16) || switchingMode),
+          (distance <
+            (active.photo
+              ? 7
+              : gentle || attributes?.mission === 'WAW-B-01'
+                ? 11
+                : 16) ||
+            switchingMode),
         );
         const stop = arrived && !coasting;
         addressedEvent ||= Boolean(attributes?.trafficEvent);
@@ -83,7 +90,12 @@ async function installGamepad(page: Page) {
                   ? attributes.drivewayStopReady === 'true'
                   : active.until !== 'signaled' ||
                     attributes.signalReady === 'true';
-          if (ready) route.shift();
+          if (
+            ready &&
+            (!active.mainRed || attributes.zamek === 'red') &&
+            (!active.mainGreen || attributes.zamek === 'green')
+          )
+            route.shift();
         }
         const strength = Math.min(
           active?.maxInput ?? 1,
@@ -475,4 +487,62 @@ test('keeps the Warsaw finale replayable after completing act 1', async ({
   await expect(canvas(page)).toHaveAttribute('data-map', 'warszawa');
   await page.keyboard.press('KeyM');
   await expect(order(page, 'WAW-A1-06')).toBeEnabled();
+});
+
+test.describe('Halina', () => {
+  test.use({ baseURL: 'http://127.0.0.1:4173' });
+  test('shows the WAW-B-01 tip after a legal delivery', async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(180_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await installRideClock(page);
+    await installGamepad(page);
+    await seedProgress(page, baseURL, { completed: ['WAW-T-01', ...ids] });
+    await page.goto('/');
+    await expect(canvas(page)).toHaveAttribute('data-scene', 'MainMenu');
+    // Observe the signal drawn on the canvas without overriding the light cycle.
+    await page.evaluate(async (url) => {
+      const { WorldModel } = (await import(
+        url
+      )) as typeof import('../../src/rules/world/WorldModel');
+      const phase = WorldModel.prototype.phase;
+      WorldModel.prototype.phase = function (lane, at, env) {
+        const color = phase.call(this, lane, at, env);
+        if (lane.id === 'zamek-W')
+          document.querySelector('canvas')!.dataset.zamek = color;
+        return color;
+      };
+    }, '/src/rules/world/WorldModel.ts');
+    await chooseCity(page, 'warszawa');
+    await page.keyboard.press('KeyM');
+    await order(page, 'WAW-B-01').click();
+    await skip(page);
+    await page.keyboard.press('Escape');
+    await page
+      .getByRole('button', { name: pl.driving.classic, exact: true })
+      .click();
+    await page.keyboard.press('Escape');
+    await setRideClockRate(page, 3);
+    await routeWithGamepad(
+      page,
+      zapiekankaRoute.map((point) =>
+        point.wait
+          ? { ...point, until: 'traffic-ended', maxInput: 0.6 }
+          : { ...point, maxInput: point.maxInput ?? 0.65 },
+      ),
+    );
+    await expect(page.locator('dialog[open]')).toBeVisible({
+      timeout: 150_000,
+    });
+    await expect(dialogue(page)).toBeVisible();
+    await skip(page);
+    const name = 'Napiwek od Pani Haliny: +5 żetonów';
+    await expect(page.getByRole('group', { name })).toHaveText(name);
+    await page.screenshot({
+      path: 'test-results/halina.png',
+      animations: 'disabled',
+    });
+  });
 });
