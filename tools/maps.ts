@@ -1,3 +1,6 @@
+import { collectionIds } from '../src/progression/collections.ts';
+import { validateCollectionRoutes } from './collection-routes.ts';
+import { textAt } from '../src/content/translation.ts';
 import { streetEvents } from '../src/gameplay/StreetSites.ts';
 import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -109,15 +112,38 @@ export async function validateMaps(root: string, content: GameContent) {
   const questionIds = new Set(content.pytania.pytania.map(({ id }) => id));
   for (const [map, world] of worlds)
     for (const item of world.collectibles.values())
-      if (item.kind !== 'gnome' && !questionIds.has(item.question))
+      if (!questionIds.has(item.question))
         throw new Error(
           `Map ${map}: unknown question ${item.question} for ${item.id}`,
         );
+  const translations: unknown = JSON.parse(
+    await readFile(resolve(root, 'i18n/pl.json'), 'utf8'),
+  );
+  for (const [city, kind, ids] of [
+    ['warszawa', 'mermaid', collectionIds.mermaids],
+    ['wroclaw', 'gnome', collectionIds.gnomes],
+  ] as const) {
+    const world = worlds.get(city);
+    if (
+      !world ||
+      world.collectibles.size !== ids.length ||
+      ids.some((id) => world.collectibles.get(id)?.kind !== kind)
+    )
+      throw new Error(`Invalid collection: ${city}`);
+    if (kind === 'mermaid')
+      for (const id of ids) {
+        const fact = textAt(translations, `driving.mermaidFacts.${id}`);
+        if (!fact || fact.length > 140)
+          throw new Error(`Invalid mermaid fact: ${id}`);
+      }
+    validateCollectionRoutes(city, world, content);
+  }
   const signCodes = new Set(content.znaki.znaki.map(({ kod }) => kod));
   const examRoutes = campaignCity.options.map((city) =>
     examRoute(city, content.balans.licencja),
   );
   const collectibleKinds = {
+    zbierz_krasnala: 'gnome',
     zbierz_obwarzanka: 'obwarzanek',
     zbierz_bursztyn: 'bursztyn',
     zbierz_szyszke: 'szyszka',
@@ -132,6 +158,7 @@ export async function validateMaps(root: string, content: GameContent) {
     new MissionSystem(mission, world, content.balans);
     for (const goal of mission.cele) {
       if (
+        goal.typ === 'zbierz_krasnala' ||
         goal.typ === 'zbierz_obwarzanka' ||
         goal.typ === 'zbierz_bursztyn' ||
         goal.typ === 'zbierz_szyszke' ||

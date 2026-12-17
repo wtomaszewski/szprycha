@@ -1,3 +1,5 @@
+import type { CityCollectibles } from '../CityCollectibles';
+import { collectionCloseSize } from '../collectionFrames';
 import type { Outfit } from '../../content/workshop';
 import { streetSprites, streetFrameSize } from '../streetFrames';
 import type { ReplayFrame } from '../../gameplay/ReplayBuffer';
@@ -64,6 +66,8 @@ export class HandlebarCamera {
     private agents: readonly AgentState[],
     private streetSheet: HTMLImageElement,
     outfit: Outfit,
+    private collectionSheet: HTMLImageElement,
+    private collectibles?: CityCollectibles,
   ) {
     this.bar = cockpit(outfit);
     const m = world.metersPerPixel;
@@ -222,6 +226,25 @@ export class HandlebarCamera {
         image: typeof image === 'function' ? image(size, spriteHeight) : image,
       });
     };
+    this.collectibles?.inRange(pos.x, pos.y, far * 1.5, (item, index) => {
+      const sprite = this.sizes('collection' + index, (scale) => {
+        const size = Math.min(collectionCloseSize, 16 * scale);
+        const ctx = surface(size, size);
+        ctx.drawImage(
+          this.collectionSheet,
+          index * collectionCloseSize,
+          0,
+          collectionCloseSize,
+          collectionCloseSize,
+          0,
+          0,
+          size,
+          size,
+        );
+        return ctx.canvas;
+      });
+      add(item, sprite, 0.85, 0.85);
+    });
     const foliage = this.sizes('tree', tree);
     for (const point of this.trees) add(point, foliage, 3, 4.5);
     const actor = (point: Vec2, kind: AgentState['kind'], heading: number) => {

@@ -1,5 +1,13 @@
 import { translate, ui } from '../core/presentation';
 
+export function compassDirection(angle: number) {
+  const directions = ui.missionUi.compass;
+  const sector = Math.round(angle / (Math.PI / 4));
+  return directions[
+    ((sector % directions.length) + directions.length) % directions.length
+  ]!;
+}
+
 export class GoalArrow {
   readonly root = document.createElement('div');
   private readonly navigationSize = { width: 0, height: 0 };
@@ -69,11 +77,8 @@ export class GoalArrow {
       const distance = `${meters} ${ui.missionUi.distanceUnit}`;
       this.distance.textContent = distance;
     }
-    const directions = ui.missionUi.compass;
-    const sector =
-      (Math.round(compass / (Math.PI / 4)) + directions.length) %
-      directions.length;
-    const direction = meters === 0 ? ui.missionUi.atGoal : directions[sector]!;
+    const direction =
+      meters === 0 ? ui.missionUi.atGoal : compassDirection(compass);
     if (distanceChanged || this.displayedDirection !== direction) {
       this.displayedDirection = direction;
       const label = this.campaign

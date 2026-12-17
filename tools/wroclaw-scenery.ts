@@ -360,33 +360,128 @@ export function wroclawScenery({
         rect(`schodki-${x}-${y}`, x, y, 0, 0, { kind: 'river-steps' }),
       );
 
-  const collectibles = [];
-  let number = 0;
-  for (const [district, x, y, columns, rows, dx, dy] of [
-    ['rynek', 3024, 2016, 10, 1, 80, 0],
-    ['rynek', 3024, 2220, 10, 1, 80, 0],
-    ['rynek', 3024, 2340, 10, 1, 80, 0],
-    ['ostrow', 2770, 1334, 10, 1, 39, 0],
-    ['slodowa', 3296, 1200, 10, 1, 66, 0],
-    ['hala', 4813, 658, 10, 1, 73, 0],
-    ['zoo', 4900, 2176, 5, 2, 37, 546],
-    ['poludnie', 3160, 2798, 15, 1, 66, 0],
-    ['zachod', 194, 852, 15, 1, 46, 0],
-  ] as const)
-    for (let row = 0; row < rows; row++)
-      for (let col = 0; col < columns; col++) {
-        const id = ++number;
-        collectibles.push(
-          rect(
-            id === 1 ? 'dzwoneczek' : `krasnal-${id}`,
-            x + col * dx,
-            y + row * dy,
-            0,
-            0,
-            { kind: 'gnome', district, variant: (id - 1) % 20 },
-          ),
-        );
-      }
+  // Keep the original save IDs, including the first three campaign POIs.
+  const collectibles: ReturnType<typeof rect>[] = [];
+  function trail(
+    district: string,
+    x: number,
+    y: number,
+    dx: number,
+    dy: number,
+    questions: string[],
+  ) {
+    questions.forEach((question, i) => {
+      const id = collectibles.length + 1;
+      collectibles.push(
+        rect(
+          id === 1 ? 'dzwoneczek' : `krasnal-${id}`,
+          x + i * dx,
+          y + i * dy,
+          0,
+          0,
+          { kind: 'gnome', district, variant: (id - 1) % 20, question },
+        ),
+      );
+    });
+  }
+  // Start checks, pedestrians, the zebra and the cycle crossing at the market.
+  trail('rynek', 3024, 2016, 80, 0, ['Q001', 'Q002', 'Q074']);
+  trail('rynek', 3280, 1984, 98, 14, [
+    'Q069',
+    'Q007',
+    'Q072',
+    'Q012',
+    'Q042',
+    'Q044',
+  ]);
+  trail('rynek', 3776, 2136, 0, 0, ['Q043']);
+  trail('rynek', 2976, 1912, 104, 8, ['Q010', 'Q011', 'Q041', 'Q032']);
+  trail('rynek', 3392, 1904, 68, 0, ['Q045', 'Q013', 'Q035']);
+  trail('rynek', 3608, 1952, 82, -12, ['Q008', 'Q039', 'Q038']);
+  trail('rynek', 2976, 2464, 88, 0, ['Q033', 'Q041', 'Q044', 'Q072']);
+  trail('rynek', 3320, 2350, 88, 0, [
+    'Q042',
+    'Q032',
+    'Q011',
+    'Q028',
+    'Q043',
+    'Q012',
+  ]);
+  // D-40, bridge lights, shared path to the island.
+  trail('ostrow', 2624, 1296, 0, -80, [
+    'Q014',
+    'Q079',
+    'Q025',
+    'Q008',
+    'Q006',
+    'Q049',
+  ]);
+  trail('ostrow', 2416, 1240, 48, 0, ['Q079', 'Q014', 'Q005', 'Q075']);
+  trail('slodowa', 3552, 1464, 0, -72, ['Q017', 'Q077']);
+  trail('slodowa', 3300, 1272, 84, 0, [
+    'Q072',
+    'Q015',
+    'Q068',
+    'Q017',
+    'Q077',
+    'Q044',
+    'Q099',
+    'Q006',
+  ]);
+  // Both approaches to the roundabout and the crossing by the hall.
+  trail('hala', 4256, 1536, 80, 0, ['Q035', 'Q039', 'Q082', 'Q036']);
+  trail('hala', 4720, 1536, 88, 0, ['Q036', 'Q082']);
+  trail('hala', 4896, 1616, 0, 0, ['Q035']);
+  trail('hala', 4896, 1872, 0, 88, ['Q036', 'Q082', 'Q008']);
+  trail('zoo', 4704, 2144, 80, 0, ['Q035', 'Q025', 'Q008', 'Q039']);
+  trail('zoo', 4992, 2224, 0, 96, [
+    'Q017',
+    'Q077',
+    'Q068',
+    'Q099',
+    'Q072',
+    'Q015',
+  ]);
+  // Cycle crossing and station forecourt.
+  trail('poludnie', 2624, 2672, 0, -96, [
+    'Q035',
+    'Q008',
+    'Q015',
+    'Q039',
+    'Q038',
+    'Q064',
+    'Q042',
+    'Q044',
+    'Q025',
+  ]);
+  trail('poludnie', 2848, 2776, 96, 0, [
+    'Q035',
+    'Q027',
+    'Q081',
+    'Q010',
+    'Q012',
+  ]);
+  trail('poludnie', 3160, 2680, 0, 0, ['Q011']);
+  // The western riverside path, crossings and shared stretch.
+  trail('zachod', 128, 1536, 122, 0, [
+    'Q008',
+    'Q015',
+    'Q039',
+    'Q038',
+    'Q025',
+    'Q068',
+    'Q035',
+  ]);
+  trail('zachod', 1344, 1592, 78, 0, [
+    'Q017',
+    'Q077',
+    'Q072',
+    'Q068',
+    'Q015',
+    'Q099',
+    'Q017',
+    'Q077',
+  ]);
   return {
     blocks,
     props,

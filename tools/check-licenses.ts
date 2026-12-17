@@ -204,6 +204,13 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
+  if (existsSync('assets')) {
+    const { auditAssets } = await import('./check-assets.ts');
+    const issues = await auditAssets(process.cwd());
+    for (const issue of issues) console.error('ERROR (assets): ' + issue);
+    if (issues.length) process.exitCode = 1;
+    else console.log('Asset inventory verified.');
+  }
   const audit = auditLicenses(process.cwd(), true);
   const serverManifest = resolve(process.cwd(), 'server/package.json');
   const server = existsSync(serverManifest)

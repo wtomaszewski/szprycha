@@ -1,6 +1,10 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
-import { ProgressStore } from '../../src/core/progressStore';
+import { isGeneratedNickname } from '../../src/content/nicknames';
+import {
+  ProgressStore,
+  type ProgressProfile,
+} from '../../src/core/progressStore';
 import { MissionProgress } from '../../src/gameplay/MissionProgress';
 import { readContent } from '../../tools/content';
 import { RankingClient } from '../../src/rankings/RankingClient';
@@ -29,6 +33,24 @@ const arcade = {
 } as const;
 const hash = () => Promise.resolve('2'.repeat(64));
 const ok = () => new Response(null, { status: 204 });
+
+function addLocalData(p: ProgressProfile) {
+  p.licencePassed = true;
+  p.workshop = { owned: ['lime'], equipped: { rama: 'lime' } };
+  p.season = {
+    week: 43,
+    cities: {
+      warszawa: {
+        mastery: { 'KASK-01': 82 },
+        orders: ['a', 'b', 'c'].map((id) => ({ id, done: false })),
+      },
+    },
+  };
+  p.minimap = true;
+  p.gameSpeedLocked = true;
+  p.colorblind = true;
+  p.stickers = ['sezon'];
+}
 
 async function fixture(remote = versions) {
   const db = new IDBFactory();
@@ -160,10 +182,16 @@ describe('ranking consent and uploads', () => {
       try {
         client.start([], balans.rangi);
         store.change((p) => {
-          p.licencePassed = true;
+          addLocalData(p);
           p.avatarId = 'pink';
-          p.workshop = { owned: ['echo'], equipped: { avatar: 'echo' } };
+          p.workshop = {
+            owned: ['lime', 'echo'],
+            equipped: { rama: 'lime', avatar: 'echo' },
+          };
         });
+        await store.addProfile();
+        expect(isGeneratedNickname(store.profile.nickname)).toBe(true);
+        expect(fetcher).not.toHaveBeenCalled();
         client.setEnabled(true);
         await client.record(arcade, 12, client.consent!, hash);
         store.change((p) => {
@@ -186,15 +214,22 @@ describe('ranking consent and uploads', () => {
           version,
           inputHash: await hash(),
         });
-        expect(posts[1]!.body.score).toMatchObject({
+        expect(posts[1]!.body.score).toEqual({
           kind: 'weekly-xp',
           xp: 8,
+          week: store.profile.rankings!.weekly!.week,
+          seed: client.consent,
+          version,
+          inputHash: expect.stringMatching(/^[a-f0-9]{64}$/),
         });
         for (const { body, path } of posts) {
           expect(path).toBe('/v1/scores');
-          expect(body.avatarId).toBe(avatar);
-          if (supported) expect(body.legend).toBe(true);
-          else expect(body).not.toHaveProperty('legend');
+          expect(body).toEqual({
+            nickname: store.profile.nickname,
+            avatarId: avatar,
+            score: body.score,
+            ...(supported ? { legend: true } : {}),
+          });
         }
         await store.flush();
         expect((await ProgressStore.open(db)).profile.rankings).toMatchObject({
@@ -363,6 +398,7 @@ it('requires consent to join, publishes only class totals and can leave after op
   await expect(client.classBoard(signal)).rejects.toThrow('Rankings disabled');
   expect(fetcher).not.toHaveBeenCalled();
   store.change((profile) => {
+    addLocalData(profile);
     profile.quizXp = 15;
     profile.ageBand = '10to15';
   });
@@ -461,7 +497,15 @@ it.each([false, true])(
     const progress = new MissionProgress(store);
     progress.rankings = client;
     const id = store.profile.profileId;
+    store.change(addLocalData);
     const sibling = await store.addProfile();
+    expect((await store.selectProfile(store.localId))?.profile).toMatchObject({
+      workshop: { owned: ['lime'] },
+      season: { week: 43 },
+      minimap: true,
+      licencePassed: true,
+      gameSpeedLocked: true,
+    });
     if (enabled) client.setEnabled(true);
     expect(await progress.deleteLocalProfile()).toBe(true);
     expect(fetcher).toHaveBeenCalledTimes(enabled ? 1 : 0);
@@ -473,6 +517,7 @@ it.each([false, true])(
         'Bearer ' + id,
       );
     }
+    expect(await store.selectProfile(store.localId)).toBeUndefined();
     expect((await store.listProfiles()).map((p) => p.id)).toEqual([
       sibling!.localId,
     ]);

@@ -73,3 +73,39 @@ Zrzuty obejmują początek i koniec przewijanych wyników. Polecenie `UPDATE_SMA
 
 - Fizyczny pad, odczyt komunikatów w NVDA, TalkBack lub VoiceOver i mobilne WebView wymagają prób na urządzeniach. Testy automatyczne sprawdzają nazwy i opisy w drzewie dostępności Chromium.
 - Prowadzenie po świecie wyłącznie z czytnikiem ekranu pozostaje odrębnym zadaniem. Zrzuty i próbki pikseli obejmują wybrane sygnały na płótnie. Testy axe obejmują interfejs DOM.
+
+## Wydanie 3
+
+17.12.2026 · [#242](https://github.com/wtomaszewski/szprycha/issues/242) · baza `fb28c42` z #239, poprawki interfejsu `7e8331f`.
+
+Chromium 156.0.8078.79, 844 × 390 px, rozmiar tekstu 200% ustawiony na elemencie `html`. [Scenariusze „Wydanie 3”](../tests/e2e/accessibility.spec.ts) używają axe z regułami WCAG 2.0 A/AA, 2.1 A/AA i 2.2 AA. Sprawdzają też język, nazwy, kontrast palety i przewijanie okien. W badanych stanach po poprawkach axe nie zgłosił naruszeń. **Wynik serii na `f3cd0a5` wyniósł 30/30** (6 nowych scenariuszy, 3 rozmiary ekranu z minimapą i egzamin offline, każdy po trzy razy).
+
+| Ekran | Wynik |
+| --- | --- |
+| Wybór profilu przy starcie | Po utworzeniu drugiego profilu i restarcie Tab przechodzi kolejno przez oba kafelki i przycisk dodawania. Tytuł Legendy jest częścią nazwy pierwszego kafelka. Brak przewijania w poziomie. |
+| Warsztat M15a | Fokus trafia na wybrany przedmiot. Tab i Shift+Tab zawijają się w katalogu i osobno w potwierdzeniu zakupu. Czytnik ma dostęp do ceny oraz salda przed i po. Domyślna akcja to anulowanie. Escape wraca do zakupu, a po zakupie fokus trafia na zakładanie przedmiotu. |
+| Sezon i Legenda | Sprawdzono początkowy fokus, zawijanie między miastem a ostatnim z trzech zleceń, powrót do menu i ukrycie tytułu w ustawieniach. |
+| Wyzwania tygodnia i dzienne | Nazwany region miasta i wskaźnik postępu. Tab prowadzi do quizu M03, Enter przenosi fokus na pytanie. Stała data i ziarno zapewniają ten sam zestaw wyzwań. |
+| Strefa Rodzica i ustawienia | Po bramce rodzic wybiera 75% i blokuje tempo. Lista w ustawieniach jest nieaktywna i ma dostępne wyjaśnienie. Sprawdzono obie pętle fokusu, kolejność i przełączanie trybu dla daltonistów, minimapy, ograniczenia efektów i ukrycia tytułu, a także nazwy podpowiedzi i opis kamery. |
+| HUD i kierownica | W obu widokach można przewijać sterowanie. W dwóch osobnych próbach, z „Mniej efektów” oraz z systemowym `prefers-reduced-motion: reduce`, telefon otwiera się bez animacji. Widok z kierownicy wyłącza minimapę. |
+| Minimapa | Odczyt nazwy i opisu w wolnej jeździe oraz [na trasie misji](../tests/e2e/minimap.spec.ts) na komputerze i telefonie w obu orientacjach. Podczas [przejazdu egzaminacyjnego](../tests/e2e/exam.spec.ts) minimapa nie powstaje mimo zapisanej preferencji. |
+
+Dodatkowo przeszło 11 testów w `context-hints.spec.ts`, `control-hint.spec.ts`, `ride-hints.spec.ts` i `tutorial.spec.ts`. Obejmują m.in. podpowiedź w widoku z kierownicy w trybie dla daltonistów, blokadę poziomu podpowiedzi i samouczek na dotyku oraz klawiaturze. Odtworzenie tych samych wejść z ikonami i bez nich oraz z wyposażeniem Warsztatu dało te same werdykty i punkty.
+
+### Poprawione w #242
+
+- SVG minimapy był ukryty przed czytnikiem. Ma teraz rolę obrazu, nazwę oraz opis kierunku jazdy, celu, punktu objazdu i dostępności trasy zależnie od sytuacji. Opis nie jest regionem live, więc zmiany kierunku nie wymuszają ciągłych komunikatów.
+- Przewijana lista sterowania nie otrzymywała fokusu (`scrollable-region-focusable`). Ma widoczny fokus, a strzałki i spacja obsługują listę bez sterowania rowerem.
+- Po dodaniu profilu przycisk pomijania samouczka wypadał poniżej ekranu. Panel przewija się w dostępnej wysokości. Test sprawdza widoczność całego przycisku i kliknięcie. [Przed](screenshots/242/samouczek-przed.png) · [Po przewinięciu do przycisku](screenshots/242/samouczek-po.png)
+
+### Proponowane zgłoszenia i ograniczenia
+
+1. **Dokończyć kontrolę Warsztatu M15b.** Zakup i zakładanie naklejek, śladów opon i portretów są do sprawdzenia po scaleniu #238. Na początku audytu katalog zawierał ramy, kaski i dzwonki. Naklejki wyzwań i korona Sezonu są już dostępne jako nagrody.
+2. **Uzupełnić i odświeżyć nagrania lektora.** `npm run voice:check` zgłasza brak 402 plików (201 z 837 kwestii w dwóch formatach, w tym 36 zapowiedzi tygodniowych) oraz 7 nieaktualnych nagrań. Po nagraniu zweryfikować odsłuch, rozmiar i `voice:check -- --strict`.
+3. **Sprawdzić odczyt na urządzeniach.** Potwierdzić częstotliwość i zrozumiałość opisu trasy i objazdu z TalkBack oraz VoiceOver w WebView. Automaty obejmują DOM i dostępne nazwy w Chromium. Nie weryfikują odczytu głosowego ani całej grafiki na płótnie.
+
+Odtworzenie serii w repozytorium (Chromium Playwright lub ścieżka w `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`)
+
+```sh
+npm run test:e2e -- --workers=1 accessibility.spec.ts minimap.spec.ts exam.spec.ts -g 'Wydanie 3|enables the minimap|earns, prints' --repeat-each=3
+```

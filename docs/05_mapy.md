@@ -36,6 +36,12 @@
 
 ---
 
+## Trasy do figurek (M19)
+
+`npm run map:generate:warsaw` i `npm run map:generate:wroclaw` odtwarzają warstwę `collectibles`. Nazwa obiektu jest kluczem zapisu, a `question` wskazuje pytanie z `content/pytania.json`. Przykładowo syrenka przy wlocie ronda na Pradze ma Q036 (PIER-08), a krasnale przy wspólnej drodze na wyspie mają pytania o pieszych. W Warszawie ślad prowadzi od bazaru przez most, Starówkę i bulwary do parku. We Wrocławiu jest 30 krasnali na Rynku i 70 poza nim.
+
+`npm run validate:content` sprawdza identyfikatory, liczbę figurek, pytania i ciekawostki. [Graf dojść](../tools/collection-routes.ts) zaczyna się w punkcie startowym gracza. Każdą gałąź i dojście do figurki sprawdza symulator tras zleceń z silnikiem zasad, sygnalizacją i kolizjami. Przez zebrę i po deptaku gracz prowadzi rower. Obie mapy są obecnie otwarte od początku. Walidacja sprawdza pełną mapę po odblokowaniu dzielnic.
+
 ## Ruch AI w Miasteczku
 
 - `traffic_routes` zawiera kierunkowe polilinie z `kind` i prędkością `speed` w m/s. Pieszy zawraca na końcu chodnika, a tramwaj i pojazd uprzywilejowany ponownie wjeżdżają na granicy mapy z opóźnieniem `repeat_s`. Rowerzysta na jezdni startuje z wlotu wskazanego przez `lane` w obiekcie `roadway_cyclist` warstwy `spawns`.

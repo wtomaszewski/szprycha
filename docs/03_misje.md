@@ -98,6 +98,12 @@ Nawigacja kończy się po zatrzymaniu w `start.poi`. Gracz widzi zleceniodawcę 
 
 ---
 
+## Kolekcje w wolnej jeździe (M19)
+
+Wybierz **Wolna jazda → Warszawa** (Syreni skarb, 10 syrenek) albo **Wrocław** (100 krasnali). Zsiądź z roweru klawiszem `X` lub przyciskiem na ekranie i podejdź z rowerem do figurki. Każde miejsce ma stałe pytanie z banku. Po błędzie zobaczysz wyjaśnienie. Możesz odejść i wrócić bez straty punktów, spadku opanowania reguły ani limitu prób. Po poprawnej odpowiedzi syrenka opowie ciekawostkę o okolicy.
+
+Album pokazuje oba liczniki. Znalezione figurki dostają znacznik na mapie i minimapie. Pierwsze trzy krasnale są wspólne z WRO-A1-01. Jeżeli masz już krasnala, w misji wystarczy dotrzeć do jego punktu. Za komplet profil dostaje raz **Syreni Śpiew** (40 żetonów) lub **Krasnologię** (100 żetonów) oraz XP według `balans.yaml`. Zapis v20 zachowuje odkrycia z v19, także kompletną kolekcję.
+
 ## Zlecenia dnia
 
 SzprychaApp pokazuje trzy oferty w Wolnej jeździe oraz w kampanii po ukończeniu wszystkich głównych misji danego miasta. Dzień według lokalnego kalendarza, miasto i zapisane ziarno profilu wyznaczają losowanie. W pierwszej ofercie pierwszeństwo mają reguły o najniższej łącznej wartości mastery reguły i modułu. Pozostałe oferty są ważone mastery i mają inne archetypy oraz trasy.

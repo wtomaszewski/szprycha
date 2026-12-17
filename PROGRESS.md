@@ -2,11 +2,15 @@
 
 Stan na 17.12.2026.
 
-M17b (#256) — [Zlecenia dnia](docs/03_misje.md#zlecenia-dnia) i Sezon dobierają przegląd u Pana Kazika do słabo opanowanych reguł wyposażenia. Pomyłki można poprawić bez utraty premii za czas jazdy. Profil v20 zachowuje rozpoczęte zestawy Sezonu wraz z identyfikatorami i stanem ukończenia.
+M17b (#256) — [Zlecenia dnia](docs/03_misje.md#zlecenia-dnia) i Sezon dobierają przegląd u Pana Kazika do słabo opanowanych reguł wyposażenia. Pomyłki można poprawić bez utraty premii za czas jazdy. Profil v21 zachowuje kolekcje z M19 oraz rozpoczęte zestawy Sezonu wraz z identyfikatorami i stanem ukończenia.
+
+M19 (#249) — [Kolekcje w wolnej jeździe](docs/03_misje.md#kolekcje-w-wolnej-jeździe-m19). Warszawa ma 10 syrenek z ciekawostkami, Wrocław 100 krasnali z zagadkami. Generatory przypisują pytania do miejsc, a walidator sprawdza legalne trasy. Album i znaczniki pokazują postęp profilu v20. Syreni Śpiew i Krasnologia przyznają nagrody raz, także za wcześniejszy komplet krasnali.
+
+M18 (#248, osobna gałąź `feat/248-hulajnoga`) — [Hulajnogi elektryczne AI](docs/06_art_direction.md#stan-spriteów-uczestników-ruchu) korzystają z tras rowerowych, w tym z przejazdów z sygnalizacją. Udział hulajnóg zależy od dzielnicy startowej i pory dnia. Gracz otrzymuje takie same werdykty jak przy spotkaniu z rowerzystą. Dodano trzy stroje, widok z kierownicy i obsługę powtórek. Profil pozostaje w wersji 19. Opcjonalny dźwięk silnika odłożono.
 
 M17 (#240) — [Garaż Pana Kazika](docs/03_misje.md#garaż-pana-kazika-240) otwiera WAW-T-02 i jest dostępny jako trening w Warsztacie. Siedem miejsc na rysunku ćwiczy KASK-01, WYP-01..03 i KONTROLA-01. Postęp trafia do profilu v19.
 
-Osiągnięcia (#241) — Złoty Plac za złoty rekord całego placu przy tempie 100%, Turbo nawrócony za akt 3 w dowolnym mieście, Obywatel Dwóch Miast za kampanie Warszawy i Wrocławia oraz Legenda Szprychy za Licencję. Przy wczytaniu profil v19 otrzymuje brakujące osiągnięcia, żetony i XP tylko raz. Krasnologia i Syreni Śpiew czekają na komplet znajdziek.
+Osiągnięcia (#241) — Złoty Plac za złoty rekord całego placu przy tempie 100%, Turbo nawrócony za akt 3 w dowolnym mieście, Obywatel Dwóch Miast za kampanie Warszawy i Wrocławia oraz Legenda Szprychy za Licencję. Przy wczytaniu profil otrzymuje brakujące osiągnięcia, żetony i XP tylko raz.
 
 Strefa Rodzica (#245) — [Postępy](docs/08_ux_sterowanie_audio.md) pokazują opanowanie ośmiu modułów, przepisy do powtórki i stan Licencji. Certyfikat można wydrukować lub zapisać jako PDF w przeglądarce. Raport działa lokalnie bez migracji profilu.
 

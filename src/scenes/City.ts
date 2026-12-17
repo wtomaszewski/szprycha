@@ -1,3 +1,6 @@
+import collectionUrl from '../../assets/generated/collections-16.png?url';
+import closeCollectionUrl from '../../assets/generated/collections-64.png?url';
+import { collectionSize } from '../render/collectionFrames';
 import streetUrl from '../../assets/generated/street-events.png?url';
 import { streetFrameSize } from '../render/streetFrames';
 import { Approach } from '../render/handlebar/Approach';
@@ -418,11 +421,17 @@ export class City extends Scene {
     }
     for (const [key, url] of [
       ['training', tilesUrl],
+      ['collections-close', closeCollectionUrl],
       ['block-walls', blockWallsUrl],
       ['block-roofs', blockRoofsUrl],
       ['roof-details', roofDetailsUrl],
     ] as const)
       if (!this.textures.exists(key)) this.load.image(key, url);
+    if (!this.textures.exists('collections'))
+      this.load.spritesheet('collections', collectionUrl, {
+        frameWidth: collectionSize,
+        frameHeight: collectionSize,
+      });
     if (!this.textures.exists('street-events'))
       this.load.spritesheet('street-events', streetUrl, {
         frameWidth: streetFrameSize,
@@ -840,6 +849,10 @@ export class City extends Scene {
         this.agents,
         this.textures.get('street-events').getSourceImage() as HTMLImageElement,
         this.progress.store.profile.workshop.equipped,
+        this.textures
+          .get('collections-close')
+          .getSourceImage() as HTMLImageElement,
+        this.collectibles,
       );
     this.controls.onQualityChanged = () =>
       this.controls.setLowQuality(this.lowQuality());
@@ -2048,10 +2061,9 @@ export class City extends Scene {
     )
       return false;
 
-    const questions = this.content.pytania.pytania;
-    const question = nearby.question
-      ? questions.find(({ id }) => id === nearby.question)
-      : questions[nearby.questionIndex % questions.length];
+    const question = this.content.pytania.pytania.find(
+      ({ id }) => id === nearby.question,
+    );
     if (!question) return false;
     this.askedCollectible = nearby.id;
     this.rider.speed = 0;
@@ -2062,16 +2074,29 @@ export class City extends Scene {
       question,
       (index) => {
         const correct = index === question.poprawna;
-        for (const rule of question.przepisy)
-          this.progress.recordQuizAnswer(
-            rule,
-            correct,
-            this.content.balans.mastery,
+        if (correct) {
+          this.progress.collect(
+            this.content,
+            collectibles.field,
+            nearby.id,
+            question.przepisy,
           );
-        if (correct) collectibles.collect(nearby.id);
+          collectibles.markFound(nearby.id);
+          this.updateProgressionHud();
+        } else if (nearby.kind !== 'mermaid' && nearby.kind !== 'gnome') {
+          for (const rule of question.przepisy)
+            this.progress.recordQuizAnswer(
+              rule,
+              false,
+              this.content.balans.mastery,
+            );
+        }
         return { correct };
       },
       collectibles.questionLabel,
+      nearby.kind === 'mermaid'
+        ? localizedVoiceLine(`driving.mermaidFacts.${nearby.id}`)
+        : undefined,
     );
     return true;
   }
@@ -3167,6 +3192,7 @@ export class City extends Scene {
         this.controls.root,
         this.world,
         profile.completed,
+        this.collectibles?.found,
       );
       this.minimap.draw(
         this.time.now,

@@ -1,3 +1,4 @@
+import { collectionCount } from './collections';
 import type { Condition, GameContent } from '../content/schemas';
 import type { ProgressProfile } from '../core/progressStore';
 import { campaignCompleted } from '../gameplay/exam/exam';
@@ -77,6 +78,7 @@ function respondsTo(condition: Condition, trigger: Trigger): boolean {
     return condition.all.some((child) => respondsTo(child, trigger));
   if (trigger === 'progress')
     return (
+      'kolekcja' in condition ||
       'plac_zloto' in condition ||
       'akt' in condition ||
       'kampanie' in condition ||
@@ -344,6 +346,13 @@ export class Milestones {
   private met(profile: ProgressProfile, condition: Condition): boolean {
     if ('all' in condition)
       return condition.all.every((child) => this.met(profile, child));
+    if ('kolekcja' in condition)
+      return (
+        collectionCount(
+          profile,
+          condition.kolekcja === 'krasnale' ? 'gnomes' : 'mermaids',
+        ) >= condition.ile
+      );
     if ('plac_zloto' in condition)
       return (
         profile.plac?.course === this.courseKey &&

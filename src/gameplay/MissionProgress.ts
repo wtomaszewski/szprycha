@@ -1,3 +1,4 @@
+import type { CollectionField } from '../progression/collections';
 import {
   storySeed,
   storySticker,
@@ -150,6 +151,32 @@ export class MissionProgress {
         ? milestones.weekly(profile, city, week)
         : this.store.change((p) => milestones.weekly(p, city, week));
     if (goal) return { ...goal.template, ...goal.entry };
+  }
+
+  collect(
+    content: GameContent,
+    field: CollectionField,
+    id: string,
+    rules: readonly string[],
+  ) {
+    const milestones = this.milestones(content);
+    const day = localDay(new Date());
+    this.store.change((profile, canRank) => {
+      const found = (profile[field] ??= []);
+      if (found.includes(id)) return;
+      found.push(id);
+      recordAnswer(
+        profile,
+        canRank,
+        rules,
+        true,
+        content.balans.mastery,
+        day,
+        0,
+      );
+      if (field === 'mermaids' || field === 'gnomes')
+        milestones.awardProgress(profile);
+    });
   }
 
   photograph(content: GameContent, code: string, image: string) {
