@@ -54,7 +54,10 @@ for (const [name, width, height] of [
         'd',
         /^M.+L/,
       );
-      await expect(map).toHaveAttribute('aria-hidden', 'true');
+      await expect(map).toHaveAccessibleName(pl.settings.minimap);
+      await expect(map).toHaveAccessibleDescription(
+        new RegExp(pl.minimap.route),
+      );
       await expect(map.locator('path').nth(2)).toBeVisible();
       const box = (await map.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(insets.left);

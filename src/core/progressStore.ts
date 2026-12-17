@@ -585,12 +585,20 @@ function indexedStore(db: IDBDatabase): UpdateProgress {
     const tx = db.transaction(progressStoreName, 'readwrite');
     const records = tx.objectStore(progressStoreName);
     const done = promisifyRequest(tx);
+    let wrote = false;
     const result = edit({
       get: (key) => promisifyRequest<unknown>(records.get(key)),
       async put(key, value) {
-        await promisifyRequest(records.put(value, key));
+        // The transaction reports write failures. Queue all puts before yielding
+        // to the browser, including the profile and its picker entry.
+        records.put(value, key);
+        wrote = true;
       },
       remove: (key) => promisifyRequest(records.delete(key)),
+    }).then((value) => {
+      // Start committing before navigation can discard pending request callbacks.
+      if (wrote) tx.commit?.();
+      return value;
     });
     try {
       const [value] = await Promise.all([result, done]);

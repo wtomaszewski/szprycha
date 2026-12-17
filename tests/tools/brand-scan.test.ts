@@ -83,15 +83,18 @@ function scanSource(file: string, source: string) {
   }
 }
 
-it('rejects brand names in game content, the voice manifest, store copy, map and traffic art generators', () => {
+it('rejects brand names in game content, the voice manifest, store copy and graphics generators', () => {
   const files = globSync(
     [
       'content/**/*',
       'i18n/**/*',
       'store/**/*',
       'tools/gen-*-map.ts',
-      'tools/sprite-art.ts',
-      'src/render/handlebar/art.ts',
+      'tools/*-art.ts',
+      'tools/signal-symbols.ts',
+      'src/render/**/*.ts',
+      'src/ui/Minimap.ts',
+      'assets/manifest.json',
       'voice/manifest.json',
       'assets/voice/manifest.json',
     ],

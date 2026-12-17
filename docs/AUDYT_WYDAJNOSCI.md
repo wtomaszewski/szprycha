@@ -133,3 +133,31 @@ W `benchmark:driving` na Krupówkach (Canvas, 1280 × 720, CPU 4×, pełna jako�
 
 - Powtórzenie pomiarów na fizycznym Androidzie oraz iPadzie i w Safari. Wynik Canvas i liczba tekstur WebGL w Chromium opisują warunki testu, a pomiar na urządzeniu pokaże FPS i faktyczne zużycie pamięci GPU.
 - Ponowienie odsłuchu lektora offline po dodaniu nagrań do katalogu.
+
+## Wydanie 3 · 17.12.2026 · #242
+
+Porównanie produkcyjnego buildu web z `main` (`fb28c42`, po #239) i z tej gałęzi po poprawkach (`f3cd0a5`). Obie wersje bez M15b z #238. Rozmiary przed kompresją HTTP według `npm run budget:bundle`.
+
+| Zakres | `fb28c42` | `f3cd0a5` | Limit CI |
+| --- | ---: | ---: | ---: |
+| Cały `dist` | 50 779 809 B | 50 780 903 B | 60 000 000 B |
+| Precache | 4 301 263 B | 4 302 357 B | — |
+| Pierwsze pobranie z Service Workerem | 4 393 745 B | 4 394 839 B | 8 000 000 B |
+| Zasoby pobierane przy użyciu | 46 375 239 B | 46 375 239 B | — |
+
+Oba limity zachowane. Pierwsze pobranie i cały pakiet wzrosły o 1 094 B. Zasoby pobierane przy użyciu mają ten sam rozmiar.
+
+### Próba mobilna
+
+Chromium headless 156.0.8078.79, WebGL, emulacja Pixel 7 poziomo (863 × 360 px), spowolnienie CPU 4×. Wolna jazda z ruchem AI, nocą, przy intensywnym deszczu i włączonych światłach. Po 3,5 s rozgrzewki skrypt mierzy 10 s. Domyślne ustawienia, w tym wyłączona minimapa. Czas pracy klatki obejmuje odcinek od `prestep` do `postrender`. Odstęp mierzy czas między początkami klatek, włącznie z oczekiwaniem na kolejną klatkę.
+
+| Commit i miasto | Klatki | Maks. aktywnych uczestników | Praca, mediana / p95 (ms) | Odstęp, mediana / p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| `fb28c42` Warszawa | 600 | 12 | 1,8 / 3,4 | 16,6 / 17,4 |
+| `fb28c42` Wrocław | 601 | 17 | 2,7 / 4,5 | 16,7 / 17,5 |
+| `f3cd0a5` Warszawa | 594 | 12 | 2,2 / 5,0 | 16,7 / 17,5 |
+| `f3cd0a5` Wrocław | 600 | 17 | 2,4 / 3,5 | 16,7 / 17,4 |
+
+W obu miastach p95 pracy gry mieści się w budżecie 16 ms. Odstępy między klatkami przekraczają 16 ms już przy odświeżaniu 60 Hz (około 16,67 ms na klatkę). Po poprawkach p95 odstępów wynosi 17,4–17,5 ms. W Warszawie skrypt zarejestrował 594 klatki w 10 s, we Wrocławiu 600. To pojedyncze próby w emulacji. Różnice wymagają powtórzenia na fizycznym telefonie przed oceną płynności wydania.
+
+Odtworzenie pomiarów po `npm run build` i `npm run budget:bundle` wymaga uruchomienia `npm run preview -- --port 4174 --strictPort`. W drugim terminalu uruchom kolejno `npm run benchmark:mobile -- warszawa` i `npm run benchmark:mobile -- wroclaw`. W tym środowisku ustawiono `CHROMIUM_EXECUTABLE=/usr/bin/chromium`.

@@ -207,7 +207,7 @@
       "frameHeight": 64,
       "frames": 9,
       "directions": 1,
-      "description": "Karetka, straż, policja. Kolumny: belka zgaszona, lewa, prawa. Kierunek źródłowy: północ."
+      "description": "Karetka, wóz strażacki, radiowóz. Kolumny: belka zgaszona, lewa, prawa. Kierunek źródłowy: północ."
     },
     {
       "id": "traffic-tram",

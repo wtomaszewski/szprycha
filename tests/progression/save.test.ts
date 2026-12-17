@@ -1,7 +1,12 @@
 import { promisifyRequest } from 'idb-keyval';
 import { preferencesProgress } from '../../src/platform/preferencesProgress';
 import { defaultAudio } from '../../src/audio/settings';
-import { IDBDatabase, IDBFactory, IDBObjectStore } from 'fake-indexeddb';
+import {
+  IDBDatabase,
+  IDBFactory,
+  IDBObjectStore,
+  IDBTransaction,
+} from 'fake-indexeddb';
 import { expect, it, vi } from 'vitest';
 import {
   legacyProgressKey,
@@ -761,6 +766,51 @@ function fakePreferences(initial: string | null = null) {
     }),
   };
 }
+
+it('starts committing the helmet and picker entry before either put callback', async () => {
+  const store = await ProgressStore.open(new IDBFactory());
+  const put = vi.spyOn(IDBObjectStore.prototype, 'put');
+  const commit = IDBTransaction.prototype.commit;
+  const states: IDBRequestReadyState[] = [];
+  const submit = vi
+    .spyOn(IDBTransaction.prototype, 'commit')
+    .mockImplementation(function (this: IDBTransaction) {
+      for (const result of put.mock.results)
+        if (result.type === 'return') states.push(result.value.readyState);
+      commit.call(this);
+    });
+  try {
+    store.change((profile) => {
+      profile.avatarId = 'pink';
+    });
+    await store.flush();
+    expect(states).toEqual(['pending', 'pending']);
+  } finally {
+    submit.mockRestore();
+    put.mockRestore();
+  }
+});
+
+it.each(['IndexedDB', 'Preferences'])(
+  'keeps menu changes when reopening %s immediately without a manual flush',
+  async (backend) => {
+    const database = new IDBFactory();
+    const native =
+      backend === 'Preferences'
+        ? preferencesProgress(fakePreferences())
+        : undefined;
+    const open = () => ProgressStore.open(database, undefined, native);
+    const store = await open();
+    store.setGameSpeed(75);
+    store.change((profile) => {
+      profile.avatarId = 'pink';
+    });
+
+    const reopened = await open();
+    expect(reopened.profile).toMatchObject({ avatarId: 'pink', gameSpeed: 75 });
+    expect((await reopened.listProfiles())[0]?.avatarId).toBe('pink');
+  },
+);
 
 it('copies an older IndexedDB profile to Preferences and serializes later edits', async () => {
   const database = new IDBFactory();

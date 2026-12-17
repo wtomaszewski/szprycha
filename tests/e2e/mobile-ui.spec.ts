@@ -5,6 +5,7 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
+import { readProfile } from './progress-profile';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import { cityPin, waitForCity } from './city-picker';
 import {
@@ -379,6 +380,9 @@ test.describe('custom touch controls', () => {
     await page.getByRole('button', { name: pl.driving.resume }).tap();
     await expect(action(pl.driving.brake)).toHaveAttribute('data-slot', '0');
 
+    await expect
+      .poll(async () => (await readProfile(page)).touchLayout?.[0])
+      .toBe('brake');
     await page.reload();
     await ride.tap();
     await expect(action(pl.driving.brake)).toHaveAttribute('data-slot', '0');
@@ -393,6 +397,9 @@ test.describe('custom touch controls', () => {
     await page.getByRole('button', { name: pl.driving.resume }).tap();
     await expect(action(pl.driving.brake)).toHaveAttribute('data-slot', '1');
 
+    await expect
+      .poll(async () => (await readProfile(page)).touchLayout)
+      .toBeUndefined();
     await page.reload();
     await ride.tap();
     await expect(action(pl.driving.brake)).toHaveAttribute('data-slot', '1');

@@ -816,7 +816,7 @@ it('accepts legacy scores, exposes only the optional rank flag and can hide it w
   expect((await submit(plac())).status).toBe(201);
   const old = await get(path, 1);
   expect(old.self).not.toHaveProperty('legend');
-  const post = (legend: unknown) =>
+  const post = (legend: unknown, extra: Record<string, unknown> = {}) =>
     request('/scores', {
       method: 'POST',
       headers,
@@ -825,9 +825,31 @@ it('accepts legacy scores, exposes only the optional rank flag and can hide it w
         avatarId: 'gold',
         score: plac(),
         legend,
+        ...extra,
       }),
     });
   expect((await post('custom title')).status).toBe(400);
+  for (const extra of [
+    { workshop: { owned: ['lime'] } },
+    { season: { week: 43 } },
+    { hideLegend: false },
+    { gameSpeed: 75 },
+    { minimap: true },
+    { localId: id(2) },
+    { profiles: [] },
+  ]) {
+    expect((await post(true, extra)).status).toBe(400);
+    expect(
+      (
+        await request('/profile/title', {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ legend: true, ...extra }),
+        })
+      ).status,
+    ).toBe(400);
+  }
+  expect(await get(path, 1)).toEqual(old);
   expect((await post(true)).status).toBe(200);
   const titled = await get(path, 1);
   expect(titled.top[0]).toEqual({ ...old.self, legend: true });
