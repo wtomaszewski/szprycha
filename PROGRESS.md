@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+[#263 — dostępność hulajnóg](docs/AUDYT_DOSTEPNOSCI.md#uzupełnienie-audytu-w-263). Poprawiono komunikaty PIER-04 i GDZIE-08 oraz widoczność hulajnóg w obu kamerach. Kwestia PIER-04 czeka na ponowne nagranie.
+
 M18 (#248) — [Hulajnogi elektryczne AI](docs/06_art_direction.md#stan-spriteów-uczestników-ruchu) korzystają z tras rowerowych, w tym z przejazdów z sygnalizacją. Udział hulajnóg zależy od dzielnicy startowej i pory dnia. Gracz otrzymuje takie same werdykty jak przy spotkaniu z rowerzystą. Dodano trzy stroje, widok z kierownicy i obsługę powtórek. Profil pozostaje w wersji 19. Opcjonalny dźwięk silnika odłożono.
 
 M17b (#256) — [Zlecenia dnia](docs/03_misje.md#zlecenia-dnia) i Sezon dobierają przegląd u Pana Kazika do słabo opanowanych reguł wyposażenia. Pomyłki można poprawić bez utraty premii za czas jazdy. Profil v21 zachowuje kolekcje z M19 oraz rozpoczęte zestawy Sezonu wraz z identyfikatorami i stanem ukończenia.

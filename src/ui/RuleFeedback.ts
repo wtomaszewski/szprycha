@@ -1,4 +1,8 @@
-import { ruleFeedbackLine, type VoiceLine } from '../audio/voiceLines';
+import {
+  localizedVoiceLine,
+  ruleFeedbackLine,
+  type VoiceLine,
+} from '../audio/voiceLines';
 import { audio } from '../audio/GameAudio';
 import type { GameContent } from '../content/schemas';
 import type { HintLevel } from '../core/progressStore';
@@ -35,6 +39,13 @@ export class RuleFeedback {
       this.lines.set(key, { id: key, text: feedback });
       this.titles.set(id, tytul);
     }
+    // The same ride verdict can involve a cyclist or a scooter.
+    for (const [id, title] of Object.entries(ui.rules.rideTitles))
+      this.titles.set(id, title);
+    this.lines.set(
+      'przepisy.PIER-04.feedback',
+      localizedVoiceLine('dialogi.reguly.PIER-04'),
+    );
     this.counts.className = 'rule-counts';
     this.counts.hidden = true;
     this.counts.setAttribute('aria-label', ui.rules.counts);
@@ -60,7 +71,7 @@ export class RuleFeedback {
     this.counts.hidden = !visible;
   }
 
-  ruleTitle(verdict: Verdict) {
+  ruleTitle(verdict: Pick<Verdict, 'ruleId'>) {
     return this.titles.get(verdict.ruleId) ?? verdict.ruleId;
   }
 

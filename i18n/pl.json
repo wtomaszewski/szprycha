@@ -453,6 +453,11 @@
   },
   "rules": {
     "counts": "Werdykty",
+    "rideTitles": {
+      "GDZIE-08": "Jazda obok siebie",
+      "PIER-04": "Ustąp pierwszeństwa przy skręcie"
+    },
+    "turningHabit": "Ustąpienie pierwszeństwa przy skręcie",
     "good": "Dobre",
     "minor": "Drobne",
     "major": "Poważne",
@@ -2571,7 +2576,7 @@
       "MAN-07": "Przed ruszeniem od krawędzi jezdni obejrzyj się za siebie.",
       "MAN-04": "Przed ominięciem lub wyprzedzaniem obejrzyj się, pokaż zamiar i zostaw bezpieczny odstęp.",
       "GDZIE-06": "Na zebrze zejdź z roweru i przeprowadź go pieszo.",
-      "PIER-04": "Przy skręcie przepuść pieszych i rowerzystów jadących prosto przez twój tor jazdy.",
+      "PIER-04": "Skręcając, przepuść pieszych oraz osoby jadące prosto na rowerach i hulajnogach.",
       "GDZIE-07": "W strefie zamieszkania piesi mają pierwszeństwo, a ty możesz jechać najwyżej 20 km/h.",
       "GDZIE-05": "Jeśli wyjątkowo wolno ci jechać po chodniku, jedź powoli i ustępuj pieszym.",
       "MAN-08": "Zwolnij na kocich łbach i tam, gdzie w każdej chwili może pojawić się pieszy.",

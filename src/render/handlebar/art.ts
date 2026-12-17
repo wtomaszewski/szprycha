@@ -205,7 +205,7 @@ export function participant(
     // Deck, shoes and a single standing rider with a closed helmet strap.
     if (side) {
       box(ink, 2, 20, 16, 2);
-      box(steel, 4, 20, 12, 1);
+      box(white, 4, 20, 12, 1);
       oval(ink, 3, 22, 2);
     }
     const bar = side ? 16 : x;
@@ -228,8 +228,9 @@ export function participant(
     box(white, x - 2, 1, 2, 1);
     box(dark, x - 1, 2, 2, 1);
     box(ink, bar - 1, 11, 2, 11);
-    box(steel, bar, 12, 1, 8);
-    box(ink, side ? x : 0, 10, side ? 10 : 12, 2);
+    box(white, bar, 12, 1, 8);
+    box(ink, side ? x : 0, 9, side ? 10 : 12, 3);
+    box(white, side ? x + 1 : 1, 10, side ? 8 : 10, 1);
     box('#e8c39e', side ? bar : 1, 10, 2, 2);
     if (!side) box('#e8c39e', 9, 10, 2, 2);
     box(back && !side ? red : white, bar - 1, back && !side ? 20 : 10, 2, 1);

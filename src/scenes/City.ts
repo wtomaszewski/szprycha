@@ -1902,14 +1902,16 @@ export class City extends Scene {
       practiced.add(ruleId);
     }
     const definitions = this.content.przepisy.przepisy;
+    const habitFor = (rule: (typeof definitions)[number]) =>
+      rule.id === 'PIER-04' ? ui.rules.turningHabit : rule.dobry_nawyk;
     const rules = definitions.flatMap((rule) => {
       const mastery = this.progress.ruleMastery(rule.id);
       const change = mastery - (this.masteryAtStart.get(rule.id) ?? 0);
       return practiced.has(rule.id) || change
         ? [
             {
-              name: rule.tytul,
-              habit: good.has(rule.id) ? rule.dobry_nawyk : undefined,
+              name: this.feedback.ruleTitle({ ruleId: rule.id }),
+              habit: good.has(rule.id) ? habitFor(rule) : undefined,
               mastery,
               change,
             },
@@ -1918,9 +1920,9 @@ export class City extends Scene {
     });
     this.gloryClip = this.glory?.finish();
     const verdict = this.gloryClip?.verdict;
-    const habit =
-      verdict &&
-      definitions.find(({ id }) => id === verdict.ruleId)?.dobry_nawyk;
+    const gloryRule =
+      verdict && definitions.find(({ id }) => id === verdict.ruleId);
+    const habit = gloryRule && habitFor(gloryRule);
     if (!habit) this.gloryClip = undefined;
     const lesson =
       result.verdicts.find(({ kind }) => kind === 'major') ??
