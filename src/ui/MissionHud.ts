@@ -112,19 +112,20 @@ export class MissionHud {
       this.title.textContent = translate(title, this.orderText);
       this.displayedTitle = title;
     }
+    const inspecting = target?.goal.typ === 'przeglad_garaz';
     const preparing = mission.preparingBike;
     setHidden(this.instruction, !target && !mission.waitingForQuestion);
     if (mission.waitingForQuestion)
       setText(this.instruction, ui.missionUi.finishQuestion);
-    setHidden(this.equip, !!result || helmetFastened);
+    setHidden(this.equip, inspecting || !!result || helmetFastened);
     setHidden(this.lights, !preparing || lightsOn);
     setHidden(this.vest, !mission.preparingVest || vestWorn);
     setHidden(this.resume, !!result || !interrupted);
     setHidden(
       this.timer,
-      !!result || mission.definition.premia_czasowa === false,
+      inspecting || !!result || mission.definition.premia_czasowa === false,
     );
-    setHidden(this.arrow.root, !target || preparing);
+    setHidden(this.arrow.root, !target || preparing || inspecting);
     setHidden(this.parcel, !!result || shakeLevel === undefined);
     if (shakeLevel !== undefined && this.shocks.value !== shakeLevel)
       this.shocks.value = shakeLevel;
@@ -140,7 +141,7 @@ export class MissionHud {
     setText(
       this.instruction,
       checkpointHint ??
-        (helmetFastened || preparing
+        (helmetFastened || preparing || inspecting
           ? target.eventWaypoint
             ? ui.missionUi.eventWaypoint
             : target.goal.opis

@@ -78,7 +78,8 @@ Losowanie używa ziarna i stałego kroku symulacji. Pierwsze i kolejne losowania
 
 - `mapa` wskazuje plik Tiled bez rozszerzenia (domyślnie wartość z `miasto`). Samouczki używają `akt: 0`. `start.kask_zapiety` określa stan kasku przed ruszeniem, a `ruch_ai: false` pozwala przećwiczyć manewr bez ruchu AI.
 - Cele są wykonywane kolejno, po osiągnięciu obszaru POI. `zbierz_obwarzanka`, `zbierz_bursztyn`, `zbierz_szyszke`, `zbierz_rogala`, `zbierz_szpulke` i `zbierz_swierk` wymagają dojścia z rowerem do oznaczonej znajdźki i odpowiedzi na pytanie przypisane w warstwie `collectibles`. Zdobycz z profilu liczy się przy ponownym przejeździe. `odbierz` i `oddaj` bez własnego `poi` korzystają z ostatniego wskazanego POI. `wymagany_nawyk` wymaga werdyktu `good` dla wskazanej reguły w trakcie danego celu.
-- `przygotuj_rower` może być pierwszym celem misji. Do jego ukończenia trzeba zapiąć kask i włączyć obie lampy. Pole `wymagana_kamizelka: true` dodaje kamizelkę do wyposażenia konkretnego ćwiczenia. `start.zmrok: true` ustawia warunki ćwiczenia.
+- `przeglad_garaz` otwiera przegląd u Kazika przed jazdą. Może wystąpić tylko na początku misji. Zegar trasy i symulacja czekają na zatwierdzenie wszystkich siedmiu miejsc.
+- `przygotuj_rower` może być pierwszym celem misji lub następować bezpośrednio po przeglądzie. Do jego ukończenia trzeba zapiąć kask i włączyć obie lampy. Pole `wymagana_kamizelka: true` dodaje kamizelkę do wyposażenia konkretnego ćwiczenia. `start.zmrok: true` ustawia warunki ćwiczenia.
 - `skrot.odcinek` wskazuje strefę Tiled objętą znakiem B-1 lub B-2 bez wyjątku dla rowerów. Za jazdę rowerem przez tę strefę silnik wystawia zwykły werdykt zgodnie z wagą reguły. Podsumowanie misji informuje o nielegalnym przejeździe i odjęciu premii za czas. Prowadzenie roweru pozostaje dozwolone.
 - `wyscig.trasa_rywala` wskazuje polilinię Tiled w warstwie `race_routes`. Wynik rywala uwzględnia werdykty z jego przejazdu. Do zaliczenia wyścigu trzeba zdobyć od niego więcej punktów.
 - `przesylka.delikatna` włącza pasek wstrząsów. Szybka jazda po nierównościach, ostre hamowanie i uderzenie w krawężnik podnoszą jego poziom między odbiorem a oddaniem. Balans wyznacza progi premii za płynność i zakończenia próby.
@@ -134,7 +135,7 @@ Finał przyznaje 8–12 żetonów i naklejkę do kolekcji, raz na wątek w każd
 | ID | Tytuł | Typ | Dzielnica | Reguły (główne) |
 |---|---|---|---|---|
 | WAW-T-01 | Witaj w Szprysze | samouczek | Miasteczko | sterowanie, KASK-01, ZNAK-STOP |
-| WAW-T-02 | Przegląd u Kazika | przegląd | Miasteczko | WYP-01..05, KONTROLA-01 |
+| WAW-T-02 | Przegląd u Kazika | przegląd | Miasteczko | KASK-01, WYP-01..05, KONTROLA-01 |
 | WAW-A1-01 | Pierwszy kurs: klucze dla sąsiada | dostawa | Praga | PIER-01, MSC-03 |
 | WAW-A1-02 | Bazar i bramy | dostawa | Praga | PIER-06, MAN-01, MAN-07 |
 | WAW-A1-03 | Pierogi dla Pani Haliny | dostawa na czas | Praga | PIER-01, PIER-02, MAN-01 |
@@ -245,6 +246,14 @@ Po pięciu szkoleniach kampania odblokowuje po dwie misje główne na akt. Post�
 | Akt 3 | `ZAK-A3-01` Pomoc za mostkiem · `ZAK-A3-02` Plansza za torami | Światła po zmroku, prowadzenie roweru przy B-9, pierwsza pomoc i symulacja rozmowy z 112, prawe pobocze i oczekiwanie na otwarcie zapór. |
 
 ## Wspólne — Miasteczko Ruchu Drogowego
+
+### Garaż Pana Kazika (#240)
+
+W WAW-T-02 najpierw sprawdzasz rower na rysunku. Zawsze trzeba poprawić kask i hamulec. Pozostałe usterki wynikają z ziarna misji. Po przeglądzie zapinasz kask i włączasz obie lampki do jazdy o zmroku. Dopiero wtedy ruszasz na plac. Reguły ćwiczenia są powiązane z celem w [raporcie pokrycia](coverage.md), a trzy reguły jazdy z `reguly_cwiczone` nadal zapowiada Ola.
+
+W **Warsztacie → Przegląd przed jazdą** można powtarzać ćwiczenie z nowym układem usterek. Wskaż numer na rysunku dotykiem, myszą, klawiszem 1–7 lub wybierz go przez Tab i Enter albo krzyżakiem i przyciskiem A. Przeczytaj opis i zdecyduj, czy coś zmienić. Znacznik ✓ potwierdza sprawdzenie. Zegar daje minutę przy tempie 100%, 80 sekund przy 75% i dwie minuty przy 50%. Po tym czasie ćwiczenie trwa dalej bez kary. **Bez limitu** wyłącza zegar od razu.
+
+### Pozostałe ćwiczenia
 - **Plac manewrowy:** PLAC-01 ósemka, PLAC-02 slalom, PLAC-03 wąski tor, PLAC-04 zatrzymanie w polu, PLAC-05 ruszanie i sygnalizacja, PLAC-06 jazda z jedną ręką (sygnalizowanie skrętu). Każdy element: brąz/srebro/złoto czasowe, ale tylko przejazd bez dotknięcia linii/pachołka i bez podparcia nogą się liczy.
 - **Licencja Szprychy** — egzamin (docs/02 §Finał, docs/04 §6).
 
