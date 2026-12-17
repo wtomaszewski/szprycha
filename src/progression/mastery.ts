@@ -61,9 +61,12 @@ export function applyProfileMastery(
 export function weakestRules<T extends { id: string }>(
   mastery: Mastery,
   rules: readonly T[],
+  threshold: number,
 ) {
   return rules
-    .filter(({ id }) => Object.hasOwn(mastery, id))
+    .filter(
+      ({ id }) => Object.hasOwn(mastery, id) && mastery[id]!.value < threshold,
+    )
     .sort((a, b) => mastery[a.id]!.value - mastery[b.id]!.value)
     .slice(0, 5);
 }

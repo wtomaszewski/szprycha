@@ -10,7 +10,7 @@ it('keeps practiced zeroes, skips unseen rules and takes the five lowest in stab
   const progress = new MissionProgress();
   expect(practiceRules(progress, content)).toEqual([]);
   const rules = content.przepisy.przepisy.slice(0, 6);
-  const values = [20, 80, 0, 20, 10, 5];
+  const values = [20, 60, 0, 20, 10, 5];
   rules.forEach(({ id }, index) => {
     progress.store.profile.mastery[id] = {
       value: values[index]!,
@@ -25,6 +25,29 @@ it('keeps practiced zeroes, skips unseen rules and takes the five lowest in stab
   expect(result[3]?.description).toBe(rules[0]!.dla_dziecka);
   expect(result[3]?.places.length).toBeGreaterThan(0);
   expect(progress.store.profile).toEqual(before);
+});
+
+it('omits mastered rules even when fewer than five rules were practiced', () => {
+  const progress = new MissionProgress();
+  progress.store.profile.mastery = {
+    'KASK-01': { value: 95, goodToday: 0 },
+    'WYP-01': { value: 100, goodToday: 0 },
+  };
+  expect(practiceRules(progress, content)).toEqual([]);
+});
+
+it('excludes the threshold and keeps content order for ties just below it', () => {
+  const progress = new MissionProgress();
+  const threshold = content.balans.licencja.mastery_min_modul;
+  progress.store.profile.mastery = {
+    'WYP-02': { value: threshold - 1, goodToday: 0 },
+    'WYP-01': { value: threshold, goodToday: 0 },
+    'KASK-01': { value: threshold - 1, goodToday: 0 },
+  };
+  expect(practiceRules(progress, content).map(({ id }) => id)).toEqual([
+    'KASK-01',
+    'WYP-02',
+  ]);
 });
 
 it('uses Skill Map mastery including unseen rules and truncates to tenths', () => {

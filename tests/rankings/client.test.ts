@@ -180,7 +180,7 @@ describe('ranking consent and uploads', () => {
         clearInterval: vi.fn(),
       });
       try {
-        client.start([], balans.rangi);
+        client.start([], balans);
         store.change((p) => {
           addLocalData(p);
           p.avatarId = 'pink';
@@ -565,7 +565,7 @@ it('ignores malformed features without discarding the score or sending a portrai
 
 it('syncs only the five weakest ranked rule IDs with consent and membership', async () => {
   const { client, store, fetcher, connect } = await fixture();
-  const { przepisy } = await readContent();
+  const { przepisy, balans } = await readContent();
   const memberId = crypto.randomUUID();
   vi.stubGlobal('window', {
     addEventListener: vi.fn(),
@@ -574,7 +574,7 @@ it('syncs only the five weakest ranked rule IDs with consent and membership', as
     clearInterval: vi.fn(),
   });
   try {
-    client.start(przepisy.przepisy);
+    client.start(przepisy.przepisy, balans);
     store.change((profile) => {
       profile.rankedMastery = Object.fromEntries(
         [
@@ -622,12 +622,18 @@ it('syncs only the five weakest ranked rule IDs with consent and membership', as
       mastery: body(0).mastery,
       practiceRuleIds: ['WYP-01', 'KASK-01', 'WYP-03', 'WYP-02', 'WYP-05'],
     });
+    store.change((p) => {
+      for (const entry of Object.values(p.rankedMastery!))
+        entry.value = balans.licencja.mastery_min_modul;
+    });
+    await client.flush();
+    expect(body(2).practiceRuleIds).toEqual([]);
     client.setEnabled(false);
     store.change((p) => {
       p.rankedMastery = {};
     });
     await client.flush();
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(3);
   } finally {
     client.stop();
     vi.unstubAllGlobals();
