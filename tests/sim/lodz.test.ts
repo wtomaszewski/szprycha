@@ -116,11 +116,14 @@ const courses: Record<string, Waypoint[]> = {
 it.each(Object.entries(courses))(
   'completes %s without violations',
   (id, points) => {
-    const { mission, rider, target } = runMissionRoute(id, points);
+    const { mission, rider, target, fired } = runMissionRoute(id, points);
     expect(
       mission.result,
       JSON.stringify({ target, rider, result: mission.result }),
-    ).toMatchObject({ status: 'completed' });
+    ).toMatchObject({ status: 'completed', stars: 3 });
+    expect(fired).toEqual(
+      mission.definition.zdarzenia_wymuszone.map(({ typ }) => typ),
+    );
     expect(
       mission.result?.verdicts.filter(({ kind }) => kind !== 'good'),
     ).toEqual([]);
@@ -166,6 +169,25 @@ it('rejects riding against the general lane beside the contraflow lane', () => {
     verdict: {
       ruleId: 'GDZIE-02',
       highlight: { zoneId: 'uliczka-jednokierunkowa' },
+    },
+  });
+});
+
+it('penalizes passing too close to the oncoming cargo bike after the reminder', () => {
+  const { mission, fired } = runMissionRoute('LOD-B-02', [
+    courses['LOD-B-02']![0]!,
+    { x: 1530, y: 724, maxInput: 0.35 },
+    { x: 1710, y: 724, maxInput: 0.35 },
+  ]);
+  expect(fired).toEqual(['cwiczenie_trasy']);
+  expect(mission.definition.zdarzenia_wymuszone[0]?.regula).toBe('MAN-14');
+  expect(mission.result).toMatchObject({
+    status: 'failed',
+    stars: 0,
+    verdict: {
+      ruleId: 'MAN-14',
+      kind: 'minor',
+      highlight: { agentId: 'rower-cargo' },
     },
   });
 });

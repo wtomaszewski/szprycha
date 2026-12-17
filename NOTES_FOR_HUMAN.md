@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M21b — Wieś i las oraz Łódź (#278)
+
+Przy przeglądzie `GDZIE-03b` konsultant powinien sprawdzić rozróżnienie między jazdą rowerem prawym poboczem a ruchem pieszych lewą stroną. W `WIE-A1-02` o drodze bez chodnika i odstępie przy wyprzedzaniu uczą wyłącznie zagadki. Jeśli `GDZIE-12` lub `MAN-13` otrzyma zdarzenie w grze, warto ponownie ocenić wyjątek dla tej misji.
+
 ## M20b — Warszawa (#267)
 
 Do nagrania według procedury #93 jest siedem kwestii z `assets/voice/manifest.json`. Dla WAW-B-05, WAW-B-06 i WAW-B-07 są to `dialogi.<ID>.start_tekst` i `dialogi.<ID>.koniec_tekst` oraz wspólny dla widzów komunikat `trafficEvents.widzowie`. Do czasu nagrania gra pokazuje napisy.

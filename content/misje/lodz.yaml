@@ -63,6 +63,7 @@
   warunki_porazki: [dowolny_blad]
   checkpointy: [lod-mijanie-zasady, lod-mijanie-cargo]
   reguly_cwiczone: [GDZIE-07, MAN-14]
+  zdarzenia_wymuszone: [{ typ: cwiczenie_trasy, przy: lod-mijanie-zasady, regula: MAN-14 }]
   par_s: 100
   min_dobre_nawyki: 2
   nagrody: { zetony: 0, xp: 0 }

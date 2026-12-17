@@ -44,11 +44,15 @@ const routes: Record<string, Waypoint[]> = {
 it.each(Object.entries(routes))(
   'completes %s by following the rules',
   (id, route) => {
-    const { mission } = runMissionRoute(id, route);
+    const { mission, fired, collision } = runMissionRoute(id, route);
     expect(
       mission.result,
       JSON.stringify(mission.result?.verdicts),
-    ).toMatchObject({ status: 'completed' });
+    ).toMatchObject({ status: 'completed', stars: 3 });
+    expect(fired).toEqual(
+      mission.definition.zdarzenia_wymuszone.map(({ typ }) => typ),
+    );
+    expect(collision).toBe(false);
     expect(
       mission.result?.verdicts.filter(({ kind }) => kind !== 'good'),
     ).toEqual([]);
@@ -215,13 +219,51 @@ it('withholds a pass when there is less than a metre of lateral clearance', () =
 });
 
 it('fails the farm exercise when the rider enters the closed shortcut', () => {
-  const { mission } = runMissionRoute('WIE-B-04', [
+  const { mission, fired } = runMissionRoute('WIE-B-04', [
     routes['WIE-B-04']![0]!,
     { x: 942, y: 2320, maxInput: 0.24 },
   ]);
+  expect(fired).toEqual(['czytaj_oznakowanie']);
+  expect(mission.definition.zdarzenia_wymuszone[0]?.regula).toBe('ZNAK-B1');
   expect(mission.result).toMatchObject({
     status: 'failed',
     timeBonus: 0,
     verdict: { ruleId: 'ZNAK-B1' },
+  });
+});
+
+it('penalizes a stop on the tracks after the passive crossing reminder', () => {
+  const { mission, fired } = runMissionRoute('WIE-B-02', [
+    routes['WIE-B-02']![0]!,
+    { x: 1170, y: 1232, maxInput: 0.3, wait: 1 },
+  ]);
+  expect(fired).toEqual(['przejazd_kolejowy']);
+  expect(mission.definition.zdarzenia_wymuszone[0]?.regula).toBe('MSC-01');
+  expect(mission.result).toMatchObject({
+    status: 'failed',
+    stars: 0,
+    verdict: {
+      ruleId: 'MSC-01',
+      kind: 'major',
+      evidence: { stoppedOnTracks: true },
+    },
+  });
+});
+
+it('penalizes leaving the usable right shoulder for the roadway', () => {
+  const { mission, fired } = runMissionRoute('WIE-B-01', [
+    { x: 1170, y: 740, maxInput: 0.35 },
+    { x: 1170, y: 552, maxInput: 0.35 },
+  ]);
+  expect(fired).toEqual(['cwiczenie_trasy']);
+  expect(mission.definition.zdarzenia_wymuszone[0]?.regula).toBe('GDZIE-03b');
+  expect(mission.result).toMatchObject({
+    status: 'failed',
+    stars: 0,
+    verdict: {
+      ruleId: 'GDZIE-03b',
+      kind: 'minor',
+      highlight: { zoneId: 'pobocze-wschod' },
+    },
   });
 });

@@ -76,6 +76,10 @@ test('practises helmet and lights at night', async ({ page }, info) => {
   await chooseCity(page, 'wies');
   const canvas = await openExercise(page, 'WIE-B-03');
   await expect(canvas).toHaveAttribute('data-lighting', 'night');
+  await expect(
+    page.getByText(pl.trafficEvents.kontrola_swiatel, { exact: true }),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('278-kontrola-swiatel.png') });
   await expect(page.getByText(night.lampki, { exact: true })).toBeVisible();
   await page
     .getByRole('button', { name: pl.missionUi.equip, exact: true })

@@ -23,6 +23,7 @@
       opis: misje.WIE-B-01.meta
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [GDZIE-03b, GDZIE-12, MAN-13]
+  zdarzenia_wymuszone: [{ typ: cwiczenie_trasy, przy: wie-pobocze-start, regula: GDZIE-03b }]
   par_s: 65
   min_dobre_nawyki: 0
   nagrody: { zetony: 0, xp: 0 }
@@ -55,6 +56,7 @@
   checkpointy: [wie-stop-przed-torami]
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [MSC-01, GDZIE-03]
+  zdarzenia_wymuszone: [{ typ: przejazd_kolejowy, przy: wie-stop-przed-torami, regula: MSC-01 }]
   par_s: 75
   min_dobre_nawyki: 1
   nagrody: { zetony: 0, xp: 0 }
@@ -84,6 +86,7 @@
       wyjasnienie: misje.WIE-B-03.wyjasnienie
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [KASK-01, WYP-06, MSC-04]
+  zdarzenia_wymuszone: [{ typ: kontrola_swiatel, przy: wie-noc-start, regula: WYP-04 }]
   par_s: 75
   min_dobre_nawyki: 0
   nagrody: { zetony: 0, xp: 0 }
@@ -119,6 +122,7 @@
       wyjasnienie: misje.WIE-B-04.wyjasnienie
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [MSC-03, PIER-06, PP-01, ZNAK-B1]
+  zdarzenia_wymuszone: [{ typ: czytaj_oznakowanie, przy: wie-brama, regula: ZNAK-B1 }]
   skrot: { odcinek: skrot-gospodarczy }
   par_s: 90
   min_dobre_nawyki: 0
@@ -146,6 +150,7 @@
     - { typ: oddaj, poi: wie-pobocze-meta, przedmiot: pudelko_szyszek, opis: misje.WIE-A1-01.meta }
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [GDZIE-03b, MAN-13]
+  zdarzenia_wymuszone: [{ typ: cwiczenie_trasy, przy: wie-pobocze-start, regula: GDZIE-03b }]
   par_s: 90
   min_dobre_nawyki: 0
   nagrody: { zetony: 12, xp: 100 }
@@ -202,6 +207,7 @@
   checkpointy: [wie-stop-przed-torami]
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [MSC-01, GDZIE-03]
+  zdarzenia_wymuszone: [{ typ: przejazd_kolejowy, przy: wie-stop-przed-torami, regula: MSC-01 }]
   par_s: 95
   min_dobre_nawyki: 1
   nagrody: { zetony: 16, xp: 140 }
@@ -222,6 +228,7 @@
     - { typ: dojedz, poi: wie-noc-meta, opis: misje.WIE-A2-02.meta }
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [KASK-01, MSC-04, WYP-06]
+  zdarzenia_wymuszone: [{ typ: kontrola_swiatel, przy: wie-noc-start, regula: WYP-04 }]
   par_s: 90
   min_dobre_nawyki: 1
   nagrody: { zetony: 18, xp: 160 }
@@ -256,6 +263,7 @@
       poprawna: 0
       wyjasnienie: misje.WIE-A3-01.dalejWyjasnienie
   reguly_cwiczone: [PP-01, PP-03, MAN-08]
+  zdarzenia_wymuszone: [{ typ: po_zdarzeniu, przy: wie-pole-pomoc, regula: PP-01 }]
   par_s: 90
   min_dobre_nawyki: 0
   nagrody: { zetony: 20, xp: 180 }
@@ -293,6 +301,7 @@
   checkpointy: [wie-brama]
   warunki_porazki: [dowolny_blad]
   reguly_cwiczone: [PIER-06, MSC-03, ZNAK-B1]
+  zdarzenia_wymuszone: [{ typ: czytaj_oznakowanie, przy: wie-brama, regula: ZNAK-B1 }]
   skrot: { odcinek: skrot-gospodarczy }
   par_s: 100
   min_dobre_nawyki: 0

@@ -253,6 +253,18 @@ Kampania i Wolna jazda używają tych samych identyfikatorów szkoleń. Po `WIE-
 | 2 | `WIE-A2-01`–`WIE-A2-02` | Postój i bezpieczny wjazd na niestrzeżony przejazd oraz powrót o zmroku w kasku, z lampkami i kamizelką. |
 | 3 | `WIE-A3-01`–`WIE-A3-02` | Pierwsza pomoc przy drodze gruntowej, włączenie się do ruchu z gospodarstwa i objazd odcinka z B-1. |
 
+### Zdarzenia wymuszone we Wsi i lesie (M21b)
+
+| Misje | Zdarzenie i punkt na mapie | Co ćwiczy gracz |
+| --- | --- | --- |
+| `WIE-B-01`, `WIE-A1-01` | `cwiczenie_trasy` przy `wie-pobocze-start` | Jedzie prawym, przejezdnym poboczem (`GDZIE-03b`). Piesi idą lewą stroną względem swojego kierunku ruchu. |
+| `WIE-B-02`, `WIE-A2-01` | `przejazd_kolejowy` przy `wie-stop-przed-torami` | Przed przejazdem bez zapór i świateł zatrzymuje się w ramach ćwiczenia, sprawdza obie strony i przejeżdża bez postoju na torach (`MSC-01`). |
+| `WIE-B-03`, `WIE-A2-02` | `kontrola_swiatel` przy `wie-noc-start` | Przed ruszeniem włącza obie lampki. Zdarzenie wskazuje przednią lampkę (`WYP-04`) w ramach ćwiczenia widoczności (`MSC-04`). |
+| `WIE-B-04`, `WIE-A3-02` | `czytaj_oznakowanie` przy `wie-brama` | Przy wyjeździe z gospodarstwa sprawdza oznakowanie i omija skrót z zakazem ruchu (`ZNAK-B1`). |
+| `WIE-A3-01` | `po_zdarzeniu` przy `wie-pole-pomoc` | Zatrzymuje się w bezpiecznym miejscu, zanim podejdzie do rowerzysty (`PP-01`). |
+
+**Wyjątek od zasady 2** obejmuje wyłącznie `WIE-A1-02`. Gracz prowadzi rower po szkolnym dziedzińcu bez ruchu AI. Trzy szyszki uruchamiają obowiązkowe zagadki o pieszych na poboczu (`GDZIE-12`) i odstępie kierowcy przy wyprzedzaniu roweru (`MAN-13`). Obie reguły mają oznaczenie `quiz-only` i żadna nie ma odpowiednika w `eventRules`.
+
 ## Kampania — POZNAŃ
 
 Kampania uwzględnia ukończone szkolenia z Wolnej jazdy. Kolejne misje główne odblokowują się po przejściu poprzednich.
@@ -274,6 +286,8 @@ SzprychaApp uwzględnia szkolenia zaliczone w Wolnej jeździe. Każda z siedmiu 
 | Akt 1 | `LOD-A1-01` Próbki na Piotrkowską · `LOD-A1-02` Trzy szpulki, jeden trop · `LOD-A1-03` Szkic między rikszami | Przygotowanie roweru, objazd B-1, trzy zagadki drogowe oraz rzeczywiste wymijanie roweru cargo i rikszy. |
 | Akt 2 | `LOD-A2-01` Nitka pod prąd · `LOD-A2-02` Klucz spod muralu | Światła i jazda kontrapasem z tabliczką pod B-2, zatrzymanie i ustąpienie przy wyjeździe z bramy. |
 | Akt 3 | `LOD-A3-01` Pomoc na podwórku · `LOD-A3-02` Światło w fabryce | Bezpieczne podejście, wezwanie dorosłego i rozmowa z 112 w scence. Dojazd DDR do sygnalizowanego przejazdu rowerowego i dostawa do hali. |
+
+W `LOD-B-02` zdarzenie `cwiczenie_trasy` przy `lod-mijanie-zasady` przypomina o ostrożności przed wymijaniem. Gracz musi zachować bezpieczny odstęp najpierw od roweru cargo, potem od rikszy. Każde wymijanie wymaga osobnego werdyktu `good` dla `MAN-14`.
 
 ## Kampania — ZAKOPANE
 
@@ -304,7 +318,7 @@ W **Warsztacie → Przegląd przed jazdą** można powtarzać ćwiczenie z nowym
 
 ## Zasady projektowania misji (dla Codexa i projektantów)
 1. Misja trwa 2–5 minut. Checkpoint co ~60 s jazdy.
-2. Każda misja ćwiczy 1–3 reguły główne (`reguly_cwiczone`) i ma przynajmniej 1 `zdarzenie_wymuszone`.
+2. Każda misja ćwiczy 1–3 reguły główne (`reguly_cwiczone`) i ma przynajmniej 1 `zdarzenie_wymuszone`. [Wyjątek dla zagadek na dziedzińcu](#zdarzenia-wymuszone-we-wsi-i-lesie-m21b) opisano przy `WIE-A1-02`.
 3. Skrót łamiący przepisy musi istnieć w ~30% misji (pokusa!) i zawsze kosztować więcej niż daje (patrz `docs/04 §2`).
 4. Pierwsza misja z nową regułą: Sierżant Ola zapowiada ją w 1 zdaniu *przed* sytuacją. Kolejne razy — bez podpowiedzi.
 5. Rywal Turbo łamie przepisy widowiskowo, ale zawsze traci przez to punkty/czas (zatrzymuje go Ola, wjeżdża w korek, musi wrócić).
