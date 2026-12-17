@@ -677,6 +677,7 @@
     "penalties": "Kary",
     "noTimeBonus": "Przejazd z poważnym błędem nie kwalifikuje się do premii za czas.",
     "goals": {
+      "dogon": "Zatrzymaj się obok rowerzysty.",
       "dojedz": "Jedź do zaznaczonego miejsca.",
       "odbierz": "Odbierz przesyłkę w zaznaczonym miejscu.",
       "oddaj": "Oddaj przesyłkę w zaznaczonym miejscu.",
@@ -1437,10 +1438,10 @@
     },
     "WRO-A2-06": {
       "tytul": "Ślady gangu",
-      "opis": "Jedź po tropie w stronę zachodniego magazynu. Obserwuj drogę i wyprzedzaj tylko wtedy, gdy masz miejsce.",
-      "cel1": "Jedź na Zachód główną aleją.",
-      "cel2": "Skręć na północ przy przejeździe.",
-      "cel3": "Zaczekaj przed torem na wiadomość od Oli."
+      "opis": "Kuba z gangu zgubił mapę. Jedź za nim do zakrętu na Zachodzie i oddaj mu ją na postoju.",
+      "cel1": "Zatrzymaj się przy Kubie i oddaj mu mapę.",
+      "odstep": "Zachowaj odstęp i sygnalizuj manewry ręką.",
+      "prowadz": "Jedź za Kubą do zakrętu na Zachodzie. Zachowaj odstęp."
     },
     "WRO-A3-01": {
       "tytul": "Za przejazdem",
@@ -2604,8 +2605,8 @@
       "koniec_tekst": "Symbol jest w Albumie. Został nam jeszcze trop do magazynu na zachodzie."
     },
     "WRO-A2-06": {
-      "start_tekst": "Jedź po tropie w stronę zachodniego magazynu. Obserwuj drogę i wyprzedzaj tylko wtedy, gdy masz miejsce.",
-      "koniec_tekst": "Trop skręca za tory. Powiedzmy o tym Oli."
+      "start_tekst": "Kubie z gangu wypadła mapa! Jedź za nim drogą dla rowerów, poczeka na ciebie przy zakręcie.",
+      "koniec_tekst": "Kuba ma już swoją mapę! W podziękowaniu pokazał nam kryjówkę za torami."
     },
     "WRO-A3-01": {
       "start_tekst": "Zawieź wiadomość do stróża. Po drodze są dwa przejazdy: przed każdym sprawdź, czy nie nadjeżdża pociąg.",
@@ -2661,6 +2662,7 @@
       "koniec_tekst": "Pięć czystych okrążeń. Dobra jazda!"
     },
     "postacie": {
+      "kuba": "Kuba",
       "gracz": "Kurier Szprychy",
       "pan_kazik": "Pan Kazik",
       "sierzant_ola": "Sierżant Ola",

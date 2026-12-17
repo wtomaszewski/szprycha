@@ -771,12 +771,12 @@
       "hash": "c1bacb9049cc2a7b7d8ddff3131a696f3f3a42e7ea2c0352f61633acbe19967a"
     },
     "dialogi.WRO-A2-06.koniec_tekst": {
-      "text": "Trop skręca za tory. Powiedzmy o tym Oli.",
-      "hash": "4d1da5763eb702c16b47475957e63ff2f22e1680db59e5a12ed9d45969ffc2d2"
+      "text": "Kuba ma już swoją mapę! W podziękowaniu pokazał nam kryjówkę za torami.",
+      "hash": "774a5b6a109fb795a7fa851a1baf3af9ee97c47cad0caf961c1fc19719ccf4cc"
     },
     "dialogi.WRO-A2-06.start_tekst": {
-      "text": "Jedź po tropie w stronę zachodniego magazynu. Obserwuj drogę i wyprzedzaj tylko wtedy, gdy masz miejsce.",
-      "hash": "391f1aec24617fe03fdf5c9409d7b4413ca7afd0785ea56e0591368f544506a4"
+      "text": "Kubie z gangu wypadła mapa! Jedź za nim drogą dla rowerów, poczeka na ciebie przy zakręcie.",
+      "hash": "ef0ab228ed11ecd5710619e77fc6558edc18cf6957b65c2108b9c84dbfcd23a8"
     },
     "dialogi.WRO-A3-01.koniec_tekst": {
       "text": "Stróż potwierdza trop i pokazuje bezpieczną drogę w stronę stadionu.",

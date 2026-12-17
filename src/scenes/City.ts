@@ -83,6 +83,7 @@ import { CityProps, readProps } from '../render/CityProps';
 import { DailyClientSprites } from '../render/DailyClientSprites';
 import { cullMapChunks, drawMapGround } from '../render/MapGround';
 import { DrivingControls } from '../ui/DrivingControls';
+import { readingFont } from '../core/fonts';
 import { RivalArt } from '../render/RivalArt';
 import { showError, translate, ui } from '../core/presentation';
 import { showSignalCountdowns, type CampaignRide } from '../core/progressStore';
@@ -317,6 +318,7 @@ export class City extends Scene {
   private resultsElapsed?: number;
   private masteryAtStart = new Map<string, number>();
   private readonly compactResults = matchMedia('(max-width: 760px)');
+  private chaseLabel?: GameObjects.Text;
   private rivalArt?: RivalArt;
   private escort = emptyEscort;
   private companions: GameObjects.Image[] = [];
@@ -700,9 +702,11 @@ export class City extends Scene {
     this.atmosphere = new CityAtmosphere(this, this.blocks, props, (at) =>
       this.citySound.pigeon(at),
     );
+    const chase = this.mission?.chase;
     this.agents = [
       ...this.traffic.road.agents,
       ...this.traffic.routed,
+      ...(chase ? [chase.rider] : []),
       ...(this.traffic.coach ? [this.traffic.coach] : []),
     ];
     this.replay = new ReplayBuffer(this.agents.length, propIds.length);
@@ -747,9 +751,22 @@ export class City extends Scene {
           variants[agent.kind]++,
           mapId,
           agent.cycleBody,
+          agent === chase?.rider,
           agent === this.traffic.coach ? this.world.metersPerPixel : undefined,
         ),
     );
+    this.chaseLabel = chase
+      ? this.add
+          .text(0, 0, translate(`dialogi.postacie.${chase.goal.postac}`), {
+            color: '#ffcd75',
+            fontFamily: readingFont,
+            fontSize: '20px',
+            padding: { x: 4, y: 1 },
+            backgroundColor: '#1a1c2c',
+          })
+          .setOrigin(0.5, 1)
+          .setDepth(24)
+      : undefined;
     this.rivalArt = definition?.wyscig
       ? new RivalArt(this, this.world, definition.wyscig.konsekwencja)
       : undefined;
@@ -2450,9 +2467,9 @@ export class City extends Scene {
       )
         audio.read('feedback', localizedVoiceLine(target.goal.opis));
       const marker = this.missionMarker!.clear();
-      if (target) {
-        const x = target.position.x / scale;
-        const y = target.position.y / scale;
+      if (target && (target.goal.typ !== 'dogon' || target.eventWaypoint)) {
+        const x = (target.area.x + target.area.width / 2) / scale;
+        const y = (target.area.y + target.area.height / 2) / scale;
         marker
           .lineStyle(5, 0x1a1c2c)
           .strokeRect(x - 16, y - 16, 32, 32)
@@ -2638,6 +2655,12 @@ export class City extends Scene {
     )
       this.message({ id: '', text: ui.driving.coachHint });
     if (cyclist) this.activeAgents.push(cyclist);
+    this.mission?.chase?.step(
+      rider.pos,
+      this.activeAgents,
+      this.mission.elapsedSeconds,
+      this.environment,
+    );
     this.tickVerdicts.length = 0;
     if (source.impact) this.rules.relocate(rider);
     else
@@ -3300,6 +3323,8 @@ export class City extends Scene {
         pose.active &&
         Math.abs(x - centerX) <= halfWidth + art.reach &&
         Math.abs(y - centerY) <= halfHeight + art.reach;
+      if (this.chaseLabel && agent === this.mission?.chase?.rider)
+        this.chaseLabel.setPosition(x, y - 18).setVisible(visible);
       if (camera.visible)
         art.draw(x, y, visible, pose, at, weather === 'snow', reduced);
       if (

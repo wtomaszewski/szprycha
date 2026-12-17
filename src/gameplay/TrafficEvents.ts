@@ -138,7 +138,7 @@ type Site =
   | { type: 'prop'; path: RoadPath }
   | { type: 'door'; pos: Vec2; heading: number }
   | { type: 'officer'; lane: Lane }
-  | { type: 'notice' };
+  | { type: 'notice'; messageKey?: string };
 
 export interface EventRouteLauncher {
   startEventRoute(
@@ -367,6 +367,7 @@ export function supportsForcedEvent(
 }
 
 interface Encounter {
+  messageKey?: string;
   id: TrafficEventId;
   source: 'forced' | 'random';
   endsAt: number;
@@ -527,6 +528,7 @@ export class TrafficEvents {
           siteAtArea(id, this.world, area, this.locked));
     if (!site || !Object.hasOwn(eventRules, id))
       throw new Error(`Event ${id} has no suitable site at ${area.id}`);
+    if (site.type === 'notice') site.messageKey = event.komunikat;
     if (this.pending.length || !this.start(id, site, 'forced', player))
       this.pending.push({ id, site });
   }
@@ -692,6 +694,7 @@ export class TrafficEvents {
     }
     this.active = {
       id,
+      messageKey: site.type === 'notice' ? site.messageKey : undefined,
       source,
       startedAt: this.tick,
       street,

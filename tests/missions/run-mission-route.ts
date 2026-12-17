@@ -76,6 +76,7 @@ export function runMissionRoute(
   route: readonly Waypoint[],
   afterViolation?: readonly Waypoint[],
   stopOnRewind = false,
+  seed?: number,
 ) {
   const definition =
     typeof missionOrId === 'string'
@@ -93,7 +94,7 @@ export function runMissionRoute(
     world,
     manager,
     settings.silnik,
-    undefined,
+    seed,
     definition.ruch_ai === false ? 'mission-only' : 'scheduled',
   );
   const mission = new MissionSystem(
@@ -111,7 +112,7 @@ export function runMissionRoute(
   const events = new TrafficEvents(
     world,
     traffic,
-    undefined,
+    seed,
     undefined,
     definition.ruch_ai === false ? undefined : settings.zdarzenia_losowe,
     traffic.road.agents,
@@ -177,10 +178,13 @@ export function runMissionRoute(
       height: car.height / scale,
       kind: 'wall',
     });
-  const dynamic = [...traffic.road.agents, ...traffic.routed].map((agent) => ({
-    agent,
-    parts: createTrafficObstacles(agent, scale),
-  }));
+  const chase = mission.chase ? [mission.chase.rider] : [];
+  const dynamic = [...traffic.road.agents, ...traffic.routed, ...chase].map(
+    (agent) => ({
+      agent,
+      parts: createTrafficObstacles(agent, scale),
+    }),
+  );
   obstacles.push(...dynamic.flatMap(({ parts }) => parts));
   const verdicts: Verdict[] = [];
   const fired: string[] = [];
@@ -249,9 +253,11 @@ export function runMissionRoute(
     const active = [
       ...traffic.road.agents,
       ...traffic.routed.filter(({ active }) => active),
+      ...chase,
     ];
     for (const { id } of active) seenAgents.add(id);
     verdicts.length = 0;
+    mission.chase?.step(player.pos, active, mission.elapsedSeconds, env);
     engine.step(player, active, env, events.hazards);
     const collectible = mission.collectibleTarget;
     if (collectible && rider.walking) {

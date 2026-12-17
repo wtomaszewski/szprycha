@@ -106,6 +106,21 @@ async function generateCoverageReport(root: string) {
   for (const id of [...cities, hub]) {
     const world = worlds.get(id);
     const localMissions = missions.filter((mission) => mapId(mission) === id);
+    const chases: string[] = [];
+    for (const mission of localMissions) {
+      for (const goal of mission.cele) {
+        if (goal.typ !== 'dogon') continue;
+        const route = world?.raceRoutes.get(goal.trasa);
+        if (!route) hasGaps = true;
+        const length = route
+          ? `${Math.round(route.path.length)} m`
+          : 'brak trasy';
+        chases.push(
+          `**Pościg-pomoc** \`${mission.id}\` · \`${goal.trasa}\` (${length}) · ${codeList(mission.reguly_cwiczone)}`,
+          '',
+        );
+      }
+    }
     const { situations, modules } = analyseMapCoverage(
       world,
       localMissions,
@@ -123,6 +138,7 @@ async function generateCoverageReport(root: string) {
       '',
       `**Misje na mapie** ${codeList(localMissions.map(({ id }) => id))}`,
       '',
+      ...chases,
       `**Dostępne zdarzenia M14** ${codeList(world ? availableStreetEvents(world) : [])}`,
       '',
       '| Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |',

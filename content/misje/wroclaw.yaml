@@ -340,16 +340,23 @@
   zleceniodawca: lena_mapa
   typ: poscig_pomoc
   wymagania: { misje_ukonczone: [WRO-A2-05] }
-  start: { poi: sky-aleja-zachod }
+  start: { poi: mapa-start }
   ruch_ai: false
+  premia_czasowa: false
   cele:
-    - { typ: dojedz, poi: zachod-od-centrum, opis: misje.WRO-A2-06.cel1 }
-    - { typ: dojedz, poi: zachod-luk, opis: misje.WRO-A2-06.cel2 }
-    - { typ: dojedz, poi: zachod-kolej-start, opis: misje.WRO-A2-06.cel3 }
+    - typ: dogon
+      postac: kuba
+      trasa: mapa-gangu
+      odleglosc_m: 2.5
+      prowadz: misje.WRO-A2-06.prowadz
+      opis: misje.WRO-A2-06.cel1
   checkpointy: [zachod-od-centrum]
   reguly_cwiczone: [MAN-04, MAN-05]
   zdarzenia_wymuszone:
-    - { typ: start_finalu, przy: zachod-od-centrum, regula: MAN-04 }
+    - typ: start_finalu
+      przy: zachod-od-centrum
+      regula: MAN-04
+      komunikat: misje.WRO-A2-06.odstep
   par_s: 125
   min_dobre_nawyki: 0
   nagrody: { zetony: 30, xp: 440 }

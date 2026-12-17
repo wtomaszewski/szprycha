@@ -7,7 +7,7 @@
 | **Dostawa na czas** | Dojedź z A do B (lub A→B→C) przed upływem czasu | Timer, korki, światła | Pierwszeństwo, znaki, wybór drogi (DDR vs jezdnia) |
 | **Delikatna przesyłka** | Pasek „wstrząsów” — gwałtowne hamowanie, krawężniki, kocie łby go napełniają | Precyzja | Płynna jazda, prędkość bezpieczna, wybór nawierzchni |
 | **Wyścig z Turbo** | Rywal AI jedzie na skróty łamiąc przepisy | Kto zdobędzie więcej punktów, nie kto pierwszy | Że skróty się nie opłacają; wyprzedzanie, pierwszeństwo |
-| **Pościg-pomoc** | Dogoń postać, która coś zgubiła (bez łamania przepisów) | Cel ucieka | Bezpieczne wyprzedzanie, omijanie, sygnalizacja |
+| **Pościg-pomoc** | Dogoń rowerzystę i zatrzymaj się obok, żeby oddać zgubę | Strzałka śledzi rowerzystę, który zaczeka po utracie kontaktu | Bezpieczne wyprzedzanie, omijanie, sygnalizacja |
 | **Eskorta** | Jedziesz z Małym Frankiem / grupą AI, oni naśladują Ciebie | Twoje błędy powtarzają inni | Jazda w grupie, chodnik z opiekunem dziecka do 10 lat, sygnalizacja |
 | **Detektyw znaków** | Znajdź i sfotografuj znaki (Album), wykryj znak, który „nie pasuje” | Szukanie, zagadka | Znaczenie znaków |
 | **Przegląd przed jazdą** | Garaż: znajdź, czego brakuje w rowerze/stroju | Na czas, mini-gra | Wyposażenie obowiązkowe, kask |
@@ -225,6 +225,14 @@ W B-02, B-04 i B-06 pole `strefa_prowadzenia` wskazuje obszar POI i grupę widoc
 | WRO-A3-06 | Parada Krasnali | konwój/finał | → Rynek | MSC-05, SYG-03, wszystkie |
 
 **Poboczne Wrocław (8):** 100 krasnali (kolekcja w wolnej jeździe, każdy krasnal = mini-zagadka drogowa) · Fontanna o zmroku (nocny) · Mostowy maraton (12 mostów, wąskie przejazdy) · Dworcowy kurier (wielopunktowa) · Kontraruch na Nadodrzu (B-2 + T-22) · Lody na Wyspie Słodowej (na czas) · Japoński Ogród (delikatna, piesi) · Wyzwanie: Rondo ×5 bez błędu.
+
+### Pościg-pomoc we Wrocławiu (M23)
+
+W [WRO-A2-06 „Ślady gangu”](screenshots/286-poscig-pomoc.png) Kuba gubi mapę. Jedź za nim drogą dla rowerów od przejazdu na Południu do zakrętu na Zachodzie. Strzałka pokazuje Kubę, a kwadrat oznacza punkt kontrolny `zachod-od-centrum`. W tym miejscu zdarzenie `start_finalu` wyświetla wskazówkę `misje.WRO-A2-06.odstep` o odstępie i sygnalizowaniu manewrów. W wyścigach pozostaje komunikat o punktach za bezpieczną jazdę. Zatrzymaj się na DDR w odległości do 2,5 m od Kuby, żeby oddać mapę. W podziękowaniu Kuba wskazuje kryjówkę za torami.
+
+Jedyny cel misji `poscig_pomoc` ma typ `dogon`. Pola `postac`, `trasa` i `odleglosc_m` wskazują rowerzystę, polilinię z warstwy `race_routes` i promień spotkania w metrach. `prowadz` i `opis` wskazują instrukcje przed zdarzeniem i po nim. Kuba jedzie z prędkością 3,8 m/s, czeka na zielone, ustępuje pieszym i sygnalizuje skręt ręką. Przy odstępie ponad 15 m zaczeka w najbliższym punkcie trasy, a na końcu czeka bezterminowo.
+
+Nie ma limitu czasu ani premii za tempo (`premia_czasowa: false`). Warto zachować odstęp przy omijaniu i wyprzedzaniu (MAN-04, MAN-05). Wjazd na czerwonym kończy próbę, a skrót chodnikiem kosztuje punkty i trzecią gwiazdkę.
 
 ### Skróty we Wrocławiu (M21a)
 

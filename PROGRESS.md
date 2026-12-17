@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+M23 (#286) — [Pościg-pomoc](docs/03_misje.md#pościg-pomoc-we-wrocławiu-m23) w WRO-A2-06. Kuba jedzie DDR, czeka na zielone i na gracza, sygnalizuje skręt i pojawia się w powtórkach. Oddanie mapy wymaga zatrzymania obok niego po punkcie kontrolnym. Przejazd bez limitu i premii czasowej można ukończyć na trzy gwiazdki. Dwie zmienione kwestie Leny czekają na nagranie.
+
 M22 (#282) — [Skróty Turbo](docs/03_misje.md#konsekwencje-skrótów-turbo-m22) kończą się korkiem na moście, zatrzymaniem przez Olę przy stadionie i nawrotem nad Odrą. Powtórka zachowuje ruch rywala i komunikat. Wyniki pokazują potrącenie za znak. Testy obejmują trzy wzorowe przejazdy i stratę czasu rywala. Sześć kwestii czeka na nagranie.
 
 M21b (#278) — dziewięć misji [Wsi i lasu](docs/03_misje.md#zdarzenia-wymuszone-we-wsi-i-lesie-m21b) i łódzkie `LOD-B-02` mają wymuszone zdarzenia w istniejących punktach map. Jedynym wyjątkiem pozostają trzy zagadki z `WIE-A1-02`. Testy sprawdzają komplet gwiazdek na wszystkich 11 trasach oraz werdykty za błędy. [Raport pokrycia](docs/coverage.md) podaje liczbę misji ze zdarzeniami i wymienia wyjątki.

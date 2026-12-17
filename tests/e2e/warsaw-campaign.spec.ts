@@ -63,6 +63,16 @@ for (const [index, id] of acts.entries()) {
     await order(page, id).click();
     await expect(canvas(page)).toHaveAttribute('data-mission', id);
     await expect(dialogue(page)).toBeVisible();
+    if (id === 'WAW-A3-06') {
+      await dialogue(page)
+        .getByRole('button', { name: pl.dialogueUi.skip })
+        .click();
+      await expect(
+        page.getByText(pl.trafficEvents.start_finalu, {
+          exact: true,
+        }),
+      ).toBeVisible();
+    }
   });
 }
 

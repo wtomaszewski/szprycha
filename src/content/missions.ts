@@ -43,6 +43,15 @@ const missionGoal = z.discriminatedUnion('typ', [
     typ: z.literal('przygotuj_rower'),
     wymagana_kamizelka: z.literal(true).optional(),
   }),
+  z.strictObject({
+    ...goalFields,
+    typ: z.literal('dogon'),
+    postac: id,
+    trasa: id,
+    odleglosc_m: z.number().positive().max(5),
+    prowadz: key,
+    opis: key,
+  }),
   z.strictObject({ ...goalFields, typ: z.literal('dojedz'), poi: id }),
   z.strictObject({ ...goalFields, typ: z.literal('zbierz_krasnala'), poi: id }),
   z.strictObject({
@@ -166,7 +175,14 @@ export const missionSchema = z
     checkpointy: z.array(id).default([]),
     reguly_cwiczone: z.array(id).min(1),
     zdarzenia_wymuszone: z
-      .array(z.strictObject({ typ: id, przy: id, regula: id }))
+      .array(
+        z.strictObject({
+          typ: id,
+          przy: id,
+          regula: id,
+          komunikat: key.optional(),
+        }),
+      )
       .default([]),
     par_s: seconds,
     premia_czasowa: z.literal(false).optional(),
@@ -234,6 +250,22 @@ export const missionSchema = z
         code: 'custom',
         path: ['warunki_porazki'],
         message: 'Time limits and czas_minal must be configured together',
+      });
+
+    const chase = mission.cele.some(({ typ }) => typ === 'dogon');
+    if (
+      chase !== (mission.typ === 'poscig_pomoc') ||
+      (chase &&
+        (mission.cele.length !== 1 ||
+          timed ||
+          mission.premia_czasowa !== false ||
+          mission.wyscig))
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['cele'],
+        message:
+          'A chase requires one dogon goal without a race, timer or time bonus',
       });
 
     const preparationIndex = mission.cele[0]?.typ === 'przeglad_garaz' ? 1 : 0;
