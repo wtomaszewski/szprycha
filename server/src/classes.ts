@@ -3,6 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import {
   classCodeAlphabet,
   classCodeLength,
+  practiceThreshold,
+  practiceLimit,
   type ClassInfo,
   type ClassProgress,
   type ClassTotals,
@@ -73,6 +75,12 @@ export class ClassStore {
         baseline_mastery TEXT
       ) STRICT;
       CREATE INDEX IF NOT EXISTS class_members_class ON class_members (class_id);
+
+      CREATE TABLE IF NOT EXISTS class_practice (
+        member_id TEXT PRIMARY KEY REFERENCES class_members(id) ON DELETE CASCADE,
+        rule_ids TEXT NOT NULL,
+        baseline TEXT NOT NULL
+      ) STRICT;
     `);
   }
 
@@ -199,6 +207,14 @@ export class ClassStore {
       `,
         )
         .run(id);
+      this.db
+        .prepare(
+          `
+        UPDATE class_practice SET baseline = rule_ids
+        WHERE member_id IN (SELECT id FROM class_members WHERE class_id = ?)
+      `,
+        )
+        .run(id);
       return true;
     });
   }
@@ -255,6 +271,7 @@ export class ClassStore {
           classroom.hasReset ? progress.xp : 0,
           classroom.hasReset ? mastery : null,
         );
+      this.syncPractice(memberId, progress.practiceRuleIds);
       return { status: 'joined', memberId } as const;
     });
   }
@@ -266,12 +283,13 @@ export class ClassStore {
   }
 
   update(profile: string, memberId: string, progress: ClassProgress) {
-    return Boolean(
-      this.db
+    return this.transaction(() => {
+      const { changes } = this.db
         .prepare(
           `
-      UPDATE class_members SET nickname = ?, xp = MAX(xp, ?), mastery = ? WHERE profile_id = ? AND id = ?
-    `,
+        UPDATE class_members SET nickname = ?, xp = MAX(xp, ?), mastery = ?
+        WHERE profile_id = ? AND id = ?
+      `,
         )
         .run(
           progress.nickname,
@@ -279,8 +297,67 @@ export class ClassStore {
           JSON.stringify(progress.mastery),
           profile,
           memberId,
-        ).changes,
-    );
+        );
+      if (!changes) return false;
+      this.syncPractice(memberId, progress.practiceRuleIds);
+      return true;
+    });
+  }
+
+  private syncPractice(memberId: string, ids: string[] | undefined) {
+    if (!ids) return; // Older clients send only XP and module mastery.
+    // After a reset, the first snapshot is the baseline even for legacy members.
+    // Keep an empty snapshot distinct from a member who has never sent a list.
+    const previous = this.db
+      .prepare(
+        `
+      SELECT m.baseline_mastery IS NOT NULL AS hasReset, p.baseline
+      FROM class_members m LEFT JOIN class_practice p ON p.member_id = m.id
+      WHERE m.id = ?
+    `,
+      )
+      .get(memberId)!;
+    const baseline =
+      previous.baseline === null
+        ? previous.hasReset
+          ? ids
+          : []
+        : (JSON.parse(previous.baseline as string) as string[]).filter((id) =>
+            ids.includes(id),
+          );
+    this.db
+      .prepare(
+        `
+      INSERT INTO class_practice (member_id, rule_ids, baseline) VALUES (?, ?, ?)
+      ON CONFLICT (member_id) DO UPDATE SET rule_ids = excluded.rule_ids, baseline = excluded.baseline
+    `,
+      )
+      .run(memberId, JSON.stringify(ids), JSON.stringify(baseline));
+  }
+
+  private practiceReport(classId: string) {
+    const source = `
+      FROM class_members m JOIN class_practice p ON p.member_id = m.id
+      CROSS JOIN json_each(p.rule_ids) r
+      WHERE m.class_id = ? AND r.value NOT IN (SELECT value FROM json_each(p.baseline))
+    `;
+    const practiceRules = this.db
+      .prepare(
+        `
+      SELECT r.value AS ruleId, COUNT(DISTINCT member_id) AS students ${source}
+      GROUP BY r.value HAVING students >= ?
+      ORDER BY students DESC, ruleId LIMIT ?
+    `,
+      )
+      .all(classId, practiceThreshold, practiceLimit);
+    const tooFewStudents =
+      !practiceRules.length &&
+      Boolean(
+        this.db
+          .prepare(`SELECT COUNT(DISTINCT member_id) < ? AS tooFew ${source}`)
+          .get(practiceThreshold, classId)!.tooFew,
+      );
+    return { practiceRules, tooFewStudents };
   }
 
   private rows(classId: string) {
@@ -319,7 +396,9 @@ export class ClassStore {
     // Ownership and the roster are read in the same snapshot.
     return this.transaction(() => {
       const info = this.ownedClass(teacher, id);
-      return info && { ...info, rows: this.rows(id) };
+      return (
+        info && { ...info, rows: this.rows(id), ...this.practiceReport(id) }
+      );
     });
   }
 

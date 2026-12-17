@@ -1,3 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
+import { nicknameAt } from '../../src/content/nicknames';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import {
@@ -231,4 +234,105 @@ test('runs the teacher classroom and gated student flow on the local API and kee
   } finally {
     await Promise.all([game.close(), second.close()]);
   }
+});
+
+test('shows only class-wide practice suggestions with accessible lesson materials', async ({
+  page,
+}) => {
+  const room = {
+    id: crypto.randomUUID(),
+    code: '23456789AC',
+    name: 'Klasa 4B',
+  };
+  const rows = Array.from({ length: 7 }, (_, i) => ({
+    memberId: crypto.randomUUID(),
+    nickname: nicknameAt(143 * i + 27),
+    position: i + 1,
+    xp: 420 - 25 * i,
+    mastery: {
+      M01: 70,
+      M02: 52 - i,
+      M03: 75 - i,
+      M04: 46 - i,
+      M05: 55,
+      M06: 43,
+      M07: 61,
+      M08: 50,
+    },
+  }));
+  const practiceRules = [
+    { ruleId: 'PIER-01', students: 7 },
+    { ruleId: 'GDZIE-06', students: 5 },
+    { ruleId: 'ZNAK-STOP', students: 3 },
+  ];
+  let board = { ...room, rows, practiceRules, tooFewStudents: false };
+  await page.route(api + '/v1/teacher/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const json = path.endsWith('/login')
+      ? { token: 'a'.repeat(64) }
+      : path.endsWith('/classes')
+        ? [room]
+        : board;
+    await route.fulfill({ json });
+  });
+  await page.goto('/nauczyciel.html');
+  await page.getByLabel(teacher.email).fill('teacher@example.test');
+  await page
+    .getByLabel(teacher.password, { exact: true })
+    .fill('test-teacher-password');
+  await page.getByRole('button', { name: teacher.login, exact: true }).click();
+  const report = page.getByRole('region', { name: teacher.practice });
+  const items = report.getByRole('listitem');
+  await expect(items).toHaveCount(3);
+  await expect(items.first()).toContainText('Reguła prawej ręki');
+  await expect(items.first()).toContainText('7 uczniów');
+  await expect(items.last()).toContainText('3 uczniów');
+  for (const { nickname } of rows)
+    await expect(report).not.toContainText(nickname);
+  const download = page.waitForEvent('download');
+  await report.getByRole('link', { name: /M04 · Pierwszeństwo/ }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('M04_pierwszenstwo.md');
+  expect(await readFile(await file.path(), 'utf8')).toEqual(
+    await readFile('dydaktyka/M04_pierwszenstwo.md', 'utf8'),
+  );
+  for (const [device, width, height] of [
+    ['desktop', 1440, 1000],
+    ['phone', 390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() =>
+      document.documentElement.style.removeProperty('font-size'),
+    );
+    if (process.env.UPDATE_PRACTICE_SCREENSHOTS)
+      await page.screenshot({
+        path: `docs/screenshots/254-raport-klasy-${device}.png`,
+        fullPage: true,
+        animations: 'disabled',
+      });
+    await page.evaluate(
+      () => (document.documentElement.style.fontSize = '200%'),
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    expect(
+      await report.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.map(({ id, nodes }) => [
+        id,
+        nodes.map((n) => n.target),
+      ]),
+    ).toEqual([]);
+  }
+  const refresh = page.getByRole('button', { name: teacher.refresh });
+  board = { ...board, practiceRules: [] };
+  await refresh.click();
+  await expect(report).toContainText(teacher.practiceEmpty);
+  board = { ...board, rows: rows.slice(0, 2), tooFewStudents: true };
+  await refresh.click();
+  await expect(report).toContainText(teacher.tooFewStudents);
+  await expect(items).toHaveCount(0);
 });

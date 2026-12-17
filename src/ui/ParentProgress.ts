@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import type { GameContent } from '../content/schemas';
 import { translate, ui } from '../core/presentation';
 import type { MissionProgress } from '../gameplay/MissionProgress';
+import { weakestRules } from '../progression/mastery';
 import { licenceDate, showCertificate } from './Certificate';
 import { moduleLevels } from './SkillMap';
 
@@ -9,11 +10,8 @@ const labels = ui.parentZone;
 
 export function practiceRules(progress: MissionProgress, content: GameContent) {
   const { mastery } = progress.store.profile;
-  return content.przepisy.przepisy
-    .filter(({ id }) => Object.hasOwn(mastery, id))
-    .sort((a, b) => mastery[a.id]!.value - mastery[b.id]!.value)
-    .slice(0, 5)
-    .map(({ id, dla_dziecka, detektor }) => {
+  return weakestRules(mastery, content.przepisy.przepisy).map(
+    ({ id, dla_dziecka, detektor }) => {
       const places: string[] = [];
       const mission = content.misje.find(
         (m) =>
@@ -26,7 +24,8 @@ export function practiceRules(progress: MissionProgress, content: GameContent) {
       if (detektor === 'garaz') places.push(labels.garage);
       if (detektor === 'plac') places.push(ui.exam.practice);
       return { id, description: dla_dziecka, places };
-    });
+    },
+  );
 }
 
 export function certificateAccess(

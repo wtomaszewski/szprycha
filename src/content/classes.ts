@@ -40,13 +40,21 @@ export const classTotals = z.strictObject({
   xp: classXp,
   mastery: classMastery,
 });
-export const classProgress = classTotals.extend({
+const publicProgress = classTotals.extend({
   nickname: rankingIdentity.shape.nickname,
+});
+const ruleId = z.string().regex(/^[A-Za-z0-9_-]+$/);
+export const classProgress = publicProgress.extend({
+  practiceRuleIds: z
+    .array(ruleId)
+    .max(5)
+    .refine((ids) => new Set(ids).size === ids.length)
+    .optional(),
 });
 export const classJoin = classProgress.extend({ code: classCode });
 export const classUpdate = classProgress.extend({ memberId: classId });
 export const membership = z.strictObject({ memberId: classId });
-export const classPlacement = classProgress.extend({
+export const classPlacement = publicProgress.extend({
   legend: rankingIdentity.shape.legend,
   position: z.number().int().positive(),
 });
@@ -54,8 +62,19 @@ export const studentBoard = z.strictObject({
   top: z.array(classPlacement).max(50),
   self: classPlacement,
 });
+export const practiceThreshold = 3;
+export const practiceLimit = 10;
 export const teacherBoard = classInfo.extend({
   rows: z.array(classPlacement.extend({ memberId: classId })),
+  practiceRules: z
+    .array(
+      z.strictObject({
+        ruleId,
+        students: z.int().min(practiceThreshold).max(100),
+      }),
+    )
+    .max(practiceLimit),
+  tooFewStudents: z.boolean(),
 });
 
 export type ClassInfo = z.infer<typeof classInfo>;

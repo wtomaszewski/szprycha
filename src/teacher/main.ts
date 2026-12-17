@@ -1,3 +1,4 @@
+import rules from 'virtual:teacher-rules';
 import type { ClassInfo } from '../content/classes';
 import { moduleId } from '../content/schemas';
 import { displayNickname, ui } from '../core/presentation';
@@ -13,6 +14,11 @@ import {
 import './teacher.css';
 
 const copy = ui.teacher;
+const materials = import.meta.glob<string>('../../dydaktyka/M*.md', {
+  eager: true,
+  import: 'default',
+  query: '?url&inline',
+});
 const classCopy = ui.classMembership;
 const format = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 });
 const node = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '') =>
@@ -189,7 +195,7 @@ function setup(client: TeacherClient) {
       void run(async () => {
         const entry = await client.create(name.value.trim());
         classes.push(entry);
-        board = { ...entry, rows: [] };
+        board = { ...entry, rows: [], practiceRules: [], tooFewStudents: true };
         showClasses();
       });
     });
@@ -289,12 +295,57 @@ function setup(client: TeacherClient) {
       },
       true,
     );
-    content.append(node('h2', name), codeArea, node('h3', copy.board));
+    content.append(
+      node('h2', name),
+      codeArea,
+      practiceReport(current),
+      node('h3', copy.board),
+    );
     const table = roster(current);
     if (rows.length) content.append(node('p', copy.labelsHelp), table);
     else content.append(node('p', copy.noStudents));
     content.append(wrap('actions class-actions', reset, remove));
     return content;
+  }
+
+  function practiceReport({ practiceRules, tooFewStudents }: Board) {
+    const section = node('section');
+    section.className = 'practice-report';
+    const title = node('h3', copy.practice);
+    title.id = 'practice-heading';
+    section.setAttribute('aria-labelledby', title.id);
+    section.append(title);
+    const list = node('ul');
+    for (const { ruleId, students } of practiceRules) {
+      const rule = rules.find(({ id }) => id === ruleId);
+      if (!rule) continue;
+      const item = node('li');
+      const details = node('div');
+      details.append(node('h4', rule.tytul));
+      const moduleName = `${rule.modul} · ${ui.skillMap.modules[rule.modul]}`;
+      const material = Object.entries(materials).find(([path]) =>
+        path.includes('/' + rule.modul + '_'),
+      );
+      if (material) {
+        const link = node('a', moduleName);
+        link.href = material[1];
+        link.download = material[0].split('/').pop()!;
+        link.setAttribute('aria-label', moduleName + ' · ' + copy.download);
+        details.append(link);
+      } else details.append(node('span', moduleName));
+      item.append(
+        details,
+        node('strong', copy.students.replace('{count}', String(students))),
+      );
+      list.append(item);
+    }
+    if (list.childElementCount)
+      section.append(node('p', copy.practiceHelp), list);
+    else
+      section.append(
+        node('p', tooFewStudents ? copy.tooFewStudents : copy.practiceEmpty),
+      );
+    return section;
   }
 
   function roster({ id, rows }: Board) {

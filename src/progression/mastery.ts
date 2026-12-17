@@ -57,6 +57,17 @@ export function applyProfileMastery(
   applyMastery(profile.mastery, ruleId, kind, balance, day, unusedEntries);
 }
 
+/** Keep content order for tied mastery, both locally and in class reports. */
+export function weakestRules<T extends { id: string }>(
+  mastery: Mastery,
+  rules: readonly T[],
+) {
+  return rules
+    .filter(({ id }) => Object.hasOwn(mastery, id))
+    .sort((a, b) => mastery[a.id]!.value - mastery[b.id]!.value)
+    .slice(0, 5);
+}
+
 export function moduleMastery(mastery: Mastery, rules: readonly string[]) {
   if (!rules.length) return 0;
   return (

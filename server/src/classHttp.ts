@@ -90,7 +90,15 @@ function limit(
   }
 }
 
-export function classRoutes(store: ClassStore, now: () => Date) {
+export function classRoutes(
+  store: ClassStore,
+  now: () => Date,
+  ruleIds: ReadonlySet<string>,
+) {
+  const knownRules = ({ practiceRuleIds }: { practiceRuleIds?: string[] }) =>
+    practiceRuleIds?.every((id) => ruleIds.has(id)) ?? true;
+  const joinRequest = classJoin.refine(knownRules);
+  const updateRequest = classUpdate.refine(knownRules);
   const limitAuth = rateLimit(30);
   const limitJoin = rateLimit(60);
   const dummySalt = randomBytes(16).toString('hex');
@@ -204,7 +212,7 @@ export function classRoutes(store: ClassStore, now: () => Date) {
         if (!profile) throw new HttpError(401, 'profile_required');
         if (path === '/v1/class/join') {
           limit(req, res, limitJoin);
-          const { code, ...progress } = await body(req, classJoin);
+          const { code, ...progress } = await body(req, joinRequest);
           const join = store.join(profile, code, progress);
           if (join.status === 'closed')
             throw new HttpError(404, 'invalid_code');
@@ -223,7 +231,7 @@ export function classRoutes(store: ClassStore, now: () => Date) {
           return memberId ? send(res, 200, { memberId }) : send(res, 204);
         }
         if (path === '/v1/class/progress') {
-          const { memberId, ...progress } = await body(req, classUpdate);
+          const { memberId, ...progress } = await body(req, updateRequest);
           if (store.update(profile, memberId, progress)) return send(res, 204);
         } else {
           const board = store.studentBoard(profile);

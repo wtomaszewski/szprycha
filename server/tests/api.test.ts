@@ -839,3 +839,222 @@ it('accepts legacy scores, exposes only the optional rank flag and can hide it w
   );
   expect(await get(path, 1)).toEqual(old);
 });
+
+teacherTest(
+  'counts distinct students only and never associates practice rules with a roster row',
+  async ({ school }) => {
+    const { call, teacher, create } = school;
+    const room = await create(teacher, '4A');
+    const path = '/teacher/classes/' + room.id;
+    const board = async () => (await call('GET', path, teacher)).json();
+    const progress = { nickname: nicknameAt(1), xp: 10, mastery };
+    const joinStudent = (n: number, practiceRuleIds: string[]) =>
+      call('POST', '/class/join', id(n), {
+        ...progress,
+        code: room.code,
+        practiceRuleIds,
+      });
+    const stop = 'ZNAK-STOP';
+    const helmet = 'KASK-01';
+    for (const invalid of [
+      [stop, stop],
+      ['UNKNOWN-01'],
+      ['free text'],
+      rules.ruleIds.slice(0, 6),
+    ]) {
+      expect((await joinStudent(1, invalid)).status).toBe(400);
+    }
+    const members: string[] = [];
+    for (const n of [1, 2, 3, 4]) {
+      const response = await joinStudent(
+        n,
+        n <= 2 ? [helmet, stop] : n === 3 ? [helmet] : [stop],
+      );
+      expect(response.status).toBe(201);
+      members.push((await response.json()).memberId);
+      if (n <= 2)
+        expect(await board()).toMatchObject({
+          practiceRules: [],
+          tooFewStudents: true,
+        });
+      if (n === 3)
+        expect((await board()).practiceRules).toEqual([
+          { ruleId: helmet, students: 3 },
+        ]);
+    }
+    const update = (n: number, practiceRuleIds: string[]) =>
+      call('PUT', '/class/progress', id(n), {
+        ...progress,
+        memberId: members[n - 1],
+        practiceRuleIds,
+      });
+    expect((await update(3, [stop, helmet])).status).toBe(204);
+    expect((await update(3, ['OTHER'])).status).toBe(400);
+    const { practiceRules, ...rest } = await board();
+    expect(practiceRules).toEqual([
+      { ruleId: stop, students: 4 },
+      { ruleId: helmet, students: 3 },
+    ]);
+    expect(rest.tooFewStudents).toBe(false);
+    expect(rest.rows).toHaveLength(4);
+    for (const row of rest.rows)
+      expect(Object.keys(row).sort()).toEqual([
+        'mastery',
+        'memberId',
+        'nickname',
+        'position',
+        'xp',
+      ]);
+    expect(JSON.stringify(rest)).not.toContain(stop);
+    const student = await call('GET', '/class/board', id(1));
+    expect(student.status).toBe(200);
+    expect(await student.text()).not.toMatch(
+      /practice|students|ruleId|ZNAK-STOP|KASK-01|memberId/i,
+    );
+
+    expect((await update(1, ['WYP-01'])).status).toBe(204);
+    expect((await update(2, [])).status).toBe(204);
+    expect(await board()).toMatchObject({
+      practiceRules: [],
+      tooFewStudents: false,
+    });
+    expect((await update(1, [stop])).status).toBe(204);
+    expect((await board()).practiceRules).toEqual([
+      { ruleId: stop, students: 3 },
+    ]);
+    expect((await call('POST', path + '/reset', teacher)).status).toBe(204);
+    expect((await board()).practiceRules).toEqual([]);
+    for (const n of [1, 3, 4])
+      expect((await update(n, [stop, 'WYP-02'])).status).toBe(204);
+    expect((await board()).practiceRules).toEqual([
+      { ruleId: 'WYP-02', students: 3 },
+    ]);
+    expect((await joinStudent(5, ['WYP-02'])).status).toBe(201);
+    expect((await board()).practiceRules).toEqual([
+      { ruleId: 'WYP-02', students: 3 },
+    ]);
+  },
+);
+
+teacherTest(
+  'caps a class report at ten and orders ties by rule ID',
+  async ({ school }) => {
+    const { call, teacher, create } = school;
+    const room = await create(teacher, '4B');
+    const ids = rules.ruleIds.slice(0, 12);
+    for (let i = 0; i < 9; i++) {
+      const offset = (i % 3) * 4;
+      const response = await call('POST', '/class/join', id(i), {
+        code: room.code,
+        nickname: nicknameAt(i),
+        xp: 1,
+        mastery,
+        practiceRuleIds: ids.slice(offset, offset + 4),
+      });
+      expect(response.status).toBe(201);
+    }
+    const board = await (
+      await call('GET', '/teacher/classes/' + room.id, teacher)
+    ).json();
+    expect(board.practiceRules).toEqual(
+      ids
+        .sort()
+        .slice(0, 10)
+        .map((ruleId) => ({ ruleId, students: 3 })),
+    );
+  },
+);
+
+it('upgrades a populated class database and cascades practice deletion through each removal path', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'class-practice-'));
+  close.push(() => rm(folder, { recursive: true, force: true }));
+  const file = join(folder, 'classes.db');
+  const old = await fixture({ file });
+  const setup = classRequests(old.request);
+  const teacher = await setup.register('owner@example.test');
+  const room = await setup.create(teacher, '4A');
+  const progress = { nickname: nicknameAt(1), xp: 20, mastery };
+  const joined = await setup.call('POST', '/class/join', id(1), {
+    ...progress,
+    code: room.code,
+  });
+  const { memberId } = await joined.json();
+  const resetRoom = await setup.create(teacher, '4C');
+  const resetPath = '/teacher/classes/' + resetRoom.id;
+  const legacy = [];
+  for (const n of [5, 6, 7]) {
+    const response = await setup.call('POST', '/class/join', id(n), {
+      ...progress,
+      code: resetRoom.code,
+    });
+    legacy.push({ profile: id(n), memberId: (await response.json()).memberId });
+  }
+  expect((await setup.call('POST', resetPath + '/reset', teacher)).status).toBe(
+    204,
+  );
+  await old.stop();
+  const db = new DatabaseSync(file);
+  close.push(async () => db.close());
+  db.exec('DROP TABLE class_practice');
+  const { call, create } = classRequests((await fixture({ file })).request);
+  const path = '/teacher/classes/' + room.id;
+  expect(await (await call('GET', path, teacher)).json()).toMatchObject({
+    rows: [{ ...progress, memberId }],
+    practiceRules: [],
+  });
+  const payload = { ...progress, practiceRuleIds: ['KASK-01'] };
+  expect(
+    (await call('PUT', '/class/progress', id(1), { ...payload, memberId }))
+      .status,
+  ).toBe(204);
+  for (const { profile, memberId } of legacy) {
+    expect(
+      (await call('PUT', '/class/progress', profile, { ...payload, memberId }))
+        .status,
+    ).toBe(204);
+  }
+  expect(
+    (await (await call('GET', resetPath, teacher)).json()).practiceRules,
+  ).toEqual([]);
+  for (const { profile, memberId } of legacy) {
+    expect(
+      (
+        await call('PUT', '/class/progress', profile, {
+          ...payload,
+          memberId,
+          practiceRuleIds: ['KASK-01', 'PIER-01'],
+        })
+      ).status,
+    ).toBe(204);
+  }
+  expect(
+    (await (await call('GET', resetPath, teacher)).json()).practiceRules,
+  ).toEqual([{ ruleId: 'PIER-01', students: 3 }]);
+  expect((await call('DELETE', resetPath, teacher)).status).toBe(204);
+  const other = await create(teacher, '4B');
+  for (const n of [2, 3, 4]) {
+    expect(
+      (
+        await call('POST', '/class/join', id(n), {
+          ...payload,
+          code: n === 4 ? other.code : room.code,
+        })
+      ).status,
+    ).toBe(201);
+  }
+  const count = () =>
+    db.prepare('SELECT COUNT(*) AS n FROM class_practice').get()!.n;
+  expect(count()).toBe(4);
+  const report = async () =>
+    (await (await call('GET', path, teacher)).json()).practiceRules;
+  expect(await report()).toEqual([{ ruleId: 'KASK-01', students: 3 }]);
+  expect((await call('DELETE', '/class/membership', id(1))).status).toBe(204);
+  expect(count()).toBe(3);
+  expect(await report()).toEqual([]);
+  expect((await call('DELETE', '/profile', id(2))).status).toBe(204);
+  expect(count()).toBe(2);
+  expect((await call('DELETE', path, teacher)).status).toBe(204);
+  expect(count()).toBe(1);
+  expect((await call('DELETE', '/teacher/account', teacher)).status).toBe(204);
+  expect(count()).toBe(0);
+});
