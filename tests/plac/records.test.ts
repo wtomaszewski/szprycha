@@ -16,10 +16,13 @@ import {
 } from '../../src/gameplay/plac/placRecords';
 import { readContent } from '../../tools/content';
 
+import { MissionProgress } from '../../src/gameplay/MissionProgress';
+
+const content = await readContent();
 const {
   plac,
   balans: { plac: balance },
-} = await readContent();
+} = content;
 const key = placCourseKey(plac, balance);
 const track = (ticks: number) => ({
   ticks,
@@ -124,4 +127,45 @@ it('stores a ranking and replay across browser sessions without discarding the o
   expect(reloaded.profile).toMatchObject(withoutPlac);
   expect(reloaded.profile.plac?.times).toEqual([40, 80]);
   expect(reloaded.profile.plac?.ghost).toEqual(ghost(40));
+});
+
+it('awards gold only for a complete record at full speed, including after reload', async () => {
+  const progress = new MissionProgress();
+  const gold = Math.round(balance.medals_s.gold / FIXED_STEP);
+  const run = (ticks: number) => {
+    const tracks = ghost(ticks);
+    const score = scorePlac(
+      placIds.map((id, i) => ({
+        id,
+        grade: 'good',
+        ticks: tracks[i]!.ticks,
+        faults: new Map(),
+      })),
+      balance,
+      0.9,
+    );
+    progress.recordPlac(content, score, tracks);
+  };
+  progress.store.rideTempo.steps(1, 75);
+  progress.store.rideTempo.steps(1, 100);
+  run(gold);
+  expect(progress.store.profile.plac).toBeUndefined();
+  expect(progress.tokens).toBe(0);
+  progress.store.rideTempo.reset();
+  run(gold + 1);
+  expect(progress.tokens).toBe(0);
+  run(gold);
+  run(gold);
+  expect(progress.tokens).toBe(60);
+  expect(progress.store.profile.achievementXp.zloty_plac).toBe(120);
+
+  const factory = new IDBFactory();
+  const store = await ProgressStore.open(factory);
+  store.change((profile) => {
+    profile.plac = progress.store.profile.plac!;
+  });
+  await store.flush();
+  const loaded = new MissionProgress(await ProgressStore.open(factory));
+  loaded.restoreAchievements(content);
+  expect(loaded.tokens).toBe(60);
 });

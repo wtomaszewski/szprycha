@@ -18,12 +18,7 @@ import {
   type GhostPose,
   type PlacResult,
 } from '../gameplay/plac/PlacRun';
-import {
-  placCourseKey,
-  placTime,
-  playGhost,
-  rankPlac,
-} from '../gameplay/plac/placRecords';
+import { placTime, playGhost } from '../gameplay/plac/placRecords';
 import { PlacArt } from '../render/PlacArt';
 import { RiderArt } from '../render/RiderArt';
 import {
@@ -46,6 +41,7 @@ const text = (tag: string, value: string) =>
   Object.assign(document.createElement(tag), { textContent: value });
 
 export class Plac extends Scene {
+  private content!: GameContent;
   private course!: PlacCourse;
   private balance!: PlacBalance;
   private mastery!: GameContent['balans']['mastery'];
@@ -110,11 +106,12 @@ export class Plac extends Scene {
     this.breakMinutes = this.progress.breakMinutes(
       content.balans.zdrowe_granie,
     );
+    this.content = content;
     this.course = content.plac;
     this.balance = content.balans.plac;
     this.mastery = content.balans.mastery;
     this.passThreshold = content.balans.licencja.plac_prog;
-    this.courseKey = placCourseKey(this.course, this.balance);
+    this.courseKey = this.progress.milestones(content).courseKey;
     this.origin = origin;
     this.art = new PlacArt(this, this.course);
     this.riderArt = new RiderArt(
@@ -347,7 +344,7 @@ export class Plac extends Scene {
     );
     if (score.medal) audio.play('stars');
     if (this.arcade && !slowed && score.clean) {
-      const { balance, courseKey, rankingRide: ride } = this;
+      const { courseKey, rankingRide: ride } = this;
       const client = this.progress.rankings;
       if (client && ride?.valid) {
         const inputLog = async () => {
@@ -371,15 +368,7 @@ export class Plac extends Scene {
           inputLog,
         );
       }
-      this.progress.store.change((profile) => {
-        profile.plac = rankPlac(
-          profile.plac,
-          courseKey,
-          balance,
-          score,
-          run.ghost,
-        )!;
-      });
+      this.progress.recordPlac(this.content, score, run.ghost);
     }
     const title =
       run.ids.length === 1

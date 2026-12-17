@@ -36,6 +36,12 @@ export interface PlacResult {
   ticks: number;
 }
 
+export function placMedal(ticks: number, balance: PlacBalance) {
+  return (['gold', 'silver', 'bronze'] as const).find(
+    (level) => ticks <= Math.floor(balance.medals_s[level] / FIXED_STEP + 1e-9),
+  );
+}
+
 export function scorePlac(
   results: readonly PlacResult[],
   balance: PlacBalance,
@@ -51,13 +57,7 @@ export function scorePlac(
   const clean =
     results.length === placIds.length &&
     results.every(({ grade }) => grade === 'good');
-  const medal =
-    compareTime && clean
-      ? (['gold', 'silver', 'bronze'] as const).find(
-          (level) =>
-            ticks <= Math.floor(balance.medals_s[level] / FIXED_STEP + 1e-9),
-        )
-      : undefined;
+  const medal = compareTime && clean ? placMedal(ticks, balance) : undefined;
   return {
     points,
     max,

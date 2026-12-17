@@ -129,3 +129,25 @@ test('recovers from a zero-sized viewport at startup and after boot', async ({
   await expect(canvas).toHaveAttribute('data-scene', 'City');
   expect(errors).toEqual([]);
 });
+
+test('shows all four progress achievements as active', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 1500 });
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: pl.m5c.achievements, exact: true })
+    .click();
+  const panel = page.getByRole('dialog', { name: pl.m5c.achievements });
+  for (const name of [
+    'Złoty Plac',
+    'Turbo nawrócony',
+    'Obywatel Dwóch Miast',
+    'Legenda Szprychy',
+  ]) {
+    const card = panel.getByRole('listitem').filter({ hasText: name });
+    await expect(card).toContainText(pl.m5c.inProgress);
+    await card.scrollIntoViewIfNeeded();
+  }
+  await panel.screenshot({ path: testInfo.outputPath('osiagniecia.png') });
+});
