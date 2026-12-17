@@ -29,7 +29,11 @@ export function showGarage(
   store: ProgressStore,
   content: GameContent,
   inspection: Inspection,
-  mission?: { finish: () => void; exit: () => void },
+  mission?: {
+    tryDeparture: () => boolean;
+    finish: () => void;
+    exit: () => void;
+  },
 ) {
   const { profile } = store;
   const dialog = document.createElement('dialog');
@@ -81,11 +85,13 @@ export function showGarage(
   const count = document.createElement('strong');
   const depart = button(mission ? labels.depart : labels.finish, () => {
     const error = inspection.departureError();
-    if (error) {
+    const finished = mission ? mission.tryDeparture() : !error;
+    if (!finished && error) {
       select(error.evidence.part);
       explain(error);
       return;
     }
+    if (error) recordInspection(store, content.balans.mastery, error);
     dialog.close('done');
     mission?.finish();
   });
