@@ -54,6 +54,12 @@ test('unlocks, resumes and completes a generated story in Free Ride', async ({
   // Keep the ride's opening focused on the client when introducing the chain.
   await profile(page, {
     nicknameSeed: 1,
+    // Keep the unlocking pickup on the original GDZIE-01 route in the expanded pool.
+    mastery: Object.fromEntries(
+      content.przepisy.przepisy
+        .filter(({ detektor }) => detektor === 'garaz')
+        .map(({ id }) => [id, { value: 100, goodToday: 0 }]),
+    ),
     introduced: content.przepisy.przepisy.map(({ id }) => id),
   });
   await page.reload();
