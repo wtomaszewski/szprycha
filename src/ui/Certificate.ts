@@ -8,12 +8,16 @@ const date = new Intl.DateTimeFormat('pl-PL', {
   timeZone: 'UTC',
 });
 
+export function licenceDate(result: NonNullable<ProgressProfile['licence']>) {
+  return date.format(new Date(`${result.date}T00:00:00Z`));
+}
+
 export function showCertificate(
   profile: ProgressProfile,
   host: HTMLDialogElement,
 ) {
   const result = profile.licence;
-  if (!result || !profile.licencePassed) return;
+  if (!profile.licencePassed) return;
 
   const dialog = document.createElement('dialog');
   dialog.className = 'game-dialog certificate-dialog';
@@ -33,22 +37,24 @@ export function showCertificate(
   const earned = document.createElement('p');
   earned.textContent = labels.earned;
   const stats = document.createElement('dl');
-  for (const [label, value] of [
-    [labels.theory, `${result.theory.correct} / ${result.theory.total}`],
-    [
-      labels.practice,
-      `${points.format(result.practice.points)} / ${points.format(result.practice.max)}`,
-    ],
-    [labels.date, date.format(new Date(`${result.date}T00:00:00Z`))],
-  ] as const) {
-    const term = document.createElement('dt');
-    term.textContent = label;
-    const detail = document.createElement('dd');
-    detail.textContent = value;
-    const stat = document.createElement('div');
-    stat.append(term, detail);
-    stats.append(stat);
-  }
+  if (result) {
+    for (const [label, value] of [
+      [labels.theory, `${result.theory.correct} / ${result.theory.total}`],
+      [
+        labels.practice,
+        `${points.format(result.practice.points)} / ${points.format(result.practice.max)}`,
+      ],
+      [labels.date, licenceDate(result)],
+    ] as const) {
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const detail = document.createElement('dd');
+      detail.textContent = value;
+      const stat = document.createElement('div');
+      stat.append(term, detail);
+      stats.append(stat);
+    }
+  } else stats.hidden = true;
   const disclaimer = document.createElement('p');
   disclaimer.className = 'certificate-disclaimer';
   disclaimer.textContent = labels.disclaimer;

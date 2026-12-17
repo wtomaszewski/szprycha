@@ -20,9 +20,11 @@ export function campaignCompleted(
   city: CampaignCity,
   profile: Pick<ProgressProfile, 'completed'>,
   content: Pick<GameContent, 'misje'>,
+  act?: number,
 ) {
   const missions = content.misje.filter(
-    ({ miasto, poboczna }) => miasto === city && !poboczna,
+    ({ miasto, poboczna, akt }) =>
+      miasto === city && !poboczna && (act === undefined || akt === act),
   );
   return (
     missions.length > 0 &&

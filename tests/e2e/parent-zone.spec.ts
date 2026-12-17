@@ -1,3 +1,5 @@
+import AxeBuilder from '@axe-core/playwright';
+import { seedProgress } from './helpers/profile';
 import { devices, expect, test, type Page } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 
@@ -203,4 +205,70 @@ test('only exposes configured links and ranking controls behind the gate', async
   await rankings.uncheck();
   await expect(rankings).not.toBeChecked();
   expect(externalRequests).toEqual([]);
+});
+
+test('shows local progress and opens the earned certificate offline', async ({
+  page,
+  baseURL,
+  context,
+}) => {
+  await seedProgress(page, baseURL, {
+    mastery: {
+      'KASK-01': { value: 80, goodToday: 0 },
+      'ZNAK-STOP': { value: 35, goodToday: 0 },
+      'MAN-01': { value: 0, goodToday: 0 },
+    },
+    licencePassed: true,
+    licence: {
+      date: '2026-12-10',
+      theory: { correct: 23, total: 25 },
+      practice: { points: 6, max: 6 },
+    },
+  });
+  await page.goto('/');
+  const { open, gate, settings } = parentZone(page);
+  await open.click();
+  await expect(page.locator('.parent-progress')).toHaveCount(0);
+  await context.setOffline(true);
+  await answer(gate, (b) => b.click());
+  const report = settings.locator('.parent-progress');
+  await expect(
+    report.getByRole('heading', { name: labels.progress }),
+  ).toBeVisible();
+  await expect(report.locator('meter')).toHaveCount(8);
+  await expect(report.locator('ol li')).toHaveCount(3);
+  await expect(report).toContainText('10 grudnia 2026');
+  await expect(report).toContainText(pl.progression.wiseHead);
+  const violations = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations.violations).toEqual([]);
+  for (const [name, width, height] of [
+    ['komputer', 1280, 900],
+    ['telefon', 390, 844],
+    ['poziomo', 740, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        report.evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth &&
+            el.getBoundingClientRect().right <= innerWidth,
+        ),
+      )
+      .toBe(true);
+    if (name !== 'poziomo')
+      await page.screenshot({
+        path: test.info().outputPath(`245-${name}.png`),
+        animations: 'disabled',
+      });
+  }
+  const nick = await settings.locator('output').innerText();
+  await settings.getByRole('button', { name: pl.exam.certificate }).click();
+  const certificate = page.getByRole('dialog', { name: pl.exam.licence });
+  await expect(certificate.locator('.certificate-recipient')).toHaveText(nick);
+  await expect(
+    certificate.getByRole('button', { name: pl.exam.print }),
+  ).toBeVisible();
 });

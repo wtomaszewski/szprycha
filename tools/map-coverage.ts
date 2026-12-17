@@ -1,3 +1,4 @@
+import { garageRules } from '../src/gameplay/garage/Inspection.ts';
 import type { MissionDefinition } from '../src/content/missions.ts';
 import type { GameContent } from '../src/content/schemas.ts';
 import {
@@ -206,6 +207,8 @@ function missionRules(mission: MissionDefinition, world: WorldModel) {
     if (goal.wymagany_nawyk) rules.add(goal.wymagany_nawyk);
     if ('poi' in goal && goal.poi) locations.add(goal.poi);
     if (goal.typ === 'wybor') rules.add(goal.regula);
+    if (goal.typ === 'przeglad_garaz')
+      for (const id of Object.values(garageRules)) rules.add(id);
     if (goal.typ === 'przygotuj_rower') {
       for (const id of ['KASK-01', 'WYP-04', 'WYP-05']) rules.add(id);
     }

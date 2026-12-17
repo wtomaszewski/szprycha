@@ -1,6 +1,13 @@
 import type { Condition, GameContent } from '../content/schemas';
 import type { ProgressProfile } from '../core/progressStore';
-import type { CampaignCity, MissionDefinition } from '../content/missions';
+import { campaignCompleted } from '../gameplay/exam/exam';
+import { placMedal } from '../gameplay/plac/PlacRun';
+import { placCourseKey } from '../gameplay/plac/courseKey';
+import {
+  campaignCity,
+  type CampaignCity,
+  type MissionDefinition,
+} from '../content/missions';
 import { moduleMastery, type ModuleId } from './mastery';
 import { dueQuestions, type QuizQuestion } from '../gameplay/quiz/leitner';
 import { rankUnlocks, reputationXp } from './reputation';
@@ -9,7 +16,7 @@ import { seriesMultiplier } from './SafetySeries';
 type Template = GameContent['wyzwania']['wyzwania'][number];
 type Challenge = Template & { module: ModuleId };
 type DailyBalance = GameContent['balans']['wyzwania_dzienne'];
-type Trigger = 'ride' | 'photo' | 'mission' | 'quiz';
+type Trigger = 'ride' | 'photo' | 'mission' | 'quiz' | 'progress';
 type WeeklyTemplate = GameContent['wyzwania']['tygodniowe'][number];
 type Day = NonNullable<ProgressProfile['daily']>;
 type Achievement = GameContent['osiagniecia']['osiagniecia'][number];
@@ -68,6 +75,13 @@ function awardChallenge(
 function respondsTo(condition: Condition, trigger: Trigger): boolean {
   if ('all' in condition)
     return condition.all.some((child) => respondsTo(child, trigger));
+  if (trigger === 'progress')
+    return (
+      'plac_zloto' in condition ||
+      'akt' in condition ||
+      'kampanie' in condition ||
+      'licencja' in condition
+    );
   if (trigger === 'ride')
     return (
       'good' in condition ||
@@ -86,6 +100,7 @@ function respondsTo(condition: Condition, trigger: Trigger): boolean {
 }
 
 export class Milestones {
+  readonly courseKey: string;
   private readonly weeklyByCity = new Map<CampaignCity, WeeklyTemplate[]>();
   private readonly challenges: Challenge[];
   private readonly templatesById: Map<string, Challenge>;
@@ -98,6 +113,7 @@ export class Milestones {
   readonly signs: ReadonlyMap<string, GameContent['znaki']['znaki'][number]>;
 
   constructor(private readonly content: GameContent) {
+    this.courseKey = placCourseKey(content.plac, content.balans.plac);
     const modulesByRule = new Map<string, ModuleId>();
     for (const { id, modul } of content.przepisy.przepisy) {
       modulesByRule.set(id, modul);
@@ -125,6 +141,7 @@ export class Milestones {
       ({ aktywne }) => aktywne,
     );
     this.achievements = {
+      progress: active.filter(({ warunek }) => respondsTo(warunek, 'progress')),
       ride: active.filter(({ warunek }) => respondsTo(warunek, 'ride')),
       photo: active.filter(({ warunek }) => respondsTo(warunek, 'photo')),
       mission: active.filter(({ warunek }) => respondsTo(warunek, 'mission')),
@@ -294,6 +311,17 @@ export class Milestones {
     return earned;
   }
 
+  hasPendingProgress(profile: ProgressProfile) {
+    return this.achievements.progress.some(
+      ({ id, warunek }) =>
+        !Object.hasOwn(profile.achievementXp, id) && this.met(profile, warunek),
+    );
+  }
+
+  awardProgress(profile: ProgressProfile) {
+    this.awardAchievements(profile, 'progress');
+  }
+
   private awardAchievements(
     profile: ProgressProfile,
     trigger: Trigger,
@@ -316,6 +344,20 @@ export class Milestones {
   private met(profile: ProgressProfile, condition: Condition): boolean {
     if ('all' in condition)
       return condition.all.every((child) => this.met(profile, child));
+    if ('plac_zloto' in condition)
+      return (
+        profile.plac?.course === this.courseKey &&
+        placMedal(profile.plac.times[0]!, this.content.balans.plac) === 'gold'
+      );
+    if ('akt' in condition)
+      return campaignCity.options.some((city) =>
+        campaignCompleted(city, profile, this.content, condition.akt),
+      );
+    if ('kampanie' in condition)
+      return condition.kampanie.every((city) =>
+        campaignCompleted(city, profile, this.content),
+      );
+    if ('licencja' in condition) return profile.licencePassed;
     if ('good' in condition)
       return (profile.goodHabits[condition.good] ?? 0) >= condition.ile;
     if ('good_modul' in condition) {

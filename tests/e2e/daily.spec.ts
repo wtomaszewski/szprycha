@@ -1,3 +1,4 @@
+import { inspectBike } from './helpers/garage';
 import { expect, test, type Page } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import type { GameContent } from '../../src/content/schemas';
@@ -90,6 +91,7 @@ async function startDuskPractice(page: Page) {
     })
     .click();
   await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
+  await inspectBike(page);
   await page.getByRole('button', { name: pl.missionUi.equip }).click();
   await page.getByRole('button', { name: pl.missionUi.turnOnLights }).click();
   await expect(page.getByText(pl.misje['WAW-T-02'].cel2)).toBeVisible();

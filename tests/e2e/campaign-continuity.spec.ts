@@ -1,3 +1,4 @@
+import { inspectBike } from './helpers/garage';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import { chooseCity, driveTo, startAt } from './city-picker';
@@ -80,6 +81,7 @@ test('Warsaw continues after training, transfers maps, and accepts at the marker
   await chooseCity(page, 'warszawa', 'campaign');
   await expect(city(page)).toHaveAttribute('data-mission', 'WAW-T-02');
   await skip(page);
+  await inspectBike(page);
   await page.getByRole('button', { name: pl.missionUi.equip }).click();
   await page.getByRole('button', { name: pl.missionUi.turnOnLights }).click();
   await useDirectionalControls(page);
