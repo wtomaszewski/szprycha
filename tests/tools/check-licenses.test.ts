@@ -84,3 +84,45 @@ it.each([
     }
   },
 );
+
+it('rejects stray media, missing graphics and modified recordings', async () => {
+  const { auditAssets } = await import('../../tools/check-assets.ts');
+  const root = mkdtempSync(join(tmpdir(), 'szprycha-assets-'));
+  const put = (path: string, value = '') => {
+    const file = join(root, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, value);
+  };
+  try {
+    put('assets/LICENSES.md');
+    put(
+      'assets/manifest.json',
+      JSON.stringify({ assets: [{ file: 'generated/missing.png' }] }),
+    );
+    put(
+      'assets/generated/radio/manifest.json',
+      JSON.stringify({ files: { 'track.mp3': '0'.repeat(64) } }),
+    );
+    put('assets/generated/radio/track.mp3', 'changed');
+    const stray = [
+      'assets/generated/portraits/unlisted.png',
+      'assets/new/icon.svg',
+      'assets/fonts/extra.woff2',
+      'assets/voice/pl/unlisted.ogg',
+      'public/img/logo.svg',
+      'src/ui/icon.webp',
+      'maps/tiles.png',
+    ];
+    for (const file of stray) put(file);
+    expect(await auditAssets(root)).toEqual(
+      expect.arrayContaining([
+        ...stray.map((file) => 'Unregistered asset: ' + file),
+        'Missing asset: assets/generated/missing.png',
+        'Asset hash mismatch: assets/generated/radio/track.mp3',
+        'Missing generator or registry entry: src/ui/Minimap.ts',
+      ]),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

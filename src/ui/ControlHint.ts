@@ -18,6 +18,13 @@ export class ControlHint {
     toggle.setAttribute('aria-label', labels.title);
     toggle.setAttribute('aria-controls', 'control-hint-list');
     this.list.id = 'control-hint-list';
+    this.list.tabIndex = 0;
+    this.list.setAttribute('role', 'group');
+    this.list.setAttribute('aria-label', labels.title);
+    this.list.addEventListener('keydown', (event) => {
+      if (event.code.startsWith('Arrow') || event.code === 'Space')
+        event.stopPropagation();
+    });
     this.root.append(toggle, this.list);
     const expand = (open: boolean) => {
       this.list.hidden = !open;
