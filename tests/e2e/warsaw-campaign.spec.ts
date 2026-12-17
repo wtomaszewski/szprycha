@@ -17,6 +17,7 @@ const order = (page: Page, id: keyof typeof pl.misje) =>
     name: `${pl.phone.start} · ${pl.misje[id].tytul}`,
   });
 
+const sideOrders = ['WAW-B-01', 'WAW-B-02', 'WAW-B-03', 'WAW-B-04'] as const;
 const acts = Object.keys(campaignRoutes) as (keyof typeof campaignRoutes)[];
 const completedAct1 = ['WAW-T-01', ...Object.keys(warsawRoutes)];
 
@@ -150,8 +151,6 @@ test('corrects an unsafe first-aid choice and unlocks the convoy after reload', 
   await expect(order(page, 'WAW-A3-06')).toHaveCount(0);
 });
 
-const sideOrders = ['WAW-B-01', 'WAW-B-02', 'WAW-B-03', 'WAW-B-04'] as const;
-
 for (const id of sideOrders) {
   test(`SzprychaApp offers all four Warsaw side orders and starts ${id}`, async ({
     page,
@@ -179,6 +178,19 @@ for (const id of sideOrders) {
     await expect(page.locator('.mission-panel')).toContainText(
       pl.misje[id].cel2,
     );
+    if (id === 'WAW-B-02' || id === 'WAW-B-04') {
+      await page.keyboard.press('KeyX');
+      await expect(canvas(page)).toHaveAttribute('data-walking', 'true');
+      await page.keyboard.down('ArrowUp');
+      try {
+        await expect(page.locator('.mission-panel')).toContainText(
+          pl.misje[id].cel3,
+          { timeout: 15_000 },
+        );
+      } finally {
+        await page.keyboard.up('ArrowUp');
+      }
+    }
     await page.screenshot({ path: test.info().outputPath(`${id}.png`) });
   });
 }

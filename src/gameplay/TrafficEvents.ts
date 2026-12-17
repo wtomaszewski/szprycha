@@ -506,11 +506,11 @@ export class TrafficEvents {
       prop.y = area.y + area.height * y;
     };
     if (group === 'pawie') {
-      place('park-left', 0.1, 0.7);
-      place('park-right', 0.9, 0.3);
+      place('park-left', 0.18, 0.18);
+      place('park-right', 0.82, 0.73);
     } else {
-      place('fans-north', 0.35, 0.05);
-      place('fans-south', 0.7, 0.95);
+      place('fans-north', 0.25, 0.23);
+      place('fans-south', 0.75, 0.77);
     }
   }
 

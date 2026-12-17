@@ -22,8 +22,8 @@ export const streetSprites = (
     ['peacock', 'peacock', 1.3, 1.25],
     ['park-left', 'peacock', 1.3, 1.25],
     ['park-right', 'peacock', 1.3, 1.25],
-    ['fans-north', 'fans', 3.2, 1.9],
-    ['fans-south', 'fans', 3.2, 1.9],
+    ['fans-north', 'fans', 2.4, 1.4],
+    ['fans-south', 'fans', 2.4, 1.4],
   ] as const
 ).map(([id, frame, width, height]) => ({
   index: propIds.indexOf(id),
