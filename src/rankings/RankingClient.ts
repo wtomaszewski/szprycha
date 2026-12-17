@@ -24,7 +24,7 @@ import { rankingVersions, versionFor, type RankingVersions } from './versions';
 import { classCode, membership, studentBoard } from '../content/classes';
 import { moduleId, type GameContent } from '../content/schemas';
 import { moduleMastery } from '../progression/mastery';
-import { reputationXp } from '../progression/reputation';
+import { reputationXp, showsLegend } from '../progression/reputation';
 import { RankingHttpError, rankingRequest } from './request';
 
 type ClassRules = ReadonlyArray<
@@ -54,6 +54,8 @@ export class RankingClient {
   private nextAttempt = 0;
   private backoff = retryMs;
   private classRules: ClassRules = [];
+  private ranks?: GameContent['balans']['rangi'];
+  private lastTitle?: boolean;
   private lastClassSync?: string;
 
   constructor(
@@ -94,7 +96,8 @@ export class RankingClient {
     );
   }
 
-  start(classRules: ClassRules) {
+  start(classRules: ClassRules, ranks?: GameContent['balans']['rangi']) {
+    this.ranks = ranks;
     this.classRules = classRules;
     window.addEventListener('online', this.onOnline);
     this.timer = window.setInterval(() => void this.flush(), retryMs);
@@ -134,6 +137,7 @@ export class RankingClient {
       }
     });
     this.nextAttempt = 0;
+    this.lastTitle = undefined;
     if (enabled) void this.flush();
   }
 
@@ -191,8 +195,27 @@ export class RankingClient {
           weekly &&
           weekly.sentXp < weekly.xp &&
           weekly.week === rankingWeekStart(new Date());
-        if (!first.rankings?.queue.length && !hasWeekly) return;
+        const legend = this.legend(first);
+        const titleChanged = legend !== undefined && legend !== this.lastTitle;
+        if (!first.rankings?.queue.length && !hasWeekly && !titleChanged)
+          return;
         const remote = await this.read('/v1/rules', rankingVersions);
+        if (this.activeConsent(first) !== consent) return;
+        // An older server must not receive title updates or be polled on every idle tick.
+        if (titleChanged) {
+          if (remote.features?.includes('legend')) {
+            try {
+              await this.request(
+                '/v1/profile/title',
+                { method: 'PUT', body: JSON.stringify({ legend }) },
+                first.profileId,
+              );
+            } catch (error) {
+              if (retryable(error)) throw error;
+            }
+          }
+          this.lastTitle = legend;
+        }
         for (const score of first.rankings?.queue ?? []) {
           const profile = await this.store.rankingProfile();
           if (this.activeConsent(profile) !== consent) return;
@@ -467,7 +490,8 @@ export class RankingClient {
     const submission = this.submission(
       profile,
       score,
-      remote.features?.portraits,
+      remote.features?.includes('legend') ? this.legend(profile) : undefined,
+      remote.features?.includes('portraits'),
     );
     if (!submission) return;
     try {
@@ -481,14 +505,22 @@ export class RankingClient {
     }
   }
 
+  private legend(profile: ProgressProfile) {
+    return this.ranks && profile.licencePassed
+      ? showsLegend(this.ranks, profile)
+      : undefined;
+  }
+
   private submission(
     profile: ProgressProfile,
     score: RankingScore,
+    legend?: boolean,
     portraits = false,
   ) {
     return rankingSubmission.safeParse({
       nickname: profile.nickname,
       avatarId: portraits ? selectedAvatar(profile) : profile.avatarId,
+      legend,
       score,
     }).data;
   }

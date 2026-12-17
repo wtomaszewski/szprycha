@@ -1,6 +1,17 @@
 {
   "assets": [
     {
+      "id": "season-crown",
+      "file": "generated/season-crown.png",
+      "width": 16,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 1,
+      "directions": 1,
+      "description": "Złota korona, rzadka naklejka za komplet zleceń Sezonu."
+    },
+    {
       "id": "street-events",
       "file": "generated/street-events.png",
       "width": 960,

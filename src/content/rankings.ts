@@ -4,7 +4,9 @@ import { missionCity } from './missions.ts';
 import { isGeneratedNickname, maxNicknameLength } from './nicknames.ts';
 
 export const rankingProfileId = z.uuidv4().transform((id) => id.toLowerCase());
+export const rankingTitle = z.strictObject({ legend: z.boolean() });
 export const rankingIdentity = z.strictObject({
+  legend: rankingTitle.shape.legend.optional(),
   nickname: z.string().max(maxNicknameLength).refine(isGeneratedNickname),
   avatarId: z.enum(avatarIds),
 });

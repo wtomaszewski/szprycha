@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { nicknameAt, migrateNickname } from '../../src/content/nicknames.ts';
 import type { RankingScore } from '../../src/content/rankings.ts';
+import { rankingVersions } from '../../src/rankings/versions.ts';
 import { buildRankingRules } from '../../tools/ranking-rules.ts';
 import { createRankingServer } from '../src/http.ts';
 import type { RankingRules } from '../src/rules.ts';
@@ -359,6 +360,14 @@ it('deletes profile data, contributions and metadata in one request without stor
     await server.submit(mission());
     await server.submit(plac());
     await server.submit(xp(50));
+    await server.request('/profile/title', {
+      method: 'PUT',
+      headers: {
+        Authorization: 'Bearer ' + id(1),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ legend: true }),
+    });
     const forwarded = '203.0.113.108';
     await server.request('/rankings?board=safety', {
       headers: { 'X-Forwarded-For': forwarded },
@@ -395,7 +404,7 @@ it('deletes profile data, contributions and metadata in one request without stor
     ).toBe(true);
     await server.stop();
     const db = new DatabaseSync(file, { readOnly: true });
-    for (const table of ['profiles', 'runs', 'weekly_xp'])
+    for (const table of ['profiles', 'runs', 'weekly_xp', 'legend_titles'])
       expect(
         db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get()?.count,
       ).toBe(0);
@@ -552,6 +561,12 @@ it('scopes class results to members and the owner and removes roster data on lea
     top: [expected],
     self: expected,
   });
+  expect(
+    (await call('PUT', '/profile/title', id(3), { legend: true })).status,
+  ).toBe(204);
+  expect(await (await call('GET', '/class/board', id(3))).json()).toMatchObject(
+    { self: { legend: true } },
+  );
   const teacherResult = await (await call('GET', path, teacher)).json();
   expect(teacherResult).toMatchObject({ rows: [{ ...expected, memberId }] });
   expect(JSON.stringify(teacherResult)).not.toContain(id(3));
@@ -740,9 +755,22 @@ it('requires adult confirmation and limits attempts to use class codes', async (
   expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
 });
 
+it('advertises both features and keeps the rules compatible with older server responses', async () => {
+  const server = await fixture();
+  const { features, ...legacy } = await server.get('/rules');
+  expect(features).toEqual(['legend', 'portraits']);
+  const base = rankingVersions.parse(legacy);
+  expect(base.features).toBeUndefined();
+  for (const advertised of [['legend'], features]) {
+    expect(rankingVersions.parse({ ...legacy, features: advertised })).toEqual({
+      ...base,
+      features: advertised,
+    });
+  }
+});
+
 it('accepts only built-in avatars and keeps both top and self readable by legacy clients', async () => {
   const server = await fixture();
-  expect((await server.get('/rules')).features.portraits).toBe(true);
   const submit = (avatarId: string, player: number) =>
     server.request('/scores', {
       method: 'POST',
@@ -753,6 +781,7 @@ it('accepts only built-in avatars and keeps both top and self readable by legacy
       body: JSON.stringify({
         nickname: nicknameAt(player),
         avatarId,
+        legend: true,
         score: plac(),
       }),
     });
@@ -768,11 +797,45 @@ it('accepts only built-in avatars and keeps both top and self readable by legacy
       },
     });
     const board = await modern.json();
-    expect(board.self.avatarId).toBe(avatarId);
+    expect(board.self).toMatchObject({ avatarId, legend: true });
     expect(board.top[i].avatarId).toBe(avatarId);
     const legacy = await server.get(path, player);
     const fallback = isPortrait(avatarId) ? 'gold' : avatarId;
-    expect(legacy.self.avatarId).toBe(fallback);
+    expect(legacy.self).toMatchObject({ avatarId: fallback, legend: true });
     expect(legacy.top[i].avatarId).toBe(fallback);
   }
+});
+
+it('accepts legacy scores, exposes only the optional rank flag and can hide it without another score', async () => {
+  const { request, submit, get } = await fixture();
+  const path = '/rankings?board=plac';
+  const headers = {
+    Authorization: 'Bearer ' + id(1),
+    'Content-Type': 'application/json',
+  };
+  expect((await submit(plac())).status).toBe(201);
+  const old = await get(path, 1);
+  expect(old.self).not.toHaveProperty('legend');
+  const post = (legend: unknown) =>
+    request('/scores', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        nickname: nicknameAt(1),
+        avatarId: 'gold',
+        score: plac(),
+        legend,
+      }),
+    });
+  expect((await post('custom title')).status).toBe(400);
+  expect((await post(true)).status).toBe(200);
+  const titled = await get(path, 1);
+  expect(titled.top[0]).toEqual({ ...old.self, legend: true });
+  expect(titled.self).toEqual(titled.top[0]);
+  const hide = { method: 'PUT', body: JSON.stringify({ legend: false }) };
+  expect((await request('/profile/title', hide)).status).toBe(401);
+  expect((await request('/profile/title', { ...hide, headers })).status).toBe(
+    204,
+  );
+  expect(await get(path, 1)).toEqual(old);
 });

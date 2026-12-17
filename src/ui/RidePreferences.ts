@@ -48,7 +48,10 @@ export function accessibilityPreferences(
   return options;
 }
 
-export function ridePreference(store: ProgressStore, key: 'reflectiveVest') {
+export function ridePreference(
+  store: ProgressStore,
+  key: 'reflectiveVest' | 'hideLegend',
+) {
   return preference(store, ui.settings[key], key);
 }
 
@@ -144,6 +147,7 @@ function preference(
     | 'resultsHighContrast'
     | 'colorblind'
     | 'reducedEffects'
+    | 'hideLegend'
     | 'reflectiveVest'
     | 'haptics'
     | 'signalCountdowns'

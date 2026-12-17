@@ -180,3 +180,34 @@ export function uiArt() {
   });
   return sheet;
 }
+
+export function seasonSticker() {
+  const crown = new PNG({ width: 16, height: 16 });
+  const palette: Record<string, number[]> = {
+    g: [255, 205, 117],
+    o: [239, 125, 87],
+    w: [244, 244, 244],
+    c: [115, 239, 247],
+  };
+  const rows = [
+    '.......ww.......',
+    '......wggw......',
+    '.ww...wggw...ww.',
+    'wggw.wggggw.wggw',
+    'wgggwggggggwgggw',
+    '.wgggggccgggggw.',
+    '.wgoogccccgoogw.',
+    '..wggggccggggw..',
+    '..woooooooooow..',
+    '..wggggggggggw..',
+    '..woooooooooow..',
+    '...wwwwwwwwww...',
+  ];
+  rows.forEach((row, y) =>
+    [...row].forEach((key, x) => {
+      if (palette[key])
+        crown.data.set([...palette[key], 255], ((y + 2) * 16 + x) * 4);
+    }),
+  );
+  return crown;
+}

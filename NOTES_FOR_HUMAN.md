@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M16 — Legenda Szprychy (#234)
+
+Przyjęto 30 żetonów za komplet trzech legalnych przejazdów raz na miasto i tydzień. „Złota korona” trafia do kolekcji raz na profil. Wyzwanie DJ-a zachowuje odrębną nagrodę. Kwotę można zmienić w `content/balans.yaml`. Kolejność wdrażania gry i serwera rankingów jest dowolna. Klient sprawdza obsługę tytułów w [katalogu reguł](docs/BUILD_SERVER.md#kontrakt-api). Flaga tytułu jest deklaracją klienta i nie wpływa na miejsce w rankingu. Bez nowych nagrań.
+
 ## M15 — Warsztat (#236)
 
 Portrety w rankingach pojawiają się przy kolejnym zaakceptowanym wyniku. [Zgodność ze starszym serwerem i klientem](docs/BUILD_SERVER.md) pozwala wdrażać obie części osobno. Warsztat odczytuje Złotą koronę z pola `stickers` pod identyfikatorem `sezon` użytym w #235. Przyznawanie tej nagrody należy do Sezonu.
