@@ -34,6 +34,8 @@ export function collectLines(
     add({ id, text });
   }
 
+  for (const key of Object.keys(translations.driving.mermaidFacts))
+    localized(`driving.mermaidFacts.${key}`);
   for (const { zapowiedz } of content.wyzwania.tygodniowe) localized(zapowiedz);
   for (const { linie } of content.dialogi.dialogi)
     for (const { tekst, lektor } of linie) localized(lektor ?? tekst);

@@ -109,11 +109,13 @@ const sign = (
 zone('rynek-deptak', 2944, 1888, 864, 480, 'pedestrian_zone', 'cobble', {
   surface: 'rough',
 });
+zone('dojscie-rynek', 2848, 1984, 96, 64, 'sidewalk', 'sidewalk');
 zone('plac-solny', 2944, 2368, 352, 128, 'pedestrian_zone', 'cobble');
 zone('ostrow-d40', 2400, 1152, 768, 224, 'living_zone', 'cobble', {
   surface: 'rough',
 });
 zone('wyspa-slodowa', 3264, 1152, 672, 224, 'park_path', 'grass');
+zone('slodowa-alejka', 3264, 1248, 672, 96, 'shared_path', 'sidewalk');
 zone('park-japonski', 4864, 1888, 672, 704, 'park_path', 'sidewalk');
 zone('plac-dworcowy', 3104, 2624, 992, 192, 'sidewalk', 'sidewalk');
 zone('dziedziniec-hali', 4800, 512, 736, 576, 'park_path', 'sidewalk');

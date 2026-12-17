@@ -1,6 +1,28 @@
 {
   "assets": [
     {
+      "id": "collections-16",
+      "file": "generated/collections-16.png",
+      "width": 352,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 22,
+      "directions": 1,
+      "description": "Krasnale, syrenka i znacznik zebrania na mapie."
+    },
+    {
+      "id": "collections-64",
+      "file": "generated/collections-64.png",
+      "width": 1408,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 22,
+      "directions": 1,
+      "description": "Krasnale, syrenka i znacznik zebrania w widoku z kierownicy."
+    },
+    {
       "id": "season-crown",
       "file": "generated/season-crown.png",
       "width": 16,

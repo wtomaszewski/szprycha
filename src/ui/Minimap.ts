@@ -9,6 +9,8 @@ const svg = 'http://www.w3.org/2000/svg';
 export class Minimap {
   private readonly root = document.createElementNS(svg, 'svg');
   private readonly streets = this.path('#57647c');
+  private readonly collected = this.path('none', '#54f5d2', 1);
+  private marked = 0;
   private readonly route = this.path('none', '#ffcd75', 5);
   private readonly goal = this.path('#ffcd75', '#191d32', 3);
   private readonly via = this.path('#fff', '#191d32', 2);
@@ -20,8 +22,10 @@ export class Minimap {
     parent: HTMLElement,
     world: WorldModel,
     completed: readonly string[],
+    private readonly found: readonly Vec2[] = [],
   ) {
     this.root.classList.add('minimap');
+    this.collected.classList.add('collection-marks');
     this.root.setAttribute('viewBox', '0 0 160 160');
     this.root.setAttribute('role', 'img');
     this.root.setAttribute('aria-label', ui.settings.minimap);
@@ -88,6 +92,18 @@ export class Minimap {
       'transform',
       `translate(${x} ${y}) scale(${scale})`,
     );
+    if (this.found.length !== this.marked) {
+      this.marked = this.found.length;
+      this.collected.setAttribute(
+        'd',
+        this.found.map((p) => `M${p.x - 1.5} ${p.y}l1 1 2 -2`).join(''),
+      );
+    }
+    if (this.marked)
+      this.collected.setAttribute(
+        'transform',
+        `translate(${x} ${y}) scale(${scale})`,
+      );
     this.route.setAttribute(
       'd',
       route
