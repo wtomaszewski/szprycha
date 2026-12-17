@@ -137,9 +137,15 @@ export class MissionResults {
     replay: HTMLButtonElement,
     {
       storyMessage,
+      repeated,
       storyStep,
       legend,
-    }: { storyMessage?: string; storyStep: boolean; legend: boolean },
+    }: {
+      repeated?: number;
+      storyMessage?: string;
+      storyStep: boolean;
+      legend: boolean;
+    },
   ) {
     this.retry.hidden = storyStep;
     this.preferences.open = false;
@@ -225,15 +231,15 @@ export class MissionResults {
       textElement('p', displayNickname(this.store.profile.nickname, legend)),
       highlights,
     );
-    if (tokenTip) {
-      const label = translate('missionResults.halinaTip', {
-        count: String(tokenTip),
-      });
+    const addCount = (key: string, count: number) => {
+      const label = translate(key, { count: String(count) });
       const row = textElement('p', label);
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', label);
       overview.append(row);
-    }
+    };
+    if (repeated) addCount('missionResults.escort', repeated);
+    if (tokenTip) addCount('missionResults.halinaTip', tokenTip);
     if (this.store.rideTempo.slowed)
       overview.append(textElement('p', ui.settings.slowRide));
     if (storyMessage) overview.append(textElement('p', storyMessage));

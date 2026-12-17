@@ -131,3 +131,17 @@ it('removes queued tips at the finish-only setting without losing counts or safe
   messages.error('another', slow, 48);
   expect(messages.update(48)?.speak).toBe(true);
 });
+
+it('shows each escort arrival even while the original lesson is on screen', () => {
+  const messages = new RideMessages(balance);
+  messages.error('ZNAK-STOP', stop);
+  expect(messages.update(0)?.source).toBe('rule');
+  messages.escort('A');
+  messages.escort('B');
+  expect(messages.update(0.5)).toMatchObject({
+    line: { text: 'A' },
+    speak: false,
+  });
+  expect(messages.update(3.5)?.line.text).toBe('B');
+  expect(messages.update(6.5)).toBeUndefined();
+});
