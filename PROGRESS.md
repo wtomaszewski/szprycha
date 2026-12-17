@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+M20a (#266) — [cztery poboczne zlecenia Warszawy](docs/03_misje.md#poboczne-warszawa) są dostępne po wybranych misjach aktów 1 i 2. Symulacja obejmuje dostawę z zapasem na światła, delikatny ładunek w Łazienkach, nocny kurs i prowadzenie roweru w tłumie. Zapis pozostaje w wersji 21. Pozostałe zlecenia zaplanowano na M20b. Dziewięć kwestii czeka na nagranie.
+
 [#263 — dostępność hulajnóg](docs/AUDYT_DOSTEPNOSCI.md#uzupełnienie-audytu-w-263). Poprawiono komunikaty PIER-04 i GDZIE-08 oraz widoczność hulajnóg w obu kamerach. Kwestia PIER-04 czeka na ponowne nagranie.
 
 M18 (#248) — [Hulajnogi elektryczne AI](docs/06_art_direction.md#stan-spriteów-uczestników-ruchu) korzystają z tras rowerowych, w tym z przejazdów z sygnalizacją. Udział hulajnóg zależy od dzielnicy startowej i pory dnia. Gracz otrzymuje takie same werdykty jak przy spotkaniu z rowerzystą. Dodano trzy stroje, widok z kierownicy i obsługę powtórek. Profil pozostaje w wersji 19. Opcjonalny dźwięk silnika odłożono.

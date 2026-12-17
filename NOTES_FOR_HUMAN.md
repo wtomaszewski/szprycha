@@ -1,5 +1,13 @@
 # Notatki dla człowieka
 
+## M20a — Warszawa (#266)
+
+Do nagrania według procedury #93 jest dziewięć kwestii z `assets/voice/manifest.json`. Dla każdego z identyfikatorów WAW-B-01, WAW-B-02, WAW-B-03 i WAW-B-04 są to `dialogi.<ID>.start_tekst` i `dialogi.<ID>.koniec_tekst`. Dziewiąta kwestia to `trafficEvents.spacerowicze`. Do tego czasu gra wyświetla napisy.
+
+Przed wydaniem konsultant powinien sprawdzić GDZIE-11, PIER-04 i MAN-08 oznaczone w danych do weryfikacji. W Łazienkach i przy kibicach prowadzenie roweru przez grupę jest warunkiem zadania. Na zebrach działa osobno GDZIE-06. Dla dostawy wybrano PIER-02 ze względu na wymuszony ruch na drodze z pierwszeństwem przy znaku STOP. Wzorowy przejazd ze staniem na czerwonym trwa około 137 s.
+
+Zleceniodawcy są postaciami z katalogu dialogów, zgodnie ze wzorem WRO-B. Plik `content/zleceniodawcy.yaml` dostarcza składników losowanych profili Zleceń dnia.
+
 ## M18 — Hulajnogi elektryczne (#248)
 
 Na jeden kurs przypada jeden pojazd. Na warszawskich bulwarach trasa zaczyna się w dzielnicy Łazienki-Mokotów. Szansa na hulajnogę wynosi tam 50% w dzień, 20% o zmroku i 10% nocą. Wartości w `content/balans.yaml` służą do strojenia ruchu. Zdarzenia fabularne, pobocza, riksze i rowery cargo zachowują dotychczasową obsadę. Każda postać na hulajnodze ma zapięty kask (KASK-01). Bez zmian przepisów i nowych kwestii lektora.

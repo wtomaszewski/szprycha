@@ -165,7 +165,20 @@ Finał przyznaje 8–12 żetonów i naklejkę do kolekcji, raz na wątek w każd
 | WAW-A3-05 | Klucz systemu | konwój | Łazienki→Stadion | MSC-05, SYG-03, PIER-07 |
 | WAW-A3-06 | Rowerowe Święto | finał (wyścig punktowy) | Stadion Narodowy | wszystkie (miks) |
 
-**Poboczne Warszawa (8):** Zapiekanka na gorąco (dostawa na czas) · Pawie mają pierwszeństwo? (Łazienki, piesi/zwierzęta) · Syreni skarb (kolekcja 10 syrenek — znaków-ciekawostek) · Neonowa noc na Pradze (nocny) · Kibice na moście (tłum, piesi) · Metro-sprint (dostawa wielopunktowa) · Kurier dla Kopernika 2 (delikatna) · Wyzwanie: Rondo ×5 bez błędu.
+### Poboczne Warszawa
+
+W SzprychaApp są cztery zlecenia M20a (#266). Każde odblokowuje się po jednej misji fabularnej i nie jest wymagane do ukończenia kampanii. Błąd drogowy kończy próbę bez punktów i gwiazdek.
+
+| Zlecenie | Po misji | Zadanie | Reguły główne |
+|---|---|---|---|
+| [WAW-B-01 · Zapiekanka na gorąco](screenshots/266-WAW-B-01.png) | WAW-A1-06 | Z budki na Pradze przez most i światła do odbiorcy na Powiślu. Na trzy gwiazdki jest 180 s, na dostawę 260 s. | PIER-02, GDZIE-01, SYG-01 |
+| [WAW-B-02 · Pawie mają pierwszeństwo?](screenshots/266-WAW-B-02.png) | WAW-A2-04 | W Łazienkach przewieź porcelanowe jajko bez wstrząsów. Poprowadź rower obok pawi i spacerowiczów. | GDZIE-11, PIER-04, MAN-08 |
+| [WAW-B-03 · Neonowa noc na Pradze](screenshots/266-WAW-B-03.png) | WAW-A2-05 | Włącz obie lampki przed nocnym kursem od bramy przez bazar do warsztatu. | MSC-04, WYP-04, WYP-05 |
+| [WAW-B-04 · Kibice na moście](screenshots/266-WAW-B-04.png) | WAW-A1-05 | Zwróć szalik pod stadionem. Prowadź rower w tłumie i na obu zebrach. | PIER-04, GDZIE-05, GDZIE-06 |
+
+W B-02 i B-04 wyłączono premię za czas. Pole `strefa_prowadzenia` wskazuje obszar POI i grupę widoczną na trasie. Trzeba zsiąść przed grupą i przejść z rowerem cały odcinek. To warunek zlecenia. Za wsiadanie w tłumie gra przerywa próbę bez przypisywania dodatkowego wykroczenia.
+
+„Syreni skarb” działa w wolnej jeździe od M19 jako kolekcja dziesięciu syrenek. Do M20b pozostały „Metro-sprint”, „Kurier dla Kopernika 2” i „Wyzwanie: Rondo ×5 bez błędu”.
 
 ## Lista misji MVP — WROCŁAW
 
