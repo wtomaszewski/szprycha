@@ -232,6 +232,8 @@ Mapa [wroclaw.tmj](../maps/wroclaw.tmj)
 
 **Misje na mapie** `WRO-A1-01`, `WRO-A1-02`, `WRO-A1-03`, `WRO-A1-04`, `WRO-A1-05`, `WRO-A1-06`, `WRO-A2-01`, `WRO-A2-02`, `WRO-A2-03`, `WRO-A2-04`, `WRO-A2-05`, `WRO-A2-06`, `WRO-A3-01`, `WRO-A3-02`, `WRO-A3-03`, `WRO-A3-04`, `WRO-A3-05`, `WRO-A3-06`, `WRO-B-01`, `WRO-B-02`, `WRO-B-03`, `WRO-B-04`, `WRO-B-05`, `WRO-B-06`, `WRO-B-07`
 
+**Pościg-pomoc** `WRO-A2-06` · `mapa-gangu` (91 m) · `MAN-04`, `MAN-05`
+
 **Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
@@ -241,7 +243,7 @@ Mapa [wroclaw.tmj](../maps/wroclaw.tmj)
 | Sygnalizacja + S-2 + S-6/S-7 | ✓ | `poludnie-E-s1`, `poludnie-N-s1`, `poludnie-S-s1`, `poludnie-W-s1`, `poludnie-przejazd`, `poludnie-s2`, `poludnie-tram-E-s1`, `rondo-zoo-E-E-s1`, `rondo-zoo-E-S-s1`, `rondo-zoo-N-E-s1`, `rondo-zoo-N-N-s1`, `rondo-zoo-S-S-s1`, `rondo-zoo-S-W-s1`, `rondo-zoo-W-N-s1`, `rondo-zoo-W-W-s1`, `rynek-przejazd` | — |
 | Rondo | ✓ | `rondo-hala-E`, `rondo-hala-N`, `rondo-hala-S`, `rondo-hala-W`, `rondo-zoo-E`, `rondo-zoo-N`, `rondo-zoo-S`, `rondo-zoo-W` | — |
 | Tramwaj + przystanek bez wysepki | ✓ | `poludnie-przystanek-bez-wysepki`, `tramwaj-poludnie`, `tramwaj-stare-miasto` | — |
-| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `ciag-bulwary`, `ciag-zoo`, `ddr-bulwary`, `ddr-bulwary-hala`, `ddr-hala-wschod`, `ddr-hala-zachod`, `ddr-lacznik-hala`, `ddr-most-tumski`, `ddr-poludnie`, `ddr-poludnie-wschod`, `ddr-rynek-polnoc`, `ddr-rynek-poludnie`, `kladka-slodowa`, `kontrapas-nadodrze`, `mostek-japonski`, `pas-rowerowy-poludnie`, `slodowa-alejka`, `sluza-poludnie` | — |
+| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `ciag-bulwary`, `ciag-zoo`, `ddr-bulwary`, `ddr-bulwary-hala`, `ddr-hala-wschod`, `ddr-hala-zachod`, `ddr-lacznik-hala`, `ddr-most-tumski`, `ddr-pod-torami`, `ddr-poludnie`, `ddr-poludnie-wschod`, `ddr-poludnie-zachod`, `ddr-rynek-polnoc`, `ddr-rynek-poludnie`, `kladka-slodowa`, `kontrapas-nadodrze`, `mostek-japonski`, `pas-rowerowy-poludnie`, `slodowa-alejka`, `sluza-poludnie` | — |
 | Przejazd dla rowerzystów | ✓ | `bulwary-przejazd-hala`, `bulwary-przejazd-ostrow`, `bulwary-przejazd-zachod`, `hala-przejazd`, `hala-przejazd-bulwary`, `poludnie-przejazd`, `rynek-przejazd`, `rynek-przejazd-zachodni` | — |
 | Strefa zamieszkania / pieszych | ✓ | `ostrow-d40`, `plac-solny`, `rynek-deptak` | — |
 | Wyjazd z drogi wewnętrznej | ✓ | `wyjazd-magazyn` | — |
