@@ -688,6 +688,17 @@
     "photograph": "Zrób zdjęcie znaku [P / A]",
     "yourPoints": "Twoje punkty",
     "turboPoints": "Punkty Turbo",
+    "turboNotice": {
+      "korek": "Turbo wjechał pod prąd i utknął w korku!",
+      "ola": "Ola zatrzymała Turbo za znakiem zakazu. Dalej prowadzi rower.",
+      "nawrot": "Turbo zignorował zakaz i musi wrócić na drogę dla rowerów."
+    },
+    "turboPenalty": {
+      "korek": "Turbo utknął w korku",
+      "ola": "Ola zatrzymała Turbo",
+      "nawrot": "Turbo musiał zawrócić"
+    },
+    "turboLoss": "{points} pkt",
     "smoothBonus": "Premia za płynną jazdę",
     "photos": "Zdjęcia znaków",
     "choice": "Co zrobisz?",
@@ -2597,6 +2608,7 @@
       "koniec_tekst": "Próba trasy zaliczona. Turbo czeka już na starcie."
     },
     "WRO-A3-04": {
+      "skrot": "Zawróciłem spod zakazu i dwa razy minąłem tę samą kaczkę!",
       "start_tekst": "Wyścig zaczyna się przy Wyspach. Liczą się punkty za bezpieczną jazdę, nawet jeśli Turbo dotrze pierwszy.",
       "koniec_tekst": "Dobra jazda! Na końcu bulwaru ktoś z gangu się przewrócił. Pomóżmy mu."
     },
@@ -2719,7 +2731,7 @@
     },
     "WAW-A1-04": {
       "start_tekst": "Do Kolumny Zygmunta! Za mostem jest uliczka pod prąd. A ty, którą drogę wybierzesz?",
-      "koniec_tekst": "Byłem pierwszy, ale straciłem punkty za jazdę pod prąd i przez zebrę.",
+      "koniec_tekst": "Miał być skrót, a wyszedł korek! Za jazdę pod prąd straciłem punkty.",
       "punkty": "Masz więcej punktów niż Turbo. Wygrywasz dzięki bezpiecznej jeździe!"
     },
     "WAW-A1-05": {
@@ -2776,6 +2788,7 @@
       "koniec_tekst": "Klucz dotarł na Stadion, czas pokazać Zawile, jak jeździ Szprycha."
     },
     "WAW-A3-06": {
+      "skrot": "Ola zatrzymała mnie za zakazem, więc na mecie to ja prowadzę… rower!",
       "start_tekst": "Czas na finałowy wyścig punktowy do Stadionu Narodowego!",
       "koniec_tekst": "Oddaję sterownik Szprysze i pomogę Kazikowi zbudować plac manewrowy.",
       "swieto": "Tyle rowerów i każdy zostawia innym miejsce, przywracam światła na całej trasie!",

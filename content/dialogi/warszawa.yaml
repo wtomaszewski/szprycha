@@ -170,6 +170,7 @@ dialogi:
       - { postac: turbo, emocja: neutral, tekst: dialogi.WAW-A3-06.start_tekst }
   - id: dialogi.WAW-A3-06.koniec
     linie:
+      - { postac: turbo, emocja: worried, tekst: dialogi.WAW-A3-06.skrot }
       - { postac: inzynier_zawila, emocja: surprised, tekst: dialogi.WAW-A3-06.swieto }
       - { postac: inzynier_zawila, emocja: happy, tekst: dialogi.WAW-A3-06.koniec_tekst }
       - { postac: pan_kazik, emocja: proud, tekst: dialogi.WAW-A3-06.epilog }

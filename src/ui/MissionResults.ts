@@ -1,3 +1,4 @@
+import { rivalLoss } from './RivalNotice';
 import {
   displayNickname,
   missionClock,
@@ -30,6 +31,7 @@ function scoreRow(list: HTMLDListElement, label: string, value: string) {
   const row = document.createElement('div');
   row.append(textElement('dt', `${label} `), textElement('dd', value));
   list.append(row);
+  return row;
 }
 
 const bonus = (value: number) => (value ? `+${value}` : '0');
@@ -192,6 +194,12 @@ export class MissionResults {
       scoreRow(scores, mission.smoothBonus, bonus(result.smoothBonus));
     if (result.opponentScore !== undefined)
       scoreRow(scores, mission.turboPoints, String(result.opponentScore));
+    if (result.rivalPenalty) {
+      const { label, loss } = rivalLoss(result.rivalPenalty);
+      const row = scoreRow(scores, label, loss);
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', `${label} ${loss}`);
+    }
     if (result.photos) scoreRow(scores, mission.photos, String(result.photos));
     if (result.shocks !== undefined)
       scoreRow(scores, mission.shocks, `${Math.round(result.shocks * 100)}%`);

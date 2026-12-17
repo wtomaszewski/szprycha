@@ -8,7 +8,7 @@ import type {
 import type { GameContent } from '../content/schemas.ts';
 import { MissionScore } from '../progression/missionScore.ts';
 import { missionStars, type Stars } from '../progression/missionRewards.ts';
-import type { MissionRace } from './MissionRace.ts';
+import type { MissionRace, RivalPenalty } from './MissionRace.ts';
 import { TICKS_PER_SECOND, type Vec2, type Verdict } from '../rules/types.ts';
 import {
   boxCenter,
@@ -54,6 +54,7 @@ export type MissionResult = Outcome & {
   stars: Stars;
   longestSeries: number;
   opponentScore?: number;
+  rivalPenalty?: RivalPenalty;
   shocks?: number;
   smoothBonus?: number;
   photos?: number;
@@ -213,13 +214,26 @@ export class MissionSystem {
       }
     }
     if (definition.wyscig) {
-      const route = world.raceRoutes?.get(definition.wyscig.trasa_rywala);
+      const { trasa_rywala, konsekwencja } = definition.wyscig;
+      const route = world.raceRoutes?.get(trasa_rywala);
       if (
         !route ||
         !reachedMissionPoint(this.goals.at(-1)!.area, route.path.end)
       )
         throw new Error(
           `Mission ${definition.id}: rival route must end at the finish`,
+        );
+      const sign = world.signs?.find(({ id }) => id === konsekwencja.przy);
+      if (
+        !sign ||
+        sign.displayOnly ||
+        sign.exceptBicycles ||
+        (sign.code !== 'B-1' && sign.code !== 'B-2') ||
+        (this.shortcutSign && sign.id !== this.shortcutSign.id) ||
+        konsekwencja.do_punktu > route.path.points.length
+      )
+        throw new Error(
+          `Mission ${definition.id}: invalid rival sign or route point`,
         );
     }
   }
@@ -647,7 +661,10 @@ export class MissionSystem {
         this.score,
       ),
       longestSeries: this.score.longest,
-      ...(opponent !== undefined && { opponentScore: opponent }),
+      ...(opponent !== undefined && {
+        opponentScore: opponent,
+        rivalPenalty: this.race?.penalty,
+      }),
       ...(this.shakeLevel !== undefined && {
         shocks: this.shakeLevel,
         smoothBonus: outcome.status === 'completed' ? smoothBonus : 0,

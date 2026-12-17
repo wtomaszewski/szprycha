@@ -419,8 +419,8 @@
       "hash": "3b22788896df423a0333465ad5f4be607a2840c56e090878ed6a31c9889d79d1"
     },
     "dialogi.WAW-A1-04.koniec_tekst": {
-      "text": "Byłem pierwszy, ale straciłem punkty za jazdę pod prąd i przez zebrę.",
-      "hash": "b5920915319e2d074d7f7c91d52b84a9cdad2ecc954767f38e17e2b486954b8c"
+      "text": "Miał być skrót, a wyszedł korek! Za jazdę pod prąd straciłem punkty.",
+      "hash": "3cd81f8157533c080a572b6276c0b2b20f50c5f8f80df220b30cda3aa71dc147"
     },
     "dialogi.WAW-A1-04.punkty": {
       "text": "Masz więcej punktów niż Turbo. Wygrywasz dzięki bezpiecznej jeździe!",
@@ -545,6 +545,10 @@
     "dialogi.WAW-A3-06.koniec_tekst": {
       "text": "Oddaję sterownik Szprysze i pomogę Kazikowi zbudować plac manewrowy.",
       "hash": "2aab9a4ff5f7022e5df0cf96ee9c51bbadfa56eed6ccb242fef94aec30de4b6a"
+    },
+    "dialogi.WAW-A3-06.skrot": {
+      "text": "Ola zatrzymała mnie za zakazem, więc na mecie to ja prowadzę… rower!",
+      "hash": "2e993f598326059e2f40576da93316c71fae24b1ab52fc2037fd0d270acb9f16"
     },
     "dialogi.WAW-A3-06.start_tekst": {
       "text": "Czas na finałowy wyścig punktowy do Stadionu Narodowego!",
@@ -801,6 +805,10 @@
     "dialogi.WRO-A3-04.koniec_tekst": {
       "text": "Dobra jazda! Na końcu bulwaru ktoś z gangu się przewrócił. Pomóżmy mu.",
       "hash": "511465c7c7a840ddefe7248e21eb2f342797196e8fd530e28ef50b52a9c03121"
+    },
+    "dialogi.WRO-A3-04.skrot": {
+      "text": "Zawróciłem spod zakazu i dwa razy minąłem tę samą kaczkę!",
+      "hash": "24a71c1c84f76a6eadf6a3b27ac9bc503c5b278d58cc5f95ccc7a58d9a8a0196"
     },
     "dialogi.WRO-A3-04.start_tekst": {
       "text": "Wyścig zaczyna się przy Wyspach. Liczą się punkty za bezpieczną jazdę, nawet jeśli Turbo dotrze pierwszy.",
@@ -1785,6 +1793,18 @@
     "missionUi.failed": {
       "text": "Spróbuj jeszcze raz",
       "hash": "d7703985002468da18892b69a59f6cc92f4f46b6e1534ae2d56a36ddb7b8bcd2"
+    },
+    "missionUi.turboNotice.korek": {
+      "text": "Turbo wjechał pod prąd i utknął w korku!",
+      "hash": "77447dc87dc0bb1f046de8b32859f8fc27f5a38657dd8b3805d47bdf3d9fccf8"
+    },
+    "missionUi.turboNotice.nawrot": {
+      "text": "Turbo zignorował zakaz i musi wrócić na drogę dla rowerów.",
+      "hash": "2d319db25116622dd475d757861977b5325e628536af5de12fbb387d75ae874f"
+    },
+    "missionUi.turboNotice.ola": {
+      "text": "Ola zatrzymała Turbo za znakiem zakazu. Dalej prowadzi rower.",
+      "hash": "6cc88d81e4e6726552f5bab5628e5bdc8b3a7eacac1bd612483e05e7660f2938"
     },
     "plac.faults.cone": {
       "text": "Zostaw odstęp od pachołka.",

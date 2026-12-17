@@ -1,3 +1,4 @@
+import type { MissionRace, RivalPenalty } from './MissionRace';
 import type { WaterFrame } from './water';
 import { animateGlance, animateSignal } from '../render/spriteFrames';
 import type { Rider, RiderState } from './bicycle';
@@ -38,6 +39,14 @@ export interface ReplayFrame {
   reflectiveVest: boolean;
   rider: Rider;
   water?: WaterFrame;
+  rival?: {
+    x: number;
+    y: number;
+    heading: number;
+    stride: number;
+    walking: boolean;
+    consequence?: RivalPenalty['type'];
+  };
   riderStride: number;
   signalReach: number;
   glance: number;
@@ -103,6 +112,7 @@ export class ReplayBuffer {
     signal = actions.signal,
     reflectiveVest = false,
     water?: WaterFrame,
+    race?: MissionRace,
   ) {
     const frame = this.frames[this.next]!;
     const previous = this.frame(this.count - 1);
@@ -124,6 +134,21 @@ export class ReplayBuffer {
       ? 0
       : animateGlance(previous?.glance ?? 0, actions.looking, elapsed);
     frame.water = water;
+    if (race) {
+      const rival = (frame.rival ??= {
+        x: 0,
+        y: 0,
+        heading: 0,
+        stride: 0,
+        walking: false,
+      });
+      rival.x = race.rider.pos.x;
+      rival.y = race.rider.pos.y;
+      rival.heading = race.rider.heading;
+      rival.walking = race.rider.mode === 'walking_bike';
+      rival.stride = (race.distanceTravelled / (rival.walking ? 1 : 1.6)) % 1;
+      rival.consequence = race.activeConsequence;
+    } else frame.rival = undefined;
     frame.at = at;
     frame.environment.time = environment.time;
     frame.environment.weather = environment.weather;
