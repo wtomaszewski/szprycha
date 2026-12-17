@@ -240,7 +240,8 @@ test('shows local progress and opens the earned certificate offline', async ({
     report.getByRole('heading', { name: labels.progress }),
   ).toBeVisible();
   await expect(report.locator('meter')).toHaveCount(8);
-  await expect(report.locator('ol li')).toHaveCount(3);
+  // KASK-01 (80) is at or above the module mastery threshold (#254).
+  await expect(report.locator('ol li')).toHaveCount(2);
   await expect(report).toContainText('10 grudnia 2026');
   await expect(report).toContainText(pl.progression.wiseHead);
   const violations = await new AxeBuilder({ page })
