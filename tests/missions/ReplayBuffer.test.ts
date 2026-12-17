@@ -94,6 +94,24 @@ describe('five-second replay', () => {
   });
 });
 
+it('preserves the vehicle when the same bike path starts another trip', () => {
+  const buffer = new ReplayBuffer(1);
+  const player = { x: 0, y: 0, speed: 0, heading: 0, walking: false };
+  const actions = { signal: null, looking: false, bell: false, lights: false };
+  const agent: AgentState = {
+    id: 'cycle-route',
+    kind: 'escooter',
+    pos: { x: 0, y: 0 },
+    speed: 3,
+    heading: 0,
+  };
+  buffer.record(0, day, player, actions, [agent]);
+  agent.kind = 'cyclist';
+  buffer.record(2, day, player, actions, [agent]);
+  expect(buffer.frame(0)?.actors[0]?.kind).toBe('escooter');
+  expect(buffer.frame(1)?.actors[0]?.kind).toBe('cyclist');
+});
+
 it('records traffic lamps and both tram section headings for playback', () => {
   const buffer = new ReplayBuffer(2);
   const player = { x: 0, y: 0, speed: 0, heading: 0, walking: false };

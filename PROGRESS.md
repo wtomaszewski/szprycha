@@ -2,6 +2,8 @@
 
 Stan na 17.12.2026.
 
+M18 (#248) — [Hulajnogi elektryczne AI](docs/06_art_direction.md#stan-spriteów-uczestników-ruchu) korzystają z tras rowerowych, w tym z przejazdów z sygnalizacją. Udział hulajnóg zależy od dzielnicy startowej i pory dnia. Gracz otrzymuje takie same werdykty jak przy spotkaniu z rowerzystą. Dodano trzy stroje, widok z kierownicy i obsługę powtórek. Profil pozostaje w wersji 19. Opcjonalny dźwięk silnika odłożono.
+
 M17b (#256) — [Zlecenia dnia](docs/03_misje.md#zlecenia-dnia) i Sezon dobierają przegląd u Pana Kazika do słabo opanowanych reguł wyposażenia. Pomyłki można poprawić bez utraty premii za czas jazdy. Profil v21 zachowuje kolekcje z M19 oraz rozpoczęte zestawy Sezonu wraz z identyfikatorami i stanem ukończenia.
 
 M19 (#249) — [Kolekcje w wolnej jeździe](docs/03_misje.md#kolekcje-w-wolnej-jeździe-m19). Warszawa ma 10 syrenek z ciekawostkami, Wrocław 100 krasnali z zagadkami. Generatory przypisują pytania do miejsc, a walidator sprawdza legalne trasy. Album i znaczniki pokazują postęp profilu v20. Syreni Śpiew i Krasnologia przyznają nagrody raz, także za wcześniejszy komplet krasnali.

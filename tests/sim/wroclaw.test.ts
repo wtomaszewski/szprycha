@@ -107,7 +107,8 @@ it.each([1403, 17, 51])(
     );
     const vehicles = traffic.road.agents;
     const roadUsers = traffic.routed.filter(
-      ({ kind }) => kind === 'tram' || kind === 'cyclist',
+      ({ kind }) =>
+        kind === 'tram' || kind === 'cyclist' || kind === 'escooter',
     );
     const passed = vehicles.map(() => ({ tick: 0, junctions: 0 }));
     const traversed = new Set<string>();

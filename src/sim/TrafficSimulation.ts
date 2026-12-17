@@ -1,6 +1,7 @@
 import type { GameContent } from '../content/schemas';
 import type { IntersectionManager } from '../rules/priority/IntersectionManager';
 import {
+  isCycle,
   TICKS_PER_SECOND,
   type AgentState,
   type EnvState,
@@ -41,7 +42,7 @@ const CRUISE_SPEED = 7;
 const TURN_SPEED = 4.5;
 const EPSILON = 1e-8;
 const PLAYER_LOOKAHEAD = 0.65;
-const DEFAULT_SEED = 1403;
+export const DEFAULT_SEED = 1403;
 
 export type TrafficIntent =
   | 'driving'
@@ -561,10 +562,7 @@ export class TrafficSimulation {
     const next = car.crossing ? car.route!.to.path : car.route?.path;
     const footprint =
       'kind' in other ? agentFootprint(other) : trafficFootprints.cyclist;
-    if (
-      car.agent.kind === 'car' &&
-      (!('kind' in other) || other.kind === 'cyclist')
-    )
+    if (car.agent.kind === 'car' && (!('kind' in other) || isCycle(other.kind)))
       clearance = Math.max(clearance, this.world.cyclingClearance);
     const lateral = this.lateralOffset(car);
     return Math.min(

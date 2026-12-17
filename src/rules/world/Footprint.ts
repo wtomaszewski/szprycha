@@ -12,6 +12,7 @@ export const trafficFootprints = {
   bus: { halfLength: 5, halfWidth: 1.25 },
   tractor: { halfLength: 2.3, halfWidth: 1.05 },
   cyclist: { halfLength: 0.9, halfWidth: 0.32 },
+  escooter: { halfLength: 0.6, halfWidth: 0.27 },
   pedestrian: { halfLength: 0.25, halfWidth: 0.25 },
   tram: { halfLength: 7.5, halfWidth: 1.2 },
   emergency: { halfLength: 2.75, halfWidth: 1.05 },

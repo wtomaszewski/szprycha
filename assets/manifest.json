@@ -166,6 +166,17 @@
       "description": "Nakładki 32×32 dla jazdy, prowadzenia i dwóch faz zsiadania. Po cztery stany: zgaszone, lampki, odblask, lampki z odblaskiem. Dolna połowa arkusza dodaje kamizelkę."
     },
     {
+      "id": "traffic-escooter",
+      "file": "generated/traffic-escooter.png",
+      "width": 512,
+      "height": 96,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 48,
+      "directions": 16,
+      "description": "Hulajnoga elektryczna AI. Trzy stroje z zapiętym kaskiem, każdy w 16 kierunkach od północy zgodnie z ruchem wskazówek zegara."
+    },
+    {
       "id": "traffic-cyclist",
       "file": "generated/traffic-cyclist.png",
       "width": 512,

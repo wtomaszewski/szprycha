@@ -1,4 +1,4 @@
-import { verdict, type AgentState, type RiderState } from '../types';
+import { isCycle, verdict, type AgentState, type RiderState } from '../types';
 
 export function ridingAbreast(
   rider: RiderState,
@@ -9,7 +9,7 @@ export function ridingAbreast(
   const dy = Math.sin(rider.heading);
   const companion = agents.find((agent) => {
     if (
-      agent.kind !== 'cyclist' ||
+      !isCycle(agent.kind) ||
       agent.speed <= 0 ||
       Math.cos(agent.heading - rider.heading) < 0.95
     )

@@ -1,6 +1,7 @@
 import type { CityCollectibles } from '../CityCollectibles';
 import { collectionCloseSize } from '../collectionFrames';
 import type { Outfit } from '../../content/workshop';
+import { scooterOutfits } from '../spriteFrames';
 import { streetSprites, streetFrameSize } from '../streetFrames';
 import type { ReplayFrame } from '../../gameplay/ReplayBuffer';
 import type { AgentState, EnvState, Vec2 } from '../../rules/types';
@@ -63,7 +64,6 @@ export class HandlebarCamera {
     private world: WorldModel,
     buildings: Block[],
     props: readonly (Vec2 & { kind: string })[],
-    private agents: readonly AgentState[],
     private streetSheet: HTMLImageElement,
     outfit: Outfit,
     private collectionSheet: HTMLImageElement,
@@ -247,32 +247,42 @@ export class HandlebarCamera {
     });
     const foliage = this.sizes('tree', tree);
     for (const point of this.trees) add(point, foliage, 3, 4.5);
-    const actor = (point: Vec2, kind: AgentState['kind'], heading: number) => {
+    const actor = (
+      point: Vec2,
+      kind: AgentState['kind'],
+      heading: number,
+      trips = 0,
+    ) => {
       const cos = Math.cos(heading - angle);
       const side = Math.abs(cos) < 0.7;
       const back = cos > 0;
-      const sprite = this.sizes(kind + side + back, (scale) =>
-        participant(kind, side, back, scale),
+      const outfit = kind === 'escooter' ? trips % scooterOutfits.length : 0;
+      const sprite = this.sizes(kind + side + back + outfit, (scale) =>
+        participant(kind, side, back, scale, outfit),
       );
       const long = kind === 'tram' || kind === 'bus';
       const width =
         kind === 'pedestrian'
           ? 0.7
-          : kind === 'cyclist'
+          : kind === 'escooter'
             ? side
-              ? 1.8
-              : 1
-            : long
+              ? 1.25
+              : 0.8
+            : kind === 'cyclist'
               ? side
-                ? 12
-                : 2.4
-              : side
-                ? 4.5
-                : 1.9;
+                ? 1.8
+                : 1
+              : long
+                ? side
+                  ? 12
+                  : 2.4
+                : side
+                  ? 4.5
+                  : 1.9;
       add(point, sprite, width, long ? 3 : 1.7);
     };
-    frame.actors.forEach((pose, i) => {
-      if (pose.active) actor(pose, this.agents[i]!.kind, pose.heading);
+    frame.actors.forEach((pose) => {
+      if (pose.active) actor(pose, pose.kind, pose.heading, pose.trips);
     });
     for (const car of this.world.parkedCars)
       actor(

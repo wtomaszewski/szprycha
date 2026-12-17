@@ -81,6 +81,14 @@ licencja:
       start: zak-dworzec-start
       punkty: [zak-dworzec-swiatla, zak-dworzec-meta]
 silnik:
+  hulajnoga:
+    predkosc_max_kmh: 20
+    przyspieszenie_ms2: 3.2
+    hamowanie_ms2: 5
+    # Udział w kolejnych kursach na zwykłych trasach rowerowych, według miejsca startu.
+    udzial: { day: 0.25, dusk: 0.15, night: 0.05 }
+    dzielnice:
+      lazienki-mokotow: { day: 0.5, dusk: 0.2, night: 0.1 }
   ttc_minor_s: 2.0
   ttc_major_s: 1.0
   sygnalizacja_min_przed_s: 1.5

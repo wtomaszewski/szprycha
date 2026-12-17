@@ -34,6 +34,7 @@ import { PNG } from 'pngjs';
 import { PixelTile } from '../src/render/PixelTile.ts';
 import {
   cyclistVariants,
+  scooterOutfits,
   emergencyTypes,
   helmetColors,
   largeVehicleTypes,
@@ -519,6 +520,38 @@ export function encodeSprite(png: PNG) {
   });
 }
 
+function drawScooter(t: Tile, row: number) {
+  const { jacket, helmet } = scooterOutfits[row]!;
+  // Small wheels, a metal deck with one foot behind the other and a T-bar.
+  t.oval(10, 7, 14, 21, ink, 65);
+  for (const y of [5, 23]) t.bevel(14, y, 4, 5, ink);
+  t.bevel(13, 8, 6, 18, ink);
+  t.rect(14, 9, 4, 15, steel);
+  t.rect(15, 11, 2, 13, gray);
+  t.rect(15, 25, 2, 1, red);
+  t.bevel(14, 18, 4, 6, ink);
+  t.rect(15, 20, 2, 3, white);
+  t.line(14, 18, 16, 20, navy, 2);
+  t.bevel(7, 7, 18, 3, ink);
+  t.rect(10, 8, 12, 1, steel);
+  t.rect(15, 6, 2, 2, white);
+  for (const x of [9, 22]) {
+    t.stroke(16, 16, x, 11, 2, ink);
+    t.stroke(16, 16, x, 11, 1, jacket);
+    t.rect(x - 1, 8, 3, 3, skin);
+  }
+  t.bevel(10, 14, 12, 7, ink);
+  t.bevel(11, 15, 10, 5, jacket);
+  t.rect(13, 19, 6, 1, cream);
+  // One helmet in every outfit. The chin strap closes at the light buckle.
+  t.oval(11, 10, 10, 9, ink);
+  t.oval(12, 11, 8, 7, helmet);
+  t.rect(13, 12, 2, 1, white);
+  t.rect(15, 14, 2, 3, shadow);
+  t.rect(12, 10, 8, 1, ink);
+  t.rect(15, 10, 2, 1, steel);
+}
+
 export function spriteArt() {
   return {
     rider: sheet(
@@ -553,6 +586,7 @@ export function spriteArt() {
       },
       riderDirections,
     ),
+    'traffic-escooter': sheet('traffic-escooter', drawScooter, riderDirections),
     'traffic-cyclist': sheet(
       'traffic-cyclist',
       (t, row) => {

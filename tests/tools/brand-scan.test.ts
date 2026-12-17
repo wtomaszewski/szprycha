@@ -7,6 +7,21 @@ import { parseAllDocuments } from 'yaml';
 import { forbiddenBrands } from '../../tools/brand-denylist.ts';
 
 const exceptions = [
+  ...['lime', 'bolt'].flatMap((name) =>
+    [name, 'workshop.items.' + name].map((text) => ({
+      file: 'content/warsztat.yaml',
+      text,
+      name,
+      reason:
+        'Identyfikatory koloru Limonka i naklejki Błyskawica w Warsztacie.',
+    })),
+  ),
+  {
+    file: 'tools/gen-training-map.ts',
+    text: 'palace-tier-',
+    name: 'tier',
+    reason: 'Prefiks identyfikatora piętra pałacu.',
+  },
   {
     file: 'content/przepisy.yaml',
     text: 'Zjazd na prawo przed karetką/strażą/policją',
@@ -89,6 +104,7 @@ it('rejects brand names in game content, the voice manifest, store copy and grap
     .map(({ parentPath, name }) => [parentPath, name].join('/'))
     .sort();
   expect(files).toContain('assets/voice/manifest.json');
+  expect(files).toContain('tools/sprite-art.ts');
 
   const violations = files.flatMap((file) => {
     const data = readFileSync(file);
@@ -101,6 +117,7 @@ it('rejects brand names in game content, the voice manifest, store copy and grap
 it.each([
   'Zatrzymaj się przed zajezdnią Tramwajów Warszawskich.',
   'Na rogu stoi Toyota.',
+  'Hulajnoga Bolt.',
   'Znak na radiowozie: POLICJA.',
   'Napis na karetce: Pogotowie.',
   'ＰＫＰ Intercity',
@@ -117,9 +134,7 @@ it.each([
   expect(findings('content/test.yaml', text)).toEqual([]);
 });
 
-it('limits the documented exception to its file and exact text', () => {
-  const [exception] = exceptions;
-  if (!exception) throw new Error('Missing exception');
+it.each(exceptions)('limits $text to its file and exact text', (exception) => {
   expect(findings(exception.file, exception.text)).toEqual([]);
   expect(findings('content/test.yaml', exception.text)).toHaveLength(1);
   expect(findings(exception.file, exception.text + ' i Toyota')).toHaveLength(

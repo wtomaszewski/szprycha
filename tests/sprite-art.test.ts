@@ -84,7 +84,10 @@ test('sprite generator reproduces the checked-in bytes and manifest grids', () =
     const directions =
       id === 'traffic-pedestrian'
         ? pedestrianDirections
-        : id === 'rider' || id === 'rider-lights' || id === 'traffic-cyclist'
+        : id === 'rider' ||
+            id === 'rider-lights' ||
+            id === 'traffic-cyclist' ||
+            id === 'traffic-escooter'
           ? riderDirections
           : 1;
     expect(manifest.assets.find((entry) => entry.id === id)).toMatchObject({
@@ -114,6 +117,24 @@ test('sprite generator reproduces the checked-in bytes and manifest grids', () =
         );
   }
 }, 15_000);
+
+test('all scooter outfits have a helmet with closed strap and 16 distinct directions', () => {
+  const sheet = generated['traffic-escooter'];
+  const poses = new Set<string>();
+  for (const [row, helmet] of [0xffcd75, 0xf4f4f4, 0x73eff7].entries()) {
+    const north = frame(sheet, row * riderDirections, 32, 32);
+    const color = (x: number, y: number) =>
+      north.data.readUIntBE((32 * y + x) * 4, 3);
+    expect(color(14, 14)).toBe(helmet);
+    for (let x = 12; x < 20; x++)
+      expect(color(x, 10)).toBe(x === 15 || x === 16 ? 0xc0cbdc : 0x1a1c2c);
+    for (let i = 0; i < riderDirections; i++)
+      poses.add(
+        frame(sheet, row * riderDirections + i, 32, 32).data.toString('hex'),
+      );
+  }
+  expect(poses.size).toBe(3 * riderDirections);
+});
 
 test('pedal and walk cycles have distinct frames in every prescribed heading', () => {
   for (const [id, directions, strides, start, rows] of [
