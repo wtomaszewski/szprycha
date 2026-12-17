@@ -109,7 +109,10 @@ export class ManeuverDetector {
         this.junctionEntryHeading = this.heading;
         this.maneuverSignal = currentSignal;
         this.heldBefore = timeHeld;
-        this.marked = false;
+        // PIER-08: merging onto the ring follows the road. Only the exit is signaled.
+        this.marked =
+          this.lane?.priorityClass === 'roundabout_in' &&
+          this.intersection.kind === 'roundabout';
       }
       const turn = headingDifference(rider.heading, this.heading);
       if (rider.speed > 0 && !this.marked && Math.abs(turn) > minTurn + 1e-9) {
@@ -133,7 +136,15 @@ export class ManeuverDetector {
     }
     const lane = this.lane;
     // A ring lane can bend between junctions. Its chord must not count as a lane change.
-    if (rider.speed > 0 && lane && lane.priorityClass !== 'roundabout_ring') {
+    const enteringRing =
+      lane?.priorityClass === 'roundabout_in' &&
+      zones.lane?.priorityClass === 'roundabout_ring';
+    if (
+      rider.speed > 0 &&
+      lane &&
+      lane.priorityClass !== 'roundabout_ring' &&
+      !enteringRing
+    ) {
       const current = lateralOffset(lane, rider.pos);
       const displacement = current - this.offset;
       if (Math.abs(current - this.lastOffset) > 0.005) this.stillSince = tick;

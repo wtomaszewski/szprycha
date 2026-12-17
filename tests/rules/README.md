@@ -14,7 +14,7 @@
 | ZNAK-S2 | Warunkowy skręt, postój, faktyczny kierunek wyjazdu |
 | PIER-01 | Ustąpienie, TTC, geometria tras, strona nadjazdu |
 | PIER-02 | Ustąpienie przy A-7, granica 1 s, hamowanie ochronne, drugi wjazd, deduplikacja przy STOP |
-| MAN-01 | Zgodny, spóźniony i przeciwny sygnał, dokładnie 45°, zmiana pasa |
+| MAN-01 | Zgodny, spóźniony i przeciwny sygnał, dokładnie 45°, zmiana pasa, [wjazd na rondo bez oceny i sygnalizowany zjazd](roundabout-signal.test.ts) |
 
 Testy obok scenariuszy sprawdzają tabelę deduplikacji, dane mapy, teksty werdyktów oraz identyczne odtworzenie logu próbek i sterowania rowerem.
 

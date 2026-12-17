@@ -88,6 +88,8 @@ Ważność (`kind`) domyślnie z `przepisy.yaml` (`waga_bledu`), detektor może 
 - `good`: `signal` zgodny z kierunkiem aktywny ≥ 1,5 s przed wjazdem w obszar manewru (dozwolone opuszczenie ręki w trakcie samego skrętu).
 - `minor`: brak lub zły kierunek.
 
+**Rondo (PIER-08 i MAN-01).** Na wlocie z A-7 i C-12 gracz ustępuje pojazdom jadącym po rondzie. PIER-08 ocenia pierwszeństwo. MAN-01 pomija wjazd z pasa `roundabout_in` na skrzyżowanie typu `roundabout` lub bezpośrednio na pas `roundabout_ring`. Za brak sygnału na wjeździe nie ma kary, a za pokazanie ręki nie ma nagrody. Gracz sygnalizuje w prawo tylko zjazd z ronda. Sygnał trwający co najmniej 1,5 s przed wjazdem w obszar zjazdu daje `good`. Brak sygnału, spóźniony sygnał lub wskazanie w lewo daje `minor`.
+
 **Obejrzenie się (MAN-03/MAN-07):** przed skrętem w lewo i ruszeniem od prawej krawędzi: `shoulderCheck.lastLeftAt` w oknie 3 s przed manewrem → `good` (bonus). Brak = nie błąd, ale jeśli z tyłu był pojazd w martwym polu → `minor` + pokazanie go w stop-klatce. W Miasteczku przycisk „Obejrzyj się” zapisuje czas ruchu głową. Przed skrętem silnik zapamiętuje spojrzenie i obecność pojazdu w martwym polu, gdy gracz wjeżdża na skrzyżowanie. Werdykt pojawia się po wykonaniu lewego skrętu.
 
 **Gdzie jechać (GDZIE-*):**
