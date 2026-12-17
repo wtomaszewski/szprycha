@@ -65,6 +65,9 @@ test('Kazik confirms the balance, equips purchases and keeps the bike after relo
   await expect(button(page, labels.remove)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
+  await expect
+    .poll(async () => (await profile(page)).workshop.equipped.dzwonek)
+    .toBe('bellGlass');
   await page.reload();
   await expect(open).toBeVisible();
   expect(await profile(page)).toMatchObject({
@@ -239,6 +242,9 @@ test('buys and equips all new styles, swaps in a prize and shows the portrait in
   await button(page, labels.equip).click();
   await expect(button(page, labels.remove)).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect
+    .poll(async () => (await profile(page)).workshop.equipped.naklejka)
+    .toBe('slonce');
   await page.reload();
   await button(page, pl.profiles.change).click();
   await expect(
