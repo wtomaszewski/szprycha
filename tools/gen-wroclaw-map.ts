@@ -201,6 +201,7 @@ zone('ddr-bulwary-hala', 4864, 1504, 64, 192, 'bike_path', 'bike');
 zone('ddr-lacznik-hala', 4864, 1824, 64, 288, 'bike_path', 'bike');
 zone('ddr-hala-zachod', 4288, 2112, 256, 64, 'bike_path', 'bike');
 zone('ddr-hala-wschod', 4672, 2112, 384, 64, 'bike_path', 'bike');
+paint(4736, 2592, 224, 96, 'asphalt');
 zone('ciag-zoo', 4960, 2176, 64, 608, 'shared_path', 'sidewalk');
 zone('ddr-poludnie', 2592, 1664, 64, 1152, 'bike_path', 'bike');
 zone(
@@ -821,10 +822,8 @@ objectLayer(
 objectLayer('driveways', [
   rect('wyjazd-magazyn', 1152, 1568, 128, 176, { direction: 'S' }),
 ]);
-objectLayer('parked_cars', [
-  rect('autokar-zoo', 5068, 2678, 62, 30),
-  rect('parking-stadion', 1208, 826, 50, 26),
-]);
+objectLayer('coach_sweep', [rect('autokar-zoo', 4610, 2613, 346, 54)]);
+objectLayer('parked_cars', [rect('parking-stadion', 1208, 826, 50, 26)]);
 objectLayer('spawns', [rect('player', 2912, 2016, 0, 0, { heading: 0 })]);
 objectLayer('districts', [
   rect('rynek-stare-miasto', 1920, 1504, 2304, 1120),

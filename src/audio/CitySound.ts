@@ -11,6 +11,7 @@ export class CitySound {
   private braking = false;
   private nextScan = 0;
   private cobblesAt = 0;
+  private reverseAt = 0;
   private tramAt = 0;
   private railAt = 0;
   private crossingAt = 0;
@@ -34,6 +35,7 @@ export class CitySound {
     this.bellHeld = this.braking = this.peacockNearby = false;
     this.nextScan =
       this.cobblesAt =
+      this.reverseAt =
       this.tramAt =
       this.railAt =
       this.crossingAt =
@@ -56,10 +58,21 @@ export class CitySound {
     this.braking = braking;
   }
 
-  scan(at: number, rider: Rider, position: Vec2, env: EnvState, tram: boolean) {
+  scan(
+    at: number,
+    rider: Rider,
+    position: Vec2,
+    env: EnvState,
+    tram: boolean,
+    reversing = false,
+  ) {
     if (!audio.effectsAudible || at < this.nextScan) return;
     this.nextScan = at + 0.1;
 
+    if (reversing && at >= this.reverseAt) {
+      audio.play('reverse');
+      this.reverseAt = at + 0.85;
+    }
     if (tram && at >= this.tramAt) {
       audio.play('tram', 0.7);
       this.tramAt = at + 4;

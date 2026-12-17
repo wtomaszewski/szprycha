@@ -321,6 +321,7 @@ export class WorldModel {
   readonly collectibles: ReadonlyMap<string, CityCollectible>;
   readonly crossings: readonly Crossing[];
   readonly driveways: readonly Driveway[];
+  readonly coachSweep?: Box;
   readonly parkedCars: readonly Box[];
   readonly duskAt: number;
   readonly cyclingClearance: number;
@@ -485,6 +486,7 @@ export class WorldModel {
       ...box(object),
       direction: sideSchema.parse(properties(object).direction),
     }));
+    this.coachSweep = layer('coach_sweep').map(box)[0];
     this.parkedCars = layer('parked_cars').map(box);
     const crossingLights = new Map(
       layer('crossing_signals').map((object) => {

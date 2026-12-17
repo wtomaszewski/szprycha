@@ -127,7 +127,7 @@ Zrzuty z wolnej jazdy pokazują [Śródmieście](screenshots/49-srodmiescie.webp
 
 ### 3. Hala Stulecia i Zoo — „Wielka kopuła”
 - **Landmarki:** Hala Stulecia (okrągła, betonowa, schodkowe pierścienie okien, kopuła), Pergola (półkole kolumnad wokół stawu), Iglica (wysoka, cienka, stalowa), Fontanna Multimedialna (nocą kolorowe strumienie), Zoo z **Afrykarium** (nowoczesny, falisty budynek z dużymi szybami), Ogród Japoński (czerwony mostek).
-- **Układ drogowy:** **rondo** (C-12 + A-7) i rondo z sygnalizacją, DDR z przejazdami, ciąg pieszo-rowerowy w parku z tłumem spacerowiczów, parking autokarowy (cofające autokary — ostrożność).
+- **Układ drogowy:** **rondo** (C-12 + A-7) i rondo z sygnalizacją, DDR z przejazdami, ciąg pieszo-rowerowy w parku z tłumem spacerowiczów, parking autokarowy (autokar cofa przez chodnik na jezdnię i wraca na miejsce — przy przejeździe za nim wskazówka o martwym polu bez zmiany punktów).
 - **Reguły:** PIER-08, GDZIE-01, GDZIE-11, PIER-05, GDZIE-08.
 
 ### 4. Południe — „Sky Tower i Dworzec”
