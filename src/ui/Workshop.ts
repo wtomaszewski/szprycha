@@ -1,3 +1,5 @@
+import { Inspection } from '../gameplay/garage/Inspection';
+import { showGarage } from './Garage';
 import kazik from '../../assets/generated/portraits/pan_kazik.png?url';
 import { audio } from '../audio/GameAudio';
 import type { GameContent } from '../content/schemas';
@@ -38,7 +40,16 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
   line.setAttribute('role', 'status');
   const speech = element('div');
   speech.append(element('strong', ui.dialogi.postacie.pan_kazik), line);
-  host.append(portrait, speech);
+  const train = element('button', ui.garage.train);
+  train.setAttribute('aria-haspopup', 'dialog');
+  train.onclick = () =>
+    showGarage(
+      dialog,
+      store,
+      content,
+      new Inspection(crypto.getRandomValues(new Uint32Array(1))[0]!),
+    );
+  host.append(portrait, speech, train);
 
   const body = element('div', undefined, 'workshop-body');
   const grid = element('div', undefined, 'workshop-grid');

@@ -1,3 +1,4 @@
+import { inspectBike } from './helpers/garage';
 import { expect as playwrightExpect, test, type Page } from '@playwright/test';
 import { chooseCity } from './city-picker';
 import { profile, seedProgress } from './helpers/profile';
@@ -259,6 +260,7 @@ for (const [index, id] of ids.entries()) {
     await skip(page);
     if (id === 'WAW-T-02') {
       await page.screenshot({ path: 'test-results/m4d-garaz.png' });
+      await inspectBike(page);
       await page.getByRole('button', { name: pl.missionUi.equip }).click();
       await expect(
         page.getByRole('button', { name: pl.missionUi.turnOnLights }),

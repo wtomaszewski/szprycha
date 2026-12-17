@@ -1,3 +1,4 @@
+import type { Inspection, Part } from '../gameplay/garage/Inspection';
 import type { Item, Outfit } from '../content/workshop';
 import { PixelTile } from './PixelTile';
 import { framePaint, helmets } from './riderGenerator';
@@ -13,6 +14,10 @@ import {
   cyan,
   navy,
   tan,
+  red,
+  blue,
+  skin,
+  mint,
 } from './spritePalette';
 
 function helmet(
@@ -72,7 +77,9 @@ export function previewBike(
   canvas: HTMLCanvasElement,
   color: HelmetColor,
   outfit: Outfit,
+  inspection?: Inspection,
 ) {
+  const faulty = (part: Part) => inspection?.status(part) === 'fault';
   canvas.width = 104;
   canvas.height = 64;
   const tile = new PixelTile(new ImageData(canvas.width, canvas.height));
@@ -99,7 +106,10 @@ export function previewBike(
     tile.oval(hub - 3, 39, 6, 6, ink);
   }
   tile.line(25, 41, 49, 42, steel);
-  tile.line(25, 44, 49, 47, steel);
+  if (faulty('chain')) {
+    tile.line(25, 44, 35, 55, steel);
+    tile.line(35, 55, 49, 47, steel);
+  } else tile.line(25, 44, 49, 47, steel);
   for (const [radius, fill] of [
     [2.3, ink],
     [1.3, paint],
@@ -114,8 +124,10 @@ export function previewBike(
     ] as const)
       tile.stroke(x, y, u, v, radius, fill);
   tile.line(43, 22, 67, 19, white);
-  tile.bevel(31, 14, 15, 5, ink);
-  tile.rect(33, 14, 9, 1, steel);
+  const seat = faulty('saddle') ? 7 : 14;
+  if (seat < 14) tile.line(38, seat, 38, 16, steel, 2);
+  tile.bevel(31, seat, 15, 5, ink);
+  tile.rect(33, seat, 9, 1, steel);
   tile.oval(44, 39, 11, 11, ink);
   tile.oval(46, 41, 7, 7, steel);
   tile.line(48, 43, 54, 49, ink, 2);
@@ -123,9 +135,99 @@ export function previewBike(
   tile.line(65, 13, 72, 8, ink, 3);
   tile.rect(68, 8, 12, 3, ink);
   tile.rect(73, 8, 6, 1, steel);
-  tile.oval(66, 5, 5, 5, gold);
+  if (!faulty('bell')) tile.oval(66, 5, 5, 5, gold);
   tile.rect(70, 16, 4, 3, white);
-  tile.rect(30, 20, 5, 3, orange);
-  helmet(tile, 26, 0, color, outfit.kask);
+  if (!inspection) {
+    tile.rect(30, 20, 5, 3, orange);
+    helmet(tile, 26, 0, color, outfit.kask);
+  } else {
+    if (!faulty('reflector')) {
+      tile.bevel(28, 19, 8, 5, ink);
+      tile.rect(29, 20, 6, 3, red);
+      tile.rect(30, 20, 3, 1, white);
+    }
+    tile.line(75, 11, 82, faulty('brake') ? 12 : 18, steel, 2);
+    if (!faulty('brake')) tile.line(75, 13, 72, 28, ink);
+    if (faulty('tires')) {
+      tile.rect(62, 55, 34, 6, 0, 0);
+      tile.bevel(65, 54, 28, 4, ink);
+    }
+  }
   canvas.getContext('2d')!.putImageData(tile.image, 0, 0);
+}
+
+// Badge centres on the 148 × 94 inspection board.
+export const pins: Record<Part, [number, number]> = {
+  helmet: [17, 16],
+  brake: [132, 45],
+  bell: [109, 15],
+  reflector: [49, 46],
+  tires: [121, 78],
+  chain: [80, 78],
+  saddle: [75, 15],
+};
+
+export function garageArt(
+  canvas: HTMLCanvasElement,
+  color: HelmetColor,
+  outfit: Outfit,
+  inspection: Inspection,
+) {
+  canvas.width = 148;
+  canvas.height = 94;
+  const tile = new PixelTile(new ImageData(canvas.width, canvas.height));
+  tile.rect(0, 0, 148, 94, shadow);
+  for (let y = 3; y < 68; y += 5)
+    for (let x = 2; x < 148; x += 5) tile.rect(x, y, 1, 1, gray);
+  tile.rect(0, 66, 148, 28, gray);
+  tile.rect(0, 66, 148, 3, ink);
+  for (let x = 0; x < 148; x += 20) tile.line(x, 70, x - 9, 93, shadow);
+  tile.rect(0, 82, 148, 1, shadow);
+  tile.oval(9, 74, 29, 6, shadow);
+  // Rider in the workshop, standing next to the bike.
+  for (const x of [17, 26]) {
+    tile.rect(x, 57, 7, 18, ink);
+    tile.rect(x + 1, 60, 4, 11, navy);
+    tile.bevel(x - 1, 72, 10, 5, ink);
+    tile.rect(x, 74, 8, 2, white);
+  }
+  tile.bevel(12, 43, 26, 14, ink);
+  tile.bevel(13, 44, 24, 10, blue);
+  tile.rect(13, 54, 4, 6, skin);
+  tile.rect(33, 54, 4, 6, skin);
+  tile.rect(17, 44, 16, 16, ink);
+  tile.rect(18, 44, 14, 14, blue);
+  tile.rect(18, 51, 14, 3, mint);
+  tile.bevel(16, 28, 18, 17, ink);
+  tile.bevel(18, 32, 15, 12, skin);
+  tile.rect(17, 30, 7, 4, tan);
+  tile.rect(24, 30, 8, 2, tan);
+  tile.rect(19, 29, 5, 1, gold);
+  tile.rect(18, 34, 2, 3, tan);
+  tile.rect(22, 35, 2, 3, ink);
+  tile.rect(29, 35, 2, 3, ink);
+  tile.rect(25, 40, 4, 1, ink);
+  if (inspection.status('helmet') !== 'fault') {
+    helmet(tile, 14, 20, color, outfit.kask);
+    tile.line(18, 34, 22, 44, ink);
+    tile.line(32, 34, 30, 44, ink);
+  }
+  for (const [part, x, y] of [
+    ['helmet', 25, 27],
+    ['saddle', 78, 36],
+    ['bell', 108, 28],
+    ['brake', 119, 35],
+    ['reflector', 71, 41],
+    ['chain', 77, 65],
+    ['tires', 129, 75],
+  ] as const) {
+    const [a, b] = pins[part];
+    tile.line(a, b, x, y, ink, 3);
+    tile.line(a, b, x, y, white);
+  }
+  const ctx = canvas.getContext('2d')!;
+  ctx.putImageData(tile.image, 0, 0);
+  const bike = document.createElement('canvas');
+  previewBike(bike, color, outfit, inspection);
+  ctx.drawImage(bike, 40, 20);
 }
