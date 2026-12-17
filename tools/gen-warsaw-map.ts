@@ -69,7 +69,12 @@ const zones = [
   ...[448, 1088, 1856].map((x) =>
     rect(`road-ns-${x}`, x - 64, 0, street, mapHeight, { kind: 'roadway' }),
   ),
-  rect('roundabout-road', 1632, 864, 448, 448, { kind: 'roadway' }),
+  // ZoneTracker measures the right edge along the current direction of travel.
+  // Overlap the four arms at the bends instead of treating the whole ring as a north-south road.
+  rect('rondo-zachod', 1632, 864, 128, 448, { kind: 'roadway' }),
+  rect('rondo-wschod', 1952, 864, 128, 448, { kind: 'roadway' }),
+  rect('rondo-polnoc', 1632, 864, 448, 128, { kind: 'roadway' }),
+  rect('rondo-poludnie', 1632, 1184, 448, 128, { kind: 'roadway' }),
   rect('gate-walk-north', 512, 352, 512, 32, { kind: 'sidewalk' }),
   rect('gate-walk-south', 512, 992, 512, 32, { kind: 'sidewalk' }),
   rect('bazar-walk-north', 1152, 992, 480, 32, { kind: 'sidewalk' }),
@@ -602,6 +607,21 @@ objectLayer('pois', [
   ...extension.pois,
   ...(
     [
+      ['stacja_zachod', 3250, 2006, 48, 40, 0],
+      ['stacja_swiatla', 3358, 2006, 44, 44, 0],
+      ['stacja_centrum', 3680, 2032, 60, 30, 0],
+      ['stacja_przed_zebra', 4248, 2032, 56, 30, 0],
+      ['stacja_wschod', 4610, 2032, 64, 30, 0],
+      ['bulwar_zjazd', 2880, 2024, 48, 64, -Math.PI / 2],
+      ['planetarium_ciag', 2944, 1984, 52, 64, -Math.PI / 2],
+      ['planetarium_widzowie', 2944, 1740, 64, 280, -Math.PI / 2],
+      ['planetarium_wejscie', 3024, 1632, 56, 48, 0],
+      ['rondo_wlot', 1584, 1120, 42, 42, 0],
+      ['rondo_zachod', 1672, 1088, 64, 96, Math.PI / 2],
+      ['rondo_poludnie', 1856, 1276, 68, 68, 0],
+      ['rondo_wschod', 2044, 1088, 68, 68, -Math.PI / 2],
+      ['rondo_polnoc', 1856, 900, 68, 68, Math.PI],
+      ['rondo_zjazd', 1584, 1056, 44, 48, Math.PI],
       ['praga_szkola', 420, 1540, 56, 64, Math.PI / 2],
       ['praga_zjazd_polnoc', 420, 2220, 56, 64, Math.PI / 2],
       ['praga_petla_zachod', 420, 3324, 56, 64, 0],
@@ -743,6 +763,25 @@ objectLayer('race_routes', [
 objectLayer('traffic_routes', [
   ...extension.trafficRoutes,
   polyline(
+    'widz-planetarium',
+    [
+      [2960, 1870],
+      [2960, 1640],
+    ],
+    { kind: 'pedestrian', speed: 1.1, event_only: true },
+  ),
+  polyline(
+    'auto-na-rondzie',
+    [
+      [1680, 974],
+      [1680, 1024],
+      [1680, 1152],
+      [1680, 1234],
+      [1710, 1264],
+    ],
+    { kind: 'car', speed: 4, event_only: true },
+  ),
+  polyline(
     'pojazd-na-sygnale-praga',
     [
       [1824, 3584],
@@ -835,6 +874,13 @@ objectLayer('traffic_routes', [
 ]);
 objectLayer('traffic_controls', [
   ...extension.trafficControls,
+  rect('auto-rondo-zachod', 0, 0, 0, 0, {
+    kind: 'junction',
+    route: 'auto-na-rondzie',
+    lane: 'rondo-W-N',
+    vertex: 1,
+    exit: 2,
+  }),
   rect('auto-kamienice', 0, 0, 0, 0, {
     kind: 'junction',
     route: 'auto-z-prawej',

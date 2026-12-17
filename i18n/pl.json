@@ -581,7 +581,8 @@
     "przejazd_kolejowy": "Przed torami obserwuj zapory i czerwone światła.",
     "po_zdarzeniu": "Turbo się przewrócił, zatrzymaj się w bezpiecznym miejscu.",
     "start_kolumny": "Jedziemy jeden za drugim i zostawiamy miejsce innym.",
-    "start_finalu": "O wygranej decydują punkty za bezpieczną jazdę."
+    "start_finalu": "O wygranej decydują punkty za bezpieczną jazdę.",
+    "widzowie": "Widzowie idą na pokaz gwiazd – ustąp im i poprowadź rower."
   },
   "progression": {
     "points": "Punkty",
@@ -1690,7 +1691,7 @@
     "WAW-A2-01": {
       "tytul": "Części dla sygnalizacji",
       "opis": "Lena wysyła Cię z częściami do sygnalizacji pod Pałacem Kultury. Sprawdź po kolei punkty kontrolne, żeby serwis mógł potwierdzić działanie świateł.",
-      "cel1": "Odbierz części w Centrum Nauki Kopernik.",
+      "cel1": "Odbierz części przy planetarium.",
       "cel2": "Wjedź na drogę dla rowerów.",
       "cel3": "Dojedź do sygnalizatora rowerowego.",
       "cel4": "Przejedź na zielonym.",
@@ -1924,6 +1925,51 @@
       "cel5": "Przeprowadź rower po zebrze.",
       "cel6": "Wróć na rower przy drodze dla rowerów.",
       "cel7": "Oddaj szalik przy wejściu."
+    },
+    "WAW-B-05": {
+      "tytul": "Sprint przez stacje",
+      "opis": "Dostarcz plany tras i rozkłady jazdy na dwie stacje po drodze przez centrum.",
+      "cel1": "Odbierz plany tras na stacji Zachód.",
+      "cel2": "Przed światłami sprawdź sygnał dla swojego pasa.",
+      "cel3": "Na zielonym jedź prosto i pasem rowerowym dotrzyj do stacji Centrum.",
+      "cel4": "Odbierz rozkłady jazdy na stacji Centrum.",
+      "cel5": "Jedź zgodnie z kierunkiem pasa i zwolnij przed zebrą.",
+      "cel6": "Ustąp pieszym przy wysepce i zawieź rozkłady na stację Wschód."
+    },
+    "WAW-B-06": {
+      "tytul": "Kurier do planetarium",
+      "opis": "Dowieź szklaną soczewkę do planetarium i przepuść widzów przed seansem.",
+      "cel1": "Odbierz soczewkę nad Wisłą.",
+      "cel2": "Jedź na północ drogą dla rowerów i zwolnij przed wybojami.",
+      "cel3": "Zjedź w prawo na wspólną drogę dla pieszych i rowerów.",
+      "cel4": "Zsiądź przed widzami i poprowadź rower wspólną drogą.",
+      "cel5": "Prowadź rower do chodnika po prawej i oddaj soczewkę przy wejściu."
+    },
+    "WAW-B-07": {
+      "tytul": "Wyzwanie: Rondo ×5 bez błędu",
+      "opis": "Przejedź pięć pełnych okrążeń praskiego ronda i pokaż ręką, gdzie zjedziesz.",
+      "cel1": "Ustąp autu na rondzie i pokaż ręką skręt w prawo.",
+      "cel2": "Okrążenie 1/5. Jedź południową stroną ronda.",
+      "cel3": "Okrążenie 1/5. Kontynuuj jazdę wschodnią stroną.",
+      "cel4": "Okrążenie 1/5. Przejedź północnym łukiem.",
+      "cel5": "Okrążenie 1/5. Domknij okrążenie po zachodniej stronie.",
+      "cel6": "Okrążenie 2/5. Jedź południową stroną ronda.",
+      "cel7": "Okrążenie 2/5. Kontynuuj jazdę wschodnią stroną.",
+      "cel8": "Okrążenie 2/5. Przejedź północnym łukiem.",
+      "cel9": "Okrążenie 2/5. Domknij okrążenie po zachodniej stronie.",
+      "cel10": "Okrążenie 3/5. Jedź południową stroną ronda.",
+      "cel11": "Okrążenie 3/5. Kontynuuj jazdę wschodnią stroną.",
+      "cel12": "Okrążenie 3/5. Przejedź północnym łukiem.",
+      "cel13": "Okrążenie 3/5. Domknij okrążenie po zachodniej stronie.",
+      "cel14": "Okrążenie 4/5. Jedź południową stroną ronda.",
+      "cel15": "Okrążenie 4/5. Kontynuuj jazdę wschodnią stroną.",
+      "cel16": "Okrążenie 4/5. Przejedź północnym łukiem.",
+      "cel17": "Okrążenie 4/5. Domknij okrążenie po zachodniej stronie.",
+      "cel18": "Okrążenie 5/5. Jedź południową stroną ronda.",
+      "cel19": "Okrążenie 5/5. Kontynuuj jazdę wschodnią stroną.",
+      "cel20": "Okrążenie 5/5. Przejedź północnym łukiem.",
+      "cel21": "Okrążenie 5/5. Pokaż prawą ręką zjazd na zachód, w stronę bazaru.",
+      "cel22": "Zjedź z ronda w stronę bazaru."
     },
     "KRA-A1-01": {
       "tytul": "Zaproszenia pod Plantami",
@@ -2746,6 +2792,18 @@
     "WAW-B-04": {
       "start_tekst": "Kibice idą na mecz, więc zejdź z roweru przed tłumem i prowadź go też na pasach.",
       "koniec_tekst": "Szalik wrócił do właściciela, a za taki spacer należą Ci się brawa!"
+    },
+    "WAW-B-05": {
+      "start_tekst": "Masz dwie koperty i mnóstwo czasu, więc spokojnie poczekaj na zielone.",
+      "koniec_tekst": "Obie koperty na miejscu, a piesi mieli czas przejść – brawo!"
+    },
+    "WAW-B-06": {
+      "start_tekst": "Z tą soczewką pokażemy dzieciom gwiazdy – zwolnij przed nierównościami!",
+      "koniec_tekst": "Soczewka cała, a widzowie już na miejscach – czas na pokaz!"
+    },
+    "WAW-B-07": {
+      "start_tekst": "Przy znaku „ustąp pierwszeństwa” przepuść auto na rondzie, a potem rusz za nim.",
+      "koniec_tekst": "Pięć okrążeń bez błędu – tak jeździ mistrz ronda!"
     },
     "KRA-B-01": {
       "start": "Witaj w Krakowie! Przygotuj rower na wieczorny kurs. Jutro przy Sukiennicach pojawi się nasz festyn.",

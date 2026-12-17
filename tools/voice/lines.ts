@@ -56,6 +56,7 @@ export function collectLines(
   for (const key of [
     ...voiceNoticeIds,
     'trafficEvents.spacerowicze',
+    'trafficEvents.widzowie',
     'garage.intro',
     'garage.good',
     'garage.ready',

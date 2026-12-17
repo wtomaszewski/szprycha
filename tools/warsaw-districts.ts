@@ -64,6 +64,7 @@ export function newWarsawDistricts(
     rect('ddr-bulwary', 2848, 1184, 64, mapHeight - 1184, {
       kind: 'bike_path',
     }),
+    rect('chodnik-planetarium', 2976, 1600, 96, 64, { kind: 'sidewalk' }),
     rect('ciag-wspolny-bulwary', 2912, 1184, 64, 928, { kind: 'shared_path' }),
     rect('ciag-dzielony-piesi', 2912, 2112, 32, mapHeight - 2112, {
       kind: 'shared_path',
@@ -109,6 +110,7 @@ export function newWarsawDistricts(
     }),
     rect('pod-palacem-zebra', 4296, 1792, 48, 256, {
       kind: 'pedestrian',
+      tramPlatform: true,
       axis: 'y',
     }),
     rect('mokotow-przejazd-z-zaporami', 3392, 2392, 128, 48, {
@@ -417,10 +419,30 @@ export function newWarsawDistricts(
         ],
         ['wiezowiec-jasny', 4560, 1600, 116, 116, 12, 'stone', 'glass', ''],
         ['rotunda', 3660, 2128, 144, 120, 3, 'felt', 'glass', 'rotunda'],
-        ['metro', 3560, 1680, 54, 28, 1, 'stone', 'concrete', 'metro'],
+        [
+          'schody-stacji',
+          3560,
+          1680,
+          54,
+          28,
+          1,
+          'stone',
+          'concrete',
+          'schody-stacji',
+        ],
         ['kwiaciarnia', 4144, 1688, 76, 40, 1, 'tile', 'sand', ''],
         ['kiosk', 4250, 1708, 45, 38, 1, 'copper', 'plaster', ''],
-        ['kopernik', 2976, 1232, 320, 240, 3, 'felt', 'concrete', 'kopernik'],
+        [
+          'centrum-nauki',
+          2976,
+          1232,
+          320,
+          240,
+          3,
+          'felt',
+          'concrete',
+          'centrum-nauki',
+        ],
         [
           'planetarium',
           2976,
@@ -533,7 +555,7 @@ export function newWarsawDistricts(
     rect('pianista-pod-wierzba', 3268, 2992, 0, 0, { kind: 'pianist' }),
     rect('paw', 3792, 2672, 0, 0, { kind: 'peacock' }),
     rect('wiewiorka', 3752, 2724, 0, 0, { kind: 'squirrel' }),
-    rect('wysepka-przystanku', 4384, 1940, 0, 0, { kind: 'tram-platform' }),
+    rect('wysepka-przystanku', 4344, 1940, 0, 0, { kind: 'tram-platform' }),
     ...Array.from({ length: 6 }, (_, i) =>
       rect('schody-bulwary-' + i, 2816, 1360 + i * 190, 0, 0, {
         kind: 'river-steps',

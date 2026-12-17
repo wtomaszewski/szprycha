@@ -134,7 +134,7 @@ export const missionSchema = z
     strefa_prowadzenia: z
       .strictObject({
         poi: id,
-        grupa: z.enum(['pawie', 'kibice']),
+        grupa: z.enum(['pawie', 'kibice', 'widzowie']),
       })
       .optional(),
     przesylka: z.strictObject({ delikatna: z.boolean() }).optional(),

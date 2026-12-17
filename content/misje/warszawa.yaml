@@ -824,3 +824,110 @@
   nagrody: { zetony: 25, xp: 370 }
   dialog_start: dialogi.WAW-B-04.start
   dialog_koniec: dialogi.WAW-B-04.koniec
+
+- id: WAW-B-05
+  miasto: warszawa
+  akt: 2
+  poboczna: true
+  tytul: misje.WAW-B-05.tytul
+  opis: misje.WAW-B-05.opis
+  zleceniodawca: lena_mapa
+  typ: dostawa
+  wymagania: { misje_ukonczone: [WAW-A2-03] }
+  start: { poi: stacja_zachod }
+  ruch_ai: false
+  cele:
+    - { typ: odbierz, przedmiot: plany, opis: misje.WAW-B-05.cel1 }
+    - { typ: dojedz, poi: stacja_swiatla, opis: misje.WAW-B-05.cel2 }
+    - { typ: oddaj, poi: stacja_centrum, przedmiot: plany, wymagany_nawyk: GDZIE-01, opis: misje.WAW-B-05.cel3 }
+    - { typ: odbierz, poi: stacja_centrum, przedmiot: rozklady, opis: misje.WAW-B-05.cel4 }
+    - { typ: dojedz, poi: stacja_przed_zebra, opis: misje.WAW-B-05.cel5 }
+    - { typ: oddaj, poi: stacja_wschod, przedmiot: rozklady, opis: misje.WAW-B-05.cel6 }
+  premia_czasowa: false
+  warunki_porazki: [dowolny_blad]
+  checkpointy: [stacja_centrum]
+  reguly_cwiczone: [GDZIE-02, PIER-10, SYG-01]
+  zdarzenia_wymuszone:
+    - { typ: pieszy_na_pasach, przy: stacja_przed_zebra, regula: PIER-10 }
+  par_s: 150
+  min_dobre_nawyki: 1
+  nagrody: { zetony: 30, xp: 440 }
+  dialog_start: dialogi.WAW-B-05.start
+  dialog_koniec: dialogi.WAW-B-05.koniec
+
+- id: WAW-B-06
+  miasto: warszawa
+  akt: 2
+  poboczna: true
+  tytul: misje.WAW-B-06.tytul
+  opis: misje.WAW-B-06.opis
+  zleceniodawca: profesor_kwant
+  typ: delikatna_przesylka
+  wymagania: { misje_ukonczone: [WAW-A2-04] }
+  start: { poi: bulwar_noc_start }
+  ruch_ai: false
+  cele:
+    - { typ: odbierz, przedmiot: soczewka, opis: misje.WAW-B-06.cel1 }
+    - { typ: dojedz, poi: bulwar_zjazd, opis: misje.WAW-B-06.cel2 }
+    - { typ: dojedz, poi: planetarium_ciag, opis: misje.WAW-B-06.cel3 }
+    - { typ: dojedz, poi: planetarium_widzowie, opis: misje.WAW-B-06.cel4 }
+    - { typ: oddaj, poi: planetarium_wejscie, przedmiot: soczewka, opis: misje.WAW-B-06.cel5 }
+  przesylka: { delikatna: true }
+  strefa_prowadzenia: { poi: planetarium_widzowie, grupa: widzowie }
+  premia_czasowa: false
+  warunki_porazki: [dowolny_blad]
+  checkpointy: [bulwar_zjazd]
+  reguly_cwiczone: [MAN-08, GDZIE-05, GDZIE-11]
+  zdarzenia_wymuszone:
+    - { typ: widzowie, przy: planetarium_ciag, regula: GDZIE-11 }
+  par_s: 140
+  min_dobre_nawyki: 1
+  nagrody: { zetony: 25, xp: 370 }
+  dialog_start: dialogi.WAW-B-06.start
+  dialog_koniec: dialogi.WAW-B-06.koniec
+
+- id: WAW-B-07
+  miasto: warszawa
+  akt: 1
+  poboczna: true
+  tytul: misje.WAW-B-07.tytul
+  opis: misje.WAW-B-07.opis
+  zleceniodawca: sierzant_ola
+  typ: wyzwanie
+  wymagania: { misje_ukonczone: [WAW-A1-03] }
+  start: { poi: rondo_wlot }
+  ruch_ai: false
+  cele:
+    - { typ: dojedz, poi: rondo_zachod, opis: misje.WAW-B-07.cel1 }
+    - { typ: dojedz, poi: rondo_poludnie, opis: misje.WAW-B-07.cel2 }
+    - { typ: dojedz, poi: rondo_wschod, opis: misje.WAW-B-07.cel3 }
+    - { typ: dojedz, poi: rondo_polnoc, opis: misje.WAW-B-07.cel4 }
+    - { typ: dojedz, poi: rondo_zachod, opis: misje.WAW-B-07.cel5 }
+    - { typ: dojedz, poi: rondo_poludnie, opis: misje.WAW-B-07.cel6 }
+    - { typ: dojedz, poi: rondo_wschod, opis: misje.WAW-B-07.cel7 }
+    - { typ: dojedz, poi: rondo_polnoc, opis: misje.WAW-B-07.cel8 }
+    - { typ: dojedz, poi: rondo_zachod, opis: misje.WAW-B-07.cel9 }
+    - { typ: dojedz, poi: rondo_poludnie, opis: misje.WAW-B-07.cel10 }
+    - { typ: dojedz, poi: rondo_wschod, opis: misje.WAW-B-07.cel11 }
+    - { typ: dojedz, poi: rondo_polnoc, opis: misje.WAW-B-07.cel12 }
+    - { typ: dojedz, poi: rondo_zachod, opis: misje.WAW-B-07.cel13 }
+    - { typ: dojedz, poi: rondo_poludnie, opis: misje.WAW-B-07.cel14 }
+    - { typ: dojedz, poi: rondo_wschod, opis: misje.WAW-B-07.cel15 }
+    - { typ: dojedz, poi: rondo_polnoc, opis: misje.WAW-B-07.cel16 }
+    - { typ: dojedz, poi: rondo_zachod, opis: misje.WAW-B-07.cel17 }
+    - { typ: dojedz, poi: rondo_poludnie, opis: misje.WAW-B-07.cel18 }
+    - { typ: dojedz, poi: rondo_wschod, opis: misje.WAW-B-07.cel19 }
+    - { typ: dojedz, poi: rondo_polnoc, opis: misje.WAW-B-07.cel20 }
+    - { typ: dojedz, poi: rondo_zachod, opis: misje.WAW-B-07.cel21 }
+    - { typ: dojedz, poi: rondo_zjazd, opis: misje.WAW-B-07.cel22 }
+  premia_czasowa: false
+  warunki_porazki: [dowolny_blad]
+  checkpointy: [rondo_poludnie]
+  reguly_cwiczone: [PIER-08, MAN-01]
+  zdarzenia_wymuszone:
+    - { typ: pojazd_na_skrzyzowaniu, przy: rondo_wlot, regula: PIER-08 }
+  par_s: 220
+  min_dobre_nawyki: 1
+  nagrody: { zetony: 30, xp: 440 }
+  dialog_start: dialogi.WAW-B-07.start
+  dialog_koniec: dialogi.WAW-B-07.koniec

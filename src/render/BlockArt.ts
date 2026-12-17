@@ -55,7 +55,7 @@ export function visitRoofDetails(
     isHighlandHouse(b) ||
     b.landmarkId === 'planetarium' ||
     b.landmarkId === 'rotunda' ||
-    b.landmarkId === 'metro' ||
+    b.landmarkId === 'schody-stacji' ||
     b.landmarkId === 'palac-na-wodzie' ||
     b.landmarkId === 'hala-stulecia' ||
     b.landmarkId === 'stadion-wroclaw' ||
@@ -190,7 +190,7 @@ export function roofTexture(scene: Scene, key: string, b: Block, hash: number) {
         ctx.fillRect(2, b.height - 10, b.width - 4, 3);
         return;
       }
-      if (b.landmarkId === 'kopernik') {
+      if (b.landmarkId === 'centrum-nauki') {
         ctx.fillStyle = '#257179';
         ctx.fillRect(20, 20, b.width - 40, b.height - 40);
         for (let x = 28; x < b.width - 32; x += 16) {
@@ -213,7 +213,7 @@ export function roofTexture(scene: Scene, key: string, b: Block, hash: number) {
         ctx.fillRect(b.width / 4, b.height / 4, b.width / 3, 3);
         return;
       }
-      if (b.landmarkId === 'metro') {
+      if (b.landmarkId === 'schody-stacji') {
         const x = Math.floor(b.width / 2);
         ctx.fillStyle = '#257179';
         ctx.fillRect(x - 12, 4, 24, 20);

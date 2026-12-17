@@ -59,7 +59,8 @@ export const eventRules = {
   start_kolumny: ['MSC-05'],
   start_finalu: ['GDZIE-01', 'MAN-04'],
   kontrola_swiatel: ['WYP-04', 'WYP-05'],
-  pojazd_na_skrzyzowaniu: ['PIER-01', 'PIER-02'],
+  pojazd_na_skrzyzowaniu: ['PIER-01', 'PIER-02', 'PIER-08'],
+  widzowie: ['GDZIE-11'],
   pieszy_przy_bramie: ['PIER-06', 'MSC-03'],
   spacerowicze: ['GDZIE-11', 'PIER-04'],
   turysci_na_starowce: ['GDZIE-05', 'MAN-08'],
@@ -96,6 +97,7 @@ const forcedOnly = new Set<TrafficEventId>([
   'pojazd_na_skrzyzowaniu',
   'pieszy_przy_bramie',
   'spacerowicze',
+  'widzowie',
   'turysci_na_starowce',
   'polecenie_oli',
 ]);
@@ -172,6 +174,7 @@ function routeSite(
     if (
       route.event_only &&
       (id === 'spacerowicze' ||
+      id === 'widzowie' ||
       id === 'pieszy_przy_bramie' ||
       id === 'turysci_na_starowce'
         ? route.kind === 'pedestrian'
@@ -249,6 +252,7 @@ function eventSite(
     case 'pojazd_na_skrzyzowaniu':
     case 'pieszy_przy_bramie':
     case 'spacerowicze':
+    case 'widzowie':
     case 'turysci_na_starowce':
     case 'rowerzysta_na_moscie':
     case 'pojazd_uprzywilejowany':
@@ -508,7 +512,7 @@ export class TrafficEvents {
     if (group === 'pawie') {
       place('park-left', 0.18, 0.18);
       place('park-right', 0.82, 0.73);
-    } else {
+    } else if (group === 'kibice') {
       place('fans-north', 0.25, 0.23);
       place('fans-south', 0.75, 0.77);
     }
