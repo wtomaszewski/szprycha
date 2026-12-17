@@ -324,6 +324,13 @@ for (const [index, id] of ids.entries()) {
         })
         .toBeGreaterThan(2450);
       await page.screenshot({ path: 'test-results/m4d-most.png' });
+      const notice = page.getByRole('status', {
+        name: pl.dialogi.postacie.turbo,
+        exact: true,
+      });
+      await expect(notice).toHaveText(pl.missionUi.turboNotice.korek);
+      await expect(notice).toBeVisible();
+      await page.screenshot({ path: 'test-results/282-korek.png' });
       await expect(
         page.getByText(pl.trafficEvents.pieszy_na_pasach, { exact: true }),
       ).toBeVisible({ timeout: 15_000 });
@@ -425,6 +432,13 @@ for (const [index, id] of ids.entries()) {
     if (id === 'WAW-A1-04') {
       await expect(summary).toContainText(pl.missionUi.yourPoints);
       await expect(summary).toContainText(pl.missionUi.turboPoints);
+      const penalty = summary.getByRole('group', {
+        name: `${pl.missionUi.turboPenalty.korek} −300 pkt`,
+      });
+      await expect(penalty).toBeVisible();
+      await expect(penalty).toContainText('−300 pkt');
+      await penalty.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: 'test-results/282-wynik.png' });
     }
     if (id === 'WAW-A1-05')
       await expect(summary).toContainText(pl.missionUi.smoothBonus);

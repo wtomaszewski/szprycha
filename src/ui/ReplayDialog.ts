@@ -1,3 +1,4 @@
+import { RivalNotice } from './RivalNotice';
 import { missionClock, translate, ui } from '../core/presentation';
 import type { Moment } from '../gameplay/MissionReplays';
 import type { RuleFeedback } from './RuleFeedback';
@@ -10,6 +11,7 @@ function momentCount(count: number) {
 
 /** Reuse the open summary dialog, including on failure. No stacked modals. */
 export class ReplayDialog {
+  readonly rival = new RivalNotice();
   readonly button = document.createElement('button');
   private readonly panel = document.createElement('div');
   private readonly list = document.createElement('select');
@@ -42,7 +44,7 @@ export class ReplayDialog {
     const actions = document.createElement('div');
     actions.className = 'replay-actions';
     actions.append(this.play, close);
-    this.panel.append(this.list, this.text, actions);
+    this.panel.append(this.list, this.text, this.rival.root, actions);
   }
 
   prepare(failure?: Moment['verdict']) {
