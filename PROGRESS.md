@@ -8,6 +8,8 @@ M15b (#236) — [Warsztat](docs/08_ux_sterowanie_audio.md#warsztat-232) obsługu
 
 M15a (#232) — [Warsztat Pana Kazika](docs/08_ux_sterowanie_audio.md#warsztat-232) pozwala kupować za żetony kolory ramy, wzory kasku i brzmienia dzwonka. Zapis v18 rozdziela zakupy i aktywne dodatki między profilami.
 
+HUD (#237) — [opcjonalna minimapa](docs/08_ux_sterowanie_audio.md#hud) pokazuje ulice, kierunek jazdy, trasę i punkt objazdu M14. Ustawienie jest domyślnie wyłączone i nie wymaga migracji profilu. Egzamin próbny i widok z kierownicy ukrywają mapę.
+
 Zgłoszenie #228 — [Profile lokalne](docs/08_ux_sterowanie_audio.md#profile-lokalne-228) pozwalają czterem graczom korzystać z jednego urządzenia. Każdy ma osobny zapis v17, ustawienia rodzica i zgodę na rankingi. Dotychczasowy profil zachowuje postęp. Usuwanie wymaga bramki rodzica i potwierdzenia.
 
 Zgłoszenie #224 — [Tempo gry](docs/08_ux_sterowanie_audio.md#tempo-gry-i-wyniki-224) pozwala zwolnić jazdę do 75% lub 50% w mieście i na placu. Profil v17 zapisuje wybór i osobną blokadę rodzica. Wolniejsze przejazdy zachowują pełną punktację lokalną i nie trafiają do rankingów online, lig ani porównań czasów.
