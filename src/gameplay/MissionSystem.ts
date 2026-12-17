@@ -25,6 +25,7 @@ export interface MissionSpawn extends Vec2 {
 
 type Failure =
   | MissionDefinition['warunki_porazki'][number]
+  | 'jazda_w_tlumie'
   | 'major'
   | 'uwaga_drogowki'
   | 'wstrzasy_paczki'
@@ -82,6 +83,10 @@ export function reachedMissionPoint(area: Box, position: Vec2): boolean {
 /** One step per simulation tick. Positions and map areas use metres. */
 export class MissionSystem {
   readonly start: MissionSpawn;
+  readonly walkingZone?: {
+    area: Box;
+    group: NonNullable<MissionDefinition['strefa_prowadzenia']>['grupa'];
+  };
   readonly inspection?: Inspection;
   private readonly goals: {
     goal: MissionGoal;
@@ -143,6 +148,8 @@ export class MissionSystem {
         throw new Error(`Mission ${definition.id}: unknown POI ${id}`);
       return point;
     };
+    const zone = definition.strefa_prowadzenia;
+    if (zone) this.walkingZone = { area: poi(zone.poi), group: zone.grupa };
     let area = poi(definition.start.poi);
     this.start = spawnAt(area);
     this.checkpoint = { spawn: this.start, goalIndex: 0 };
@@ -430,6 +437,7 @@ export class MissionSystem {
     questionPending = false,
     collectibleFound = false,
     recoveringBike = false,
+    walking = false,
   ): TickEffects | undefined {
     const target = this.goalTarget;
     if (!target || target.goal.typ === 'przeglad_garaz') return;
@@ -499,6 +507,15 @@ export class MissionSystem {
     }
     // Time, the race and failure conditions still run during a water fall.
     if (recoveringBike) return;
+    // The walking requirement still applies after reaching the goal inside the group.
+    if (
+      this.walkingZone &&
+      !walking &&
+      contains(this.walkingZone.area, position)
+    ) {
+      this.finish({ status: 'failed', reason: 'jazda_w_tlumie' });
+      return;
+    }
     const atTarget = this.preparingBike
       ? Boolean(
           equipment?.helmet &&

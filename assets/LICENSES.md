@@ -96,3 +96,7 @@ Przejrzano arkusze PNG i font w `assets/`, procedury rysowania w `src/render/`, 
 - Pojazdy służb rozróżniają sylwetki, kolory i belki świetlne. Tramwaje mają uproszczone malowania miejskie. Generatory nie rysują na tych pojazdach logotypów, herbów ani nazw przewoźników.
 - Scenerie używają nazw miejsc i własnych brył budynków. Portrety oraz krasnale są fikcyjnymi projektami. W treści gry użyto nazw pospolitych takich jak „policjant” i opisów funkcji pojazdów. Odniesienia do stylistyki innych gier występują w dokumentacji roboczej.
 - Do przeglądu przed wydaniem pozostały m.in. nazwy i wizerunki miejsc oraz podobieństwo malowań taboru. Lista jest w [NOTES_FOR_HUMAN.md](../NOTES_FOR_HUMAN.md).
+
+## M20a — Warszawa (#266)
+
+Autorskie grafiki pawia i kibiców w neutralnych szalikach pochodzą z generatora `tools/street-art.ts`. W arkuszu `generated/street-events.png` wykorzystano ponownie pawia z M14 i dodano grupę kibiców bez herbów ani napisów. Zrzuty `docs/screenshots/266-*.png` pochodzą z lokalnej gry w Chromium.

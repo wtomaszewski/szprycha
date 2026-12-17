@@ -17,6 +17,7 @@ const order = (page: Page, id: keyof typeof pl.misje) =>
     name: `${pl.phone.start} · ${pl.misje[id].tytul}`,
   });
 
+const sideOrders = ['WAW-B-01', 'WAW-B-02', 'WAW-B-03', 'WAW-B-04'] as const;
 const acts = Object.keys(campaignRoutes) as (keyof typeof campaignRoutes)[];
 const completedAct1 = ['WAW-T-01', ...Object.keys(warsawRoutes)];
 
@@ -32,7 +33,8 @@ test('keeps Warsaw acts 2 and 3 locked without campaign progress', async ({
 }) => {
   await page.goto('/');
   await openPhone(page);
-  for (const id of acts) await expect(order(page, id)).toHaveCount(0);
+  for (const id of [...acts, ...sideOrders])
+    await expect(order(page, id)).toHaveCount(0);
 });
 
 for (const [index, id] of acts.entries()) {
@@ -148,3 +150,47 @@ test('corrects an unsafe first-aid choice and unlocks the convoy after reload', 
   await expect(order(page, 'WAW-A3-05')).toBeEnabled();
   await expect(order(page, 'WAW-A3-06')).toHaveCount(0);
 });
+
+for (const id of sideOrders) {
+  test(`SzprychaApp offers all four Warsaw side orders and starts ${id}`, async ({
+    page,
+    baseURL,
+  }) => {
+    await seedProgress(page, baseURL, {
+      completed: [...completedAct1, ...acts.slice(0, 5)],
+    });
+    await page.goto('/');
+    await openPhone(page);
+    for (const unlocked of sideOrders)
+      await expect(order(page, unlocked)).toBeEnabled();
+    await order(page, id).click();
+    await expect(canvas(page)).toHaveAttribute('data-mission', id);
+    await dialogue(page)
+      .getByRole('button', { name: pl.dialogueUi.skip })
+      .click();
+    await expect(page.locator('.mission-panel strong')).toHaveText(
+      pl.misje[id].tytul,
+    );
+    if (id === 'WAW-B-03') {
+      await expect(canvas(page)).toHaveAttribute('data-lighting', 'night');
+      await page.keyboard.press('KeyL');
+    }
+    await expect(page.locator('.mission-panel')).toContainText(
+      pl.misje[id].cel2,
+    );
+    if (id === 'WAW-B-02' || id === 'WAW-B-04') {
+      await page.keyboard.press('KeyX');
+      await expect(canvas(page)).toHaveAttribute('data-walking', 'true');
+      await page.keyboard.down('ArrowUp');
+      try {
+        await expect(page.locator('.mission-panel')).toContainText(
+          pl.misje[id].cel3,
+          { timeout: 15_000 },
+        );
+      } finally {
+        await page.keyboard.up('ArrowUp');
+      }
+    }
+    await page.screenshot({ path: test.info().outputPath(`${id}.png`) });
+  });
+}

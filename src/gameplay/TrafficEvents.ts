@@ -6,6 +6,7 @@ import {
 } from '../rules/world/Footprint.ts';
 import type { GameContent } from '../content/schemas';
 import type { ForcedMissionEvent } from '../content/missions';
+import type { MissionSystem } from './MissionSystem';
 import type { ReplayProp } from './ReplayBuffer';
 import type { RoadHazard } from '../rules/detectors/MAN-08';
 import {
@@ -60,6 +61,7 @@ export const eventRules = {
   kontrola_swiatel: ['WYP-04', 'WYP-05'],
   pojazd_na_skrzyzowaniu: ['PIER-01', 'PIER-02'],
   pieszy_przy_bramie: ['PIER-06', 'MSC-03'],
+  spacerowicze: ['GDZIE-11', 'PIER-04'],
   turysci_na_starowce: ['GDZIE-05', 'MAN-08'],
   rowerzysta_na_moscie: ['MAN-04'],
   polecenie_oli: ['SYG-03'],
@@ -93,6 +95,7 @@ const forcedOnly = new Set<TrafficEventId>([
   'kontrola_swiatel',
   'pojazd_na_skrzyzowaniu',
   'pieszy_przy_bramie',
+  'spacerowicze',
   'turysci_na_starowce',
   'polecenie_oli',
 ]);
@@ -111,6 +114,10 @@ export const propIds = [
   'pigeon-left',
   'pigeon-right',
   'peacock',
+  'park-left',
+  'park-right',
+  'fans-north',
+  'fans-south',
 ] as const;
 type PropId = (typeof propIds)[number];
 export const hazardCyclistId = 'event-wrong-way-cyclist';
@@ -164,7 +171,9 @@ function routeSite(
     }
     if (
       route.event_only &&
-      (id === 'pieszy_przy_bramie' || id === 'turysci_na_starowce'
+      (id === 'spacerowicze' ||
+      id === 'pieszy_przy_bramie' ||
+      id === 'turysci_na_starowce'
         ? route.kind === 'pedestrian'
         : id === 'rowerzysta_na_moscie' && route.kind === 'cyclist')
     ) {
@@ -239,6 +248,7 @@ function eventSite(
       return streetSite(id, world, { pos, heading }, locked);
     case 'pojazd_na_skrzyzowaniu':
     case 'pieszy_przy_bramie':
+    case 'spacerowicze':
     case 'turysci_na_starowce':
     case 'rowerzysta_na_moscie':
     case 'pojazd_uprzywilejowany':
@@ -435,6 +445,7 @@ export class TrafficEvents {
     private readonly roadUsers: readonly AgentState[] = [],
     private readonly inMission = false,
     private readonly locked: readonly Box[] = [],
+    private readonly walkingZone?: MissionSystem['walkingZone'],
   ) {
     this.reset();
   }
@@ -481,7 +492,26 @@ export class TrafficEvents {
     this.pending.length = 0;
     this.hazards.length = 0;
     this.active = undefined;
+    this.resetProps();
+  }
+
+  private resetProps() {
     for (const prop of this.props) prop.active = false;
+    if (!this.walkingZone) return;
+    const { area, group } = this.walkingZone;
+    const place = (id: PropId, x: number, y: number) => {
+      const prop = this.prop(id);
+      prop.active = true;
+      prop.x = area.x + area.width * x;
+      prop.y = area.y + area.height * y;
+    };
+    if (group === 'pawie') {
+      place('park-left', 0.18, 0.18);
+      place('park-right', 0.82, 0.73);
+    } else {
+      place('fans-north', 0.25, 0.23);
+      place('fans-south', 0.75, 0.77);
+    }
   }
 
   force(event: ForcedMissionEvent, area: Box, player: RiderState) {
@@ -534,7 +564,7 @@ export class TrafficEvents {
     if (this.active?.street && this.pending.length && !this.notice)
       this.active.endsAt = this.tick;
     if (this.active && this.tick >= this.active.endsAt) {
-      for (const prop of this.props) prop.active = false;
+      this.resetProps();
       this.active = undefined;
     }
     const next = this.pending[0];

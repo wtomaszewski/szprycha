@@ -246,7 +246,7 @@ it('exercises all seven modules on the Warsaw campaign map', async () => {
 
 it('defines every story order and unlocks each one from the preceding order', () => {
   const missions = missionContent.misje.filter(
-    ({ miasto }) => miasto === 'warszawa',
+    ({ miasto, poboczna }) => miasto === 'warszawa' && !poboczna,
   );
   expect(missions.map(({ id }) => id)).toEqual([
     'WAW-T-01',

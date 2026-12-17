@@ -142,7 +142,10 @@ export class RuleFeedback {
   update(at: number, event: TrafficEvents['notice'], siren: boolean) {
     if (!this.badge.hidden && at >= this.badgeUntil) this.badge.hidden = true;
     if (!this.edge.hidden && at >= this.edgeUntil) this.edge.hidden = true;
-    if (event?.street && event !== this.lastEvent) {
+    if (
+      (event?.street || event?.id === 'spacerowicze') &&
+      event !== this.lastEvent
+    ) {
       this.notice(at, {
         id: `trafficEvents.${event.id}`,
         text: ui.trafficEvents[event.id],

@@ -599,6 +599,7 @@ export class City extends Scene {
           unlock &&
           !this.progress.store.profile.completed.includes(unlock.missionId),
       ),
+      this.mission?.walkingZone,
     );
     const tilemap = this.make.tilemap({ key: mapId });
     const scenery = drawMapDecorations(this, tilemap, mapId, definition?.id);
@@ -2693,6 +2694,7 @@ export class City extends Scene {
         collectible !== undefined &&
         this.collectibles?.has(collectible),
       Boolean(this.water),
+      source.walking,
     );
     this.rankingRide?.road(
       this.tickVerdicts,

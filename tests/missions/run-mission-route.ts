@@ -96,15 +96,6 @@ export function runMissionRoute(
     undefined,
     definition.ruch_ai === false ? 'mission-only' : 'scheduled',
   );
-  const events = new TrafficEvents(
-    world,
-    traffic,
-    undefined,
-    undefined,
-    definition.ruch_ai === false ? undefined : settings.zdarzenia_losowe,
-    traffic.road.agents,
-    true,
-  );
   const mission = new MissionSystem(
     definition,
     world,
@@ -116,6 +107,17 @@ export function runMissionRoute(
         world,
         missionContent,
       ),
+  );
+  const events = new TrafficEvents(
+    world,
+    traffic,
+    undefined,
+    undefined,
+    definition.ruch_ai === false ? undefined : settings.zdarzenia_losowe,
+    traffic.road.agents,
+    true,
+    [],
+    mission.walkingZone,
   );
   if (mission.inspection) {
     for (const part of parts)
@@ -273,6 +275,8 @@ export function runMissionRoute(
       player.speed,
       false,
       collectible !== undefined && foundCollectibles.has(collectible),
+      false,
+      rider.walking,
     );
     fired.push(...(effects?.events?.map(({ typ }) => typ) ?? []));
     if (effects?.respawn) {
@@ -382,6 +386,8 @@ export function runMissionRoute(
     }
   }
   return {
+    zones: world.zones,
+    props: events.props,
     mission,
     fired,
     seenAgents,

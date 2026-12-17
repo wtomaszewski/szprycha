@@ -7,6 +7,7 @@ export const streetFrames = {
   pigeon: 2,
   sign: 3,
   peacock: 4,
+  fans: 5,
 };
 
 // Width and height in metres. Workers and equipment share the barrier's footprint.
@@ -19,6 +20,10 @@ export const streetSprites = (
     ['pigeon-left', 'pigeon', 0.55, 0.45],
     ['pigeon-right', 'pigeon', 0.55, 0.45],
     ['peacock', 'peacock', 1.3, 1.25],
+    ['park-left', 'peacock', 1.3, 1.25],
+    ['park-right', 'peacock', 1.3, 1.25],
+    ['fans-north', 'fans', 2.4, 1.4],
+    ['fans-south', 'fans', 2.4, 1.4],
   ] as const
 ).map(([id, frame, width, height]) => ({
   index: propIds.indexOf(id),

@@ -131,6 +131,12 @@ export const missionSchema = z
     }),
     cele: z.array(missionGoal).min(1),
     limit_s: seconds.optional(),
+    strefa_prowadzenia: z
+      .strictObject({
+        poi: id,
+        grupa: z.enum(['pawie', 'kibice']),
+      })
+      .optional(),
     przesylka: z.strictObject({ delikatna: z.boolean() }).optional(),
     wyscig: z.strictObject({ trasa_rywala: id }).optional(),
     warunki_porazki: z
