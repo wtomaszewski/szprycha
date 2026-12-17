@@ -274,6 +274,9 @@ test('unlocks audio with a gesture, saves channel levels and station, and rides 
     recordingStarts: mutedAudio.recordingStarts,
   });
 
+  await expect
+    .poll(async () => (await readProfile(page)).audio.muted)
+    .toBe(true);
   await page.reload();
   await openSettings(page);
   await expect(music).toHaveValue('34');

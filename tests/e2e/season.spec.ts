@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import { nicknameAt } from '../../src/content/nicknames';
-import { seedProgress } from './helpers/profile';
+import { seedProgress, profile } from './helpers/profile';
 
 test.use({
   baseURL: 'http://127.0.0.1:4174',
@@ -91,6 +91,9 @@ for (const [device, width, height] of [
         .getByRole('button', { name: pl.m5c.close })
         .click();
       await expect(menu).not.toContainText(title);
+      await expect
+        .poll(async () => (await profile(page)).hideLegend)
+        .toBe(true);
       await page.reload();
       await expect(menu).toContainText(nickname);
       await expect(menu).not.toContainText(title);

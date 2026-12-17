@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { seedProgress } from './helpers/profile';
+import { seedProgress, profile } from './helpers/profile';
 import { devices, expect, test, type Page } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 
@@ -124,6 +124,7 @@ for (const { name, device, viewport, target } of mobile) {
       await expect(skillsDialog.getByText(/^Dziecko do 10 lat/)).toBeVisible();
       await skillsDialog.getByRole('button', { name: pl.skillMap.close }).tap();
 
+      await expect.poll(async () => (await profile(page)).nickname).toBe(saved);
       await page.reload();
       await open.tap();
       await expect(gate).toBeVisible();
@@ -198,6 +199,9 @@ test('only exposes configured links and ranking controls behind the gate', async
   await rankings.check();
   await settings.getByRole('button', { name: pl.m5c.close }).click();
   await expect(privacy).toHaveCount(0);
+  await expect
+    .poll(async () => (await profile(page)).onlineRankings)
+    .toBe(true);
   await page.reload();
   await open.click();
   await answer(gate, (button) => button.click());

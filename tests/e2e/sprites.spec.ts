@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { readProfile } from './progress-profile';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 
 function sleeve(image: PNG, left: boolean) {
@@ -25,6 +26,9 @@ test('both hand signals draw a visible arm and the customized helmet in City', a
   await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
   const helmet = page.getByRole('combobox', { name: pl.helmet.label });
   await helmet.selectOption('pink');
+  await expect
+    .poll(async () => (await readProfile(page)).avatarId)
+    .toBe('pink');
   await page.reload();
   await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
   await expect(helmet).toHaveValue('pink');
