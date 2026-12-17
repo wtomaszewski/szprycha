@@ -20,6 +20,14 @@ it('extracts fixed lines by content keys and changes only the hash when a line i
   expect(lines['audio.tipText.stop']?.text).toBe(pl.audio.tipText.stop);
   for (const { zapowiedz } of content.wyzwania.tygodniowe)
     expect(lines[zapowiedz]?.text).toBeTruthy();
+  expect(lines['trafficEvents.spacerowicze']?.text).toBe(
+    pl.trafficEvents.spacerowicze,
+  );
+  expect(lines['trafficEvents.widzowie']?.text).toBe(pl.trafficEvents.widzowie);
+  expect(lines['misje.WAW-B-04.cel2']?.text).toBe(pl.misje['WAW-B-04'].cel2);
+  expect(lines['missionFailure.tips.jazda_w_tlumie']?.text).toBe(
+    pl.missionFailure.tips.jazda_w_tlumie,
+  );
   expect(lines['exam.rideIntro']?.text).toBe(pl.exam.rideIntro);
   expect(lines['missionResults.gloryVoice']?.text).toBe(
     pl.missionResults.gloryVoice,

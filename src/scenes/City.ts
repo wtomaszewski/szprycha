@@ -2470,6 +2470,13 @@ export class City extends Scene {
     const target = this.mission.target;
     if (target !== this.displayedTarget) {
       this.displayedTarget = target;
+      // The fans have no separate traffic event to announce the walking zone.
+      if (
+        target?.goal.opis &&
+        this.mission.walkingZone?.group === 'kibice' &&
+        target.area === this.mission.walkingZone.area
+      )
+        audio.read('feedback', localizedVoiceLine(target.goal.opis));
       const marker = this.missionMarker!.clear();
       if (target) {
         const x = target.position.x / scale;

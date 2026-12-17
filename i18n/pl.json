@@ -452,6 +452,7 @@
     }
   },
   "rules": {
+    "notice": "Komunikat na trasie",
     "counts": "Werdykty",
     "rideTitles": {
       "GDZIE-08": "Jazda obok siebie",
@@ -532,7 +533,7 @@
     "retry": "Jeszcze raz od początku",
     "exit": "Wyjście do menu",
     "reasons": {
-      "jazda_w_tlumie": "Przejazd przez grupę",
+      "jazda_w_tlumie": "Wjazd rowerem w tłum",
       "major": "Poważny błąd w przejeździe",
       "dowolny_blad": "Próba bez błędów przerwana",
       "uwaga_drogowki": "Pytanie kontrolne bez poprawnej odpowiedzi",

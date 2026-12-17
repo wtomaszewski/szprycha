@@ -164,3 +164,15 @@ Zrzuty z gry przed i po zmianie. Test Playwright `escooter.spec.ts` podaje do in
 
 1. **Uzupełnić i odświeżyć nagrania lektora.** `npm run voice:check` zgłasza brak 428 plików (214 z 850 kwestii w dwóch formatach, w tym 36 zapowiedzi tygodniowych) oraz 8 nieaktualnych nagrań. Po nagraniu zweryfikować odsłuch, rozmiar i `voice:check -- --strict`.
 2. **Sprawdzić odczyt na urządzeniach.** Potwierdzić częstotliwość i zrozumiałość opisu trasy i objazdu, salda, komunikatów Kazika i wyników zagadek z TalkBack oraz VoiceOver w WebView. Automaty obejmują DOM i dostępne nazwy w Chromium. Nie weryfikują odczytu głosowego ani całej grafiki na płótnie.
+
+### Uzupełnienie audytu w M20
+
+| Ekran | Sprawdzenie | Wynik |
+| --- | --- | --- |
+| Alejka z pawiami (WAW-B-02) | Ostrzeżenie przed wejściem na alejkę | Region `status` „Komunikat na trasie” podaje, że na alejce są piesi i pawie. Wskazówka o zatrzymaniu i prowadzeniu roweru ma wpis `trafficEvents.spacerowicze`. |
+| Most (WAW-B-04) | Polecenie przed ruszeniem | Region `status` nazwany tytułem misji „Kibice na moście” poleca zsiąść i poprowadzić rower. Przy zmianie celu lektor dostaje tę samą kwestię z manifestu (`misje.WAW-B-04.cel2`). |
+| Dojście do planetarium (WAW-B-06) | Ostrzeżenie na wspólnej drodze | „Komunikat na trasie” zapowiada widzów i przypomina o ustąpieniu im oraz prowadzeniu roweru. Wpis lektora to `trafficEvents.widzowie`. |
+| [Porażka w tłumie](screenshots/272/tlum.png) | Ponowne wejście na rower wśród kibiców, opis okna, kontrast i „Mniej efektów” | Czytnik ma dostęp do powodu „Wjazd rowerem w tłum” i wskazówki „Zatrzymaj się przed grupą i prowadź rower, aż ją miniesz.” Tekst ma kontrast 15,3:1 (#f4f4f4 na #1a1c2c). Nagłówek pojawia się bez animacji. |
+| Widok z góry | Zwykła paleta, tryb dla daltonistów i podgląd nocy (F3) w każdej z trzech misji | Na tle płyt chodnika widać wachlarze pawi i kontur poruszającego się widza. Na kostce mostu wyróżniają się dwie trójki kibiców w szalikach. W nocy detale są ciemniejsze, ale sylwetki nadal można odróżnić od tła. |
+
+[Test Playwright](../tests/e2e/warsaw-campaign.spec.ts) sprawdza regiony na trasie, nazwę i opis okna porażki, przyciski, brak animacji i kontrast w axe. Widoczność postaci oceniono na zrzutach z Chromium w rozdzielczości 1280 × 720. Testy obejmują drzewo dostępności i [manifest lektora](../assets/voice/manifest.json). Cztery kwestie związane ze strefami, w tym wskazówka po porażce, czekają na nagranie. Odsłuch z TalkBack i VoiceOver pozostaje do sprawdzenia na urządzeniach.
