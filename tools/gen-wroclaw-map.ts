@@ -95,15 +95,17 @@ const sign = (
   x: number,
   y: number,
   properties: Record<string, string | boolean> = {},
-) =>
+) => {
+  const id = `${affects}-${code}${properties.displayOnly ? '-reverse' : ''}`;
   signs.push(
-    rect(`${affects}-${code}`, x, y, 0, 0, {
+    rect(id, x, y, 0, 0, {
       code,
       affects,
       facing,
       ...properties,
     }),
   );
+};
 
 // Lay out the public spaces before painting the carriageways and bridges.
 zone('rynek-deptak', 2944, 1888, 864, 480, 'pedestrian_zone', 'cobble', {
@@ -226,6 +228,56 @@ sign('C-13/C-16', 'ciag-bulwary', 'W', 1356, 1612);
 sign('P-23', 'pas-rowerowy-poludnie', 'E', 3304, 3056);
 sign('D-40', 'ostrow-d40', 'E', 2770, 1240);
 sign('D-41', 'ostrow-d40', 'W', 2790, 1268);
+
+// Position both signs clear of roofs, objective markers and other signs.
+// One B-1 enforces the whole passage, including entry from the other end.
+function shortcut(
+  id: string,
+  area: [number, number, number, number],
+  entrance: [Side, number, number],
+  exit: Point,
+) {
+  zone(id, ...area, 'park_path', 'cobble');
+  sign('B-1', id, ...entrance);
+  sign('B-1', id, otherSide(entrance[0], 2), ...exit, { displayOnly: true });
+}
+
+shortcut(
+  'wro-skrot-solny',
+  [3040, 2232, 55, 102],
+  ['S', 3052, 2336],
+  [3062, 2232],
+);
+shortcut(
+  'wro-skrot-nadodrze',
+  [3360, 1568, 64, 64],
+  ['S', 3426, 1632],
+  [3416, 1568],
+);
+shortcut(
+  'wro-skrot-kladka',
+  [4864, 1024, 64, 480],
+  ['S', 4934, 1504],
+  [4858, 1024],
+);
+shortcut(
+  'wro-skrot-zoo',
+  [5024, 2432, 128, 32],
+  ['W', 5024, 2470],
+  [5152, 2426],
+);
+shortcut(
+  'wro-skrot-zachod',
+  [736, 3136, 160, 64],
+  ['W', 760, 3206],
+  [896, 3130],
+);
+shortcut(
+  'wro-skrot-ratusz',
+  [2848, 1888, 96, 32],
+  ['W', 2848, 1926],
+  [2944, 1882],
+);
 
 function linePoint(j: Junction, side: Side, inlet: boolean): Point {
   const { x, y } = sideVector[side];
