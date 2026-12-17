@@ -156,7 +156,7 @@ Mapa [poznan.tmj](../maps/poznan.tmj)
 
 Mapa [warszawa.tmj](../maps/warszawa.tmj)
 
-**Misje na mapie** `WAW-A1-01`, `WAW-A1-02`, `WAW-A1-03`, `WAW-A1-04`, `WAW-A1-05`, `WAW-A1-06`, `WAW-A2-01`, `WAW-A2-02`, `WAW-A2-03`, `WAW-A2-04`, `WAW-A2-05`, `WAW-A2-06`, `WAW-A3-01`, `WAW-A3-02`, `WAW-A3-03`, `WAW-A3-04`, `WAW-A3-05`, `WAW-A3-06`, `WAW-B-01`, `WAW-B-02`, `WAW-B-03`, `WAW-B-04`
+**Misje na mapie** `WAW-A1-01`, `WAW-A1-02`, `WAW-A1-03`, `WAW-A1-04`, `WAW-A1-05`, `WAW-A1-06`, `WAW-A2-01`, `WAW-A2-02`, `WAW-A2-03`, `WAW-A2-04`, `WAW-A2-05`, `WAW-A2-06`, `WAW-A3-01`, `WAW-A3-02`, `WAW-A3-03`, `WAW-A3-04`, `WAW-A3-05`, `WAW-A3-06`, `WAW-B-01`, `WAW-B-02`, `WAW-B-03`, `WAW-B-04`, `WAW-B-05`, `WAW-B-06`, `WAW-B-07`
 
 **Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 
@@ -181,7 +181,7 @@ Mapa [warszawa.tmj](../maps/warszawa.tmj)
 | M01 | ✓ | `WYP-04`, `WYP-05`, `WYP-06` | `KASK-01`, `WYP-04`, `WYP-05`, `WYP-06` |
 | M02 | ✓ | `GDZIE-01`, `GDZIE-02`, `GDZIE-03b`, `GDZIE-04`, `GDZIE-06`, `GDZIE-07`, `GDZIE-09`, `GDZIE-11` | `GDZIE-01`, `GDZIE-02`, `GDZIE-04`, `GDZIE-05`, `GDZIE-06`, `GDZIE-07`, `GDZIE-08`, `GDZIE-09`, `GDZIE-10`, `GDZIE-11` |
 | M03 | ✓ | `SYG-01`, `SYG-02`, `ZNAK-A7`, `ZNAK-B1`, `ZNAK-B2T22`, `ZNAK-B9`, `ZNAK-C13`, `ZNAK-D1`, `ZNAK-S2`, `ZNAK-STOP` | `SYG-01`, `SYG-02`, `SYG-03`, `ZNAK-A7`, `ZNAK-B1`, `ZNAK-B2T22`, `ZNAK-C13`, `ZNAK-S2`, `ZNAK-STOP` |
-| M04 | ✓ | `PIER-01`, `PIER-02`, `PIER-05`, `PIER-06`, `PIER-08`, `PIER-09` | `PIER-01`, `PIER-02`, `PIER-04`, `PIER-06`, `PIER-07`, `PIER-09` |
+| M04 | ✓ | `PIER-01`, `PIER-02`, `PIER-05`, `PIER-06`, `PIER-08`, `PIER-09`, `PIER-10` | `PIER-01`, `PIER-02`, `PIER-04`, `PIER-06`, `PIER-07`, `PIER-08`, `PIER-09`, `PIER-10` |
 | M05 | ✓ | `MAN-01`, `MAN-02`, `MAN-03`, `MAN-06`, `MAN-08` | `MAN-01`, `MAN-04`, `MAN-07`, `MAN-08` |
 | M06 | ✓ | `MSC-01`, `MSC-02`, `MSC-03`, `MSC-04` | `MSC-01`, `MSC-02`, `MSC-03`, `MSC-04`, `MSC-05` |
 | M07 | ✓ | — | `PP-01`, `PP-02`, `PP-03`, `PP-04` |

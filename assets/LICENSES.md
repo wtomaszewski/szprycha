@@ -100,3 +100,7 @@ Przejrzano arkusze PNG i font w `assets/`, procedury rysowania w `src/render/`, 
 ## M20a — Warszawa (#266)
 
 Autorskie grafiki pawia i kibiców w neutralnych szalikach pochodzą z generatora `tools/street-art.ts`. W arkuszu `generated/street-events.png` wykorzystano ponownie pawia z M14 i dodano grupę kibiców bez herbów ani napisów. Zrzuty `docs/screenshots/266-*.png` pochodzą z lokalnej gry w Chromium.
+
+## M20b — Warszawa (#267)
+
+Zrzuty `docs/screenshots/267-*.png` pochodzą z lokalnej gry w Chromium. Trasy korzystają z własnych grafik gry. Wejście na stację oznaczają schody, a planetarium ma srebrną kopułę bez nazwy i logotypu.
