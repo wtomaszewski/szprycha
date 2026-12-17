@@ -250,3 +250,35 @@ for (const view of views)
     });
     expect(errors).toEqual([]);
   });
+
+test('the Zoo coach reverses towards the road, waits and gives a tip', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(60000);
+  await startAt(page, { x: 4620, y: 2690, heading: -Math.PI / 2 });
+  const canvas = await openWroclaw(page);
+  await expect
+    .poll(
+      async () =>
+        Number(await canvas.getAttribute('data-reversing-coach')) || Infinity,
+      { timeout: 45000, intervals: [100] },
+    )
+    .toBeLessThan(4776);
+  await page.screenshot({ path: testInfo.outputPath('coach.png') });
+  await testInfo.attach('coach', {
+    path: testInfo.outputPath('coach.png'),
+    contentType: 'image/png',
+  });
+  await page.keyboard.down('ArrowUp');
+  try {
+    await expect(page.locator('.drive-notice')).toContainText(
+      pl.driving.coachHint,
+    );
+    await expect(page.locator('.rule-badge')).toBeHidden();
+    await expect(
+      page.getByLabel(pl.progression.points, { exact: true }),
+    ).toHaveText('0');
+  } finally {
+    await page.keyboard.up('ArrowUp');
+  }
+});

@@ -197,6 +197,7 @@ export function participant(
   back: boolean,
   scale: number,
   outfit = 0,
+  reversing = false,
 ) {
   if (kind === 'escooter') {
     const { jacket, helmet } = scooterOutfits[outfit]!;
@@ -290,7 +291,8 @@ export function participant(
     if (side)
       for (let x = 14; x < w - 10; x += 10) box(ink, x, top + 2, 2, 10 - top);
     box(dark, 2, 17, w - 4, 2);
-    for (const x of [2, w - 7]) box(back ? red : gold, x, 13, 5, 3);
+    for (const x of [2, w - 7])
+      box(reversing && (back || side) ? white : back ? red : gold, x, 13, 5, 3);
     if (side) {
       for (const x of [6, w - 6]) {
         oval(ink, x, 20, 4);

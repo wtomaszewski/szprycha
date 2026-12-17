@@ -1,6 +1,7 @@
 import type { GameObjects, Scene } from 'phaser';
 import type { ReplayActor } from '../gameplay/ReplayBuffer';
 import type { AgentState, CycleBody } from '../rules/types';
+import { trafficFootprints } from '../rules/world/Footprint';
 import { emergencyLightPhase } from './emergencyLights';
 import {
   cyclistVariants,
@@ -69,6 +70,7 @@ export class TrafficArt {
   readonly reach: number;
   readonly nose: number;
   private readonly image: GameObjects.Image;
+  private readonly reverseLights?: GameObjects.Graphics;
   private readonly rear?: GameObjects.Image;
   private readonly row: number;
 
@@ -78,6 +80,7 @@ export class TrafficArt {
     variant: number,
     mapId: string,
     cycleBody?: CycleBody,
+    coachScale?: number,
   ) {
     let key: SpriteSheet =
       kind === 'bus' || kind === 'tractor'
@@ -136,11 +139,29 @@ export class TrafficArt {
         break;
     }
     const [width, height] = spriteSheets[key];
-    this.nose = this.rear ? height : height / 2;
+    this.nose = coachScale
+      ? trafficFootprints.bus.halfLength / coachScale
+      : this.rear
+        ? height
+        : height / 2;
     this.reach = Math.hypot(width / 2, this.nose);
     this.image = scene.add
       .image(0, 0, key, kind === 'tram' ? this.row * 2 : 0)
       .setDepth(17);
+    if (coachScale) {
+      // Fit the generated bus body (26 × 54 px) to the solid footprint.
+      const halfWidth = trafficFootprints.bus.halfWidth / coachScale;
+      this.image.setScale(halfWidth / 13, this.nose / 27);
+      this.reverseLights = scene.add.graphics().setDepth(18).setVisible(false);
+      for (const side of [-1, 1]) {
+        const y = side * (halfWidth - 8);
+        this.reverseLights
+          .fillStyle(0xffffff, 0.3)
+          .fillCircle(-this.nose, y, 11)
+          .fillStyle(0xffffff, 1)
+          .fillRect(-this.nose - 2, y - 5, 8, 10);
+      }
+    }
     if (this.rear) this.image.setOrigin(0.5, 1);
   }
 
@@ -158,6 +179,9 @@ export class TrafficArt {
       image.setVisible(visible);
       rear?.setVisible(visible);
     }
+    this.reverseLights
+      ?.setVisible(visible && pose.signalActive)
+      .setPosition(x, y);
     if (!visible) return;
     image.setPosition(x, y);
     switch (pose.kind) {
