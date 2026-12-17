@@ -1,6 +1,11 @@
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { expect, it, vi } from 'vitest';
-import { workshopSchema, pricesSchema } from '../../src/content/workshop';
+import {
+  workshopSchema,
+  pricesSchema,
+  earnedDecals,
+  inventorySchema,
+} from '../../src/content/workshop';
 import { ProgressStore } from '../../src/core/progressStore';
 import { workshopAction } from '../../src/progression/workshop';
 import { readContent } from '../../tools/content';
@@ -90,3 +95,84 @@ it.each([first, second])(
     ).toBe(first.id);
   },
 );
+
+it('loads the original v18 workshop and checks ownership and category on new slots', async () => {
+  const legacy = {
+    owned: ['lime', 'dots', 'bellGlass'],
+    equipped: { rama: 'lime', kask: 'dots', dzwonek: 'bellGlass' },
+  };
+  const db = new IDBFactory();
+  const store = await ProgressStore.open(db, {
+    getItem: () =>
+      JSON.stringify({
+        ...new ProgressStore().profile,
+        version: 18,
+        workshop: legacy,
+      }),
+    removeItem: () => {},
+  });
+  expect(store.profile.workshop).toEqual(legacy);
+  for (const equipped of [
+    { avatar: 'echo' },
+    { slad: 'heart' },
+    { naklejka: 'ice' },
+    { avatar: 'data:image/png;base64,xyz' },
+  ])
+    expect(
+      inventorySchema.safeParse({ owned: ['ice', 'heart'], equipped }).success,
+    ).toBe(false);
+});
+
+it('persists new purchases on one rider, independently of helmet and other riders', async () => {
+  const db = new IDBFactory();
+  const store = await ProgressStore.open(db);
+  const items = warsztat.filter((item) =>
+    ['heart', 'ice', 'echo'].includes(item.id),
+  );
+  store.change((p) => {
+    p.progression.tokens = items.reduce((sum, item) => sum + item.cena, 0);
+    p.avatarId = 'blue';
+  });
+  for (const item of items) {
+    expect(await workshopAction(store, item, 'equip', rangi)).toBe('missing');
+    expect(await buy(store, item)).toBe('bought');
+    expect(await workshopAction(store, item, 'equip', rangi)).toBe('equipped');
+  }
+  expect((await store.listProfiles())[0]?.avatarId).toBe('echo');
+  const other = (await store.addProfile())!;
+  expect(other.profile.workshop).toEqual({ owned: [], equipped: {} });
+  const restored = (await other.selectProfile(store.localId))!;
+  expect(restored.profile).toMatchObject({
+    avatarId: 'blue',
+    progression: { tokens: 0 },
+    workshop: { equipped: { naklejka: 'heart', slad: 'ice', avatar: 'echo' } },
+  });
+  for (const item of items)
+    expect(await workshopAction(restored, item, 'remove', rangi)).toBe(
+      'removed',
+    );
+  expect((await restored.listProfiles())[0]?.avatarId).toBe('blue');
+  expect(restored.profile.workshop.equipped).toEqual({});
+});
+
+it('only fits earned challenge and season decals for free, one at a time', async () => {
+  const store = new ProgressStore();
+  const prizes = earnedDecals([
+    'slonce',
+    'ksiezyc',
+    'sniezynka',
+    'sezon',
+    'unknown',
+  ]);
+  expect(prizes).toHaveLength(4);
+  for (const prize of prizes) {
+    expect(await workshopAction(store, prize, 'equip', rangi)).toBe('missing');
+    store.profile.stickers.push(prize.id);
+    expect(await workshopAction(store, prize, 'equip', rangi)).toBe('equipped');
+    expect(store.profile.workshop.equipped).toEqual({ naklejka: prize.id });
+    expect(inventorySchema.safeParse(store.profile.workshop).success).toBe(
+      true,
+    );
+  }
+  expect(store.profile.progression.tokens).toBe(0);
+});

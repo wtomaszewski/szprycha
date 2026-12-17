@@ -1,3 +1,8 @@
+import {
+  avatarIds,
+  portraitAccept,
+  isPortrait,
+} from '../../src/content/avatars.ts';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
@@ -8,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { nicknameAt, migrateNickname } from '../../src/content/nicknames.ts';
 import type { RankingScore } from '../../src/content/rankings.ts';
+import { rankingVersions } from '../../src/rankings/versions.ts';
 import { buildRankingRules } from '../../tools/ranking-rules.ts';
 import { createRankingServer } from '../src/http.ts';
 import type { RankingRules } from '../src/rules.ts';
@@ -749,11 +755,59 @@ it('requires adult confirmation and limits attempts to use class codes', async (
   expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
 });
 
+it('advertises both features and keeps the rules compatible with older server responses', async () => {
+  const server = await fixture();
+  const { features, ...legacy } = await server.get('/rules');
+  expect(features).toEqual(['legend', 'portraits']);
+  const base = rankingVersions.parse(legacy);
+  expect(base.features).toBeUndefined();
+  for (const advertised of [['legend'], features]) {
+    expect(rankingVersions.parse({ ...legacy, features: advertised })).toEqual({
+      ...base,
+      features: advertised,
+    });
+  }
+});
+
+it('accepts only built-in avatars and keeps both top and self readable by legacy clients', async () => {
+  const server = await fixture();
+  const submit = (avatarId: string, player: number) =>
+    server.request('/scores', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + id(player),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        nickname: nicknameAt(player),
+        avatarId,
+        legend: true,
+        score: plac(),
+      }),
+    });
+  expect((await submit('data:image/png;base64,xyz', 1)).status).toBe(400);
+  for (const [i, avatarId] of avatarIds.entries()) {
+    const player = i + 1;
+    expect((await submit(avatarId, player)).status).toBe(201);
+    const path = '/rankings?board=plac';
+    const modern = await server.request(path, {
+      headers: {
+        Authorization: 'Bearer ' + id(player),
+        Accept: portraitAccept,
+      },
+    });
+    const board = await modern.json();
+    expect(board.self).toMatchObject({ avatarId, legend: true });
+    expect(board.top[i].avatarId).toBe(avatarId);
+    const legacy = await server.get(path, player);
+    const fallback = isPortrait(avatarId) ? 'gold' : avatarId;
+    expect(legacy.self).toMatchObject({ avatarId: fallback, legend: true });
+    expect(legacy.top[i].avatarId).toBe(fallback);
+  }
+});
+
 it('accepts legacy scores, exposes only the optional rank flag and can hide it without another score', async () => {
   const { request, submit, get } = await fixture();
-  expect(await get('/rules')).toMatchObject({
-    features: expect.arrayContaining(['legend']),
-  });
   const path = '/rankings?board=plac';
   const headers = {
     Authorization: 'Bearer ' + id(1),

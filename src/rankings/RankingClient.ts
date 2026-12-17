@@ -7,6 +7,7 @@ import {
 } from '../content/rankings';
 import {
   newProfileId,
+  selectedAvatar,
   type ProgressStore,
   type ProgressProfile,
 } from '../core/progressStore';
@@ -490,6 +491,7 @@ export class RankingClient {
       profile,
       score,
       remote.features?.includes('legend') ? this.legend(profile) : undefined,
+      remote.features?.includes('portraits'),
     );
     if (!submission) return;
     try {
@@ -513,10 +515,11 @@ export class RankingClient {
     profile: ProgressProfile,
     score: RankingScore,
     legend?: boolean,
+    portraits = false,
   ) {
     return rankingSubmission.safeParse({
       nickname: profile.nickname,
-      avatarId: profile.avatarId,
+      avatarId: portraits ? selectedAvatar(profile) : profile.avatarId,
       legend,
       score,
     }).data;

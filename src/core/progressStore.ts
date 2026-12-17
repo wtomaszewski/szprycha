@@ -1,3 +1,4 @@
+import { avatarIds } from '../content/avatars';
 import { emptyInventory, inventorySchema } from '../content/workshop';
 import { tutorialStates } from '../gameplay/Tutorial';
 import { promisifyRequest } from 'idb-keyval';
@@ -611,7 +612,7 @@ const profileIndex = z
       // when the ranking UUID rotates or another tab deletes the last rider.
       id: z.union([z.literal(progressRecordKey), z.uuidv4()]),
       nickname: profileSchema.shape.nickname,
-      avatarId: profileSchema.shape.avatarId,
+      avatarId: z.enum(avatarIds),
       lastUsed: count,
     }),
   )
@@ -620,11 +621,17 @@ export type LocalProfile = z.infer<typeof profileIndex>[number] & {
   legend?: boolean;
 };
 
-function summary(
-  id: string,
-  { nickname, avatarId }: ProgressProfile,
-): LocalProfile {
-  return { id, nickname, avatarId, lastUsed: Date.now() };
+export function selectedAvatar(profile: ProgressProfile) {
+  return profile.workshop.equipped.avatar ?? profile.avatarId;
+}
+
+function summary(id: string, profile: ProgressProfile): LocalProfile {
+  return {
+    id,
+    nickname: profile.nickname,
+    avatarId: selectedAvatar(profile),
+    lastUsed: Date.now(),
+  };
 }
 
 async function readIndex(records: ProfileRecords) {
@@ -1003,15 +1010,17 @@ export class ProgressStore {
         ProgressProfile | undefined;
       if (this.sessionOnly || profile?.version !== profileVersion)
         throw new Error('Progress record unavailable');
-      const { nickname, avatarId } = profile;
+      const { nickname } = profile;
+      const avatarId = selectedAvatar(profile);
       batch?.apply(profile, this.rankingXpVersion);
       edit?.(profile);
-      if (profile.nickname !== nickname || profile.avatarId !== avatarId) {
+      const selected = selectedAvatar(profile);
+      if (profile.nickname !== nickname || selected !== avatarId) {
         const index = await readIndex(records);
         const entry = index.find(({ id }) => id === this.localId);
         if (!entry) throw new Error('Missing local profile');
         entry.nickname = profile.nickname;
-        entry.avatarId = profile.avatarId;
+        entry.avatarId = selected;
         await records.put(profileIndexKey, index);
       }
       await records.put(this.localId, profile);

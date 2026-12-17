@@ -127,20 +127,28 @@ describe('ranking consent and uploads', () => {
   });
 
   it.each([
-    { server: 'legacy', remote: versions, supported: false },
+    { server: 'legacy', remote: versions, supported: false, avatar: 'pink' },
     {
       server: 'unrelated feature',
       remote: { ...versions, features: ['other'] },
+      avatar: 'pink',
       supported: false,
     },
     {
       server: 'title-aware',
       remote: { ...versions, features: ['legend'] },
       supported: true,
+      avatar: 'pink',
+    },
+    {
+      server: 'title and portrait',
+      remote: { ...versions, features: ['legend', 'portraits'] },
+      supported: true,
+      avatar: 'echo',
     },
   ])(
     'delivers queued scores and weekly XP to a $server server and negotiates title-only changes',
-    async ({ remote, supported }) => {
+    async ({ remote, supported, avatar }) => {
       const { client, store, db, connect, fetcher } = await fixture(remote);
       const { balans } = await readContent();
       vi.stubGlobal('window', {
@@ -153,6 +161,8 @@ describe('ranking consent and uploads', () => {
         client.start([], balans.rangi);
         store.change((p) => {
           p.licencePassed = true;
+          p.avatarId = 'pink';
+          p.workshop = { owned: ['echo'], equipped: { avatar: 'echo' } };
         });
         client.setEnabled(true);
         await client.record(arcade, 12, client.consent!, hash);
@@ -182,6 +192,7 @@ describe('ranking consent and uploads', () => {
         });
         for (const { body, path } of posts) {
           expect(path).toBe('/v1/scores');
+          expect(body.avatarId).toBe(avatar);
           if (supported) expect(body.legend).toBe(true);
           else expect(body).not.toHaveProperty('legend');
         }
@@ -484,4 +495,24 @@ it('keeps the original UUID on a failed remote deletion until the parent retries
   );
   expect(await progress.deleteLocalProfile()).toBe(true);
   expect(await store.listProfiles()).toEqual([]);
+});
+
+it('ignores malformed features without discarding the score or sending a portrait', async () => {
+  const { client, store, connect, fetcher } = await fixture();
+  store.change((p) => {
+    p.avatarId = 'pink';
+    p.workshop = { owned: ['echo'], equipped: { avatar: 'echo' } };
+  });
+  client.setEnabled(true);
+  await client.record(arcade, 1, client.consent!, hash);
+  fetcher.mockResolvedValueOnce(
+    Response.json({ ...versions, features: 'portraits' }),
+  );
+  connect();
+  await client.flush();
+  expect(JSON.parse(String(fetcher.mock.calls[1]![1]!.body))).toEqual({
+    nickname: store.profile.nickname,
+    avatarId: 'pink',
+    score: expect.objectContaining(arcade),
+  });
 });

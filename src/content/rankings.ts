@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { helmetColors } from '../render/spriteFrames.ts';
+import { avatarIds } from './avatars.ts';
 import { missionCity } from './missions.ts';
 import { isGeneratedNickname, maxNicknameLength } from './nicknames.ts';
 
@@ -8,7 +8,7 @@ export const rankingTitle = z.strictObject({ legend: z.boolean() });
 export const rankingIdentity = z.strictObject({
   legend: rankingTitle.shape.legend.optional(),
   nickname: z.string().max(maxNicknameLength).refine(isGeneratedNickname),
-  avatarId: z.enum(helmetColors),
+  avatarId: z.enum(avatarIds),
 });
 
 export const rankingWeek = z.iso.date();

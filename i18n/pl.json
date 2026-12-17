@@ -212,7 +212,10 @@
     "categories": {
       "rama": "Kolor ramy",
       "kask": "Wzór kasku",
-      "dzwonek": "Dźwięk dzwonka"
+      "dzwonek": "Dźwięk dzwonka",
+      "naklejka": "Naklejka na ramę",
+      "slad": "Ślad opon",
+      "avatar": "Awatar"
     },
     "items": {
       "lime": "Limonka",
@@ -220,7 +223,15 @@
       "stripe": "Pasek",
       "dots": "Groszki",
       "glass": "Kryształ",
-      "copper": "Miedź"
+      "copper": "Miedź",
+      "star": "Gwiazdka",
+      "bolt": "Błyskawica",
+      "heart": "Serce",
+      "leaf": "Liść",
+      "ice": "Szron",
+      "ember": "Żar",
+      "comet": "Kometa",
+      "echo": "Echo"
     }
   },
   "helmet": {

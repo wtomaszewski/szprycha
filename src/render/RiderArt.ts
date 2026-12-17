@@ -1,3 +1,4 @@
+import { TireTrail } from './TireTrail';
 import type { Outfit } from '../content/workshop';
 import { PixelTile } from './PixelTile';
 import { drawRider, helmets } from './riderGenerator';
@@ -56,6 +57,7 @@ export class RiderArt {
   private readonly lights: GameObjects.Image;
   private readonly effects: GameObjects.Graphics;
   private readonly helmet: number;
+  private readonly trail?: TireTrail;
   private water?: WaterArt;
   private hadEffects = false;
 
@@ -67,7 +69,9 @@ export class RiderArt {
   ) {
     this.helmet = helmetColors.indexOf(helmet);
     const key =
-      outfit.rama || outfit.kask ? customAtlas(scene, helmet, outfit) : 'rider';
+      outfit.rama || outfit.kask || outfit.naklejka
+        ? customAtlas(scene, helmet, outfit)
+        : 'rider';
     this.image = scene.add
       .image(0, 0, key, riderFrame(this.helmet, idleRiderPose, 0))
       .setDepth(20);
@@ -75,6 +79,11 @@ export class RiderArt {
       .image(0, 0, 'rider-lights', 0)
       .setDepth(sceneDepth.light + 1)
       .setVisible(false);
+    if (outfit.slad)
+      this.trail = new TireTrail(
+        scene.add.graphics().setDepth(18),
+        outfit.slad,
+      );
     this.effects = scene.add.graphics().setDepth(19);
   }
 
@@ -92,8 +101,11 @@ export class RiderArt {
       | 'reflectiveVest'
     >,
     reflected: boolean,
+    reduced: boolean,
+    lite: boolean,
   ) {
     if (frame.water) {
+      this.trail?.clear();
       this.water ??= new WaterArt(this.image.scene, this.helmet);
       this.image.setVisible(false);
       this.lights.setVisible(false);
@@ -106,6 +118,7 @@ export class RiderArt {
       this.image.setVisible(true);
     }
     const { rider, actions, at } = frame;
+    this.trail?.draw(rider, at, reduced, lite);
     const x = Math.round(rider.x);
     const y = Math.round(rider.y);
     const heading = spriteDirection(rider.heading, riderDirections);
