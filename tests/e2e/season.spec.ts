@@ -32,6 +32,7 @@ for (const [device, width, height] of [
         missionPoints: 40000,
         licencePassed: true,
         nicknameSeed: 9,
+        workshop: { owned: ['echo'], equipped: { avatar: 'echo' } },
       });
       await page.goto('/');
       const menu = page.getByRole('main');
@@ -71,9 +72,16 @@ for (const [device, width, height] of [
       ).toBeVisible();
       await panel.getByRole('button', { name: pl.m5c.close }).click();
       await menu.getByRole('button', { name: pl.profiles.change }).click();
-      await page
-        .getByRole('button', { name: new RegExp(nickname + ' · ' + title) })
-        .click();
+      const rider = page.getByRole('button', {
+        name: [
+          nickname + ' · ' + title,
+          pl.workshop.categories.avatar,
+          pl.workshop.items.echo,
+        ].join(', '),
+        exact: true,
+      });
+      await expect(rider.locator('canvas.ranking-avatar')).toBeVisible();
+      await rider.click();
       await menu.getByRole('button', { name: pl.settings.title }).click();
       await page
         .getByRole('checkbox', { name: pl.settings.hideLegend })

@@ -928,8 +928,8 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
   });
 });
 
-it.each([17, 18])(
-  'migrates v%i to v19 without losing purchases, equipped items, season progress or title visibility',
+it.each([17, 18, 19])(
+  'loads v%i as v19 without losing workshop items, season progress or title visibility',
   async (version) => {
     const factory = new IDBFactory();
     const previous = {
@@ -938,8 +938,15 @@ it.each([17, 18])(
       licencePassed: true,
       hideLegend: true,
       workshop: {
-        owned: ['lime', 'dots', 'bellCopper'],
-        equipped: { rama: 'lime', dzwonek: 'bellCopper' },
+        owned: ['lime', 'dots', 'bellCopper', 'heart', 'ice', 'echo'],
+        equipped: {
+          rama: 'lime',
+          kask: 'dots',
+          dzwonek: 'bellCopper',
+          naklejka: 'heart',
+          slad: 'ice',
+          avatar: 'echo',
+        },
       },
       season: {
         week: 2973,
@@ -958,6 +965,7 @@ it.each([17, 18])(
     const store = await ProgressStore.open(factory);
     expect(store.reset).toBe(false);
     expect(store.profile).toEqual({ ...previous, version: 19 });
+    expect((await store.listProfiles())[0]?.avatarId).toBe('echo');
     expect((await ProgressStore.open(factory)).profile).toEqual(store.profile);
   },
 );

@@ -1,11 +1,11 @@
 import kazik from '../../assets/generated/portraits/pan_kazik.png?url';
 import { audio } from '../audio/GameAudio';
 import type { GameContent } from '../content/schemas';
-import { categories, type Item } from '../content/workshop';
+import { categories, earnedDecals, type Item } from '../content/workshop';
 import { translate, ui } from '../core/presentation';
 import type { ProgressStore } from '../core/progressStore';
 import { available, workshopAction } from '../progression/workshop';
-import { itemIcon, previewBike } from '../render/workshopArt';
+import { itemIcon, previewBike, portraitCanvas } from '../render/workshopArt';
 
 const labels = ui.workshop;
 
@@ -56,7 +56,8 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
   details.append(name, info);
   const actions = element('div');
   actions.append(details, listen, action);
-  fitting.append(actions);
+  const preview = element('div', undefined, 'workshop-art');
+  fitting.append(preview, actions);
   body.append(grid, fitting);
   const confirm = element('dialog', undefined, 'game-dialog workshop-confirm');
   const question = element('h2');
@@ -73,11 +74,12 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
   dialog.append(header, host, body, confirm);
 
   const tiles = new Map<Item, HTMLButtonElement>();
-  let selected = content.warsztat[0]!;
+  let selected: Item = content.warsztat[0]!;
   let pending = false;
   const price = (item: Item) =>
     translate('workshop.price', { price: String(item.cena) });
-  const owned = (item: Item) => profile.workshop.owned.includes(item.id);
+  const owned = (item: Item) =>
+    item.cena === 0 || profile.workshop.owned.includes(item.id);
   const wearing = (item: Item) =>
     profile.workshop.equipped[item.kategoria] === item.id;
 
@@ -109,7 +111,12 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
         : labels.owned
       : status;
     const outfit = { ...profile.workshop.equipped, [item.kategoria]: item.id };
-    previewBike(bike, profile.avatarId, outfit);
+    if (item.kategoria === 'avatar')
+      preview.replaceChildren(portraitCanvas(item.id));
+    else {
+      previewBike(bike, profile.avatarId, outfit);
+      preview.replaceChildren(bike);
+    }
     listen.hidden = item.kategoria !== 'dzwonek';
     action.textContent = owned(item)
       ? wearing(item)
@@ -153,7 +160,8 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
   };
 
   button.onclick = () => {
-    fitting.prepend(bike);
+    const catalog = [...content.warsztat, ...earnedDecals(profile.stickers)];
+    selected = catalog.find((item) => item.id === selected.id) ?? catalog[0]!;
     grid.replaceChildren();
     tiles.clear();
     line.textContent = labels.greeting;
@@ -163,7 +171,7 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
       heading.id = 'workshop-' + category;
       group.setAttribute('aria-labelledby', heading.id);
       group.append(heading);
-      for (const item of content.warsztat) {
+      for (const item of catalog) {
         if (item.kategoria !== category) continue;
         const tile = element('button');
         tile.append(
@@ -186,7 +194,7 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
     tiles.get(selected)?.focus();
   };
   dialog.onclose = () => {
-    bike.remove();
+    preview.replaceChildren();
     grid.replaceChildren();
     tiles.clear();
   };

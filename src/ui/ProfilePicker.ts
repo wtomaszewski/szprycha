@@ -1,3 +1,4 @@
+import { isPortrait } from '../content/avatars';
 import type { GameContent } from '../content/schemas';
 import { displayNickname, ui } from '../core/presentation';
 import {
@@ -40,7 +41,10 @@ export function profilePicker(
       tile.type = 'button';
       tile.setAttribute(
         'aria-label',
-        [name, ui.helmet.label, ui.helmet[avatarId]].join(', '),
+        (isPortrait(avatarId)
+          ? [name, ui.workshop.categories.avatar, ui.workshop.items[avatarId]]
+          : [name, ui.helmet.label, ui.helmet[avatarId]]
+        ).join(', '),
       );
       tile.append(avatar(avatarId), name);
       tile.addEventListener('click', () => void choose(id));

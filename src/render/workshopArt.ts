@@ -1,3 +1,7 @@
+import type { Portrait } from '../content/avatars';
+import { drawPortrait, portraitSize, type PortraitDesign } from './portraitArt';
+import { drawDecal } from './decals';
+import { trailColors } from './TireTrail';
 import type { Item, Outfit } from '../content/workshop';
 import { PixelTile } from './PixelTile';
 import { framePaint, helmets } from './riderGenerator';
@@ -13,7 +17,48 @@ import {
   cyan,
   navy,
   tan,
+  purple,
+  mint,
+  skin,
+  teal,
+  blue,
+  burgundy,
 } from './spritePalette';
+
+const designs: Record<Portrait, PortraitDesign> = {
+  comet: {
+    style: 'helmet',
+    hat: orange,
+    hatLight: gold,
+    age: 'young',
+    backdrop: navy,
+    shirt: cyan,
+    hair: ink,
+    skin: tan,
+    hairstyle: 'curly',
+  },
+  echo: {
+    style: 'helmet',
+    hat: teal,
+    hatLight: mint,
+    age: 'young',
+    backdrop: purple,
+    shirt: blue,
+    hair: burgundy,
+    skin,
+    glasses: true,
+  },
+};
+
+export function portraitCanvas(id: Portrait) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = portraitSize;
+  canvas.setAttribute('aria-hidden', 'true');
+  const tile = new PixelTile(new ImageData(portraitSize, portraitSize));
+  drawPortrait(tile, 'happy', designs[id]);
+  canvas.getContext('2d')!.putImageData(tile.image, 0, 0);
+  return canvas;
+}
 
 function helmet(
   tile: PixelTile,
@@ -48,10 +93,16 @@ function bell(tile: PixelTile, id: Outfit['dzwonek']) {
 }
 
 export function itemIcon(item: Item, color: HelmetColor) {
+  if (item.kategoria === 'avatar') return portraitCanvas(item.id);
   const icon = document.createElement('canvas');
   icon.width = icon.height = 24;
   icon.setAttribute('aria-hidden', 'true');
   const tile = new PixelTile(new ImageData(24, 24));
+  if (item.kategoria === 'naklejka') drawDecal(tile, item.id, 4, 4, 3);
+  if (item.kategoria === 'slad') {
+    for (let i = 0; i < 4; i++)
+      tile.rect(2 + 5 * i, 17 - i * 5, 5, 5, trailColors[item.id], 70 + 60 * i);
+  }
   if (item.kategoria === 'kask') helmet(tile, 2, 4, color, item.id);
   if (item.kategoria === 'dzwonek') bell(tile, item.id);
   if (item.kategoria === 'rama') {
@@ -126,6 +177,10 @@ export function previewBike(
   tile.oval(66, 5, 5, 5, gold);
   tile.rect(70, 16, 4, 3, white);
   tile.rect(30, 20, 5, 3, orange);
+  if (outfit.naklejka) drawDecal(tile, outfit.naklejka, 54, 25, 2);
+  if (outfit.slad)
+    for (let i = 0; i < 6; i++)
+      tile.rect(1 + i * 4, 57, 3, 3, trailColors[outfit.slad], 45 + i * 42);
   helmet(tile, 26, 0, color, outfit.kask);
   canvas.getContext('2d')!.putImageData(tile.image, 0, 0);
 }
