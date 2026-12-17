@@ -1,6 +1,8 @@
 # Postęp projektu
 
-Stan na 16.12.2026.
+Stan na 17.12.2026.
+
+M17 (#240) — [Garaż Pana Kazika](docs/03_misje.md#garaż-pana-kazika-240) otwiera WAW-T-02 i jest dostępny jako trening w Warsztacie. Siedem miejsc na rysunku ćwiczy KASK-01, WYP-01..03 i KONTROLA-01. Postęp trafia do profilu v19. Kolejnym krokiem jest losowanie przeglądu w zleceniach proceduralnych i Sezonie z zachowaniem rozpoczętych zestawów.
 
 M16 (#234) — [Legenda Szprychy i Sezon](docs/04_punktacja_rankingi.md#legenda-szprychy-i-sezon-234). Po Licencji można wyświetlić tytuł przy nicku i jeździć w tygodniowych zestawach we wszystkich ośmiu miastach. Profil v19 zachowuje postępy z v17 i v18, w tym zakupy i aktywne dodatki Warsztatu, widoczność tytułu oraz zlecenia Sezonu. Serwer obsługuje opcjonalną flagę rangi. Bez nowych zależności i kwestii lektora.
 
