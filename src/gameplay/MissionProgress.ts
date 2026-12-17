@@ -4,7 +4,11 @@ import {
   storyTemplates,
   type StoryOrder,
 } from './procedural/storyTemplates';
-import type { DailyOrder, DailyOrderGenerator } from './procedural/orders';
+import {
+  seasonGeneratorVersion,
+  type DailyOrder,
+  type DailyOrderGenerator,
+} from './procedural/orders';
 import type { MissionResult } from './MissionSystem';
 import type { RankingClient } from '../rankings/RankingClient';
 import { nativeProgress } from '../platform/preferencesProgress';
@@ -293,6 +297,7 @@ export class MissionProgress {
       week,
       profile.nicknameSeed,
       mastery,
+      saved ? saved.generatorVersion : seasonGeneratorVersion,
     );
     if (
       orders.length !== 3 ||
@@ -304,6 +309,7 @@ export class MissionProgress {
         if (p.season && p.season.week > week) return;
         if (p.season?.week !== week) p.season = { week, cities: {} };
         p.season.cities[city] ??= {
+          generatorVersion: seasonGeneratorVersion,
           mastery,
           orders: orders.map(({ definition }) => ({
             id: definition.id,

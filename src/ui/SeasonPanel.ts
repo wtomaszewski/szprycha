@@ -69,6 +69,8 @@ export function seasonPanel(
       )!;
       const info = node('div');
       info.append(node('strong', name), node('span', rule.tytul));
+      if (order.definition.cele[0]?.typ === 'przeglad_garaz')
+        info.append(node('span', ui.procedural.templates.garage));
       row.append(info);
       if (done) row.append(node('strong', ui.m5c.done));
       else {

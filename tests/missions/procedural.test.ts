@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { missionCity } from '../../src/content/missions';
 import { translate } from '../../src/core/presentation';
 import type { ProgressProfile } from '../../src/core/progressStore';
+import { garageRules, parts } from '../../src/gameplay/garage/Inspection';
 import { MissionRace } from '../../src/gameplay/MissionRace';
 import { clientPosition } from '../../src/gameplay/procedural/clientPosition';
 import { MissionSystem } from '../../src/gameplay/MissionSystem';
@@ -10,6 +11,7 @@ import {
   DailyOrderGenerator,
   dailyRivalScoreLimit,
   orderKinds,
+  orderSeed,
   type DailyOrder,
 } from '../../src/gameplay/procedural/orders';
 import {
@@ -26,6 +28,17 @@ import { WorldModel } from '../../src/rules/world/WorldModel';
 import { buildContent } from '../../tools/content';
 
 const content = await buildContent();
+
+function completeInspection(mission: MissionSystem) {
+  const { inspection } = mission;
+  if (!inspection) return;
+  for (const part of parts)
+    inspection.inspect(
+      part,
+      inspection.status(part) === 'fault' ? 'repair' : 'leave',
+    );
+  expect(mission.finishInspection()).toBe(true);
+}
 
 describe.each(missionCity.options)('procedural orders in %s', (city) => {
   const world = new WorldModel(
@@ -202,6 +215,57 @@ describe.each(missionCity.options)('procedural orders in %s', (city) => {
     expect(order?.question?.przepisy).toContain('PP-01');
   });
 
+  it.each([...new Set(Object.values(garageRules))])(
+    'offers a seeded inspection for the weakest rule %s',
+    (rule) => {
+      const mastery = Object.fromEntries(
+        content.przepisy.przepisy.map(({ id }) => [
+          id,
+          { value: id === rule ? 0 : 100, goodToday: 0 },
+        ]),
+      );
+      const seed = orderSeed(`${city}/2026-11-23/73`);
+      const orders = generator.generate(seed, mastery);
+      expect(generator.generate(seed, mastery)).toEqual(orders);
+      const { definition, route, question } = orders[0]!;
+      expect(definition.reguly_cwiczone).toEqual([rule]);
+      expect(definition.cele[0]?.typ).toBe('przeglad_garaz');
+      expect(question).toBeUndefined();
+      const mission = new MissionSystem(
+        definition,
+        {
+          ...world,
+          pois: new Map(route.steps.map(({ poi }) => [poi.id, poi])),
+        },
+        content.balans,
+      );
+      const faults = parts.filter(
+        (part) => mission.inspection?.status(part) === 'fault',
+      );
+      expect(faults.map((part) => garageRules[part])).toContain(rule);
+    },
+  );
+
+  it('can draw an inspection in a mastery-weighted slot', () => {
+    const mastery = Object.fromEntries(
+      content.przepisy.przepisy.map(({ id }) => [
+        id,
+        {
+          value: id === 'PP-01' ? 0 : id === 'WYP-01' ? 10 : 100,
+          goodToday: 0,
+        },
+      ]),
+    );
+    const orders = generator.generate(10, mastery);
+    expect(orders[0]!.definition.reguly_cwiczone).toEqual(['PP-01']);
+    expect(
+      orders
+        .slice(1)
+        .some(({ definition }) => definition.cele[0]?.typ === 'przeglad_garaz'),
+    ).toBe(true);
+    expect(generator.generate(10, mastery)).toEqual(orders);
+  });
+
   it('can finish every objective type using the existing mission system', () => {
     const samples = new Map<string, DailyOrder>();
     for (let seed = 0; samples.size < orderKinds.length && seed < 120; seed++)
@@ -232,6 +296,7 @@ describe.each(missionCity.options)('procedural orders in %s', (city) => {
         content.balans,
         race,
       );
+      completeInspection(mission);
       const equipment = { helmet: true, lights: true };
       for (const step of route.steps) {
         const position = poiCentre(step.poi);
@@ -316,6 +381,7 @@ describe.each(missionCity.options)('procedural orders in %s', (city) => {
       },
       content.balans,
     );
+    completeInspection(mission);
     mission.step(mission.start, [
       {
         ruleId: sign.code === 'B-1' ? 'ZNAK-B1' : 'ZNAK-B2T22',
