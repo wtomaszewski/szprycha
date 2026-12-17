@@ -3624,9 +3624,16 @@ html[data-reduced-effects]
   .game-dialog.workshop {
     padding: 8px 12px;
   }
+  .workshop-host > button {
+    min-height: var(--tap-size);
+    padding: 2px 6px;
+  }
+  .workshop-host:has(> button) strong {
+    display: none;
+  }
   .workshop-host {
     font-size: var(--reading-small);
-    margin: 4px 0;
+    margin: 2px 0;
     padding: 2px 6px;
   }
   .workshop-host .dialogue-portrait {
