@@ -8,7 +8,6 @@ import {
   storeDevices,
   storeFeatureGraphic,
   storeIcon,
-  storeScenes,
   storeScreenshot,
   writeStorePng,
 } from '../../tools/store-assets';
@@ -24,20 +23,29 @@ it('uses stable screenshot names and landscape sizes for all five device slots',
     '07-wies-postoj-przed-torami.png',
     '08-lodz-odstep-od-rikszy.png',
   ];
+  const play = [...names];
+  play[4] = '05-garaz-przeglad.png';
+  const apple = [...names, '09-garaz-przeglad.png', '10-kolekcje.png'];
   const sizes = [
     ['google-play/telefon', 1920, 1080],
     ['google-play/tablet-7', 1920, 1080],
     ['google-play/tablet-10', 2560, 1440],
     ['app-store/iphone-6-9', 2868, 1320],
     ['app-store/ipad-13', 2752, 2064],
-  ];
+  ] as const;
   expect(
     storeDevices.flatMap((device) =>
-      storeScenes.map((scene) => storeScreenshot(device, scene)),
+      Object.values(device.scenes).map((scene) =>
+        storeScreenshot(device, scene),
+      ),
     ),
   ).toEqual(
     sizes.flatMap(([folder, width, height]) =>
-      names.map((name) => ({ path: `${folder}/${name}`, width, height })),
+      (folder.startsWith('google-play/') ? play : apple).map((name) => ({
+        path: `${folder}/${name}`,
+        width,
+        height,
+      })),
     ),
   );
 });
@@ -46,7 +54,7 @@ it('ships every store PNG with the dimensions and color type used by the generat
   const root = 'store';
   const assets = [
     ...storeDevices.flatMap((device) =>
-      storeScenes.map((scene) => ({
+      Object.values(device.scenes).map((scene) => ({
         ...storeScreenshot(device, scene),
         alpha: false,
       })),

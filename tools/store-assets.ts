@@ -5,30 +5,80 @@ import { appBackground } from './app-icons';
 
 const [red, green, blue] = Buffer.from(appBackground.slice(1), 'hex');
 
-export const storeDevices = [
-  { folder: 'google-play/telefon', width: 960, height: 540, scale: 2 },
-  { folder: 'google-play/tablet-7', width: 1280, height: 720, scale: 1.5 },
-  { folder: 'google-play/tablet-10', width: 1280, height: 720, scale: 2 },
-  { folder: 'app-store/iphone-6-9', width: 956, height: 440, scale: 3 },
-  { folder: 'app-store/ipad-13', width: 1376, height: 1032, scale: 2 },
-] as const;
+const training = {
+  lights: '01-kask-i-swiatla',
+  crossing: '02-prowadzenie-na-przejsciu',
+  yard: '03-plac-manewrowy',
+  album: '04-album-znakow',
+} as const;
 
-export const storeScenes = [
-  '01-kask-i-swiatla',
-  '02-prowadzenie-na-przejsciu',
-  '03-plac-manewrowy',
-  '04-album-znakow',
-  '05-mapa-umiejetnosci',
-  '06-zakopane-bezpieczny-zjazd',
-  '07-wies-postoj-przed-torami',
-  '08-lodz-odstep-od-rikszy',
+const routes = {
+  descent: '06-zakopane-bezpieczny-zjazd',
+  train: '07-wies-postoj-przed-torami',
+  rickshaw: '08-lodz-odstep-od-rikszy',
+} as const;
+
+const playScenes = {
+  ...training,
+  garage: '05-garaz-przeglad',
+  ...routes,
+} as const;
+
+const appleScenes = {
+  ...training,
+  skills: '05-mapa-umiejetnosci',
+  ...routes,
+  garage: '09-garaz-przeglad',
+  collections: '10-kolekcje',
+} as const;
+
+export type StoreScene =
+  | (typeof playScenes)[keyof typeof playScenes]
+  | (typeof appleScenes)[keyof typeof appleScenes];
+
+export const storeDevices = [
+  {
+    folder: 'google-play/telefon',
+    width: 960,
+    height: 540,
+    scale: 2,
+    scenes: playScenes,
+  },
+  {
+    folder: 'google-play/tablet-7',
+    width: 1280,
+    height: 720,
+    scale: 1.5,
+    scenes: playScenes,
+  },
+  {
+    folder: 'google-play/tablet-10',
+    width: 1280,
+    height: 720,
+    scale: 2,
+    scenes: playScenes,
+  },
+  {
+    folder: 'app-store/iphone-6-9',
+    width: 956,
+    height: 440,
+    scale: 3,
+    scenes: appleScenes,
+  },
+  {
+    folder: 'app-store/ipad-13',
+    width: 1376,
+    height: 1032,
+    scale: 2,
+    scenes: appleScenes,
+  },
 ] as const;
 
 type StoreAsset = { path: string; width: number; height: number };
 
 export function storeScreenshot(
   device: (typeof storeDevices)[number],
-  scene: (typeof storeScenes)[number],
+  scene: StoreScene,
 ): StoreAsset {
   return {
     path: `${device.folder}/${scene}.png`,

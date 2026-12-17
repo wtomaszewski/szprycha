@@ -50,18 +50,34 @@ Automatyczny profil grafiki uwzględnia dotyk, liczbę procesorów logicznych ud
 - Klauzula „materiał edukacyjny pomocniczy, stan prawny na dzień: …; Licencja Szprychy nie jest kartą rowerową”.
 - Informacja o recenzji merytorycznej (kto zweryfikował treść).
 
-## Google Play
-- Program/wymogi **Families** (aplikacja skierowana do dzieci): deklaracja grupy docelowej, brak SDK niezgodnych z polityką rodzinną, brak reklam (w naszym przypadku), polityka prywatności.
-- Formularz bezpieczeństwa danych (Data safety): „nie zbieramy danych” w wersji bez rankingów; aktualizacja przy M10.
-- Klasyfikacja IARC (oczekiwane PEGI 3).
-- Kategoria: Edukacja (lub Gry → Edukacyjne).
+## Sklepy — wydanie mobilne offline po M17–M19 (#258)
 
-## Apple App Store
-- **Kids Category** (przedział 9–11): brak reklam i zewnętrznej analityki, bramka rodzicielska przed linkami wychodzącymi i zakupami, polityka prywatności.
-- App Privacy („Data Not Collected” bez rankingów).
-- Build iOS wymaga macOS + Xcode (lub usługa CI z runnerem macOS); konto Apple Developer płatne rocznie.
+[Paczka mobilna](../vite.config.ts) nie zawiera panelu nauczyciela. Przy pustym `VITE_RANKING_URL` [start gry](../src/scenes/Preload.ts) pomija klienta rankingów, a [konfiguracja Strefy Rodzica](../src/platform/parentZoneConfig.ts) wyłącza dostęp do rankingów i klas. Nie wystarczy wyłączyć zgody w jednym profilu.
 
-## Bezpieczeństwo treści
-- Brak przemocy, obrażeń, scen wypadków z poszkodowanymi widocznymi w drastyczny sposób. Upadek w scenach pierwszej pomocy: postać siedzi/leży, bez krwi.
-- Postać policjantki przedstawiona pozytywnie; brak elementów zastraszania karami.
-- Brak mechanik hazardowych (loot boxy, losowania za walutę).
+- [Profil](../src/core/progressStore.ts) i indeks pozostają na urządzeniu w [Preferences](../src/platform/preferencesProgress.ts) lub IndexedDB. [Garaż](../src/gameplay/garage/progress.ts) zmienia lokalny poziom opanowania reguł. Sezon zapisuje tydzień, miasto, wersję generatora, poziomy użyte do doboru trasy i stan trzech zleceń.
+- [Kolekcje](../src/progression/collections.ts) to listy identyfikatorów figurek. Album wylicza z nich liczniki. Zdjęcia znaków są wycinkami obrazu gry. Minimapę zasila fikcyjna mapa. Gra nie potrzebuje aparatu ani lokalizacji dziecka.
+- Generator zrzutów blokuje żądania poza lokalnym serwerem i zgłasza próbę połączenia jako błąd. Wydawca dodatkowo sprawdza ruch sieciowy podpisanych paczek, końcowy manifest Androida i raport prywatności iOS. [Manifest iOS](../ios/App/App/PrivacyInfo.xcprivacy) deklaruje brak śledzenia i zbierania danych oraz lokalne użycie UserDefaults (`CA92.1`).
+
+### Google Play
+
+- **Families** — zadeklaruj faktyczną grupę odbiorców, brak reklam i zakupów za pieniądze. Sprawdź zgodność bibliotek i podaj adres polityki prywatności. Kategoria Gry → Edukacyjne.
+- **Data safety** — po potwierdzeniu powyższych warunków brak zbierania i udostępniania danych użytkownika.
+- **IARC** — wypełnij ankietę według treści poniżej. Sprawdź przyznane klasyfikacje regionalne przed publikacją.
+
+### Apple App Store
+
+- **Kids Category** — grupa 9–11 lat. Sprawdź bramkę przed linkami, politykę prywatności, brak reklam, zakupów za pieniądze i zewnętrznej analityki. Osobno wypełnij ankietę klasyfikacji wiekowej.
+- **App Privacy** — po weryfikacji paczki „Data Not Collected”. Bez śledzenia.
+- Build iOS wymaga macOS + Xcode (lub usługi CI z runnerem macOS) i konta Apple Developer.
+
+### Treść ankiet IARC i Apple
+
+- Brak przemocy i krwi. Zdarzenie drogowe prowadzi do zatrzymania i lekcji. Pierwsza pomoc pokazuje bezpieczne zachowanie przy upadku bez drastycznych obrażeń. Sierżant Ola jest mentorką.
+- Brak hazardu, jego symulacji i płatnych losowań. Losowanie usterek i dobór nagród odbywają się bez stawki. Żetonów nie kupuje się za pieniądze, a gracz zna przedmiot i cenę przed wyborem w Warsztacie.
+- Brak czatu, publikowania treści użytkowników i kontaktu między graczami. Nick pochodzi z generatora, zdjęcia znaków pozostają lokalne.
+
+### Osobny wariant sieciowy — klasy i raport nauczyciela
+
+Przed włączeniem serwera ponownie oceń obie deklaracje według [szablonu wydawcy](../legal/deklaracje-sklepowe.md). Nawet opcjonalna synchronizacja po zgodzie oznacza transmisję danych. Do zakresu rankingów z audytu powyżej klasy dodają kod przy dołączeniu, identyfikator członkostwa, nick, XP i zbiorcze poziomy modułów. Sprawdź też dane konta dorosłego w panelu internetowym.
+
+**Plan po scaleniu #255 (zgłoszenie #254).** Przy dołączeniu i aktualizacji klasy klient ma przesyłać do pięciu identyfikatorów reguł do powtórki na członka. Nauczyciel ma widzieć tylko zbiorcze liczby dla reguł wskazanych przez co najmniej trzy osoby, bez przypisania do nicków. Agregacja w widoku nie usuwa powiązania na serwerze. Przed wydaniem sprawdź ostateczny zakres, retencję i usuwanie list oraz zaktualizuj politykę i formularze.

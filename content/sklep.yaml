@@ -1,14 +1,22 @@
 nazwa: 'Szprycha: Miejscy Kurierzy'
-krotki_opis: 'Ruszaj w miasto na rowerze i ćwicz bezpieczną jazdę. Gra działa offline.'
+krotki_opis: 'Sprawdź rower w Garażu, rozwoź paczki i odkrywaj syrenki. Graj offline!'
 pelny_opis: |-
-  Rozwoź przesyłki rowerem w pikselowym kolażu polskich miast i wsi w skali mikro. Podejmuj zlecenia w kampaniach Warszawy, Wrocławia, Krakowa, Gdańska, Poznania, Łodzi i Zakopanego oraz na mapie Wieś i las. Odkrywaj znajdźki, takie jak szyszki, szpulki i drewniane świerki, i zdobywaj punkty za bezpieczne decyzje na drodze.
+  Ruszaj w miasto z pierwszą przesyłką! Jako kurier rowerowy wybierasz trasę, wypatrujesz znaków i decydujesz, komu ustąpić pierwszeństwa. Na przejściu dla pieszych prowadź rower, a po zmroku włącz światła. Za bezpieczne decyzje zdobywasz punkty.
 
-  Zapnij kask, włącz światła po zmroku i prowadź rower na przejściu dla pieszych. W Miasteczku Ruchu Drogowego poznaj podstawy jazdy. Ćwicz na placu manewrowym, zbieraj znaki do albumu i śledź swoje postępy na Mapie Umiejętności. Powtarzaj zasady w quizie i sprawdź się w egzaminie próbnym w grze.
+  Zanim ruszysz, zajrzyj do Garażu Pana Kazika. Sprawdź siedem miejsc na rysunku. Czy kask jest zapięty? Czy hamulec zatrzymuje koło? Sprawdź też dzwonek i czerwony odblask z tyłu. Znajdź usterki i napraw je z Kazikiem. Przegląd możesz powtarzać bez limitu czasu.
 
-  Szprycha to pomoc edukacyjna w nauce zasad ruchu drogowego. Licencja Szprychy nie jest kartą rowerową.
+  Czekają na ciebie pikselowe trasy w Warszawie, Wrocławiu, Krakowie, Gdańsku, Poznaniu, Łodzi i Zakopanem oraz na mapie Wieś i las. W widoku z góry możesz włączyć minimapę z trasą i objazdami. Na skrzyżowaniu spróbuj spojrzeć na drogę znad kierownicy. W wolnej jeździe zsiądź z roweru przy figurce i rozwiąż zagadkę. Odkryj 10 syrenek w Warszawie i 100 krasnali we Wrocławiu. Obie kolekcje znajdziesz w Albumie Znaków.
 
-  Gra działa offline, bez reklam i zakupów w aplikacji.
-slowa_kluczowe: 'rower,karta rowerowa,znaki,bezpieczeństwo,quiz,plac manewrowy,przepisy,Łódź,Zakopane,Gdańsk'
+  W Miasteczku Ruchu Drogowego poznasz podstawy jazdy. Na placu manewrowym przećwiczysz ósemkę i slalom. Zbieraj zdjęcia znaków, sprawdzaj postępy na Mapie Umiejętności i powtarzaj przepisy w quizie. Od rangi Kurier czekają na ciebie wyzwania dzienne i wyzwanie tygodnia w każdym mieście. Sprawdź się też na egzaminie próbnym.
+
+  Po zdobyciu Licencji odblokujesz tytuł „Legenda Szprychy” i tryb Sezon. Co tydzień czekają w nim trzy zlecenia dla wybranego miasta. Gra dobiera je do zasad, które warto jeszcze poćwiczyć. Niektóre Zlecenia dnia i zadania Sezonu zaczynają się od przeglądu w Garażu.
+
+  W Warsztacie wymienisz zdobyte żetony na kolory ramy, wzory kasku, naklejki i inne ozdoby. Żetony to waluta wyłącznie w grze. Wyposażenie potrzebne do bezpiecznej jazdy jest bezpłatne.
+
+  Gra działa offline, bez reklam i bez zakupów za prawdziwe pieniądze. Na jednym urządzeniu możesz mieć do czterech lokalnych profili. W Strefie Rodzica sprawdzisz postępy i przepisy do powtórki.
+
+  Szprycha pomaga w przygotowaniu do egzaminu na kartę rowerową. Licencja Szprychy nie jest kartą rowerową.
+slowa_kluczowe: 'rower,karta rowerowa,znaki,quiz,przepisy,garaż,warsztat,kask,syrenki,krasnale,minimapa,sezon'
 kategoria:
   google_play: 'Gry / Edukacyjne'
   app_store: 'Gry / Edukacyjne'

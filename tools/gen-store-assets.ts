@@ -5,13 +5,14 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, expect, type Browser, type Page } from '@playwright/test';
 import { build, preview } from 'vite';
+import bank from '../content/pytania.json';
 import pl from '../i18n/pl.json';
 import { appBackground, appTheme, drawAppArt } from './app-icons';
 import {
   storeDevices,
   storeFeatureGraphic,
   storeIcon,
-  storeScenes,
+  type StoreScene,
   storeScreenshot,
   writeStorePng,
 } from './store-assets';
@@ -26,7 +27,7 @@ type MapObject = {
 
 async function setSpawn(
   page: Page,
-  city: 'miasteczko' | 'wies' | 'lodz',
+  city: 'miasteczko' | 'warszawa' | 'wies' | 'lodz',
   x: number,
   y: number,
   heading?: number,
@@ -78,6 +79,7 @@ async function captureDevice(
   device: Device,
   output: string,
 ) {
+  const { scenes } = device;
   const context = await browser.newContext({
     viewport: { width: device.width, height: device.height },
     deviceScaleFactor: device.scale,
@@ -136,30 +138,47 @@ async function captureDevice(
     await expect(canvas).toHaveAttribute('data-speed', '0');
   }
 
+  // Photograph the sign on foot, standing on the adjacent pavement.
+  async function photograph(x: number, y: number) {
+    await startTraining(x, y);
+    await page.keyboard.press('KeyX');
+    await expect(canvas).toHaveAttribute('data-walking', 'true');
+    await page.keyboard.press('KeyP');
+    await expect(page.getByText(pl.m5c.photoSaved)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await button(pl.driving.menu).click();
+  }
+
   async function pauseClock() {
     const now = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(now + 5000);
   }
 
-  async function save(scene: (typeof storeScenes)[number], style?: string) {
+  async function save(scene: StoreScene, style?: string) {
     const asset = storeScreenshot(device, scene);
     const buffer = await page.screenshot({
       animations: 'disabled',
       caret: 'hide',
-      style,
+      style: `
+        .main-menu > header p, .ride-score, .ride-attention, .ride-details > output[title] { display: none; }
+        .skill-map, .progress-panel { inset-block: 0; margin-block: auto; }
+        ${style ?? ''}
+      `,
     });
     await writeStorePng(output, asset, buffer);
   }
 
-  async function saveCity(scene: (typeof storeScenes)[number], style = '') {
+  async function saveCity(scene: StoreScene, style = '') {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(
       page.getByRole('status', { name: pl.progression.attention }),
     ).toHaveText(/^0\//);
+    await expect(
+      page.getByRole('img', { name: pl.rideHud.helmetOn }),
+    ).toBeVisible();
     await save(
       scene,
       `
-      .ride-score, .ride-details > output[title] { display: none; }
       .radio-station, .drive-notice { visibility: hidden; }
       ${style}
     `,
@@ -169,6 +188,11 @@ async function captureDevice(
   try {
     // Start on the northbound cycle path in the training town.
     await startTraining(624, 900);
+    await button(pl.controlHint.title).click();
+    await expect(button(pl.controlHint.title)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     await page.keyboard.press('KeyL');
     await expect(
       page.getByRole('img', { name: pl.rideHud.helmetOn }),
@@ -182,7 +206,7 @@ async function captureDevice(
     await expect(
       page.getByRole('img', { name: pl.rideHud.night }),
     ).toBeVisible();
-    await save(storeScenes[0]);
+    await save(scenes.lights);
 
     // Enter the zebra from the south pavement on foot with the bicycle.
     await startTraining(656, 714);
@@ -201,40 +225,89 @@ async function captureDevice(
     if (y < 675 || y >= 704)
       throw new Error(`Unexpected position on zebra: y=${y}`);
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await save(storeScenes[1]);
+    await expect(
+      page.getByRole('img', { name: pl.rideHud.helmetOn }),
+    ).toBeVisible();
+    await save(scenes.crossing);
 
     await menu();
     await button(pl.plac.title).click();
     await button(pl.plac.arcade).click();
     await expect(canvas).toHaveAttribute('data-plac-exercise', 'PLAC-01');
-    await save(storeScenes[2]);
+    await save(scenes.yard, '.plac-hud .ride-details { display: none; }');
 
-    // Take a real photo after dismounting on the pavement by the STOP sign.
-    await startTraining(364, 1260);
-    await page.keyboard.press('KeyX');
-    await expect(canvas).toHaveAttribute('data-walking', 'true');
-    await page.keyboard.press('KeyP');
-    await expect(page.getByText(pl.m5c.photoSaved)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await button(pl.driving.menu).click();
-    await button(pl.m5c.album).click();
+    await photograph(364, 1260); // B-20
     const album = page.getByRole('dialog', { name: pl.m5c.album });
+    if ('skills' in scenes) {
+      await button(pl.skillMap.title).click();
+      const skills = page.getByRole('dialog', { name: pl.skillMap.title });
+      await expect(skills.getByRole('meter')).toHaveCount(8);
+      await save(
+        scenes.skills,
+        `
+        .skill-map > :not(header, ul), .skill-map :is(.skill-badge, meter) { display: none; }
+      `,
+      );
+
+      // Solve the question at syrenka-3 on foot, then open the real album.
+      await setSpawn(page, 'warszawa', 2114, 350, 0);
+      await menu();
+      await button(pl.cityPicker.freeRide).click();
+      await button(pl.cityPicker.warszawa).click();
+      await expect(canvas).toHaveAttribute('data-x', '2114');
+      await page.keyboard.press('KeyX');
+      const quiz = page.getByRole('dialog', {
+        name: pl.driving.mermaidQuestion,
+      });
+      const question = bank.pytania.find(({ id }) => id === 'Q025')!;
+      await expect(quiz).toContainText(question.pytanie);
+      await button(question.odpowiedzi[question.poprawna]!).click();
+      await button(pl.progression.continue).click();
+      await expect(
+        page.getByRole('status', { name: pl.driving.mermaids }),
+      ).toContainText('1/10');
+      await page.keyboard.press('Escape');
+      await button(pl.driving.menu).click();
+      await button(pl.m5c.album).click();
+      await expect(album).toContainText(`${pl.driving.mermaids} 1/10`);
+      await expect(album).toContainText(`${pl.driving.gnomes} 0/100`);
+      await save(scenes.collections);
+    }
+
+    await photograph(1196, 492); // A-7
+    await photograph(364, 1484); // D-1
+    await button(pl.m5c.album).click();
+    await expect(album.locator('.album-images')).toHaveCount(3);
     await expect(
       album.getByRole('img', { name: 'STOP', exact: true }),
     ).toBeVisible();
-    await album.locator('summary').click();
-    await album.evaluate((dialog) => (dialog.scrollTop = 0));
-    await save(storeScenes[3]);
+    await save(
+      scenes.album,
+      '.progress-panel header + div > :not(.album-cards) { display: none; }',
+    );
 
-    await album.getByRole('button', { name: pl.m5c.close }).click();
-    // Capture only the module grid from a fresh session, without the profile.
-    await page.addStyleTag({
-      content: '.skill-map > :not(header, ul) { display: none; }',
-    });
-    await button(pl.skillMap.title).click();
-    const skills = page.getByRole('dialog', { name: pl.skillMap.title });
-    await expect(skills.getByRole('meter')).toHaveCount(8);
-    await save(storeScenes[4]);
+    // Complete the inspection so the helmet and equipment are in order.
+    await menu();
+    await button(pl.workshop.title).click();
+    await button(pl.garage.train).click();
+    const garage = page.getByRole('dialog', { name: pl.garage.title });
+    await button(pl.garage.time).click();
+    for (const part of Object.values(pl.garage.parts)) {
+      const pin = garage.getByRole('button', {
+        name: new RegExp(` · ${part.name} · `),
+      });
+      const fault = (await pin.getAttribute('aria-label'))?.includes(
+        part.fault,
+      );
+      await pin.click();
+      await button(fault ? part.repair : pl.garage.leave).click();
+      await expect(pin).toBeDisabled();
+    }
+    await expect(garage.getByRole('status')).toHaveText(pl.garage.ready);
+    await save(
+      scenes.garage,
+      '.workshop > header strong { visibility: hidden; }',
+    );
 
     // MAN-08 / MSC-04: equip the rider before rolling slowly downhill in fog.
     await page.clock.install({ time: new Date('2026-01-01T12:00:00Z') });
@@ -269,7 +342,14 @@ async function captureDevice(
     await expect(page.locator('.drive-notice')).toHaveText(
       pl.trafficEvents.cwiczenie_trasy,
     );
-    await saveCity(storeScenes[5], '.drive-notice { display: none; }');
+    // On the shortest phone screen the navigation arrow covers the rider.
+    await saveCity(
+      scenes.descent,
+      `
+      .drive-notice { display: none; }
+      @media (max-height: 440px) { .mission-navigation { visibility: hidden; } }
+    `,
+    );
     await page.clock.resume();
 
     // MSC-01: wait on the approach, outside the tracks, as a train passes.
@@ -281,7 +361,7 @@ async function captureDevice(
     await page.clock.runFor(120);
     await expect(canvas).toHaveAttribute('data-x', '1170');
     await expect(canvas).toHaveAttribute('data-y', '1296');
-    await saveCity(storeScenes[6]);
+    await saveCity(scenes.train);
     await page.clock.resume();
 
     // MAN-14: wait on the right while a rickshaw approaches in the other lane.
@@ -291,7 +371,7 @@ async function captureDevice(
     await expect(canvas).toHaveAttribute('data-x', '1705');
     await expect(canvas).toHaveAttribute('data-y', '742');
     await expect(canvas).toHaveAttribute('data-speed', '0');
-    await saveCity(storeScenes[7]);
+    await saveCity(scenes.rickshaw);
     if (errors.length) throw new Error(errors.join('\n'));
   } finally {
     await context.close();
@@ -303,7 +383,7 @@ async function captureFeatureGraphic(
   output: string,
   icon: Buffer,
 ) {
-  const scene = storeScreenshot(storeDevices[0], storeScenes[0]);
+  const scene = storeScreenshot(storeDevices[0], storeDevices[0].scenes.lights);
   const image = await readFile(join(output, scene.path));
   const [arcade, reading] = await Promise.all([
     readFile('assets/fonts/press-start-2p/PressStart2P-Regular.ttf'),
@@ -415,9 +495,11 @@ async function generate() {
       await server.close();
     }
     await cp(output, resolve('store'), { recursive: true });
-    console.log(
-      `Generated ${storeDevices.length * storeScenes.length + 2} PNG files in store/`,
+    const screenshots = storeDevices.reduce(
+      (count, device) => count + Object.keys(device.scenes).length,
+      0,
     );
+    console.log(`Generated ${screenshots + 2} PNG files in store/`);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
