@@ -81,11 +81,14 @@ it('covers M01–M07 in the main missions alone', () => {
 });
 
 it.each(Object.entries(routes))('completes %s legally', (id, route) => {
-  const { mission, collision } = runMissionRoute(id, route);
+  const { mission, collision, fired } = runMissionRoute(id, route);
   expect(
     mission.result,
     JSON.stringify(mission.result?.verdicts),
-  ).toMatchObject({ status: 'completed' });
+  ).toMatchObject({ status: 'completed', stars: 3 });
+  expect(fired).toEqual(
+    mission.definition.zdarzenia_wymuszone.map(({ typ }) => typ),
+  );
   expect(
     mission.result?.verdicts.filter(({ kind }) => kind !== 'good'),
   ).toEqual([]);
@@ -116,11 +119,13 @@ it('completes the licence route with a safe railway stop', () => {
 });
 
 it('denies credit and the time bonus for the closed farm shortcut', () => {
-  const { mission } = runMissionRoute('WIE-A3-02', [
+  const { mission, fired } = runMissionRoute('WIE-A3-02', [
     { ...gate, answer: 1 },
     { ...gate, answer: 0 },
     { x: 942, y: 2320, maxInput: 0.24 },
   ]);
+  expect(fired).toEqual(['czytaj_oznakowanie']);
+  expect(mission.definition.zdarzenia_wymuszone[0]?.regula).toBe('ZNAK-B1');
   expect(mission.result).toMatchObject({
     status: 'failed',
     timeBonus: 0,

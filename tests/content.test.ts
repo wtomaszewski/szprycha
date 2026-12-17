@@ -33,6 +33,18 @@ describe('canonical content', () => {
     expect(content.osiagniecia.osiagniecia.length).toBeGreaterThan(0);
     expect(content.misje.some(({ id }) => id === 'WAW-T-01')).toBe(true);
   });
+
+  it('requires a forced event in every mission except the schoolyard quizzes', () => {
+    const withoutEvents = canonical.misje.filter(
+      ({ zdarzenia_wymuszone }) => zdarzenia_wymuszone.length === 0,
+    );
+    expect(withoutEvents.map(({ id }) => id)).toEqual(['WIE-A1-02']);
+    expect(
+      withoutEvents[0]!.cele.every(({ typ }) => typ === 'zbierz_szyszke'),
+    ).toBe(true);
+    expect(withoutEvents[0]!.reguly_cwiczone).toEqual(['GDZIE-12', 'MAN-13']);
+  });
+
   it.each(['sign', 'question', 'achievement', 'nested achievement'])(
     'rejects unknown rule in %s',
     (kind) => {
