@@ -86,9 +86,23 @@ Losowanie używa ziarna i stałego kroku symulacji. Pierwsze i kolejne losowania
 - Cel `sfotografuj` wymaga zatrzymania w obszarze `poi` i naciśnięcia przycisku zdjęcia. Pole `znak` wskazuje obiekt Tiled w tym obszarze. Zdjęcie zalicza cel w bieżącej próbie misji.
 - `checkpointy` to kolejność POI zapisujących pozycję oraz liczbę ukończonych celów. POI prostokątny używa środka do odrodzenia, a punktowy jest osiągnięty w promieniu 1,5 m. Opcjonalne `heading` w Tiled określa kierunek po odrodzeniu w radianach zgodnie z ruchem wskazówek zegara od osi +X.
 - Cel `wybor` otwiera scenę po zatrzymaniu w danym POI. Zawiera klucze pytania, odpowiedzi i wyjaśnienia oraz identyfikator reguły. Zła odpowiedź zamyka drogę do kolejnego kroku i nalicza jedną karę za pytanie. Gracz może poprawić wybór, a czas przejazdu stoi podczas rozmowy.
-- `start.ulewa` włącza ulewę na czas misji, a `start.awaria_swiatel` wygasza sygnalizację. `towarzysze` określa liczbę rowerzystów jadących śladem gracza w eskorcie lub konwoju.
+- `start.ulewa` włącza ulewę na czas misji, a `start.awaria_swiatel` wygasza sygnalizację. `towarzysze` określa liczbę rowerzystów jadących śladem gracza w eskorcie lub konwoju. Przy drobnym lub poważnym błędzie gra zapamiętuje regułę i klatkę trasy gracza. Kiedy pierwszy towarzysz odtworzy tę klatkę, grupa powtarza błąd raz, niezależnie od liczby rowerzystów. Powrót do punktu kontrolnego usuwa oczekujące błędy z porzuconego odcinka. Powtórzenie nie zmienia punktów ani gwiazdek.
 - `limit_s` można podać dla całej misji lub dla etapu. Liczniki korzystają z czasu symulacji. Powrót do checkpointu po pominięciu wymaganego nawyku zachowuje zużyty czas obu limitów i wcześniejsze werdykty. Po porażce ponowienie tworzy nową próbę od `start.poi`, z początkowym wyposażeniem, zegarem, celami, zdarzeniami i wynikiem.
 - `zdarzenia_wymuszone[].przy` wskazuje obiekt w `pois`, `triggers` lub `zones`. Build sprawdza typ zdarzenia, powiązanie z regułą i dostępność potrzebnej geometrii. Każdy wpis wyzwala się raz na próbę misji. Zajęte miejsce startu odkłada zdarzenie do kolejki. Nawigacja prowadzi do pominiętych wyzwalaczy przed ukończeniem ostatniego celu. Wyzwalacze działają również przy `ruch_ai: false`, które wyłącza ruch tła i losowanie w samouczku.
+
+### Konsekwencje skrótów Turbo (M22)
+
+Pierwszy błędny werdykt rywala przy znaku wskazanym w `wyscig.konsekwencja.przy` uruchamia zdarzenie. Gracz widzi komunikat z portretem Turbo także wtedy, gdy rywal wyjechał poza ekran. Podsumowanie pokazuje karę punktową za ten znak, już uwzględnioną w wyniku Turbo. Wygrywa gracz z większą liczbą punktów.
+
+| Wyścig | Co robi Turbo | Strata czasu |
+| --- | --- | --- |
+| WAW-A1-04, most | Wjeżdża pod B-2 i zwalnia w korku. | 5 s |
+| WAW-A3-06, stadion | Po wjeździe pod B-1 zatrzymuje się na 4 s na polecenie Oli i prowadzi rower do mety. | 19 s łącznie |
+| WRO-A3-04, Odra | Za B-1 zsiada, zawraca i wraca z rowerem na drogę dla rowerów. | 3 s |
+
+`do_punktu` to numer wierzchołka polilinii rywala, licząc od 1. Do tego miejsca Turbo pokonuje odcinek o `kara_s` sekund dłużej niż przy zwykłej prędkości. Postój `postoj_s` wlicza się w ten czas. Zlecenia dnia korzystają z tych samych ustawień trasy. Rywal ma osobny silnik zasad i nie stanowi przeszkody dla gracza. Powtórka i stop-klatka odczytują jego pozycję, kierunek, fazę ruchu, sposób poruszania się i komunikat z zapisanej klatki.
+
+[Korek za mostem](screenshots/282-korek.png) · [Kara Turbo w wynikach](screenshots/282-wynik.png)
 
 ### Przejście do następnej misji kampanii (#152)
 
@@ -329,5 +343,5 @@ W **Warsztacie → Przegląd przed jazdą** można powtarzać ćwiczenie z nowym
 2. Każda misja ćwiczy 1–3 reguły główne (`reguly_cwiczone`) i ma przynajmniej 1 `zdarzenie_wymuszone`. [Wyjątek dla zagadek na dziedzińcu](#zdarzenia-wymuszone-we-wsi-i-lesie-m21b) opisano przy `WIE-A1-02`.
 3. Skrót łamiący przepisy musi istnieć w ~30% misji (pokusa!) i zawsze kosztować więcej niż daje (patrz `docs/04 §2`).
 4. Pierwsza misja z nową regułą: Sierżant Ola zapowiada ją w 1 zdaniu *przed* sytuacją. Kolejne razy — bez podpowiedzi.
-5. Rywal Turbo łamie przepisy widowiskowo, ale zawsze traci przez to punkty/czas (zatrzymuje go Ola, wjeżdża w korek, musi wrócić).
+5. Rywal Turbo łamie przepisy widowiskowo, ale zawsze traci przez to punkty/czas (zatrzymuje go Ola, wjeżdża w korek, musi wrócić). [Przebieg w trzech wyścigach](#konsekwencje-skrótów-turbo-m22).
 6. Misje celujące w słabe reguły: generator „Zlecenia Dnia” wybiera szablon misji i podmienia trasę tak, by przechodziła przez obiekty powiązane z regułą o najniższym mastery.

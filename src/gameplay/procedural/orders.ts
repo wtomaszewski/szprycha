@@ -479,7 +479,7 @@ export class DailyOrderGenerator {
         }),
         ...(kind === 'escort' && { towarzysze: 1 }),
         ...(kind === 'fragile' && { przesylka: { delikatna: true } }),
-        ...(route.race && { wyscig: { trasa_rywala: route.race.rival } }),
+        ...(route.race && { wyscig: route.race.definition }),
         ...(route.race?.shortcut && {
           skrot: { odcinek: route.race.shortcut },
         }),

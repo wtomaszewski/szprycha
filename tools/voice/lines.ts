@@ -55,6 +55,9 @@ export function collectLines(
 
   for (const key of [
     ...voiceNoticeIds,
+    ...Object.keys(translations.missionUi.turboNotice).map(
+      (type) => `missionUi.turboNotice.${type}`,
+    ),
     'trafficEvents.spacerowicze',
     'trafficEvents.widzowie',
     'misje.WAW-B-04.cel2',

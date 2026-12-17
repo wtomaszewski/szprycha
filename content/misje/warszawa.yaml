@@ -183,7 +183,14 @@
     - { typ: rowerzysta_na_moscie, przy: przed_mostem, regula: MAN-04 }
     - { typ: pieszy_na_pasach, przy: przyczolek_mostu, regula: PIER-04 }
   skrot: { odcinek: uliczka-jednokierunkowa }
-  wyscig: { trasa_rywala: turbo-most }
+  wyscig:
+    trasa_rywala: turbo-most
+    konsekwencja:
+      typ: korek
+      przy: uliczka-b2
+      do_punktu: 4
+      kara_s: 5
+      postoj_s: 0
   par_s: 170
   min_dobre_nawyki: 1
   nagrody: { zetony: 30, xp: 450 }
@@ -695,7 +702,14 @@
   zdarzenia_wymuszone:
     - { typ: start_finalu, przy: stadion_start, regula: MAN-04 }
   skrot: { odcinek: stadion-skrot }
-  wyscig: { trasa_rywala: turbo-stadion }
+  wyscig:
+    trasa_rywala: turbo-stadion
+    konsekwencja:
+      typ: ola
+      przy: stadion-skrot-b1
+      do_punktu: 12
+      kara_s: 19
+      postoj_s: 4
   par_s: 175
   min_dobre_nawyki: 0
   nagrody: { zetony: 45, xp: 650 }

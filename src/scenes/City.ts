@@ -84,6 +84,7 @@ import { DailyClientSprites } from '../render/DailyClientSprites';
 import { cullMapChunks, drawMapGround } from '../render/MapGround';
 import { DrivingControls } from '../ui/DrivingControls';
 import { readingFont } from '../core/fonts';
+import { RivalArt } from '../render/RivalArt';
 import { showError, translate, ui } from '../core/presentation';
 import { showSignalCountdowns, type CampaignRide } from '../core/progressStore';
 
@@ -165,6 +166,7 @@ import { MissionFailureDialog } from '../ui/MissionFailureDialog';
 import { MissionResults } from '../ui/MissionResults';
 import { MissionPhone, type PhoneStory } from '../ui/MissionPhone';
 import { DialogueWindow } from '../ui/DialogueWindow';
+import { companionDelay, emptyEscort, stepEscort } from '../gameplay/escort';
 import { ReplayBuffer, type ReplayFrame } from '../gameplay/ReplayBuffer';
 import { GloryReplay, type GloryClip } from '../gameplay/GloryReplay';
 import {
@@ -320,9 +322,9 @@ export class City extends Scene {
   private resultsElapsed?: number;
   private masteryAtStart = new Map<string, number>();
   private readonly compactResults = matchMedia('(max-width: 760px)');
-  private rivalSprite?: GameObjects.Image;
-  private rivalLabel?: GameObjects.Text;
   private chaseLabel?: GameObjects.Text;
+  private rivalArt?: RivalArt;
+  private escort = emptyEscort;
   private companions: GameObjects.Image[] = [];
   private phone!: MissionPhone;
   private freeRide = false;
@@ -767,27 +769,13 @@ export class City extends Scene {
           .setOrigin(0.5, 1)
           .setDepth(24)
       : undefined;
-    this.rivalSprite = this.mission?.race
-      ? this.add
-          .image(0, 0, 'traffic-cyclist', 0)
-          .setDepth(17)
-          .setTint(0xef7d57)
+    this.rivalArt = definition?.wyscig
+      ? new RivalArt(this, this.world, definition.wyscig.konsekwencja)
       : undefined;
+    this.escort = emptyEscort;
     this.companions = Array.from({ length: definition?.towarzysze ?? 0 }, () =>
       this.add.image(0, 0, 'traffic-cyclist').setDepth(17).setVisible(false),
     );
-    this.rivalLabel = this.mission?.race
-      ? this.add
-          .text(0, 0, ui.dialogi.postacie.turbo, {
-            color: '#ffd4ae',
-            fontFamily: readingFont,
-            fontSize: '20px',
-            backgroundColor: '#1a1c2c',
-          })
-          .setOrigin(0.5, 1)
-          .setDepth(24)
-      : undefined;
-    this.updateRival();
     this.sirenArt = this.add.graphics().setDepth(23);
     this.eventArt = new EventArt(this);
     this.highlight = new ReplayHighlight(this, this.world, this.agents);
@@ -1756,6 +1744,7 @@ export class City extends Scene {
       this.progress.store.profile.gentleFailure === true,
       reduced,
       this.replayDialog.button,
+      result.rivalPenalty,
     );
     this.feedback.lesson(this.rules.at, tip);
   }
@@ -1968,6 +1957,7 @@ export class City extends Scene {
       this.replayDialog.button,
       {
         storyMessage,
+        repeated: this.escort.repeated,
         storyStep:
           Boolean(this.dailyOrder?.story) ||
           this.dailyOrder?.seasonWeek !== undefined,
@@ -2019,8 +2009,6 @@ export class City extends Scene {
       focus.x - (compact ? 0 : camera.width * 0.21),
       focus.y + (compact ? camera.height * 0.23 : 0),
     );
-    this.rivalSprite?.setVisible(false);
-    this.rivalLabel?.setVisible(false);
     this.renderFrame(frame, 0, true);
     if (still) this.highlight.draw(clip.verdict, frame, 0, true);
   }
@@ -2055,8 +2043,10 @@ export class City extends Scene {
       },
       (index) => {
         const answer = mission.answerChoice(index);
-        if (answer?.verdict)
+        if (answer?.verdict) {
           this.replays.capture(this.replay, [answer.verdict]);
+          this.updateEscort([answer.verdict]);
+        }
         if (answer)
           this.progress.recordQuizAnswer(
             answer.ruleId,
@@ -2241,7 +2231,6 @@ export class City extends Scene {
     this.traffic.reset(this.rankingRide?.seed);
     this.trafficEvents.reset(this.rankingRide?.seed);
     this.environment.officerOrders = undefined;
-    this.updateRival();
     this.citySound.reset();
     this.syncActorObstacles();
     this.resetRules();
@@ -2465,25 +2454,6 @@ export class City extends Scene {
     });
   }
 
-  private updateRival() {
-    const race = this.mission?.race;
-    if (!race) return;
-    const rival = race.rider;
-    const scale = 1 / this.world.metersPerPixel;
-    const x = rival.pos.x * scale;
-    const y = rival.pos.y * scale;
-    if (this.rivalSprite) {
-      this.rivalSprite.setPosition(x, y);
-      drawCyclist(
-        this.rivalSprite,
-        rival.heading,
-        (race.distanceTravelled / 1.6) % 1,
-        2,
-      );
-    }
-    this.rivalLabel?.setPosition(x, y - 12);
-  }
-
   private updateMissionHud() {
     if (!this.mission) return;
     const scale = this.world.metersPerPixel;
@@ -2552,6 +2522,19 @@ export class City extends Scene {
     }
   }
 
+  private updateEscort(verdicts: readonly Verdict[]) {
+    if (!this.companions.length) return;
+    const last = this.replay.size - 1;
+    this.escort = stepEscort(
+      this.escort,
+      this.replay.frame(last)!.at,
+      this.replay.frame(last - companionDelay)?.at,
+      verdicts,
+    );
+    for (const mistake of this.escort.notices)
+      this.feedback.escort(mistake.ruleId);
+  }
+
   private recordFrame(at = this.rules.at) {
     const actions = this.controls.actions;
     this.replay.record(
@@ -2564,6 +2547,7 @@ export class City extends Scene {
       this.rules.signal === 'none' ? null : this.rules.signal,
       this.progress.store.profile.reflectiveVest,
       this.water,
+      this.mission?.race,
     );
   }
 
@@ -2739,9 +2723,9 @@ export class City extends Scene {
           ({ protectiveBrake }) => protectiveBrake === true,
         ),
     );
-    this.updateRival();
     this.syncActorObstacles();
     this.recordFrame();
+    this.updateEscort(this.tickVerdicts);
     this.glory?.record(
       this.rules.at,
       this.tickVerdicts,
@@ -2800,6 +2784,7 @@ export class City extends Scene {
     this.listenForVerdicts();
     this.centerRideCamera(this.rider.x, this.rider.y);
     this.replay.clear();
+    this.escort = { ...emptyEscort, repeated: this.escort.repeated };
     this.recordFrame();
   }
 
@@ -3198,6 +3183,9 @@ export class City extends Scene {
 
   private renderFrame(frame: ReplayFrame, delta: number, reviewing = false) {
     const { rider: r, at } = frame;
+    if (frame.rival) this.rivalArt?.draw(frame.rival);
+    if (this.review) this.replayDialog.rival.show(frame.rival?.consequence);
+    else if (!reviewing) this.missionHud?.rival.show(frame.rival?.consequence);
     const night = this.night(frame);
     const lowLight = night || lightsRequired(frame.environment);
     const weather = this.renderedWeather(frame);
@@ -3398,7 +3386,9 @@ export class City extends Scene {
       reduced,
     );
     for (const [index, sprite] of this.companions.entries()) {
-      const tail = this.replay.frame(this.replay.size - 1 - (index + 1) * 19);
+      const tail = this.replay.frame(
+        this.replay.size - 1 - (index + 1) * companionDelay,
+      );
       sprite.setVisible(Boolean(tail) && !reviewing);
       if (tail) {
         sprite.setPosition(tail.rider.x, tail.rider.y);

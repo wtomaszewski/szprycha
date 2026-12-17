@@ -131,9 +131,9 @@ export function wroclawMissionSites({
         [
           [4032, 1548],
           [3420, 1548],
-          [3370, 1596],
-          [3315, 1596],
-          [3268, 1548],
+          // Turn back just inside B-1 and rejoin the riverside cycle path.
+          [3396, 1572],
+          [3420, 1548],
           [2624, 1548],
           [2128, 1548],
           [2128, 1582],

@@ -106,6 +106,7 @@ dialogi:
       - { postac: turbo, emocja: neutral, tekst: dialogi.WRO-A3-04.start_tekst }
   - id: dialogi.WRO-A3-04.koniec
     linie:
+      - { postac: turbo, emocja: worried, tekst: dialogi.WRO-A3-04.skrot }
       - { postac: turbo, emocja: happy, tekst: dialogi.WRO-A3-04.koniec_tekst }
   - id: dialogi.WRO-A3-05.start
     linie:

@@ -4,6 +4,10 @@
 
 Do ponownego nagrania według manifestu `assets/voice/manifest.json` są kwestie Leny `dialogi.WRO-A2-06.start_tekst` i `dialogi.WRO-A2-06.koniec_tekst`. Do tego czasu gra pomija stare nagrania dzięki kontroli skrótu tekstu. Konsultant powinien uwzględnić przy weryfikacji MAN-05 sytuację, w której Kuba sygnalizuje skręt w prawo. Gracz może spokojnie pozostać za nim.
 
+## M22 — Skróty Turbo (#282)
+
+W procedurze #93 trzeba ponownie nagrać `dialogi.WAW-A1-04.koniec_tekst` oraz nagrać `dialogi.WAW-A3-06.skrot`, `dialogi.WRO-A3-04.skrot` i trzy komunikaty `missionUi.turboNotice.korek`, `missionUi.turboNotice.ola`, `missionUi.turboNotice.nawrot`. Teksty są w `assets/voice/manifest.json`. Do tego czasu gra wyświetla napisy, a kontrola skrótu nagrania pomija nieaktualną wypowiedź o pierwszym miejscu.
+
 ## M21b — Wieś i las oraz Łódź (#278)
 
 Przy przeglądzie `GDZIE-03b` konsultant powinien sprawdzić rozróżnienie między jazdą rowerem prawym poboczem a ruchem pieszych lewą stroną. W `WIE-A1-02` o drodze bez chodnika i odstępie przy wyprzedzaniu uczą wyłącznie zagadki. Jeśli `GDZIE-12` lub `MAN-13` otrzyma zdarzenie w grze, warto ponownie ocenić wyjątek dla tej misji.

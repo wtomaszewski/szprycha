@@ -450,7 +450,14 @@
   wymagania: { misje_ukonczone: [WRO-A3-03] }
   start: { poi: bulwar-start }
   ruch_ai: false
-  wyscig: { trasa_rywala: turbo-odra }
+  wyscig:
+    trasa_rywala: turbo-odra
+    konsekwencja:
+      typ: nawrot
+      przy: wro-skrot-nadodrze-B-1
+      do_punktu: 4
+      kara_s: 3
+      postoj_s: 0
   cele:
     - { typ: dojedz, poi: bulwar-wschod, opis: misje.WRO-A3-04.cel1 }
     - { typ: dojedz, poi: bulwar-most, opis: misje.WRO-A3-04.cel2 }

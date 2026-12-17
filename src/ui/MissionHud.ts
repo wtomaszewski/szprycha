@@ -1,3 +1,4 @@
+import { RivalNotice } from './RivalNotice';
 import { GoalArrow } from './GoalArrow';
 import { missionClock, translate, ui } from '../core/presentation';
 import type { MissionSystem } from '../gameplay/MissionSystem';
@@ -13,6 +14,7 @@ function setHidden(element: HTMLElement, hidden: boolean) {
 }
 
 export class MissionHud {
+  readonly rival = new RivalNotice(true);
   private readonly title = document.createElement('strong');
   private readonly instruction = document.createElement('p');
   private readonly timer = document.createElement('output');
@@ -52,6 +54,7 @@ export class MissionHud {
     panel.append(
       this.title,
       this.instruction,
+      this.rival.root,
       this.equip,
       this.lights,
       this.vest,

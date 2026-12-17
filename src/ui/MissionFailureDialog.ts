@@ -1,3 +1,5 @@
+import type { RivalPenalty } from '../gameplay/MissionRace';
+import { rivalLoss } from './RivalNotice';
 import { ui } from '../core/presentation';
 
 export class MissionFailureDialog {
@@ -49,11 +51,16 @@ export class MissionFailureDialog {
     gentle: boolean,
     reduced: boolean,
     replay: HTMLButtonElement,
+    penalty?: RivalPenalty,
   ) {
     this.title.textContent = gentle
       ? ui.missionUi.failed
       : ui.missionFailure.title;
     this.reason.textContent = reason;
+    if (penalty) {
+      const { label, loss } = rivalLoss(penalty);
+      this.reason.append(document.createElement('br'), `${label} ${loss}`);
+    }
     this.tip.textContent = tip;
     this.dialog.toggleAttribute('data-gentle', gentle);
     this.dialog.toggleAttribute('data-reduced-effects', reduced);

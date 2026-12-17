@@ -1,6 +1,7 @@
 import {
   missionCity,
   type MissionCity,
+  type MissionDefinition,
   type CampaignCity,
 } from '../../content/missions';
 import type { GameContent } from '../../content/schemas';
@@ -29,7 +30,11 @@ export type CertifiedRoute = {
   safeStop: boolean;
   district?: string;
   signs: readonly Sign[];
-  race?: { rival: string; shortcut?: string; seconds: number };
+  race?: {
+    definition: NonNullable<MissionDefinition['wyscig']>;
+    shortcut?: string;
+    seconds: number;
+  };
 };
 
 type Rules = Pick<GameContent, 'balans' | 'przepisy' | 'misje'>;
@@ -191,12 +196,19 @@ export class RouteCatalog implements RouteCatalogData {
       )?.id;
       const rival = options.race && world.raceRoutes.get(options.race.rival);
       if (options.race && (!rival || !contains(last, rival.path.end))) return;
+      const definition =
+        options.race &&
+        content.misje.find(
+          ({ wyscig }) => wyscig?.trasa_rywala === options.race?.rival,
+        )?.wyscig;
       const race =
-        options.race && rival
+        options.race && rival && definition
           ? {
-              rival: options.race.rival,
+              definition,
               shortcut: options.race.shortcut,
-              seconds: rival.path.length / rival.speed,
+              seconds:
+                rival.path.length / rival.speed +
+                definition.konsekwencja.kara_s,
             }
           : undefined;
       routes.push({

@@ -45,6 +45,7 @@ export class MissionReplays {
           ...frame,
           environment: { ...frame.environment },
           rider: { ...frame.rider },
+          rival: frame.rival && { ...frame.rival },
           actions: { ...frame.actions },
           actors: frame.actors.map((actor) => ({ ...actor })),
           props: frame.props.map((prop) => ({ ...prop })),

@@ -65,6 +65,12 @@ Po ukończeniu misji obok „Momentu chwały” pojawia się przycisk z liczbą 
 
 [Podpowiedź w ruchu](screenshots/190-stop1.png) · [Telefon 640 × 360](screenshots/190-telefon.png) · [Kolejny błąd](screenshots/190-stop2.png) · [Wyniki](screenshots/190-wyniki.png) · [Wybór momentu](screenshots/190-momenty.png) · [Porażka](screenshots/190-porazka.png)
 
+### Eskorta i kolumna (#283)
+
+Gdy pierwszy towarzysz dojeżdża do miejsca błędu, region „Komunikat na trasie” pokazuje przypomnienie reguły bez animacji i dodatkowego nagrania. Jeśli kilka błędów przypada na tę samą chwilę, pasek pokazuje je kolejno. W podsumowaniu ukończonej misji pojawia się liczba powtórzonych błędów. Przy zerze pomijamy cały wiersz.
+
+[Przykład z Frankiem po błędnej odpowiedzi GDZIE-10](screenshots/283-eskorta.png)
+
 ### Podpowiedzi
 
 W Ustawieniach i w pauzie otwórz **Dostępność → Podpowiedzi**. Wybór zapisuje się w profilu. W Strefie Rodzica po przejściu bramki można wybrać poziom i zaznaczyć „Zablokuj zmianę podpowiedzi”. Wtedy gracz widzi ustawienie i powód blokady.

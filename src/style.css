@@ -589,6 +589,22 @@ html[data-gamepad-navigation]
 .mission-panel p {
   margin: 4px 0 0;
 }
+.rival-notice:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ui-border);
+  color: var(--ui-accent);
+}
+.rival-notice:not(:empty)::before {
+  content: '';
+  flex: 0 0 40px;
+  height: 40px;
+  background: var(--turbo-face) no-repeat var(--worried) 0 / auto 100%;
+  image-rendering: pixelated;
+}
 .mission-panel button {
   margin: 8px 8px 0 0;
   pointer-events: auto;

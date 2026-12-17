@@ -100,6 +100,25 @@ const missionGoal = z.discriminatedUnion('typ', [
   }),
 ]);
 
+const raceConsequence = z
+  .strictObject({
+    typ: z.enum(['korek', 'ola', 'nawrot']),
+    przy: id,
+    do_punktu: z.number().int().min(2),
+    kara_s: seconds.int(),
+    postoj_s: count,
+  })
+  .refine(
+    ({ typ, postoj_s }) => (typ === 'ola' ? postoj_s > 0 : postoj_s === 0),
+    {
+      message: 'Only the officer stop requires a stationary interval',
+    },
+  )
+  .refine(({ postoj_s, kara_s }) => postoj_s < kara_s, {
+    message: 'The delay must include time for moving at reduced speed',
+  });
+export type RaceConsequence = z.infer<typeof raceConsequence>;
+
 export const missionSchema = z
   .strictObject({
     id: z
@@ -147,7 +166,9 @@ export const missionSchema = z
       })
       .optional(),
     przesylka: z.strictObject({ delikatna: z.boolean() }).optional(),
-    wyscig: z.strictObject({ trasa_rywala: id }).optional(),
+    wyscig: z
+      .strictObject({ trasa_rywala: id, konsekwencja: raceConsequence })
+      .optional(),
     warunki_porazki: z
       .array(z.enum(['czas_minal', 'dowolny_blad']))
       .default([]),
