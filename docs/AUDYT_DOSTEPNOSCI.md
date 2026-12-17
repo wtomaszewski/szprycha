@@ -137,8 +137,30 @@ Aby powtórzyć kontrolę z #260 wraz z testami wspólnego okna zagadek, uruchom
 npm run test:e2e -- --workers=2 accessibility.spec.ts garage.spec.ts garage-orders.spec.ts collections.spec.ts workshop.spec.ts gdansk.spec.ts -g 'M15b|ogoneks|workshop|Kazik|buys and equips|inspection|garage fits|reflector|WAW-T-02|collect and restore|season allows|dialog, kolekcja|saves amber|Album, Mapa'
 ```
 
+### Uzupełnienie audytu w #263
+
+Warszawa, bulwary, Chromium 1280 × 720. W obu kamerach porównano zwykłą paletę, tryb dla daltonistów, noc, lekki deszcz i „Mniej efektów” osobno oraz cztery opcje razem.
+
+| Ekran | Sprawdzenie | Wynik |
+| --- | --- | --- |
+| Jazda i zapowiedź misji | PIER-04 w podpowiedzi, na pasku z rolą `status` i w nazwie odznaki | Wspólna wskazówka wymienia pieszych oraz osoby na rowerach i hulajnogach. Tytuł opisuje manewr. |
+| Stop-klatka i powtórka | Tytuł, wyjaśnienie i rodzaj uczestnika | Oba okna korzystają z poprawionych tekstów `RuleFeedback`. Bufor zachowuje `escooter`. GDZIE-08 ma neutralny tytuł „Jazda obok siebie”. |
+| Wyniki i powtórka dobrego nawyku | Udany skręt przy hulajnodze | Pochwała PIER-04 opisuje ustąpienie pierwszeństwa. Dawniej wskazywała tylko pieszego. |
+| Lektor | Zgodność tekstu i nagrania | Wspólna kwestia `dialogi.reguly.PIER-04` czeka na ponowne nagranie. Niezgodny hash wyklucza odtworzenie starej wersji. |
+| Z góry | Kształt na ciemnej drodze rowerowej | Poszerzono jasną poprzeczkę kierownicy i podkreślono brzegi podestu. Widać je także nocą. |
+| Z kierownicy | Odróżnienie od pieszego i rowerzysty bez polegania na kolorze stroju | Jasna litera T, stojąca pozycja i małe koło wyróżniają hulajnogę. Z boku widać jasny podest. |
+| F3 i minimapa | Nazwa uczestnika i licznik | F3 liczy „hulajnogę” oddzielnie od rowerzystów. Minimapę zasilają pozycja gracza, cel i objazd, bez listy uczestników AI. |
+
+Zrzuty z gry przed i po zmianie. Test Playwright `escooter.spec.ts` podaje do interfejsu przykładowy werdykt PIER-04 z identyfikatorem aktywnej hulajnogi. Porównanie werdyktów detektorów dla obu pojazdów jest osobnym testem w `tests/rules/scenarios.test.ts`.
+
+| Widok | Przed | Po |
+| --- | --- | --- |
+| Z góry, PIER-04 | [Przed](screenshots/263/gora-przed.png) | [Po](screenshots/263/gora-po.png) |
+| Z kierownicy, PIER-04 | [Przed](screenshots/263/kierownica-przed.png) | [Po](screenshots/263/kierownica-po.png) |
+| Z góry nocą | [Przed](screenshots/263/gora-noc-przed.png) | [Po](screenshots/263/gora-noc-po.png) |
+| Z kierownicy nocą | [Przed](screenshots/263/kierownica-noc-przed.png) | [Po](screenshots/263/kierownica-noc-po.png) |
+
 ### Proponowane zgłoszenia i ograniczenia
 
-1. **Uzupełnić i odświeżyć nagrania lektora.** `npm run voice:check` zgłasza brak 402 plików (201 z 837 kwestii w dwóch formatach, w tym 36 zapowiedzi tygodniowych) oraz 7 nieaktualnych nagrań. Po nagraniu zweryfikować odsłuch, rozmiar i `voice:check -- --strict`.
+1. **Uzupełnić i odświeżyć nagrania lektora.** `npm run voice:check` zgłasza brak 428 plików (214 z 850 kwestii w dwóch formatach, w tym 36 zapowiedzi tygodniowych) oraz 8 nieaktualnych nagrań. Po nagraniu zweryfikować odsłuch, rozmiar i `voice:check -- --strict`.
 2. **Sprawdzić odczyt na urządzeniach.** Potwierdzić częstotliwość i zrozumiałość opisu trasy i objazdu, salda, komunikatów Kazika i wyników zagadek z TalkBack oraz VoiceOver w WebView. Automaty obejmują DOM i dostępne nazwy w Chromium. Nie weryfikują odczytu głosowego ani całej grafiki na płótnie.
-3. **Sprawdzić hulajnogi po scaleniu M18.** W bazie audytu #260 nie było jeszcze [#250](https://github.com/wtomaszewski/szprycha/pull/250). Do sprawdzenia pozostają podpowiedzi i werdykty przy hulajnodze.

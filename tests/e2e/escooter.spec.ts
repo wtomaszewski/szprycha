@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import type { RuleFeedback } from '../../src/ui/RuleFeedback';
+import type { Verdict } from '../../src/rules/types';
 import type { ReplayBuffer } from '../../src/gameplay/ReplayBuffer';
 import type { WorldModel } from '../../src/rules/world/WorldModel';
 import type { RoutedAgent } from '../../src/sim/TrafficParticipants';
@@ -23,6 +25,11 @@ test('Warsaw shows a moving scooter on the boulevard bike path', async ({
     agents: RoutedAgent[];
     actors: { image: { visible: boolean; texture: { key: string } } }[];
     replay: ReplayBuffer;
+    feedback: RuleFeedback;
+    rules: {
+      at: number;
+      counts: { good: number; minor: number; major: number };
+    };
   }>(page, ['City']);
   await chooseCity(page, 'warszawa');
   await page.locator('.control-hint button').click();
@@ -54,6 +61,36 @@ test('Warsaw shows a moving scooter on the boulevard bike path', async ({
     texture: 'traffic-escooter',
     replay: 'escooter',
   });
+  // Exercise the UI with the same verdict shape as the crossing detector.
+  const { line, abreast } = await game.evaluate(({ scene }) => {
+    const { feedback, agents, rules } = scene.getScene('City');
+    const scooter = agents.find((a) => a.kind === 'escooter' && a.active)!;
+    const verdict: Verdict = {
+      ruleId: 'PIER-04',
+      kind: 'major',
+      at: rules.at,
+      pos: scooter.pos,
+      feedbackKey: 'przepisy.PIER-04.feedback',
+      evidence: { conflictWith: scooter.id },
+      highlight: { agentId: scooter.id },
+    };
+    feedback.reset(rules.counts);
+    feedback.receive(verdict, rules.at, true);
+    feedback.update(rules.at, undefined, false);
+    return {
+      line: feedback.explanation(verdict),
+      abreast: feedback.ruleTitle({ ruleId: 'GDZIE-08' }),
+    };
+  });
+  expect(abreast).toBe('Jazda obok siebie');
+  expect(line.id).toBe('dialogi.reguly.PIER-04');
+  expect(line.text).toContain('hulajnogach');
+  await expect(page.locator('.drive-notice [role="status"]')).toHaveText(
+    line.text,
+  );
+  await expect(page.locator('.rule-badge')).toHaveAccessibleName(
+    'Ustąp pierwszeństwa przy skręcie',
+  );
   await page.screenshot({
     path: testInfo.outputPath('warszawa-hulajnoga.png'),
   });
@@ -66,4 +103,10 @@ test('Warsaw shows a moving scooter on the boulevard bike path', async ({
   await page.screenshot({
     path: testInfo.outputPath('warszawa-kierownica.png'),
   });
+  await page.keyboard.press('v');
+  await page.keyboard.press('F3');
+  await game.evaluate(({ scene }) =>
+    scene.getScene('City').tickForTest(4020, 1000 / 60),
+  );
+  await expect(page.locator('.rules-debug')).toContainText(/hulajnoga ×[1-9]/);
 });

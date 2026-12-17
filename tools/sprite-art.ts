@@ -528,12 +528,13 @@ function drawScooter(t: Tile, row: number) {
   t.bevel(13, 8, 6, 18, ink);
   t.rect(14, 9, 4, 15, steel);
   t.rect(15, 11, 2, 13, gray);
+  for (const x of [14, 17]) t.rect(x, 21, 1, 4, white);
   t.rect(15, 25, 2, 1, red);
   t.bevel(14, 18, 4, 6, ink);
   t.rect(15, 20, 2, 3, white);
   t.line(14, 18, 16, 20, navy, 2);
-  t.bevel(7, 7, 18, 3, ink);
-  t.rect(10, 8, 12, 1, steel);
+  t.bevel(6, 6, 20, 4, ink);
+  t.rect(8, 7, 16, 2, white);
   t.rect(15, 6, 2, 2, white);
   for (const x of [9, 22]) {
     t.stroke(16, 16, x, 11, 2, ink);

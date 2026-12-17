@@ -4,7 +4,7 @@
 
 Na jeden kurs przypada jeden pojazd. Na warszawskich bulwarach trasa zaczyna się w dzielnicy Łazienki-Mokotów. Szansa na hulajnogę wynosi tam 50% w dzień, 20% o zmroku i 10% nocą. Wartości w `content/balans.yaml` służą do strojenia ruchu. Zdarzenia fabularne, pobocza, riksze i rowery cargo zachowują dotychczasową obsadę. Każda postać na hulajnodze ma zapięty kask (KASK-01). Bez zmian przepisów i nowych kwestii lektora.
 
-Do konsultacji pozostają GDZIE-08, PIER-04 i MAN-05, oznaczone w danych do weryfikacji. W szczególności obecny komunikat PIER-04 wymienia pieszych i rowerzystów. W #248 ten sam werdykt obejmuje też hulajnogi na przejazdach.
+Do konsultacji pozostają GDZIE-08, PIER-04 i MAN-05, oznaczone w danych do weryfikacji. W #263 zapowiedź i komunikat podczas jazdy używają wspólnej kwestii `dialogi.reguly.PIER-04`. Do ponownego nagrania według procedury #93 (OGG i M4A). Manifest zawiera nowy tekst, więc gra pomija nieaktualne nagranie.
 
 ## M17b — Garaż w zleceniach (#256)
 
