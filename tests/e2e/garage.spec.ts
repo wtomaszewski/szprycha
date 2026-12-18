@@ -98,6 +98,8 @@ test('WAW-T-02 waits for the helmet and brake even after the clock runs out', as
   await button(page, labels.depart).click();
   await expect(panel.getByRole('status')).toContainText(labels.blocked);
   const helmet = labels.parts.helmet;
+  await expect(panel).toContainText('Pasek kasku jest rozpięty.');
+  expect(helmet.repair).toBe('Dopasuj kask i zapnij pasek');
   const fasten = button(page, helmet.repair);
   const leave = button(page, labels.leave);
   await expect(leave).toBeFocused();
