@@ -29,6 +29,7 @@ import {
   resultVoiceIds,
   ruleFeedbackLine,
   type VoiceLine,
+  trainingSignHints,
   type voiceNoticeIds,
 } from '../audio/voiceLines';
 import { rankingSeed, RideEvidence } from '../rankings/evidence';
@@ -138,6 +139,8 @@ import {
   contains,
   WorldModel,
   type PointOfInterest,
+  sideVector,
+  type Sign,
 } from '../rules/world/WorldModel';
 import { TrafficParticipants } from '../sim/TrafficParticipants';
 import { CityCollectibles } from '../render/CityCollectibles';
@@ -277,6 +280,7 @@ export class City extends Scene {
   private road!: TrainingRoad;
   private debug!: RuleDebugOverlay;
   private feedback!: RuleFeedback;
+  private trainingSigns: Sign[] = [];
   private contextHints!: ContextHints;
   private contextHint?: ContextHint;
   private content!: GameContent;
@@ -2309,6 +2313,15 @@ export class City extends Scene {
       this.content.balans,
       !!this.examRide,
     );
+    this.trainingSigns =
+      this.mapId === defaultMap &&
+      !this.examRide &&
+      !this.mission &&
+      !this.tutorial
+        ? this.world.signs.filter((sign) =>
+            Object.hasOwn(trainingSignHints, sign.code),
+          )
+        : [];
     this.contextHint = undefined;
     this.feedback.reset(this.rules.counts);
     this.listenForVerdicts();
@@ -2626,6 +2639,30 @@ export class City extends Scene {
     this.message({ id: '', text: ui.driving.waterHint });
   }
 
+  private announceTrainingSign() {
+    const { pos, heading, mode } = this.rulesRider;
+    if (mode !== 'riding' || this.progress.store.profile.hints === 'finish')
+      return;
+    const dx = Math.cos(heading),
+      dy = Math.sin(heading);
+    for (const sign of this.trainingSigns) {
+      const facing = sideVector[sign.facing];
+      if (dx * facing.x + dy * facing.y > -Math.SQRT1_2) continue;
+      const x = sign.x - pos.x,
+        y = sign.y - pos.y;
+      const ahead = x * dx + y * dy;
+      if (ahead < 0 || ahead > 8 || Math.abs(x * dy - y * dx) > 5.5) continue;
+      this.message(
+        trainingSignHints[sign.code as keyof typeof trainingSignHints],
+      );
+      // One tip per sign type during a free ride, even at a four-arm junction.
+      this.trainingSigns = this.trainingSigns.filter(
+        (other) => other.code !== sign.code,
+      );
+      break;
+    }
+  }
+
   private stepWorld(collided: boolean, meters: number) {
     const source = this.rider;
     const rider = this.rulesRider;
@@ -2647,6 +2684,8 @@ export class City extends Scene {
       this.mission?.definition,
       this.rules.at + FIXED_STEP,
     );
+    if (this.trainingSigns.length && !this.tutorial)
+      this.announceTrainingSign();
     this.trafficEvents.step(rider);
     this.environment.officerOrders = this.trafficEvents.officerOrders;
     const cyclist = this.trafficEvents.wrongWayCyclist;
