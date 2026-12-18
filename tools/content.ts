@@ -63,6 +63,23 @@ export async function readMissions(root: string) {
     );
 }
 
+/** Every album sign needs a generated illustration and a description. */
+export async function checkSignIllustrations(
+  root: string,
+  codes: readonly string[],
+  translations: unknown,
+) {
+  for (const code of codes) {
+    if (!textAt(translations, `quiz.signAlt.${code}`))
+      throw new Error(`Missing sign illustration description: ${code}`);
+    await readFile(
+      resolve(root, 'assets/generated/signs', signImageFile(code)),
+    ).catch((error: unknown) => {
+      throw new Error(`Missing sign illustration: ${code}`, { cause: error });
+    });
+  }
+}
+
 export async function readContent(root = process.cwd()) {
   const [entries, missions] = await Promise.all([
     Promise.all(
@@ -127,15 +144,14 @@ export async function readContent(root = process.cwd()) {
       obrazek ? illustratedSigns(obrazek) : [],
     ),
   );
-  for (const code of questionSigns) {
-    if (!textAt(translations, `quiz.signAlt.${code}`))
-      throw new Error(`Missing sign illustration description: ${code}`);
-    await readFile(
-      resolve(root, 'assets/generated/signs', signImageFile(code)),
-    ).catch((error: unknown) => {
-      throw new Error(`Missing sign illustration: ${code}`, { cause: error });
-    });
-  }
+  for (const code of questionSigns)
+    if (!content.znaki.znaki.some(({ kod }) => kod === code))
+      throw new Error(`Question illustration outside the album: ${code}`);
+  await checkSignIllustrations(
+    root,
+    content.znaki.znaki.map(({ kod }) => kod),
+    translations,
+  );
   for (const mission of content.misje) {
     const keys = [
       mission.tytul,

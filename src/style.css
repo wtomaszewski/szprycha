@@ -1416,6 +1416,26 @@ html[data-gamepad-navigation]
   color: var(--ui-muted);
 }
 
+.album-missing {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.album-missing p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ui-muted);
+}
+
+/* Shape only: the symbol stays hidden until the photo is taken. */
+.album-silhouette {
+  width: 32px;
+  height: 32px;
+  filter: brightness(0) invert(1) opacity(0.35);
+}
+
 .weekly-challenge {
   margin-block: 10px 16px;
   padding: 10px 14px;

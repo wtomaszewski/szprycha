@@ -151,3 +151,7 @@ Jasne obramowanie przekreślenia D-41 w `src/render/TrainingRoad.ts` i `src/rend
 ## Komentarz DJ-a po misjach (#305)
 
 Komentarz używa istniejącego portretu `assets/generated/portraits/dj_dzwonek.png` z generatora. Teksty kwestii napisano w projekcie. Zrzuty w `docs/screenshots/305/` wykonano lokalnie w Chromium za pomocą Playwright. Nie dodano zasobów z zewnątrz ani zależności.
+
+## Komplet Albumu Znaków (#311)
+
+`tools/sign-art.ts` rysuje ilustracje 64×64 wszystkich 55 znaków z `content/znaki.yaml` w `generated/signs/`. Kształty, kolory i piktogramy powstają z własnych figur geometrycznych w palecie `assets/palette.hex`, wzorowanych na opisie znaków w rozporządzeniu (Dz.U. 2019 poz. 2311). Nie kopiowano grafik rozporządzenia ani plików z sieci. Napisy (STOP, STREFA, DROGA WEWNĘTRZNA, NIE DOTYCZY, 30) składa własny pikselowy krój 3×5 (Ę 3×6) z tego samego pliku. Zielona strzałka S-2 korzysta teraz z koloru palety. Arkusz kontaktowy `docs/screenshots/311/znaki.png` tworzy `npm run signs:sheet`, a zrzut `docs/screenshots/311/album.png` wykonano lokalnie w Chromium za pomocą Playwright. Podpowiedzi Albumu (`src/content/signLocations.json`) wylicza `npm run signs:locations` z map gry. Sylwetki nieznalezionych znaków to te same ilustracje z filtrem CSS. Bez nowych zależności.

@@ -397,6 +397,50 @@
       "description": "Portret 64×64 z cieniowaniem i pięcioma klatkami w kolejności: neutral, happy, surprised, worried, proud."
     },
     {
+      "id": "znak-A-1",
+      "file": "generated/signs/A-1.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-1 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-2",
+      "file": "generated/signs/A-2.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-2 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-5",
+      "file": "generated/signs/A-5.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-5 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-6a",
+      "file": "generated/signs/A-6a.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-6a do Albumu Znaków i pytań."
+    },
+    {
       "id": "znak-A-7",
       "file": "generated/signs/A-7.png",
       "width": 64,
@@ -408,6 +452,72 @@
       "description": "Ilustracja A-7 do Albumu Znaków i quizu."
     },
     {
+      "id": "znak-A-8",
+      "file": "generated/signs/A-8.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-8 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-9",
+      "file": "generated/signs/A-9.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-9 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-10",
+      "file": "generated/signs/A-10.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-10 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-11a",
+      "file": "generated/signs/A-11a.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-11a do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-14",
+      "file": "generated/signs/A-14.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-14 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-16",
+      "file": "generated/signs/A-16.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-16 do Albumu Znaków i pytań."
+    },
+    {
       "id": "znak-A-17",
       "file": "generated/signs/A-17.png",
       "width": 64,
@@ -417,6 +527,50 @@
       "frames": 1,
       "directions": 1,
       "description": "Ilustracja A-17 do Albumu Znaków i quizu."
+    },
+    {
+      "id": "znak-A-21",
+      "file": "generated/signs/A-21.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-21 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-24",
+      "file": "generated/signs/A-24.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-24 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-29",
+      "file": "generated/signs/A-29.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-29 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-A-30",
+      "file": "generated/signs/A-30.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja A-30 do Albumu Znaków i pytań."
     },
     {
       "id": "znak-B-1",
@@ -463,6 +617,83 @@
       "description": "Ilustracja B-20 do Albumu Znaków i quizu."
     },
     {
+      "id": "znak-B-33",
+      "file": "generated/signs/B-33.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja B-33 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-B-43",
+      "file": "generated/signs/B-43.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja B-43 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-C-2",
+      "file": "generated/signs/C-2.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja C-2 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-C-4",
+      "file": "generated/signs/C-4.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja C-4 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-C-5",
+      "file": "generated/signs/C-5.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja C-5 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-C-9",
+      "file": "generated/signs/C-9.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja C-9 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-C-12",
+      "file": "generated/signs/C-12.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja C-12 do Albumu Znaków i pytań."
+    },
+    {
       "id": "znak-C-13",
       "file": "generated/signs/C-13.png",
       "width": 64,
@@ -472,6 +703,28 @@
       "frames": 1,
       "directions": 1,
       "description": "Ilustracja C-13 do Albumu Znaków i quizu."
+    },
+    {
+      "id": "znak-C-13a",
+      "file": "generated/signs/C-13a.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja C-13a do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-C-16",
+      "file": "generated/signs/C-16.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja C-16 do Albumu Znaków i pytań."
     },
     {
       "id": "znak-C-13/C-16",
@@ -485,6 +738,17 @@
       "description": "Ilustracja C-13/C-16 do Albumu Znaków i pytań."
     },
     {
+      "id": "znak-D-15",
+      "file": "generated/signs/D-15.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-15 do Albumu Znaków i pytań."
+    },
+    {
       "id": "znak-D-1",
       "file": "generated/signs/D-1.png",
       "width": 64,
@@ -494,6 +758,193 @@
       "frames": 1,
       "directions": 1,
       "description": "Ilustracja D-1 do Albumu Znaków i quizu."
+    },
+    {
+      "id": "znak-D-2",
+      "file": "generated/signs/D-2.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-2 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-3",
+      "file": "generated/signs/D-3.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-3 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-6",
+      "file": "generated/signs/D-6.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-6 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-6a",
+      "file": "generated/signs/D-6a.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-6a do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-6b",
+      "file": "generated/signs/D-6b.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-6b do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-17",
+      "file": "generated/signs/D-17.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-17 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-40",
+      "file": "generated/signs/D-40.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-40 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-41",
+      "file": "generated/signs/D-41.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-41 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-46",
+      "file": "generated/signs/D-46.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-46 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-D-47",
+      "file": "generated/signs/D-47.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja D-47 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-T-22",
+      "file": "generated/signs/T-22.png",
+      "width": 64,
+      "height": 30,
+      "frameWidth": 64,
+      "frameHeight": 30,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja T-22 do Albumu Znaków i quizu."
+    },
+    {
+      "id": "znak-G-1a",
+      "file": "generated/signs/G-1a.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja G-1a do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-G-3",
+      "file": "generated/signs/G-3.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja G-3 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-P-10",
+      "file": "generated/signs/P-10.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja P-10 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-P-11",
+      "file": "generated/signs/P-11.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja P-11 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-P-12",
+      "file": "generated/signs/P-12.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja P-12 do Albumu Znaków i pytań."
+    },
+    {
+      "id": "znak-P-13",
+      "file": "generated/signs/P-13.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "frames": 1,
+      "directions": 1,
+      "description": "Ilustracja P-13 do Albumu Znaków i pytań."
     },
     {
       "id": "znak-P-23",
@@ -540,15 +991,15 @@
       "description": "Ilustracja S-6 do Albumu Znaków i pytań."
     },
     {
-      "id": "znak-T-22",
-      "file": "generated/signs/T-22.png",
+      "id": "znak-S-7",
+      "file": "generated/signs/S-7.png",
       "width": 64,
-      "height": 30,
+      "height": 64,
       "frameWidth": 64,
-      "frameHeight": 30,
+      "frameHeight": 64,
       "frames": 1,
       "directions": 1,
-      "description": "Ilustracja T-22 do Albumu Znaków i quizu."
+      "description": "Ilustracja S-7 do Albumu Znaków i pytań."
     }
   ]
 }

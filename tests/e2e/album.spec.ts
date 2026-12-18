@@ -56,3 +56,38 @@ test('captures the sign from a stop off the roadway in free ride', async ({
     if (data[i]! > 180 && data[i + 1]! < 90 && data[i + 2]! < 100) red++;
   expect(red).toBeGreaterThan(20);
 });
+
+test('shows silhouettes and where to look for signs not found yet', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('canvas')).toHaveAttribute(
+    'data-scene',
+    'MainMenu',
+  );
+  await page.getByRole('button', { name: pl.m5c.album, exact: true }).click();
+  const album = page.getByRole('dialog', { name: pl.m5c.album });
+  await expect(album).toBeVisible();
+  const summary = album.locator('summary');
+  await summary.focus();
+  await expect(summary).toBeFocused();
+  await page.keyboard.press('Enter');
+  const card = album
+    .locator('.album-missing')
+    .filter({ has: page.getByRole('heading', { name: 'A-11a', exact: true }) });
+  await expect(card).toBeVisible();
+  await expect(card).toContainText(
+    `${pl.m5c.albumWhere} ${pl.cityPicker.warszawa}`,
+  );
+  // The silhouette shows the shape only and stays out of the reading order.
+  const silhouette = card.locator('img.album-silhouette');
+  await expect(silhouette).toHaveAttribute('aria-hidden', 'true');
+  await expect(silhouette).toHaveJSProperty('complete', true);
+  expect(
+    await silhouette.evaluate((image) => getComputedStyle(image).filter),
+  ).toContain('brightness(0)');
+  await expect(card.getByRole('img')).toHaveCount(0);
+  await expect(album.locator('.album-missing')).toHaveCount(
+    Object.keys(pl.quiz.signAlt).length,
+  );
+});
