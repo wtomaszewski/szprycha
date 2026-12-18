@@ -176,3 +176,36 @@ Zrzuty z gry przed i po zmianie. Test Playwright `escooter.spec.ts` podaje do in
 | Widok z góry | Zwykła paleta, tryb dla daltonistów i podgląd nocy (F3) w każdej z trzech misji | Na tle płyt chodnika widać wachlarze pawi i kontur poruszającego się widza. Na kostce mostu wyróżniają się dwie trójki kibiców w szalikach. W nocy detale są ciemniejsze, ale sylwetki nadal można odróżnić od tła. |
 
 [Test Playwright](../tests/e2e/warsaw-campaign.spec.ts) sprawdza regiony na trasie, nazwę i opis okna porażki, przyciski, brak animacji i kontrast w axe. Widoczność postaci oceniono na zrzutach z Chromium w rozdzielczości 1280 × 720. Testy obejmują drzewo dostępności i [manifest lektora](../assets/voice/manifest.json). Cztery kwestie związane ze strefami, w tym wskazówka po porażce, czekają na nagranie. Odsłuch z TalkBack i VoiceOver pozostaje do sprawdzenia na urządzeniach.
+
+### Uzupełnienie audytu po M21–M23
+
+| Ekran | Sprawdzenie | Wynik |
+| --- | --- | --- |
+| Wrocław, sześć skrótów z B-1 | Podejście do zakazu, wjazd rowerem i podsumowanie | Przy pierwszym zbliżeniu na 12 m do strefy „Komunikat na trasie” podpowiada objazd lub przeprowadzenie roweru. Poradę pomija ustawienie wskazówek dopiero na mecie. Po naruszeniu w regionie wyników można przeczytać o utracie szansy na trzecią gwiazdkę i premię za czas. |
+| Wieś i las | Wymuszone zdarzenia na poboczu, przy torach, o zmroku, przy bramie i podczas pomocy | Wspólny pasek z rolą `status` wyświetla tekst zdarzenia. Pięć kwestii ma teraz wpisy w manifeście. |
+| Wyścig i wyniki | Korek na moście, zatrzymanie przez Olę i nawrót nad Odrą | Region `status` „Turbo” podaje przyczynę. Na ekranie wyników nazwa grupy łączy opis skutku i ujemną liczbę punktów. |
+| Eskorta | Powtórzenie błędu GDZIE-10 przez Franka | „Komunikat na trasie” opisuje błąd bez błysku. Grupa w podsumowaniu podaje liczbę powtórzeń. |
+| Ślady gangu | Postój Kuby, sygnał ręką, odstęp i oddanie mapy | Osobny `status` „Kuba” informuje o czekaniu i kierunku skrętu. Przy zakręcie pasek przypomina o odstępie i sygnalizowaniu. Cel misji podaje warunek oddania mapy – postój na drodze dla rowerów do 2,5 m od Kuby. |
+| Zoo | Sygnał cofania i zbliżenie do tyłu autokaru | Czytnik dostaje ostrzeżenie równocześnie z aktywacją sygnału w pobliżu. Osobna porada na pasku mówi, żeby zaczekać albo ominąć pojazd z daleka. |
+| Dostawa WAW-B-01 | Napiwek Pani Haliny | Nazwa grupy w wynikach zawiera źródło i kwotę „Napiwek od Pani Haliny: +5 żetonów”. |
+
+[Pościg](../tests/e2e/chase.spec.ts) i [autokar oraz skrót](../tests/e2e/wroclaw.spec.ts) sprawdzono w Chromium. Dla pościgu i autokaru testy używają okna 844 × 390, opcji „Mniej efektów” i trybu dla daltonistów. Na zrzutach z domyślną paletą oraz w podglądzie nocy (F3) widać podpis Kuby, szeroki dach i światła autokaru. Towarzysze jadą jeden za drugim wzdłuż drogi. Przy ocenie należy obserwować ich także przed pojawieniem się paska, który może na chwilę zasłonić część trasy na telefonie.
+
+Tekst HUD i wyników ma kontrast 15,3:1 (#f4f4f4 na #1a1c2c), a komunikaty Turbo 11,4:1 (#ffcd75 na tym samym tle). Noc przyciemnia planszę, ale pozostawia tło paneli bez zmian. Komunikaty zachowują treść po ograniczeniu efektów i nie wymagają rozpoznawania barw. Testy obejmują DOM i dostępne nazwy. Odsłuch z TalkBack i VoiceOver wymaga sprawdzenia na urządzeniach.
+
+[Kuba](screenshots/290/kuba-noc.png) · [Autokar](screenshots/290/autokar-noc.png) · [Eskorta](screenshots/290/eskorta-noc.png) · [Wynik po skrócie](screenshots/290/skrot-wynik.png)
+
+W dodatkowej próbie z danymi przykładowymi na ekranie dotykowym 844 × 390 w Chromium sprawdzono trzy warianty panelu Turbo, potrącenia, napiwek i licznik eskorty. Wszystkie wiersze dało się przewinąć do widoku. Test kontrastu axe nie zgłosił naruszeń w panelu misji ani w oknie wyników.
+
+#### Kwestie do nagrania po M21–M23
+
+W [manifeście](../assets/voice/manifest.json) są teksty stałe. Po nagraniu każdej kwestii potrzebne są pliki OGG i M4A. Obecność w manifeście nie oznacza automatycznego odtwarzania wszystkich wierszy wyników.
+
+- Skróty – `driving.shortcutHint`, `missionUi.illegalShortcut`, `missionUi.noShortcutBonus`.
+- Wieś i las – `trafficEvents.cwiczenie_trasy`, `trafficEvents.przejazd_kolejowy`, `trafficEvents.kontrola_swiatel`, `trafficEvents.czytaj_oznakowanie`, `trafficEvents.po_zdarzeniu`.
+- Turbo – `missionUi.turboNotice.korek`, `missionUi.turboNotice.ola`, `missionUi.turboNotice.nawrot`, `missionUi.turboPenalty.korek`, `missionUi.turboPenalty.ola`, `missionUi.turboPenalty.nawrot`, `dialogi.WAW-A3-06.skrot`, `dialogi.WRO-A3-04.skrot`.
+- Pościg – `misje.WRO-A2-06.prowadz`, `misje.WRO-A2-06.czeka`, `misje.WRO-A2-06.lewo`, `misje.WRO-A2-06.prawo`, `misje.WRO-A2-06.odstep`, `misje.WRO-A2-06.cel1`.
+- Autokar – `driving.coachWarning`, `driving.coachHint`.
+- Do ponownego nagrania po zmianie tekstów – `dialogi.WAW-A1-04.koniec_tekst`, `dialogi.WRO-A2-06.start_tekst`, `dialogi.WRO-A2-06.koniec_tekst`.
+
+Szablony do nagrania po podstawieniu wartości to `rules.escort` (reguła z `rules.escortHints` lub zapowiedzi), `missionResults.escort` (liczba błędów), `missionResults.halinaTip` (liczba żetonów) i `missionUi.turboLoss` (potrącone punkty). Czytnik dostaje pełne zdania z wartościami. Generator manifestu odrzuca teksty z niewypełnionymi polami.

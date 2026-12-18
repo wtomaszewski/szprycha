@@ -115,3 +115,7 @@ Zrzuty `docs/screenshots/267-*.png` pochodzą z lokalnej gry w Chromium. Trasy k
 ## M21b — Wieś i las oraz Łódź (#278)
 
 Zrzut `docs/screenshots/278-kontrola-swiatel.png` pochodzi z lokalnego buildu gry w Chromium. Test Playwright `tests/e2e/wies.spec.ts` pokazuje komunikat przy starcie `WIE-B-03`.
+
+## Audyt dostępności po M21–M23 (#290)
+
+Zrzuty w `docs/screenshots/290/` wykonano lokalnie w Chromium za pomocą Playwright. Pokazują istniejące grafiki gry i lokalne fonty w podglądzie nocy oraz na ekranie wyników.
