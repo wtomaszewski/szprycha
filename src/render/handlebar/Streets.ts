@@ -19,7 +19,13 @@ function pavement(world: WorldModel) {
     const { x, y, width: w, height: h } = z;
     const road = z.kind === 'roadway';
     const cycle = z.kind === 'bike_lane' || z.kind === 'bike_path';
-    c.fillStyle = road ? '#566c86' : cycle ? '#b65b57' : '#b8c5cb';
+    c.fillStyle = road
+      ? '#566c86'
+      : cycle
+        ? '#b65b57'
+        : z.kind === 'shoulder'
+          ? '#e4bf92'
+          : '#b8c5cb';
     c.fillRect(x, y, w, h);
     if (!road || Math.max(w, h) < 10) continue;
     const along = w > h;

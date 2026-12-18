@@ -31,13 +31,32 @@ for (let y = 0; y < height; y++)
       markings.push(0);
       continue;
     }
+    // The school street splits into a signed alley and a two-way cycle bypass.
+    if (x >= 18 && x < 38 && y >= 1 && y < 6) {
+      const fork = x < 22 || x >= 34;
+      surfaces.push(y >= 4 ? 'bike' : fork || y < 3 ? 'cobble' : 'grass');
+      markings.push(0);
+      continue;
+    }
+    if (x < 12 && y >= 40 && y < 46) {
+      surfaces.push(y === 40 ? 'bike' : 'asphalt');
+      markings.push(y === 41 ? tiles.solidHorizontal : 0);
+      continue;
+    }
+    if (x === 44 && y >= 48) {
+      surfaces.push('gravel');
+      markings.push(0);
+      continue;
+    }
     const vertical = columns.some((a) => x >= a && x < a + 6);
     const horizontal = rows.some((a) => y >= a && y < a + 6);
     const sidewalk =
+      (x === 45 && y >= 48) ||
       [11, 18, 37, 44, 63, 70].includes(x) ||
       [15, 22, 39, 46].includes(y) ||
       (y === 47 && x >= 46 && x < 62);
     const cycleway = x === 19 && y >= 22 && y < 40;
+    const aidYard = x >= 20 && x < 34 && y >= 56 && y < 59;
     const workshopYard = x >= 55 && x < 61 && y >= 27 && y < 34;
     const gravelYard = x >= 22 && x < 25 && y >= 27 && y < 29;
     const shared = x >= 20 && x < 37 && y >= 12 && y < 14;
@@ -52,7 +71,7 @@ for (let y = 0; y < height; y++)
             ? 'asphalt'
             : cycleway
               ? 'bike'
-              : workshopYard
+              : workshopYard || aidYard
                 ? 'cobble'
                 : gravelYard
                   ? 'gravel'
@@ -146,7 +165,13 @@ for (const x of [384, 576, 1216, 1408, 2048, 2240])
     [768, 1184],
     [1568, 1888],
   ]) {
-    const start = x >= 2048 && a === 1568 ? ring.y + ring.edge : a!;
+    if (x === 1408 && a === 1568) continue; // flush with the shoulder
+    const schoolEntrance = a === 32 && (x === 576 || x === 1216);
+    const start = schoolEntrance
+      ? 192
+      : x >= 2048 && a === 1568
+        ? ring.y + ring.edge
+        : a!;
     const end = x >= 2048 && b === 1184 ? ring.y - ring.edge : b!;
     const gap =
       a === 32
@@ -212,6 +237,22 @@ const zones = [
     ring.edge * 2,
     { kind: 'roadway' },
   ),
+  rect('aid-yard', 640, 1792, 448, 96, { kind: 'park_path' }),
+  rect('school-alley', 704, 32, 384, 64, { kind: 'no_bikes' }),
+  rect('school-bypass', 576, 128, 640, 64, { kind: 'bike_path' }),
+  rect('school-fork-west', 576, 32, 128, 96, { kind: 'roadway' }),
+  rect('school-fork-east', 1088, 32, 128, 96, { kind: 'roadway' }),
+  rect('one-way', 0, 1280, 384, 192, { kind: 'roadway', direction: 'E' }),
+  rect('contraflow', 0, 1280, 384, 32, { kind: 'bike_lane', direction: 'W' }),
+  rect('south-shoulder', 1408, 1536, 32, 384, {
+    kind: 'shoulder',
+    direction: 'N',
+    shoulderUsable: true,
+  }),
+  rect('south-footpath', 1440, 1536, 32, 384, {
+    kind: 'sidewalk',
+    width_m: 1.5,
+  }),
   rect('school-path', 640, 384, 544, 64, { kind: 'shared_path' }),
   rect('residential', 1440, 64, 576, 96, {
     kind: 'living_zone',
@@ -225,7 +266,7 @@ const zones = [
   ),
   ...columns.flatMap((x) =>
     [x - 1, x + 6].map((side) =>
-      rect(`sidewalk-ns-${side}`, side * 32, 0, 32, 1920, {
+      rect(`sidewalk-ns-${side}`, side * 32, 0, 32, side === 44 ? 1536 : 1920, {
         kind: 'sidewalk',
         width_m: 1.5,
         speedLimit: 50,
@@ -276,6 +317,22 @@ function sign(
   });
 }
 const signs = [
+  sign('B-9', 'school-alley', 'W', 712, 104),
+  rect('school-alley-E-B-9', 1080, 20, 0, 0, {
+    code: 'B-9',
+    affects: 'school-alley',
+    facing: 'E',
+    displayOnly: true,
+  }),
+  sign('C-13', 'school-bypass', 'W', 668, 190),
+  sign('C-13', 'school-bypass', 'E', 1120, 116),
+  sign('D-3', 'one-way', 'W', 32, 1484),
+  rect('one-way-E-B-2', 312, 1264, 0, 0, {
+    code: 'B-2',
+    affects: 'one-way',
+    facing: 'E',
+    exceptBicycles: true,
+  }),
   sign('C-13/C-16', 'school-path', 'W', 664, 454),
   sign('C-13/C-16', 'school-path', 'E', 1160, 378),
   sign('D-40', 'residential', 'W', 1460, 172),
@@ -368,7 +425,19 @@ for (const [row, rowTile] of rows.entries()) {
           side,
           priorityClass,
           type: 'car',
-          turns: 'straight,left,right',
+          // Only cyclists may leave the STOP junction to the west.
+          turns:
+            name === 'stop'
+              ? {
+                  N: 'straight,left',
+                  E: 'left,right',
+                  S: 'straight,right',
+                  W: 'straight,left,right',
+                }[side]
+              : 'straight,left,right',
+          ...(id === 'south-central-S' && {
+            parallelShoulder: 'south-shoulder',
+          }),
           ...(upstream
             ? {
                 from: fromRing
@@ -388,7 +457,7 @@ for (const [row, rowTile] of rows.entries()) {
           { x: dx * distance, y: dy * distance },
         ],
       });
-      if (!upstream) {
+      if (!upstream && id !== 'stop-W') {
         // Outgoing lanes at the map boundary have no next approach.
         const exitX = dx === 0 ? 2 * (x + 96) - endX : endX;
         const exitY = dy === 0 ? 2 * (y + 96) - endY : endY;
@@ -669,8 +738,8 @@ objectLayer('traffic_routes', [
     kind: 'emergency',
     speed: 9,
     start_s: 4,
-    // The shorter route saves about five seconds. Preserve the interval between passes.
-    repeat_s: 47,
+    // Stagger passes against the queues created by the westbound turn ban.
+    repeat_s: 46,
   }),
 ]);
 objectLayer('traffic_controls', [
@@ -733,8 +802,9 @@ crossings.push(
 objectLayer('crossings', crossings);
 const props: ReturnType<typeof rect>[] = [];
 objectLayer('props', props);
-for (const name of ['triggers', 'districts', 'collectibles'])
-  objectLayer(name, []);
+pois.push(rect('training-first-aid', 736, 1792, 256, 96));
+objectLayer('triggers', [rect('training-aid-approach', 640, 1792, 448, 96)]);
+for (const name of ['districts', 'collectibles']) objectLayer(name, []);
 objectLayer('driveways', [
   rect('training-driveway', 1088, 1450, 64, 470, { direction: 'N' }),
   rect('school-exit', 1152, 384, 96, 64, { direction: 'E' }),

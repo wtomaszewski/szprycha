@@ -412,6 +412,17 @@ Na rondzie samochody wybierają zjazd lub kolejny odcinek pierścienia. Pojazd u
 
 Mini-rondo w Chromium [z góry](screenshots/298/rondo.png) i [z kierownicy](screenshots/298/kierownica.png).
 
+### Ćwiczenia w Miasteczku (M25b)
+
+| Miejsce | Jak ćwiczyć w wolnej jeździe | Widok z góry | Widok z kierownicy |
+| --- | --- | --- | --- |
+| Południowy wlot środkowego skrzyżowania | Jadąc na północ, wybierz prawe, żwirowe pobocze. Nie ma tu drogi ani pasa dla rowerów. GDZIE-03b uwzględnia pieszego na poboczu. | [Pobocze](screenshots/303/pobocze.png) | [Pobocze](screenshots/303/pobocze-kierownica.png) |
+| Na północ od szkoły | Przed B-9 wybierz drogę dla rowerów oznaczoną C-13. Łączy obie ulice. Przy wjeździe na zakazaną alejkę GDZIE-09 ma pierwszeństwo przed ZNAK-B9. | [Objazd](screenshots/303/objazd.png) | [Objazd](screenshots/303/objazd-kierownica.png) |
+| Zachodni wylot skrzyżowania ze STOP-em | T-22 pod B-2 pozwala rowerzyście jechać na zachód kontrapasem. Auta mają tylko wlot od zachodu i jadą na wschód. | [Kontraruch](screenshots/303/kontraruch.png) | [Kontraruch](screenshots/303/kontraruch-kierownica.png) |
+| Brukowany plac na południe od drugiej szkoły | Zatrzymaj się pośrodku placu. Przećwicz wybór bezpiecznego miejsca, zawołanie dorosłego i sprawdzenie reakcji, rozmowę z numerem 112 oraz oczekiwanie na pomoc. | [Plac](screenshots/303/plac-pomoc.png) i [rozmowa z 112](screenshots/303/pomoc.png) | [Dojazd](screenshots/303/plac-pomoc-kierownica.png) |
+
+Scenkę uruchamia `po_zdarzeniu` na placu. Po czterech poprawnych wyborach wracasz do jazdy. Odpowiedzi dotyczą PP-01, PP-03, PP-02 i PP-04. Ćwiczenie można powtórzyć po rozpoczęciu jazdy od nowa. Nie zalicza misji we Wrocławiu ani nie przyznaje jej nagród.
+
 ## Tabela pokrycia (każde miasto musi mieć ✓ w każdym wierszu)
 | Sytuacja | Warszawa | Wrocław | Kraków | Gdańsk | Wieś i las | Poznań | Łódź | Zakopane |
 |---|---|---|---| --- | --- | --- | --- | --- |

@@ -11,7 +11,7 @@ import {
   footprintsOverlap,
   trafficFootprints,
 } from '../../src/rules/world/Footprint';
-import { WorldModel } from '../../src/rules/world/WorldModel';
+import { contains, WorldModel } from '../../src/rules/world/WorldModel';
 import { TrafficSimulation } from '../../src/sim/TrafficSimulation';
 import { readContent } from '../../tools/content';
 
@@ -55,6 +55,8 @@ it.each([1403, 17])(
     const traffic = simulate(seed);
     const { agents } = traffic;
     expect(agents).toHaveLength(14);
+    const oneWay = world.zones.find(({ id }) => id === 'one-way')!;
+    let usedOneWay = false;
     const roundaboutLanes = new Set<string>();
     const lastMovement = agents.map(({ pos }) => ({ ...pos, tick: 0 }));
     const duration = 600 * TICKS_PER_SECOND;
@@ -63,6 +65,10 @@ it.each([1403, 17])(
       for (let i = 0; i < agents.length; i++) {
         const a = agents[i]!;
         if (a.laneId?.startsWith('rondo-')) roundaboutLanes.add(a.laneId);
+        if (contains(oneWay, a.pos)) {
+          usedOneWay = true;
+          if (Math.cos(a.heading) <= 0) throw new Error(`${a.id} ignored B-2`);
+        }
         const previous = lastMovement[i]!;
         // A moving queue at a short side phase can require several cycles.
         if (Math.hypot(a.pos.x - previous.x, a.pos.y - previous.y) > 0.3)
@@ -80,6 +86,7 @@ it.each([1403, 17])(
         }
       }
     }
+    expect(usedOneWay).toBe(true);
     expect(roundaboutLanes.size).toBe(8);
     expect(
       Math.min(...agents.map(({ junctionsPassed }) => junctionsPassed)),

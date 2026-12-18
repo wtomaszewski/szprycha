@@ -76,6 +76,7 @@ function pedestrianPictogram(
 
 export class TrainingRoad {
   readonly staticChunks: GameObjects.Image[] = [];
+  private readonly vectorSigns: (Vec2 & { art: GameObjects.Graphics })[] = [];
   private readonly lights: GameObjects.Graphics;
   private readonly countdownDigits: GameObjects.Blitter;
   private readonly countdownBobs: GameObjects.Bob[] = [];
@@ -122,13 +123,17 @@ export class TrainingRoad {
     }
     for (const [index, car] of world.parkedCars.entries())
       this.drawParkedCar(scene, car, scale, index);
-    const signs = scene.add.graphics().setDepth(6);
+    // Large maps bake the signs into chunks. The training map keeps vector
+    // edges at every zoom and only draws signs near the camera.
+    const atlas = staticMap ? scene.add.graphics().setDepth(6) : undefined;
     const signCenters: Vec2[] = [];
     for (const sign of world.signs) {
       if (sign.code === 'P-23') continue; // Surface paint is drawn by GroundPaint.
       const x = sign.x * scale;
       const y = sign.y * scale;
-      signCenters.push({ x, y });
+      const signs = atlas ?? scene.add.graphics().setDepth(6);
+      if (atlas) signCenters.push({ x, y });
+      else this.vectorSigns.push({ x, y, art: signs });
       signs.fillStyle(0x1a1c2c).fillRect(x - 2, y, 4, 19);
       if (sign.displayOnly) {
         const graffiti = scene.add.graphics().setDepth(7);
@@ -415,7 +420,7 @@ export class TrainingRoad {
         );
       }
     }
-    if (staticMap) {
+    if (staticMap && atlas) {
       const { key, width, height } = staticMap;
       this.staticChunks.push(
         ...cacheMapGraphics(
@@ -429,7 +434,7 @@ export class TrainingRoad {
         ),
         ...cacheMapGraphics(
           scene,
-          signs,
+          atlas,
           `${key}-signs`,
           width,
           height,
@@ -480,6 +485,13 @@ export class TrainingRoad {
       view.right = cx + halfW + 64;
       view.top = cy - halfH - 64;
       view.bottom = cy + halfH + 64;
+      for (const { x, y, art } of this.vectorSigns)
+        art.setVisible(
+          x + 32 >= view.left &&
+            x - 32 <= view.right &&
+            y + 32 >= view.top &&
+            y - 32 <= view.bottom,
+        );
     }
     const visible = (x: number, y: number, width = 0, height = 0) =>
       x - 16 <= view.right &&

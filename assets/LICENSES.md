@@ -136,6 +136,10 @@ Przejścia, znaki, zabudowa i punkty startowe w `maps/wroclaw.tmj` powstają w `
 
 Mapa z generatora `tools/gen-training-map.ts` korzysta z własnych kafelków, znaków i obiektów gry. Zrzuty `docs/screenshots/298/rondo.png` oraz `docs/screenshots/298/kierownica.png` pochodzą z lokalnej gry w Chromium uruchomionej przez Playwright.
 
+## M25b — Miasteczko Ruchu (#303)
+
+Generator `tools/gen-training-map.ts` wykorzystuje istniejące kafelki, znaki i grafiki gry. Scenka używa portretu Sierżant Oli i pytań z WRO-A3-05. Zrzuty obu widoków w `docs/screenshots/303/` wykonano lokalnie w Chromium za pomocą Playwright.
+
 ## Wygląd postaci i Garaż (#306)
 
 Rękawy w widoku z kierownicy rysuje lokalnie `src/render/handlebar/art.ts` z palety `riderPaint` w `src/render/riderGenerator.ts`. Zrzuty w `docs/screenshots/306/` wykonano w lokalnej grze w Chromium przez Playwright. Podgląd postaci i plansza Garażu korzystają z własnej grafiki z `src/render/workshopArt.ts`.
