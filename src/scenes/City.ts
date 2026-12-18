@@ -135,6 +135,7 @@ import type {
 import { TICKS_PER_SECOND } from '../rules/types';
 import {
   boxCenter,
+  contains,
   WorldModel,
   type PointOfInterest,
 } from '../rules/world/WorldModel';
@@ -318,6 +319,7 @@ export class City extends Scene {
   private resultsElapsed?: number;
   private masteryAtStart = new Map<string, number>();
   private readonly compactResults = matchMedia('(max-width: 760px)');
+  private shortcutApproach?: Box;
   private chaseLabel?: GameObjects.Text;
   private rivalArt?: RivalArt;
   private escort = emptyEscort;
@@ -2278,6 +2280,15 @@ export class City extends Scene {
   }
 
   private resetRules() {
+    const shortcut = this.mission?.definition.skrot?.odcinek;
+    const zone =
+      shortcut && this.mission?.definition.miasto === 'wroclaw'
+        ? this.world.zones.find(({ id }) => id === shortcut)
+        : undefined;
+    this.shortcutApproach =
+      zone && this.world.accessByZone.get(zone)?.code === 'B-1'
+        ? zone
+        : undefined;
     this.rider.blockedSeconds = 0;
     this.rider.lastBounce = undefined;
     this.rider.rebound = undefined;
@@ -2653,7 +2664,18 @@ export class City extends Scene {
       this.traffic.showCoachHint &&
       this.progress.store.profile.hints !== 'finish'
     )
-      this.message({ id: '', text: ui.driving.coachHint });
+      this.message('driving.coachHint');
+    if (
+      this.shortcutApproach &&
+      contains(this.shortcutApproach, rider.pos, 12)
+    ) {
+      if (
+        this.progress.store.profile.hints !== 'finish' &&
+        !contains(this.shortcutApproach, rider.pos)
+      )
+        this.message('driving.shortcutHint');
+      this.shortcutApproach = undefined;
+    }
     if (cyclist) this.activeAgents.push(cyclist);
     this.mission?.chase?.step(
       rider.pos,
@@ -3365,6 +3387,7 @@ export class City extends Scene {
       !this.dialogue.open &&
       !this.questionDialog.open &&
       !this.mission?.result;
+    this.hud.warnReversing(active && reversingNearby);
     audio.updateSiren(active ? sirenVolume : 0);
     if (active)
       this.citySound.scan(

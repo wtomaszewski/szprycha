@@ -1182,6 +1182,14 @@
       "text": "Odsuń się od ściany, zanim wsiądziesz.",
       "hash": "da5fb67ba1782ebfd3ef25815f4da1bb7ee340ceb1e8fae4df962c48dba2ac86"
     },
+    "driving.coachHint": {
+      "text": "Kierowca cofającego autokaru może Cię nie widzieć — zaczekaj albo omiń autokar z daleka.",
+      "hash": "4f4218b4afb8fa99735be21820524102dd02a137833fb221b5afa52e722c38c9"
+    },
+    "driving.coachWarning": {
+      "text": "Uwaga, autokar cofa!",
+      "hash": "4391917ee9579626771d22059b95724dd8df53c782932a019e83c0ba7db2667f"
+    },
     "driving.collision": {
       "text": "UPS, zatrzymaj się przed przeszkodą i wybierz inną drogę.",
       "hash": "4fdb42ae9877484995126bb3a2b58025abc62acdfee947161009ab4237a60560"
@@ -1225,6 +1233,10 @@
     "driving.mermaidFacts.syrenka-9": {
       "text": "Pionowa kreska na znaku rozdziela drogę na dwie części, więc jedź po stronie symbolu roweru.",
       "hash": "75f542ff4478bbbe570b081f9a3fca1149476a5b60873337628bebf0fbd53747"
+    },
+    "driving.shortcutHint": {
+      "text": "Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower.",
+      "hash": "d9d26bd3eea908b697f0d5e303968ebe2ab69122c7a4b9b4edeb96572b203bfc"
     },
     "driving.slowDown": {
       "text": "Zahamuj, zanim wsiądziesz lub zsiądziesz.",
@@ -1634,6 +1646,30 @@
       "text": "Wyjeżdżając z posesji, włączasz się do ruchu i ustępujesz innym uczestnikom ruchu.",
       "hash": "1c83c407c99172fcec2c8b08ece04bbf8b6010731706844be9614fb8117c98f6"
     },
+    "misje.WRO-A2-06.cel1": {
+      "text": "Aby oddać mapę, zatrzymaj się na drodze dla rowerów do 2,5 m od Kuby.",
+      "hash": "ce37c1e721d477891216aa122c361660b91c377c58fbb657b685acf567a6d395"
+    },
+    "misje.WRO-A2-06.czeka": {
+      "text": "Kuba czeka.",
+      "hash": "805fe808a9d9dc99d9eafe569c86590738c3a1fb6235650b6757a6d09aa9528f"
+    },
+    "misje.WRO-A2-06.lewo": {
+      "text": "Kuba sygnalizuje skręt w lewo.",
+      "hash": "bccd7155b1d83db1ef85ecbb1477f9fa064bacb1b392df14363633cd20f13ac4"
+    },
+    "misje.WRO-A2-06.odstep": {
+      "text": "Zachowaj odstęp i sygnalizuj manewry ręką.",
+      "hash": "a42a3305872905df2e1aeefb7584a8049cd41dbf0ec1c81e7b00316041d15d27"
+    },
+    "misje.WRO-A2-06.prawo": {
+      "text": "Kuba sygnalizuje skręt w prawo.",
+      "hash": "e647ca0ed6f59789d2e693aed228b8af908e61722a9515361bdee6fa452f4817"
+    },
+    "misje.WRO-A2-06.prowadz": {
+      "text": "Jedź za Kubą do zakrętu na Zachodzie. Zachowaj odstęp.",
+      "hash": "fb7895f34d0c821daeeb3f4d700a134dde6c5d7b8696e589e9b69cb81df1715c"
+    },
     "misje.WRO-A3-02.cel2_pytanie": {
       "text": "Gdzie możesz pojechać rowerem?",
       "hash": "b186e0af3c7e308c98598af3aae785b6b711ccbe16a3ada973b6a7094dadb2ac"
@@ -1794,6 +1830,14 @@
       "text": "Spróbuj jeszcze raz",
       "hash": "d7703985002468da18892b69a59f6cc92f4f46b6e1534ae2d56a36ddb7b8bcd2"
     },
+    "missionUi.illegalShortcut": {
+      "text": "Jazda rowerem tym skrótem była niezgodna z przepisami.",
+      "hash": "b86643622bd887dc65b60bdaf79ce86d283ff89889727119bccb8fce0e1aa5d7"
+    },
+    "missionUi.noShortcutBonus": {
+      "text": "Za przejazd przez zakaz tracisz szansę na trzecią gwiazdkę i premię za czas.",
+      "hash": "17d4654bb2d9132ae735fa640e35a93e3f1979e449d4b9bb76f4162d42844e3d"
+    },
     "missionUi.turboNotice.korek": {
       "text": "Turbo wjechał pod prąd i utknął w korku!",
       "hash": "77447dc87dc0bb1f046de8b32859f8fc27f5a38657dd8b3805d47bdf3d9fccf8"
@@ -1805,6 +1849,18 @@
     "missionUi.turboNotice.ola": {
       "text": "Ola zatrzymała Turbo za znakiem zakazu. Dalej prowadzi rower.",
       "hash": "6cc88d81e4e6726552f5bab5628e5bdc8b3a7eacac1bd612483e05e7660f2938"
+    },
+    "missionUi.turboPenalty.korek": {
+      "text": "Turbo utknął w korku",
+      "hash": "f0aa489a7a19f2c5170f09c1f65e3a737905eb5df7a64346d4f3d0039b993193"
+    },
+    "missionUi.turboPenalty.nawrot": {
+      "text": "Turbo musiał zawrócić",
+      "hash": "b973f4682a1aa87544919a2c77f4b28977fd46e177306f8543689c2c37713ab6"
+    },
+    "missionUi.turboPenalty.ola": {
+      "text": "Ola zatrzymała Turbo",
+      "hash": "d7697922a83ae6d899773e9f99be05b4daed0c19af3db3f177a0bc1a50fcadf7"
     },
     "plac.faults.cone": {
       "text": "Zostaw odstęp od pachołka.",
@@ -3330,9 +3386,29 @@
       "text": "Podczas sygnalizowania prowadź rower prosto, trzymając drugą rękę na kierownicy.",
       "hash": "bc10d58b18a71d7ad6d76da7dc14e4afafb6e328fdbd1ab50a1d4c4105aeb7c4"
     },
+    "trafficEvents.cwiczenie_trasy": {
+      "text": "Zwolnij i uważnie obserwuj drogę.",
+      "hash": "846a72b32cc5df3b2e59606324867b702809c8e5107fad2acba8c0f5c03eb839"
+    },
+    "trafficEvents.czytaj_oznakowanie": {
+      "text": "Rozejrzyj się i sprawdź oznakowanie.",
+      "hash": "928c57fa7b6bf370ad0d2635e4cbfff23d5b50e2aacb4ae6a31aaf057a3ccbe8"
+    },
     "trafficEvents.dorozka": {
       "text": "Dorożka jedzie powoli – poczekaj, aż będzie dość miejsca na bezpieczne wyprzedzanie.",
       "hash": "d73c675ad6f2251df5badbe12ea4e5a0ef227e74d0cc3109054a4d67c2c2cbe1"
+    },
+    "trafficEvents.kontrola_swiatel": {
+      "text": "Próba o zmroku. Sprawdź, czy świecą obie lampy.",
+      "hash": "76b864480bcf4f9a14dfaa51bd90c0d1270fb4a873ab8f126bd94728b6f6c0b8"
+    },
+    "trafficEvents.po_zdarzeniu": {
+      "text": "Ktoś się przewrócił – zatrzymaj się w bezpiecznym miejscu.",
+      "hash": "773a089e91b5a20c34852004125833af1ccc3b4cb51be8c9a8680c3fda3b15f1"
+    },
+    "trafficEvents.przejazd_kolejowy": {
+      "text": "Przed torami zwolnij, sprawdź obie strony i zwróć uwagę na sygnały ostrzegawcze.",
+      "hash": "f79032f2f1c86f88323598f113c61b6d4ab38fae4ce435e4eda286a0fd676e4e"
     },
     "trafficEvents.ptaki_na_sciezce": {
       "text": "Ptaki na ścieżce – zwolnij i daj im czas, żeby ustąpiły z drogi.",

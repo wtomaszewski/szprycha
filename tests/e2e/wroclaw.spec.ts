@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import questions from '../../content/pytania.json' with { type: 'json' };
+import { seedProgress } from './helpers/profile';
 import { chooseCity } from './city-picker';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import { readProfile } from './progress-profile';
@@ -253,8 +254,11 @@ for (const view of views)
 
 test('the Zoo coach reverses towards the road, waits and gives a tip', async ({
   page,
+  baseURL,
 }, testInfo) => {
   test.setTimeout(60000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seedProgress(page, baseURL, { reducedEffects: true, colorblind: true });
   await startAt(page, { x: 4620, y: 2690, heading: -Math.PI / 2 });
   const canvas = await openWroclaw(page);
   await expect
@@ -264,6 +268,9 @@ test('the Zoo coach reverses towards the road, waits and gives a tip', async ({
       { timeout: 45000, intervals: [100] },
     )
     .toBeLessThan(4776);
+  await expect(
+    page.getByRole('status').filter({ hasText: pl.driving.coachWarning }),
+  ).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('coach.png') });
   await testInfo.attach('coach', {
     path: testInfo.outputPath('coach.png'),
@@ -271,9 +278,9 @@ test('the Zoo coach reverses towards the road, waits and gives a tip', async ({
   });
   await page.keyboard.down('ArrowUp');
   try {
-    await expect(page.locator('.drive-notice')).toContainText(
-      pl.driving.coachHint,
-    );
+    await expect(
+      page.getByRole('status', { name: pl.rules.notice }),
+    ).toHaveText(pl.driving.coachHint);
     await expect(page.locator('.rule-badge')).toBeHidden();
     await expect(
       page.getByLabel(pl.progression.points, { exact: true }),
@@ -281,4 +288,22 @@ test('the Zoo coach reverses towards the road, waits and gives a tip', async ({
   } finally {
     await page.keyboard.up('ArrowUp');
   }
+});
+
+test('announces B-1 before the flower shop shortcut', async ({
+  page,
+  baseURL,
+}) => {
+  const id = 'WRO-A1-02';
+  await seedProgress(page, baseURL, { completed: ['WRO-A1-01'] });
+  await openWroclaw(page);
+  await page.keyboard.press('KeyM');
+  await page
+    .getByRole('button', { name: `${pl.phone.start} · ${pl.misje[id].tytul}` })
+    .click();
+  await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
+  await expect(page.getByRole('status', { name: pl.rules.notice })).toHaveText(
+    pl.driving.shortcutHint,
+  );
+  await expect(page.locator('.rule-badge')).toBeHidden();
 });

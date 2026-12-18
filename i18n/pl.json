@@ -367,6 +367,8 @@
     "walking": "Prowadzisz rower",
     "riding": "Jedziesz rowerem",
     "waterTitle": "Wpadnięcie do wody",
+    "coachWarning": "Uwaga, autokar cofa!",
+    "shortcutHint": "Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower.",
     "coachHint": "Kierowca cofającego autokaru może Cię nie widzieć — zaczekaj albo omiń autokar z daleka.",
     "waterHint": "Brrr! Przy wodzie jedź wolno i trzymaj się z dala od brzegu.",
     "findBike": "Podejdź do roweru",
@@ -714,7 +716,7 @@
     "smoothBonus": "Premia za płynną jazdę",
     "photos": "Zdjęcia znaków",
     "choice": "Co zrobisz?",
-    "noShortcutBonus": "Przejazd przez oznaczony nielegalny skrót wyklucza premię za czas."
+    "noShortcutBonus": "Za przejazd przez zakaz tracisz szansę na trzecią gwiazdkę i premię za czas."
   },
   "cityPicker": {
     "mapUnavailable": "Nie udało się pobrać mapy. Połącz się z internetem i wybierz miasto ponownie.",
@@ -1439,7 +1441,10 @@
     "WRO-A2-06": {
       "tytul": "Ślady gangu",
       "opis": "Kuba z gangu zgubił mapę. Jedź za nim do zakrętu na Zachodzie i oddaj mu ją na postoju.",
-      "cel1": "Zatrzymaj się przy Kubie i oddaj mu mapę.",
+      "cel1": "Aby oddać mapę, zatrzymaj się na drodze dla rowerów do 2,5 m od Kuby.",
+      "czeka": "Kuba czeka.",
+      "prawo": "Kuba sygnalizuje skręt w prawo.",
+      "lewo": "Kuba sygnalizuje skręt w lewo.",
       "odstep": "Zachowaj odstęp i sygnalizuj manewry ręką.",
       "prowadz": "Jedź za Kubą do zakrętu na Zachodzie. Zachowaj odstęp."
     },

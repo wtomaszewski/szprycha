@@ -55,6 +55,23 @@ export function collectLines(
 
   for (const key of [
     ...voiceNoticeIds,
+    'driving.coachWarning',
+    'missionUi.noShortcutBonus',
+    'missionUi.illegalShortcut',
+    ...Object.keys(translations.missionUi.turboPenalty).map(
+      (type) => `missionUi.turboPenalty.${type}`,
+    ),
+    'misje.WRO-A2-06.prowadz',
+    'misje.WRO-A2-06.czeka',
+    'misje.WRO-A2-06.lewo',
+    'misje.WRO-A2-06.prawo',
+    'misje.WRO-A2-06.odstep',
+    'misje.WRO-A2-06.cel1',
+    'trafficEvents.cwiczenie_trasy',
+    'trafficEvents.przejazd_kolejowy',
+    'trafficEvents.kontrola_swiatel',
+    'trafficEvents.czytaj_oznakowanie',
+    'trafficEvents.po_zdarzeniu',
     ...Object.keys(translations.missionUi.turboNotice).map(
       (type) => `missionUi.turboNotice.${type}`,
     ),

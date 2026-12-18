@@ -17,6 +17,7 @@ export class DrivingHud {
 
   private readonly hint = document.createElement('span');
   private readonly announcement = document.createElement('span');
+  private readonly reversing = document.createElement('span');
   private announcedAt = -Infinity;
   private readonly equipment = document.createElement('span');
   private readonly lights = document.createElement('span');
@@ -100,7 +101,15 @@ export class DrivingHud {
     this.announcement.className = 'context-hint-status';
     this.announcement.setAttribute('aria-live', 'polite');
     this.announcement.setAttribute('aria-atomic', 'true');
-    parent.prepend(this.hint, this.announcement, left, right);
+    this.reversing.className = 'context-hint-status';
+    this.reversing.setAttribute('role', 'status');
+    parent.prepend(this.reversing, this.hint, this.announcement, left, right);
+  }
+
+  warnReversing(nearby: boolean) {
+    const warning = nearby ? ui.driving.coachWarning : '';
+    if (this.reversing.textContent !== warning)
+      this.reversing.textContent = warning;
   }
 
   hideHint() {

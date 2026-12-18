@@ -13,8 +13,11 @@ test('WRO-A2-06 follows Kuba, stops by him and returns the map', async ({
 }, info) => {
   test.setTimeout(90000);
   const id = 'WRO-A2-06';
+  await page.setViewportSize({ width: 844, height: 390 });
   await installRideClock(page);
   await seedProgress(page, baseURL, {
+    reducedEffects: true,
+    colorblind: true,
     completed: Object.keys(routes).slice(0, Object.keys(routes).indexOf(id)),
   });
   // Follow the real route with a gamepad. Wait for Kuba to clear the light.
@@ -82,11 +85,14 @@ test('WRO-A2-06 follows Kuba, stops by him and returns the map', async ({
         10,
       ) >= 12,
   );
+  const signal = page.getByRole('status', { name: pl.dialogi.postacie.kuba });
+  await expect(signal).toHaveText(pl.misje[id].czeka, { timeout: 15000 });
   await page.evaluate(() => window.dispatchEvent(new Event('test:follow')));
+  await expect(signal).toHaveText(pl.misje[id].prawo, { timeout: 50000 });
   await expect(goal).toHaveText(pl.misje[id].cel1, { timeout: 50000 });
-  await expect(
-    page.getByText(pl.misje[id].odstep, { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('status', { name: pl.rules.notice })).toHaveText(
+    pl.misje[id].odstep,
+  );
   await expect(dialog).toContainText(pl.dialogi[id].koniec_tekst, {
     timeout: 15000,
   });
