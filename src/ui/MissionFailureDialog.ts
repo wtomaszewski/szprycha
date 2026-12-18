@@ -3,6 +3,8 @@ import { djCommentElement } from './DjComment';
 import { rivalLoss } from './RivalNotice';
 import { ui } from '../core/presentation';
 
+const djLineId = 'mission-failure-dj-line';
+
 export class MissionFailureDialog {
   private readonly dialog = document.createElement('dialog');
   private readonly title = document.createElement('h2');
@@ -33,11 +35,10 @@ export class MissionFailureDialog {
     this.title.setAttribute('autofocus', '');
     this.reason.id = 'mission-failure-reason';
     this.tip.id = 'mission-failure-tip';
-    this.dj.id = 'mission-failure-dj';
     this.dialog.setAttribute('aria-labelledby', this.title.id);
     this.dialog.setAttribute(
       'aria-describedby',
-      `${this.reason.id} ${this.tip.id} ${this.dj.id}`,
+      `${this.reason.id} ${this.tip.id} ${djLineId}`,
     );
     this.dialog.addEventListener('cancel', (event) => event.preventDefault());
     this.dialog.append(
@@ -73,7 +74,7 @@ export class MissionFailureDialog {
       this.reason.append(document.createElement('br'), `${label} ${loss}`);
     }
     this.tip.textContent = tip;
-    this.dj.replaceChildren(...(dj ? [djCommentElement(dj)] : []));
+    this.dj.replaceChildren(...(dj ? [djCommentElement(dj, djLineId)] : []));
     this.dialog.toggleAttribute('data-gentle', gentle);
     this.dialog.toggleAttribute('data-reduced-effects', reduced);
     this.exit.before(replay);

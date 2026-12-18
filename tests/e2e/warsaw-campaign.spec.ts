@@ -9,6 +9,8 @@ import { warsawRoutes, type Waypoint } from '../missions/warsaw-routes';
 
 test.use({ baseURL: 'http://127.0.0.1:4174', serviceWorkers: 'block' });
 
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const canvas = (page: Page) => page.locator('canvas');
 const phone = (page: Page) =>
   page.getByRole('dialog', { name: pl.phone.title });
@@ -279,7 +281,13 @@ test('mounting in the crowd explains the failure with reduced effects', async ({
   await page.keyboard.up('Space');
   await page.keyboard.press('KeyX');
   await expect(failure).toHaveAccessibleDescription(
-    `${pl.missionFailure.reasons.jazda_w_tlumie} ${pl.missionFailure.tips.jazda_w_tlumie}`,
+    new RegExp(
+      `^${escapeRegExp(
+        `${pl.missionFailure.reasons.jazda_w_tlumie} ${pl.missionFailure.tips.jazda_w_tlumie} ${pl.dialogi.postacie.dj_dzwonek}`,
+      )}\\s*(${Object.values(pl.dj.after.failure)
+        .map((line) => escapeRegExp(String(line)))
+        .join('|')})$`,
+    ),
   );
   await expect(failure.getByRole('heading')).toHaveCSS(
     'animation-name',
