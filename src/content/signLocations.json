@@ -1,0 +1,191 @@
+{
+  "A-10": ["warszawa", "wroclaw", "wies"],
+  "A-11a": ["warszawa"],
+  "A-17": ["warszawa"],
+  "A-7": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "A-9": [
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "B-1": [
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "B-2": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "B-20": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "B-9": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "C-12": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "C-13": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "C-13/C-16": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "D-1": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "D-15": ["wies"],
+  "D-17": ["warszawa", "poznan", "lodz", "zakopane"],
+  "D-3": ["miasteczko", "lodz"],
+  "D-40": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz"
+  ],
+  "D-41": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "poznan",
+    "lodz"
+  ],
+  "D-46": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "D-47": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "D-6": ["krakow", "gdansk", "poznan", "lodz"],
+  "D-6a": [
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "G-1a": ["warszawa"],
+  "G-3": ["warszawa", "wroclaw", "wies"],
+  "P-23": ["wroclaw", "krakow", "gdansk", "poznan", "lodz", "zakopane"],
+  "S-1": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ],
+  "S-2": [
+    "miasteczko",
+    "warszawa",
+    "wroclaw",
+    "krakow",
+    "gdansk",
+    "wies",
+    "poznan",
+    "lodz",
+    "zakopane"
+  ]
+}

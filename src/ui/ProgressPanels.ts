@@ -14,6 +14,15 @@ import { audioSettings } from './AudioControls';
 import { touchLayoutEditor } from './TouchLayout';
 import { stickerIcon, weeklyCard } from './WeeklyChallenge';
 import { signIllustration } from './SignIllustration';
+import { signHint } from './SignHint';
+
+function silhouette(code: string) {
+  const image = signIllustration(code, '');
+  if (!image) return [];
+  image.className = 'album-silhouette';
+  image.setAttribute('aria-hidden', 'true');
+  return [image];
+}
 
 function paragraph(text: string) {
   const p = document.createElement('p');
@@ -127,7 +136,7 @@ function album(progress: MissionProgress, content: GameContent) {
       found.push(card);
     } else {
       card.className = 'album-missing';
-      card.append(heading(kod));
+      card.append(...silhouette(kod), heading(kod), paragraph(signHint(kod)));
       missing.push(card);
     }
   }
