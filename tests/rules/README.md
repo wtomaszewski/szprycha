@@ -108,3 +108,7 @@ Nachylenie i odległość zatrzymania dla MAN-08 oraz zachowanie we mgle sprawdz
 ### M25a — Miasteczko Ruchu
 
 [16 scenariuszy](m25a.yaml) korzysta z wygenerowanej mapy Miasteczka. Przy wjeździe na rondo sprawdzają PIER-08, przy zjeździe MAN-01 i MAN-02, a na drodze wewnętrznej MSC-03 i brak podwójnej oceny PIER-06. Na ciągu pieszo-rowerowym i w strefie zamieszkania GDZIE-11 i GDZIE-07 oceniają zachowanie przy pieszych. Oba detektory przyznają tylko błędy drobne. Błąd poważny na tych odcinkach sprawdzamy przy wyjeździe przez chodnik przed nadjeżdżający samochód (MSC-03).
+
+### M25b — Miasteczko Ruchu
+
+[12 scenariuszy](m25b.yaml) sprawdza pobocze (GDZIE-03b), objazd B-9 (ZNAK-B9, GDZIE-09) i kontrapas (ZNAK-B2T22, GDZIE-02). Ten sam wjazd sprawdzamy także bez tabliczki i przy samym znaku B-9 bez strefy zakazu, zmieniając wyłącznie właściwości obiektów. Na mapie przy B-9 wygrywa GDZIE-09. PP-01…04 ocenia silnik wyborów w [teście scenki](../missions/training-first-aid.test.ts) oraz [teście wolnej jazdy](../e2e/miasteczko.spec.ts).
