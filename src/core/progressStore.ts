@@ -24,7 +24,14 @@ import { leitnerBoxes } from '../gameplay/quiz/leitner';
 import { applyProfileMastery, localDay } from '../progression/mastery';
 import type { Milestones } from '../progression/milestones';
 import { reputationXp, showsLegend } from '../progression/reputation';
-import { addWeeklyXp, rankingState } from '../rankings/state';
+import { nextSeries } from '../progression/SafetySeries';
+import {
+  RideWeek,
+  weekStatsFor,
+  weekStatsSchema,
+  type WeekStats,
+} from '../progression/weekStats';
+import { addWeeklyXp, rankingState, rankingWeekStart } from '../rankings/state';
 import { gameSpeeds, RideTempo, type GameSpeed } from './RideTempo';
 import { touchLayoutSchema } from './touchLayout';
 import { helmetColors, type HelmetColor } from '../render/spriteFrames';
@@ -226,10 +233,11 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 21;
+const profileVersion = 22;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
   workshop: inventorySchema.catch(emptyInventory),
+  weekStats: weekStatsSchema.optional().catch(undefined),
   localOnlyXp: z.number().nonnegative().optional(),
   rankedMastery: m5bProfileSchema.shape.mastery.optional(),
   gameSpeed: z.literal(gameSpeeds).catch(100),
@@ -309,7 +317,21 @@ export type RideVerdict = Pick<Verdict, 'kind' | 'ruleId'>;
 type LegacyStorage = Pick<Storage, 'getItem' | 'removeItem'>;
 type MasteryBalance = GameContent['balans']['mastery'];
 
-function trackRankingXp<T>(
+function startWeek(profile: ProgressProfile, week: string) {
+  profile.weekStats = weekStatsFor(profile.weekStats, week);
+  return profile.weekStats;
+}
+
+function refreshWeek(profile: ProgressProfile) {
+  if (!profile.weekStats) return false;
+  const week = rankingWeekStart(new Date(Date.now()));
+  if (week <= profile.weekStats.week) return false;
+  const stats = startWeek(profile, week);
+  if (!stats.previous) delete profile.weekStats;
+  return true;
+}
+
+function trackXp<T>(
   profile: ProgressProfile,
   version: string | undefined,
   at: number,
@@ -317,10 +339,10 @@ function trackRankingXp<T>(
   edit: () => T,
 ) {
   const state = profile.onlineRankings && profile.rankings;
-  if (canRank && (!version || !state || state.deleting)) return edit();
   const before = reputationXp(profile);
   const result = edit();
   const delta = reputationXp(profile) - before;
+  if (delta > 0) profile.weekStats!.xp += delta;
   if (!canRank && delta > 0)
     profile.localOnlyXp = (profile.localOnlyXp ?? 0) + delta;
   else if (version && state && !state.deleting)
@@ -341,22 +363,28 @@ class RideBatch {
   readonly times: number[] = [];
   readonly canRank: boolean[] = [];
   milestones?: Milestones;
+  week = '';
+  meters = 0;
   longest = 0;
+  weekLongest = 0;
   ticks = 0;
+  movingTicks = 0;
+
+  get pending() {
+    return this.ruleIds.length > 0 || this.meters > 0;
+  }
 
   apply(profile: ProgressProfile, weeklyVersion?: string) {
+    const stats = startWeek(profile, this.week);
+    stats.meters += this.meters;
+    stats.longestSeries = Math.max(stats.longestSeries, this.weekLongest);
     for (let i = 0; i < this.ruleIds.length; i++) {
       const rule = this.ruleIds[i]!;
       const day = this.days[i]!;
       const series = this.cleanSeries[i]!;
       if (series >= 0)
-        trackRankingXp(
-          profile,
-          weeklyVersion,
-          this.times[i]!,
-          this.canRank[i]!,
-          () =>
-            this.milestones?.good(profile, rule, series, day, this.cities[i]),
+        trackXp(profile, weeklyVersion, this.times[i]!, this.canRank[i]!, () =>
+          this.milestones?.good(profile, rule, series, day, this.cities[i]),
         );
       applyProfileMastery(
         profile,
@@ -498,7 +526,8 @@ function decodeProfile(
       raw.version === 17 ||
       raw.version === 18 ||
       raw.version === 19 ||
-      raw.version === 20)
+      raw.version === 20 ||
+      raw.version === 21)
   )
     raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
@@ -691,7 +720,10 @@ function retireLegacy(storage: LegacyStorage | undefined, hasLegacy: boolean) {
 
 export class ProgressStore {
   private queue = Promise.resolve();
+  private readonly calendar = new RideWeek();
   private ride = new RideBatch();
+  private seriesWeek = '';
+  private weekSeries = 0;
   private cleanStreak = 0;
   private readonly unusedMastery = new Map<
     string,
@@ -775,7 +807,7 @@ export class ProgressStore {
           raw === undefined && !index
             ? getFallback()
             : decodeProfile(raw, avatarId);
-        if (!profileSchema.safeParse(raw).success)
+        if (refreshWeek(profile) || !profileSchema.safeParse(raw).success)
           await records.put(key, profile);
         if (!index || index.length <= 1 || reset) {
           const entries = index ?? [];
@@ -849,7 +881,7 @@ export class ProgressStore {
       if (!raw || hasFutureVersion(raw)) return;
       const { profile, reset } = decodeProfile(raw);
       if (reset) return;
-      if (!profileSchema.safeParse(raw).success)
+      if (refreshWeek(profile) || !profileSchema.safeParse(raw).success)
         await records.put(key, profile);
       Object.assign(entry, summary(key, profile));
       await records.put(profileIndexKey, index);
@@ -896,21 +928,61 @@ export class ProgressStore {
     });
   }
 
-  change<T>(edit: (profile: ProgressProfile, canRank: boolean) => T): T {
+  change<T>(
+    edit: (profile: ProgressProfile, canRank: boolean, stats: WeekStats) => T,
+  ): T {
     // Capture eligibility now, before asynchronous storage can observe another ride.
     const canRank = this.canRank;
     const version = this.rankingXpVersion;
-    const at = version ? Date.now() : 0;
-    const apply = (profile: ProgressProfile) =>
-      trackRankingXp(profile, version, at, canRank, () =>
-        edit(profile, canRank),
+    const at = Date.now();
+    const week = this.calendar.at(at);
+    const apply = (profile: ProgressProfile) => {
+      const stats = startWeek(profile, week);
+      const result = trackXp(profile, version, at, canRank, () =>
+        edit(profile, canRank, stats),
       );
+      // Settings-only edits should not create a week of activity.
+      if (
+        !stats.previous &&
+        !stats.xp &&
+        !stats.missions &&
+        !stats.meters &&
+        !stats.longestSeries &&
+        !stats.improved.length
+      )
+        delete profile.weekStats;
+      return result;
+    };
     const result = apply(this.profile);
     this.save(apply);
     return result;
   }
 
+  currentWeekStats() {
+    const week = this.calendar.at(Date.now());
+    if (this.profile.weekStats && this.profile.weekStats.week < week)
+      return this.change((_profile, _canRank, stats) => stats);
+    return weekStatsFor(this.profile.weekStats, week);
+  }
+
+  private rideStats(at: number) {
+    const week = this.calendar.at(at);
+    if (this.ride.pending && this.ride.week !== week) this.save();
+    this.ride.week = week;
+    return startWeek(this.profile, week);
+  }
+
+  recordDistance(meters: number) {
+    if (!(meters > 0)) return;
+    this.rideStats(Date.now()).meters += meters;
+    if (!this.sessionOnly) {
+      this.ride.meters += meters;
+      if (++this.ride.movingTicks >= rideSaveTicks) this.save();
+    }
+  }
+
   prepareRide(rules: readonly { id: string }[]) {
+    this.weekSeries = 0;
     for (const { id } of rules) {
       if (
         !Object.hasOwn(this.profile.mastery, id) &&
@@ -929,12 +1001,17 @@ export class ProgressStore {
     milestones?: Milestones,
     city?: CampaignCity,
   ) {
-    const batch = this.ride;
     const persistent = !this.sessionOnly;
     if (verdicts.length) {
       const canRank = this.canRank;
       const rideDay = day ?? this.currentDay();
-      const at = this.rankingXpVersion ? Date.now() : 0;
+      const at = Date.now();
+      const stats = this.rideStats(at);
+      const batch = this.ride;
+      if (this.seriesWeek !== stats.week) {
+        this.seriesWeek = stats.week;
+        this.weekSeries = 0;
+      }
       let clean = Boolean(milestones);
       for (let i = 0; clean && i < verdicts.length; i++)
         clean = verdicts[i]!.kind === 'good';
@@ -942,33 +1019,25 @@ export class ProgressStore {
       if (!clean) this.cleanStreak = 0;
       for (let i = 0; i < verdicts.length; i++) {
         const { kind, ruleId } = verdicts[i]!;
+        // The HUD's longest includes the all-time record. Only road verdicts
+        // earned this week contribute to this separate streak.
+        if (longest > 0) {
+          this.weekSeries = nextSeries(this.weekSeries, kind);
+          stats.longestSeries = Math.max(stats.longestSeries, this.weekSeries);
+          batch.weekLongest = Math.max(batch.weekLongest, this.weekSeries);
+        }
         // A tick with any violation earns no milestone or challenge credit.
         const eligibleSeries = clean ? ++this.cleanStreak : -1;
-        if (clean) {
-          if (this.rankingXpVersion || !canRank)
-            trackRankingXp(
-              this.profile,
-              this.rankingXpVersion,
-              at,
-              canRank,
-              () =>
-                milestones!.good(
-                  this.profile,
-                  ruleId,
-                  eligibleSeries,
-                  rideDay,
-                  city,
-                ),
-            );
-          else
+        if (clean)
+          trackXp(this.profile, this.rankingXpVersion, at, canRank, () =>
             milestones!.good(
               this.profile,
               ruleId,
               eligibleSeries,
               rideDay,
               city,
-            );
-        }
+            ),
+          );
         applyProfileMastery(
           this.profile,
           canRank,
@@ -993,7 +1062,11 @@ export class ProgressStore {
       progression.longestSeries = Math.max(progression.longestSeries, longest);
       batch.longest = Math.max(batch.longest, longest);
     }
-    if (persistent && batch.ruleIds.length && ++batch.ticks >= rideSaveTicks)
+    if (
+      persistent &&
+      this.ride.ruleIds.length &&
+      ++this.ride.ticks >= rideSaveTicks
+    )
       this.save();
   }
 
@@ -1010,7 +1083,7 @@ export class ProgressStore {
   }
 
   private save(edit?: (profile: ProgressProfile) => unknown) {
-    const batch = this.ride.ruleIds.length ? this.ride : undefined;
+    const batch = this.ride.pending ? this.ride : undefined;
     if (batch) this.ride = new RideBatch();
     const { updateProgress } = this;
     if (!updateProgress || this.sessionOnly || (!batch && !edit)) return;
@@ -1038,7 +1111,7 @@ export class ProgressStore {
       await records.put(this.localId, profile);
     }).catch(() => {
       this.sessionOnly = true;
-      if (this.ride.ruleIds.length) this.ride = new RideBatch();
+      if (this.ride.pending) this.ride = new RideBatch();
     });
     this.queue = this.queue.then(() => write);
   }

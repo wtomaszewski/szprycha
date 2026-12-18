@@ -42,6 +42,19 @@ export interface Rider {
   speed: number;
   walking: boolean;
 }
+/** Shared by local stats and ranking evidence. Forced recovery is not pedalling. */
+export function riddenMeters(
+  rider: Pick<Rider, 'x' | 'y' | 'impact'>,
+  x: number,
+  y: number,
+  walking: boolean,
+  metersPerPixel: number,
+) {
+  return walking || rider.impact
+    ? 0
+    : Math.hypot(rider.x - x, rider.y - y) * metersPerPixel;
+}
+
 export interface DriveInput {
   x: number;
   y: number;

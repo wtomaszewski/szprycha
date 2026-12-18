@@ -11,6 +11,10 @@ export function seriesMultiplier(balance: ComboBalance, consecutive: number) {
   );
 }
 
+export function nextSeries(consecutive: number, kind: Verdict['kind']) {
+  return kind === 'good' ? consecutive + 1 : 0;
+}
+
 export class SafetySeries {
   constructor(
     private readonly balance: ComboBalance,
@@ -27,7 +31,7 @@ export class SafetySeries {
   }
 
   receive(kind: Verdict['kind']) {
-    this.consecutive = kind === 'good' ? this.consecutive + 1 : 0;
+    this.consecutive = nextSeries(this.consecutive, kind);
     this.longest = Math.max(this.longest, this.consecutive);
   }
 }
