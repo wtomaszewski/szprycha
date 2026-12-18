@@ -97,8 +97,11 @@ test('WAW-T-02 waits for the helmet and brake even after the clock runs out', as
   await expect(panel.getByRole('status')).toContainText(labels.intro);
   await button(page, labels.depart).click();
   await expect(panel.getByRole('status')).toContainText(labels.blocked);
-  await expect(panel).toContainText(labels.parts.helmet.fault);
-  await button(page, labels.parts.helmet.repair).click();
+  await expect(panel).toContainText('Pasek kasku jest rozpięty.');
+  const fasten = button(page, 'Dopasuj kask i zapnij pasek');
+  await expect(fasten).toBeVisible();
+  await page.screenshot({ path: info.outputPath('helmet.png') });
+  await fasten.click();
   await button(page, labels.depart).click();
   await expect(panel.getByRole('status')).toContainText(labels.blocked);
   await expect(panel).toContainText(labels.parts.brake.fault);

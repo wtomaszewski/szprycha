@@ -291,8 +291,10 @@ export function garageArt(
   tile.rect(25, 40, 4, 1, ink);
   helmet(tile, 14, 20, color, outfit.kask);
   if (inspection.status('helmet') === 'fault') {
-    tile.line(18, 34, 14, 42, ink);
-    tile.line(32, 34, 36, 42, ink);
+    tile.line(18, 34, 14, 42, gold);
+    tile.line(32, 34, 36, 42, gold);
+    tile.rect(13, 41, 2, 2, white);
+    tile.rect(36, 41, 2, 2, white);
   } else {
     tile.line(18, 34, 22, 44, ink);
     tile.line(32, 34, 30, 44, ink);
