@@ -756,19 +756,25 @@ pois.push(
 blocks.push(
   rect('garaz-kazika', 1760, 768, 192, 96, { height: 2, tint: 0x8dc6ad }),
 );
+// Pin flocks to their trees so adding a tree elsewhere cannot move them.
+for (const [x, y, pigeons = false] of [
+  [ring.x, ring.y],
+  [331, 742],
+  [718, 723, true],
+  [815, 780],
+  [296, 1062],
+  [155, 765, true],
+  [708, 472],
+  [765, 463],
+  [1000, 742, true],
+  [1740, 940],
+  [2000, 449],
+  [1450, 1534, true],
+] as const)
+  props.push(
+    rect(`prop-tree-${x}-${y}`, x, y, 0, 0, { kind: 'tree', turn: 0, pigeons }),
+  );
 for (const [kind, x, y, turn = 0] of [
-  ['tree', ring.x, ring.y],
-  ['tree', 331, 742],
-  ['tree', 718, 723],
-  ['tree', 815, 780],
-  ['tree', 296, 1062],
-  ['tree', 155, 765],
-  ['tree', 708, 472],
-  ['tree', 765, 463],
-  ['tree', 1000, 742],
-  ['tree', 1740, 940],
-  ['tree', 2000, 449],
-  ['tree', 1450, 1534],
   ['lamp', 691, 707],
   ['lamp', 590, 485, 2],
   ['lamp', 579, 787, 2],

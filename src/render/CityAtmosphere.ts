@@ -54,7 +54,8 @@ export class CityAtmosphere {
     this.drops = props.filter(({ kind }) => kind === 'lamp');
     this.birds = props
       .filter(({ kind }) => kind === 'tree')
-      .filter((_, i) => i % 3 === 1)
+      // Maps without explicit flock locations keep their original spacing.
+      .filter(({ pigeons }, i) => pigeons ?? i % 3 === 1)
       .map(({ x, y }) => ({
         x: x + 18,
         y: y - 13,

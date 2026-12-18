@@ -21,6 +21,7 @@ type Prop = {
   kind: PropKind;
   frame: number;
   turn: number;
+  pigeons?: boolean;
 };
 
 export function readProps(
@@ -36,7 +37,10 @@ export function readProps(
       obj.properties?.find(({ name }: { name: string }) => name === 'turn')
         ?.value ?? 0,
     );
-    return [{ x: obj.x ?? 0, y: obj.y ?? 0, kind, frame, turn }];
+    const pigeons = obj.properties?.find(
+      ({ name }: { name: string }) => name === 'pigeons',
+    )?.value as boolean | undefined;
+    return [{ x: obj.x ?? 0, y: obj.y ?? 0, kind, frame, turn, pigeons }];
   });
 }
 
