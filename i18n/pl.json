@@ -3035,6 +3035,7 @@
     "albumHint": "Zsiądź z roweru, zatrzymaj się w bezpiecznym miejscu obok znaku i zrób zdjęcie.",
     "albumWhere": "Gdzie szukać:",
     "albumElsewhere": "i inne miejsca",
+    "albumAlley": "{place} – Aleja znaków",
     "signalCountdownHint": "Liczniki są tylko na niektórych skrzyżowaniach. Zawsze kieruj się kolorem światła.",
     "lockedSign": "Do odkrycia",
     "photoSaved": "Zdjęcie trafiło do Albumu Znaków.",

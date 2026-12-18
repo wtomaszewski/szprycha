@@ -1,7 +1,17 @@
 {
+  "A-1": ["miasteczko/aleja"],
   "A-10": ["warszawa", "wroclaw", "wies"],
   "A-11a": ["warszawa"],
+  "A-14": ["miasteczko/aleja"],
+  "A-16": ["miasteczko/aleja"],
   "A-17": ["warszawa"],
+  "A-2": ["miasteczko/aleja"],
+  "A-21": ["miasteczko/aleja"],
+  "A-24": ["miasteczko/aleja"],
+  "A-29": ["miasteczko/aleja"],
+  "A-30": ["miasteczko/aleja"],
+  "A-5": ["miasteczko/aleja"],
+  "A-6a": ["miasteczko/aleja"],
   "A-7": [
     "miasteczko",
     "warszawa",
@@ -13,6 +23,7 @@
     "lodz",
     "zakopane"
   ],
+  "A-8": ["miasteczko/aleja"],
   "A-9": [
     "warszawa",
     "wroclaw",
@@ -54,6 +65,8 @@
     "lodz",
     "zakopane"
   ],
+  "B-33": ["miasteczko/aleja"],
+  "B-43": ["miasteczko/aleja"],
   "B-9": [
     "miasteczko",
     "warszawa",
@@ -98,6 +111,12 @@
     "lodz",
     "zakopane"
   ],
+  "C-13a": ["miasteczko/aleja"],
+  "C-16": ["miasteczko/aleja"],
+  "C-2": ["miasteczko/aleja"],
+  "C-4": ["miasteczko/aleja"],
+  "C-5": ["miasteczko/aleja"],
+  "C-9": ["miasteczko/aleja"],
   "D-1": [
     "miasteczko",
     "warszawa",
@@ -111,6 +130,7 @@
   ],
   "D-15": ["wies"],
   "D-17": ["warszawa", "poznan", "lodz", "zakopane"],
+  "D-2": ["miasteczko/aleja"],
   "D-3": ["miasteczko", "lodz"],
   "D-40": [
     "miasteczko",
@@ -163,8 +183,13 @@
     "lodz",
     "zakopane"
   ],
+  "D-6b": ["miasteczko/aleja"],
   "G-1a": ["warszawa"],
   "G-3": ["warszawa", "wroclaw", "wies"],
+  "P-10": ["miasteczko/aleja"],
+  "P-11": ["miasteczko/aleja"],
+  "P-12": ["miasteczko/aleja"],
+  "P-13": ["miasteczko/aleja"],
   "P-23": ["wroclaw", "krakow", "gdansk", "poznan", "lodz", "zakopane"],
   "S-1": [
     "miasteczko",
@@ -187,5 +212,8 @@
     "poznan",
     "lodz",
     "zakopane"
-  ]
+  ],
+  "S-6": ["miasteczko/aleja"],
+  "S-7": ["miasteczko/aleja"],
+  "T-22": ["miasteczko/aleja"]
 }

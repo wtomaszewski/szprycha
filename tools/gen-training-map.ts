@@ -865,6 +865,54 @@ for (const [kind, x, y, turn = 0] of [
   ['kiosk', 709, 974],
 ] as const)
   props.push(rect(`prop-${kind}-${x}-${y}`, x, y, 0, 0, { kind, turn }));
+// "Aleja znaków": educational boards for album signs with no real road
+// situation in the game. They stand on the sidewalks around block-west, next
+// to the tutorial start, and are display data only (never in `signs`). The
+// walk runs east along y = 22, south along x = 11 and west along y = 39, in
+// album group order (A, B, C, D, T, P, S). Gaps keep the lamp, the corner
+// tree and the B-2/B-20 signs clear.
+const alley = [
+  'A-1',
+  'A-2',
+  'A-5',
+  'A-6a',
+  'A-8',
+  'A-14',
+  'A-16',
+  'A-21',
+  'A-24',
+  'A-29',
+  'A-30',
+  'B-33',
+  'B-43',
+  'C-2',
+  'C-4',
+  'C-5',
+  'C-9',
+  'C-13a',
+  'C-16',
+  'D-2',
+  'D-6b',
+  'T-22',
+  'P-10',
+  'P-11',
+  'P-12',
+  'P-13',
+  'S-6',
+  'S-7',
+];
+const alleySpots = [
+  ...Array.from({ length: 8 }, (_, i) => [24 + i * 38, 22 * 32 + 13]),
+  ...Array.from({ length: 13 }, (_, i) => [11 * 32 + 16, 768 + i * 36]),
+  ...Array.from({ length: 7 }, (_, i) => [264 - i * 40, 39 * 32 + 13]),
+];
+objectLayer(
+  'exhibits',
+  alley.map((code, i) => {
+    const [x, y] = alleySpots[i]!;
+    return rect(`aleja-${code}`, x!, y!, 0, 0, { code });
+  }),
+);
 await write(
   'miasteczko',
   14,

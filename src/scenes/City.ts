@@ -127,6 +127,7 @@ import {
 import type { GameContent } from '../content/schemas';
 import { RuleDebugOverlay } from '../render/RuleDebugOverlay';
 import { TrainingRoad } from '../render/TrainingRoad';
+import { ExhibitBoards } from '../render/ExhibitBoards';
 import { IntersectionManager } from '../rules/priority/IntersectionManager';
 import { RuleEngine } from '../rules/RuleEngine';
 import { lightsRequired } from '../rules/detectors/MSC-04';
@@ -633,6 +634,7 @@ export class City extends Scene {
         ? { key: mapId, width: this.worldWidth, height: this.worldHeight }
         : undefined,
     );
+    new ExhibitBoards(this, this.world);
     const spawn = tilemap
       .getObjectLayer('spawns')
       ?.objects.find((o) => o.name === 'player');

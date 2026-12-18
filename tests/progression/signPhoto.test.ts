@@ -50,6 +50,7 @@ const world: PhotoWorld = {
   crossings: [crossing],
   signs: [displayOnly, sign, unknown],
   signals: [],
+  exhibits: [],
 };
 const known = new Map([
   ['B-20', true],
@@ -74,6 +75,48 @@ it.each([
   (position, speed, walking, collected) => {
     expect(
       nearbyPhotoSubject(world, position, speed, walking, known, collected, 6),
+    ).toBeUndefined();
+  },
+);
+
+// An Aleja znaków board next to the crossing, away from the stop sign.
+const board: WorldModel['exhibits'][number] = {
+  id: 'aleja-P-13',
+  code: 'P-13',
+  x: 19,
+  y: 1,
+  width: 0,
+  height: 0,
+};
+const alley: PhotoWorld = { ...world, exhibits: [board] };
+const alleyKnown = new Map([...known, ['P-13', true]]);
+
+it('photographs an alley board on foot at a standstill on the sidewalk', () => {
+  expect(
+    nearbyPhotoSubject(alley, { x: 20, y: 1 }, 0, true, alleyKnown, {}, 6),
+  ).toBe(board);
+  expect(world.signs).not.toContain(board);
+});
+
+it.each([
+  ['riding', { x: 20, y: 1 }, 0, false, {}],
+  ['moving', { x: 20, y: 1 }, 0.5, true, {}],
+  ['on the crossing', { x: 15, y: 1 }, 0, true, {}],
+  ['on the roadway', { x: 20, y: 3 }, 0, true, {}],
+  ['already in the album', { x: 20, y: 1 }, 0, true, { 'P-13': 'photo' }],
+] as const)(
+  'does not photograph an alley board when %s',
+  (_, position, speed, walking, collected) => {
+    expect(
+      nearbyPhotoSubject(
+        alley,
+        position,
+        speed,
+        walking,
+        alleyKnown,
+        collected,
+        6,
+      ),
     ).toBeUndefined();
   },
 );
