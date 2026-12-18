@@ -1,0 +1,66 @@
+map: maps/miasteczko.tmj
+scenarios:
+  - name: GDZIE-03b prawe pobocze na północ
+    player: { x: 1424, y: 1850, heading: -90, speed: 4 }
+    inputs: [{ t: 1, y: 1765 }]
+    expect: { GDZIE-03b: [], GDZIE-04: [] }
+
+  - name: GDZIE-03b jezdnia zamiast wolnego pobocza
+    player: { x: 1388, y: 1850, heading: -90, speed: 4 }
+    inputs: [{ t: 1, y: 1765 }]
+    expect: { GDZIE-03b: [minor] }
+    evidence: { GDZIE-03b: { lane: south-central-S } }
+
+  - name: GDZIE-03b nie zjeżdżaj na pobocze zajęte przez pieszego
+    player: { x: 1388, y: 1850, heading: -90, speed: 2 }
+    agents: [{ id: pieszy, kind: pedestrian, x: 1424, y: 1800, speed: 0 }]
+    inputs: [{ t: 1, y: 1808 }]
+    expect: { GDZIE-03b: [] }
+
+  - name: GDZIE-03b pobocze po przeciwnej stronie jezdni
+    player: { x: 1240, y: 1700, heading: 90, speed: 3 }
+    inputs: [{ t: 1, y: 1764 }]
+    expect: { GDZIE-03b: [] }
+
+  - name: B-9 objazd przy szkole łączy oba końce alejki
+    player: { x: 676, y: 164, speed: 4 }
+    duration: 5
+    inputs: [{ t: 5, x: 1110 }]
+    expect: { ZNAK-B9: [], GDZIE-09: [], GDZIE-04: [], GDZIE-02: [] }
+
+  - name: B-9 wjazd na zakazaną alejkę daje tylko poważny błąd
+    player: { x: 674, y: 72, speed: 3 }
+    inputs: [{ t: 1, x: 738 }]
+    expect: { ZNAK-B9: [], GDZIE-09: [major] }
+
+  - name: B-9 sam znak na tej samej alejce bez zakazu obszarowego
+    properties: { school-alley: { kind: roadway } }
+    player: { x: 674, y: 72, speed: 3 }
+    inputs: [{ t: 1, x: 738 }]
+    expect: { ZNAK-B9: [minor], GDZIE-09: [] }
+
+  - name: B-9 zejście z roweru przed znakiem
+    player: { x: 674, y: 72, mode: walking_bike, speed: 1.5 }
+    inputs: [{ t: 1, x: 706 }]
+    expect: { ZNAK-B9: [], GDZIE-09: [] }
+
+  - name: B-2 z T-22 zezwala na wjazd kontrapasem
+    player: { x: 398, y: 1296, heading: 180, speed: 3 }
+    inputs: [{ t: 1, x: 334 }]
+    expect: { ZNAK-B2T22: [], GDZIE-02: [] }
+
+  - name: B-2 z T-22 nie usprawiedliwia jazdy pod prąd obok kontrapasa
+    player: &offLane { x: 398, y: 1340, heading: 180, speed: 3 }
+    inputs: [{ t: 1, x: 334 }]
+    expect: { ZNAK-B2T22: [], GDZIE-02: [minor] }
+
+  - name: B-2 bez T-22 zabrania tego samego wjazdu
+    properties: { one-way-E-B-2: { exceptBicycles: false } }
+    player: *offLane
+    inputs: [{ t: 1, x: 334 }]
+    expect: { ZNAK-B2T22: [major] }
+
+  - name: GDZIE-02 kontrapas służy wyłącznie do jazdy na zachód
+    player: { x: 132, y: 1296, speed: 3 }
+    inputs: [{ t: 1, x: 196 }]
+    expect: { GDZIE-02: [minor], ZNAK-B2T22: [] }
