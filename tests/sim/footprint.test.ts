@@ -76,3 +76,22 @@ it('tests the nose and lateral clearance independently when approaching a crossi
   ).toBe(Infinity);
   expect(track.obstacleAhead(16, { x: 12, y: 0 }, 0, tram)).toBe(Infinity);
 });
+
+it('keeps oblique obstacles in reach at a bend and ignores distant walkers', () => {
+  const turn = new RoadPath('turn', [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 10, y: 8 },
+  ]);
+  const { car, pedestrian } = trafficFootprints;
+  const gap = (x: number, y: number) =>
+    turn.obstacleAhead(0, { x, y }, 0.12, car, 0, pedestrian, Math.PI / 4);
+  // A diagonal pedestrian footprint reaches the car beyond its axis-aligned width.
+  expect(gap(6, 1.3)).toBeCloseTo(
+    6 - car.halfLength - 0.12 - 0.25 * Math.SQRT2,
+  );
+  expect(gap(10, 7)).toBeCloseTo(
+    17 - car.halfLength - 0.12 - 0.25 * Math.SQRT2,
+  );
+  expect(gap(25, 20)).toBe(Infinity);
+});

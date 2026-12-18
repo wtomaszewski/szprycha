@@ -157,6 +157,14 @@ export class RoadPath {
       let halfWidth = (footprint?.halfWidth ?? 0) + clearance;
       let halfLength = (footprint?.halfLength ?? 0) + clearance;
       if (obstacle) {
+        // Both projections are bounded by the sum of the half extents.
+        // Skip distant walkers before computing the exact rotated footprint.
+        const reach = obstacle.halfLength + obstacle.halfWidth;
+        if (
+          Math.abs(across) > halfWidth + reach ||
+          along > length + halfLength + reach
+        )
+          continue;
         const angle = heading - segmentHeading;
         const cos = Math.abs(Math.cos(angle));
         const sin = Math.abs(Math.sin(angle));
