@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { chooseCity, cityPin, driveTo } from './city-picker';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import questions from '../../content/pytania.json' with { type: 'json' };
@@ -17,6 +17,28 @@ const questionDialog = (page: Page) =>
   page.getByRole('dialog', { name: pl.progression.questionTitle });
 const failure = (page: Page, title = pl.missionFailure.title) =>
   page.getByRole('dialog', { name: title, exact: true });
+const djRegion = (scope: Locator) =>
+  scope.getByRole('region', { name: pl.dj.after.label, exact: true });
+const djLines = (
+  ...categories: ('clean' | 'habit' | 'mistakes' | 'failure')[]
+) =>
+  new RegExp(
+    categories
+      .flatMap((category) => Object.values(pl.dj.after[category]))
+      .map((line) => String(line).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('|'),
+  );
+/** WAW-T-01 jako zwykła misja: samouczek nie ma komentarza DJ-a. */
+async function asRegularMission(page: Page, limit?: number) {
+  await page.route('**/data/content.json', async (route) => {
+    const response = await route.fetch();
+    const content: GameContent = await response.json();
+    const mission = content.misje.find(({ id }) => id === 'WAW-T-01')!;
+    mission.typ = 'trening';
+    if (limit) mission.limit_s = limit;
+    await route.fulfill({ response, json: content });
+  });
+}
 const questionFor = (rule: string) =>
   questions.pytania.find(({ przepisy }) => przepisy.includes(rule))!;
 
@@ -125,6 +147,7 @@ test('recovers from a helmet mistake and keeps XP, mastery and mission progress 
   await expect(page.locator('.mission-confetti')).toBeVisible();
   const summary = page.getByRole('region', { name: pl.missionUi.result });
   await expect(summary).toContainText(`${pl.missionResults.timeBonus} +500`);
+  await expect(djRegion(summary)).toHaveCount(0);
   const points = Number(
     (await summary.textContent())?.match(
       new RegExp(`${pl.missionUi.yourPoints} (\\d+)`),
@@ -340,6 +363,7 @@ test.describe('Road Attention on the training map', () => {
     page,
   }) => {
     test.setTimeout(45_000);
+    await asRegularMission(page);
     const { tap } = await mockGamepad(page);
     const { canvas, resume, attention, question, stop } =
       await reachStopQuestion(
@@ -383,6 +407,13 @@ test.describe('Road Attention on the training map', () => {
     await expect(result).toContainText(pl.missionUi.yourPoints);
     await expect(result).toContainText(`${pl.progression.missionSeries} 1`);
     await expect(result).toContainText(`${pl.progression.tokens} +10`);
+    const dj = djRegion(result);
+    await expect(dj).toContainText(pl.dialogi.postacie.dj_dzwonek);
+    await expect(dj).toContainText(djLines('clean', 'habit', 'mistakes'));
+    await expect(dj.locator('.dialogue-portrait')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
     await page.screenshot({ path: 'test-results/m5a-wynik.png' });
     const moments = result.getByRole('button', {
       name: '3 momenty do obejrzenia',
@@ -499,6 +530,7 @@ test('shows the saved gentle heading without animation when a mission times out'
   await expect(lesson).toContainText(pl.missionFailure.reasons.czas_minal);
   await expect(lesson).toContainText(pl.missionFailure.tips.czas_minal);
   await expect(lesson.locator('h2')).toHaveCSS('animation-name', 'none');
+  await expect(djRegion(lesson)).toHaveCount(0);
   await page.screenshot({
     path: process.env.UPDATE_FAILURE_SCREENSHOTS
       ? 'docs/screenshots/97-lagodny.png'
@@ -509,6 +541,19 @@ test('shows the saved gentle heading without animation when a mission times out'
     'data-scene',
     'MainMenu',
   );
+});
+
+test('DJ Dzwonek comforts after a failed mission', async ({ page }) => {
+  await asRegularMission(page, 1);
+  await page.goto('/');
+  await chooseCity(page, 'warszawa', 'campaign');
+  await skipDialogue(page);
+  const lesson = failure(page);
+  await expect(lesson).toContainText(pl.missionFailure.reasons.czas_minal);
+  const dj = djRegion(lesson);
+  await expect(dj).toContainText(pl.dialogi.postacie.dj_dzwonek);
+  await expect(dj).toContainText(djLines('failure'));
+  await expect(dj).not.toContainText(djLines('clean', 'habit', 'mistakes'));
 });
 
 test('opens SzprychaApp at a stop and plays the opening and closing dialogues', async ({

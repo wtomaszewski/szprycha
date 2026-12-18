@@ -8,6 +8,7 @@ import {
 import type { ProgressStore } from '../core/progressStore';
 import type { MissionResult } from '../gameplay/MissionSystem';
 
+import { djCommentElement } from './DjComment';
 import { accessibilityPreferences } from './RidePreferences';
 
 const labels = ui.missionResults;
@@ -140,7 +141,9 @@ export class MissionResults {
       repeated,
       storyStep,
       legend,
+      dj,
     }: {
+      dj?: string;
       repeated?: number;
       storyMessage?: string;
       storyStep: boolean;
@@ -231,6 +234,7 @@ export class MissionResults {
       textElement('p', displayNickname(this.store.profile.nickname, legend)),
       highlights,
     );
+    if (dj) overview.append(djCommentElement(dj));
     const addCount = (key: string, count: number) => {
       const label = translate(key, { count: String(count) });
       const row = textElement('p', label);

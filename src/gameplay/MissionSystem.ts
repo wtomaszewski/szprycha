@@ -46,6 +46,8 @@ export type MissionResult = Outcome & {
   timeBonusEnabled?: false;
   illegalShortcut: boolean;
   fellInWater?: true;
+  /** Powrót do punktu kontrolnego po pominiętym wymaganym nawyku. */
+  missedHabit?: true;
   points: number;
   completionPoints: number;
   habitPoints: number;
@@ -114,6 +116,7 @@ export class MissionSystem {
   private choice?: { position: Vec2; correct: boolean };
   private readonly evaluatedChoices = new Set<number>();
   private fellInWater = false;
+  private missedHabit = false;
   private previousSpeed = 0;
   private shocks = 0;
   private readonly failureConditions: ReadonlySet<Failure>;
@@ -566,6 +569,7 @@ export class MissionSystem {
       startEvent?.(forced.event, forced.area);
     }
     if (major || missingHabit) {
+      if (missingHabit) this.missedHabit = true;
       this.goalIndex = this.checkpoint.goalIndex;
       this.choice = undefined;
       this.requiredHabitSeen = false;
@@ -680,6 +684,7 @@ export class MissionSystem {
       ...(this.photos.size > 0 && { photos: this.photos.size }),
       illegalShortcut,
       ...(this.fellInWater && { fellInWater: true }),
+      ...(this.missedHabit && { missedHabit: true }),
       ...(this.definition.premia_czasowa === false && {
         timeBonusEnabled: false,
       }),

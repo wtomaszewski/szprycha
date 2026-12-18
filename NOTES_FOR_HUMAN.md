@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## Komentarz DJ-a po misjach (#305)
+
+Do nagrania według procedury #93 jest 12 kwestii z [manifestu lektora](assets/voice/manifest.json): `dj.after.clean.1–4`, `dj.after.habit.1–4` i `dj.after.mistakes.1–4`. Do czasu nagrania ekran wyniku pokazuje napis, a lektor czyta dotychczasowy komunikat o ukończeniu misji. Kwestie `dj.after.failure.1–4` pozostają tylko napisem, bo po porażce lektor czyta wskazówkę Sierżant Oli. Zdanie „Dziś punktuje: {rule}.” zawiera nazwę reguły i nie jest nagrywane.
+
 ## M25b — Miasteczko Ruchu (#303)
 
 Do nagrania według procedury #93 są trzy kwestie z `assets/voice/manifest.json`.

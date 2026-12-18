@@ -147,3 +147,7 @@ Rękawy w widoku z kierownicy rysuje lokalnie `src/render/handlebar/art.ts` z pa
 ## Audyt po M25 (#309)
 
 Jasne obramowanie przekreślenia D-41 w `src/render/TrainingRoad.ts` i `src/render/handlebar/art.ts` oraz piktogram roweru T-22 w widoku z kierownicy powstają z własnych figur geometrycznych i palety gry. Zrzuty w `docs/screenshots/309/` wykonano lokalnie w Chromium za pomocą Playwright. Korzystają wyłącznie z zasobów gry.
+
+## Komentarz DJ-a po misjach (#305)
+
+Komentarz używa istniejącego portretu `assets/generated/portraits/dj_dzwonek.png` z generatora. Teksty kwestii napisano w projekcie. Zrzuty w `docs/screenshots/305/` wykonano lokalnie w Chromium za pomocą Playwright. Nie dodano zasobów z zewnątrz ani zależności.

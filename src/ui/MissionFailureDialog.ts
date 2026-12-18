@@ -1,12 +1,16 @@
 import type { RivalPenalty } from '../gameplay/MissionRace';
+import { djCommentElement } from './DjComment';
 import { rivalLoss } from './RivalNotice';
 import { ui } from '../core/presentation';
+
+const djLineId = 'mission-failure-dj-line';
 
 export class MissionFailureDialog {
   private readonly dialog = document.createElement('dialog');
   private readonly title = document.createElement('h2');
   private readonly reason = document.createElement('p');
   private readonly tip = document.createElement('p');
+  private readonly dj = document.createElement('div');
   private readonly retry = document.createElement('button');
   private readonly exit = document.createElement('button');
 
@@ -34,10 +38,17 @@ export class MissionFailureDialog {
     this.dialog.setAttribute('aria-labelledby', this.title.id);
     this.dialog.setAttribute(
       'aria-describedby',
-      `${this.reason.id} ${this.tip.id}`,
+      `${this.reason.id} ${this.tip.id} ${djLineId}`,
     );
     this.dialog.addEventListener('cancel', (event) => event.preventDefault());
-    this.dialog.append(this.title, this.reason, speaker, this.tip, actions);
+    this.dialog.append(
+      this.title,
+      this.reason,
+      speaker,
+      this.tip,
+      this.dj,
+      actions,
+    );
     parent.append(this.dialog);
   }
 
@@ -52,6 +63,7 @@ export class MissionFailureDialog {
     reduced: boolean,
     replay: HTMLButtonElement,
     penalty?: RivalPenalty,
+    dj?: string,
   ) {
     this.title.textContent = gentle
       ? ui.missionUi.failed
@@ -62,6 +74,7 @@ export class MissionFailureDialog {
       this.reason.append(document.createElement('br'), `${label} ${loss}`);
     }
     this.tip.textContent = tip;
+    this.dj.replaceChildren(...(dj ? [djCommentElement(dj, djLineId)] : []));
     this.dialog.toggleAttribute('data-gentle', gentle);
     this.dialog.toggleAttribute('data-reduced-effects', reduced);
     this.exit.before(replay);
