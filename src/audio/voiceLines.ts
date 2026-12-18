@@ -5,6 +5,8 @@ export type VoiceLine = { id: string; text: string };
 
 export const voiceNoticeIds = [
   'driving.collision',
+  'driving.coachHint',
+  'driving.shortcutHint',
   'driving.slowDown',
   'driving.blocked',
   'driving.walkingHint',
