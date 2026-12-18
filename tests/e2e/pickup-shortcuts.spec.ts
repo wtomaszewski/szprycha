@@ -10,7 +10,7 @@ for (const [city, id] of [
   ['zakopane', 'ZAK-A2-01'],
   ['wies', 'WIE-A1-01'],
 ] as const) {
-  test(`${id}: riding straight through B-1 ends the attempt before pickup`, async ({
+  test(`${id}: shows the B-1 hint before entry and ends the attempt on entry`, async ({
     page,
     baseURL,
     request,
@@ -30,6 +30,9 @@ for (const [city, id] of [
     await chooseCity(page, city, 'campaign');
     await expect(page.locator('canvas')).toHaveAttribute('data-mission', id);
     await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
+    const notice = page.getByRole('status', { name: pl.rules.notice });
+    await expect(notice).toHaveText(pl.driving.shortcutHint);
+    await expect(page.locator('.rule-badge')).toBeHidden();
     await page.getByRole('button', { name: pl.controlHint.title }).click();
     await page.screenshot({ path: info.outputPath(`${id}.png`) });
     await page.keyboard.down('ArrowUp');
