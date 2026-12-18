@@ -209,3 +209,20 @@ W [manifeście](../assets/voice/manifest.json) są teksty stałe. Po nagraniu ka
 - Do ponownego nagrania po zmianie tekstów – `dialogi.WAW-A1-04.koniec_tekst`, `dialogi.WRO-A2-06.start_tekst`, `dialogi.WRO-A2-06.koniec_tekst`.
 
 Szablony do nagrania po podstawieniu wartości to `rules.escort` (reguła z `rules.escortHints` lub zapowiedzi), `missionResults.escort` (liczba błędów), `missionResults.halinaTip` (liczba żetonów) i `missionUi.turboLoss` (potrącone punkty). Czytnik dostaje pełne zdania z wartościami. Generator manifestu odrzuca teksty z niewypełnionymi polami.
+
+### Skróty po M24
+
+W Chromium sprawdzono 11 przejść z #292, #294 i #296 na emulowanym telefonie w poziomie (844 × 390, dotyk). W obu kamerach włączono „Mniej efektów” i tryb dla daltonistów. W Warszawie i Krakowie na potrzeby zrzutów ustawiono start przed wjazdem. W pozostałych misjach sprawdzono zwykły start.
+
+We wszystkich próbach region `status` „Komunikat na trasie” zawierał pełną poradę `driving.shortcutHint`, zgodną z [manifestem lektora](../assets/voice/manifest.json). Tekst mieścił się w trzech wierszach. W grze wciąż brakuje nagrań tej kwestii w formatach OGG i M4A. Porada wymienia B-1 i podaje obie bezpieczne możliwości, więc gracz nie musi rozpoznawać koloru obwódki.
+
+| Miasto / misja | Sprawdzenie | Wynik |
+| --- | --- | --- |
+| Warszawa · WAW-A1-02, WAW-A2-01 | Bazar i planetarium | Z góry i z kierownicy widać tarczę przy wjeździe. Porada mieści się między elementami sterowania. |
+| Warszawa · [WAW-A3-03](screenshots/296/kolej-noc.png) | Wjazd od północy w podglądzie nocy F3 | Tarcza jest ciemniejsza, ale widać obwódkę i jasny środek w obu kamerach. Z góry pasek chwilowo zasłania wjazd z dalszej odległości. Przy zbliżeniu znak widać nad paskiem jeszcze przed zakazem. Tekst zachowuje jasność. |
+| Kraków · KRA-A1-05, KRA-A2-01 | Za zebrą i na Kazimierzu | W obu kamerach widać B-1 przy przejściu i pełną poradę. |
+| Łódź · LOD-A3-02, Poznań · POZ-A2-02, Zakopane · ZAK-A2-01 | Kadr na starcie przed odbiorem przesyłki | Z kierownicy krawędź kadru lub panel celu zasłaniały część znaku. Po cofnięciu startu na placu lub podjeździe cała tarcza mieści się w obu widokach. |
+| Wieś i las · WIE-A1-01 | Przejście przy leśniczówce | B-1 jest widoczny na tle drzew w obu kamerach. |
+| Wrocław · [WRO-A1-04](screenshots/296/ostrow.png), [WRO-A2-03](screenshots/296/bilet.png) | Oficyna na Ostrowie i magazyny na Południu | W obu kamerach widać znak przed wjazdem. [Test e2e](../tests/e2e/wroclaw.spec.ts) sprawdza poradę na Ostrowie przed naliczeniem kary. |
+
+Żadna z tych misji nie zaczyna się nocą. Próba F3 sprawdza oprawę nocną bez zmiany reguł misji. Odsłuch z TalkBack i VoiceOver wymaga osobnego sprawdzenia na urządzeniach.

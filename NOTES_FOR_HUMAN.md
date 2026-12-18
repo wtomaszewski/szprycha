@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M24c — Skróty we Wrocławiu i audyt po M24 (#296)
+
+Oba dojazdy korzystają z istniejącej porady `driving.shortcutHint`. W audycie #290 wskazano tę kwestię do nagrania. Plików OGG i M4A nadal brakuje. Nie ma nowych kwestii do nagrania ani zmian przepisów. WAW-A3-03 zaczyna się za dnia, więc do sprawdzenia widoczności nocą użyto podglądu F3 w Chromium. Odsłuch z TalkBack i VoiceOver pozostaje do sprawdzenia na urządzeniach.
+
 ## M24b — Skróty przed odbiorem przesyłki (#294)
 
 W czterech misjach pozostaje warunek `dowolny_blad`. Choć `ZNAK-B1` ma wagę `minor`, próba kończy się już na wjeździe. W tabeli wyników PR czas skrótu oznacza czas do wykrycia naruszenia. Bez nowych kwestii do nagrania i bez zmian wymagających weryfikacji przepisów.
