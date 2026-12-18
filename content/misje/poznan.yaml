@@ -193,7 +193,8 @@
   zleceniodawca: inzynier_zawila
   typ: dostawa
   wymagania: { misje_ukonczone: [POZ-A2-01] }
-  start: { poi: poz-sluza-start }
+  start: { poi: poz-bulwar-plan }
+  skrot: { odcinek: poz-skrot-bulwar }
   ruch_ai: false
   cele:
     - { typ: odbierz, poi: poz-sluza-start, przedmiot: poprawiony_plan, opis: misje.POZ-A2-02.odbior }

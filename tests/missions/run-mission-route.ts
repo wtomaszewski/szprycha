@@ -393,6 +393,7 @@ export function runMissionRoute(
   }
   return {
     zones: world.zones,
+    signs: world.signs,
     pedestrianPaths: world.trafficRoutes
       .filter(({ kind }) => kind === 'pedestrian')
       .map(({ id, path }) => ({ id, points: path.points })),

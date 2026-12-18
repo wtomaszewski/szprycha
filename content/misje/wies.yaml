@@ -136,7 +136,8 @@
   zleceniodawca: pan_kazik
   typ: dostawa
   wymagania: { misje_ukonczone: [WIE-B-01, WIE-B-02, WIE-B-03, WIE-B-04] }
-  start: { poi: wie-pobocze-start }
+  start: { poi: wie-lesniczowka }
+  skrot: { odcinek: wie-skrot-lesniczowka }
   cele:
     - { typ: odbierz, poi: wie-pobocze-start, przedmiot: pudelko_szyszek, opis: misje.WIE-A1-01.odbior }
     - typ: wybor

@@ -208,7 +208,8 @@
   zleceniodawca: inzynier_zawila
   typ: dostawa
   wymagania: { misje_ukonczone: [ZAK-A1-02] }
-  start: { poi: zak-dworzec-start }
+  start: { poi: zak-dworzec-podjazd }
+  skrot: { odcinek: zak-skrot-dworzec }
   ruch_ai: false
   cele:
     - { typ: odbierz, poi: zak-dworzec-start, przedmiot: szkic_sygnalu, opis: misje.ZAK-A2-01.odbior }

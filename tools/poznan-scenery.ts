@@ -174,6 +174,9 @@ export function poznanScenery({
     prop('bench', 1880, 674),
     prop('bike-rack', 1600, 2140),
     prop('bench', 1800, 2164),
+    prop('tree', 1896, 1320),
+    prop('bench', 1904, 1376),
+    prop('lamp', 2056, 1432),
   ];
   for (let i = 0; i < 8; i++) {
     props.push(
@@ -216,6 +219,7 @@ export function poznanScenery({
     point('rynek-zasady', 1510, 877),
     point('rynek-obejscie', 1810, 877),
     point('rynek-meta', 2030, 801),
+    point('bulwar-plan', 1984, 1456, -Math.PI / 2),
     point('sluza-start', 2028, 1136),
     point('sluza-postoj', 2272, 1136, 0, 26),
     point('sluza-meta', 2660, 1136),

@@ -247,7 +247,12 @@ export class RouteCatalog implements RouteCatalogData {
     if (!original) {
       for (const mission of content.misje) {
         if (mission.miasto !== city) continue;
-        const chain = [mission.start.poi];
+        // Daily and season deliveries start at pickup. The ride to collect
+        // the parcel (including any marked shortcut) belongs to the story.
+        const first = mission.cele[0];
+        const chain = [
+          first?.typ === 'odbierz' && first.poi ? first.poi : mission.start.poi,
+        ];
         for (const goal of mission.cele)
           if ('poi' in goal && goal.poi && goal.poi !== chain.at(-1))
             chain.push(goal.poi);

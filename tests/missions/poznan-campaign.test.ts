@@ -3,6 +3,7 @@ import { MissionProgress } from '../../src/gameplay/MissionProgress';
 import { licenceRequirements } from '../../src/gameplay/exam/exam';
 import { examRoute } from '../../src/gameplay/exam/route';
 import { missionContent, runMissionRoute } from './run-mission-route';
+import { checkPickupShortcut } from '../progression/pickup-shortcut';
 import type { Waypoint } from './warsaw-routes';
 
 const campaign = missionContent.misje.filter(
@@ -13,6 +14,27 @@ const main = campaign.filter(({ akt }) => akt > 0);
 const box = { x: 2272, y: 1136, mainGreen: 'aleja-W' };
 const beyondLights = { x: 2660, y: 1136 };
 const beforeAlley = { x: 1552, y: 2212, answer: 1, maxInput: 0.35 };
+
+const detour: Waypoint[] = [
+  { x: 1824, y: 1456 },
+  { x: 1824, y: 1248 },
+  { x: 1984, y: 1248 },
+  { x: 1984, y: 1164 },
+  { x: 2028, y: 1136 },
+];
+const delivery: Waypoint[] = [box, beyondLights];
+
+it('POZ-A2-02: the detour and walking through B-1 earn three stars', () => {
+  checkPickupShortcut(
+    'POZ-A2-02',
+    detour,
+    [
+      { x: 1984, y: 1164 },
+      { x: 2028, y: 1136 },
+    ],
+    delivery,
+  );
+});
 
 const routes: Record<string, Waypoint[]> = {
   'POZ-A1-01': [
@@ -29,7 +51,7 @@ const routes: Record<string, Waypoint[]> = {
     { x: 2530, y: 632, maxInput: 0.35, until: 'traffic-ended' },
     { x: 2530, y: 504, maxInput: 0.35 },
   ],
-  'POZ-A2-02': [box, beyondLights],
+  'POZ-A2-02': [...detour, ...delivery],
   'POZ-A3-01': [
     { x: 1652, y: 1622, maxInput: 0.35 },
     { x: 1712, y: 1622, maxInput: 0.25, signal: 'right' },
