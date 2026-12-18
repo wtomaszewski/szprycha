@@ -621,13 +621,11 @@ export class City extends Scene {
     this.townHallGoats?.draw(0, this.reducedEffects);
     this.worldWidth = tilemap.widthInPixels;
     this.worldHeight = tilemap.heightInPixels;
-    this.road = new TrainingRoad(
-      this,
-      this.world,
-      mapId !== defaultMap
-        ? { key: mapId, width: this.worldWidth, height: this.worldHeight }
-        : undefined,
-    );
+    this.road = new TrainingRoad(this, this.world, {
+      key: mapId,
+      width: this.worldWidth,
+      height: this.worldHeight,
+    });
     const spawn = tilemap
       .getObjectLayer('spawns')
       ?.objects.find((o) => o.name === 'player');
