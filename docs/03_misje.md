@@ -236,14 +236,16 @@ Nie ma limitu czasu ani premii za tempo (`premia_czasowa: false`). Warto zachowa
 
 ### Skróty we Wrocławiu (M21a)
 
-W sześciu misjach fabularnych krótszą drogę oznaczono z obu stron znakiem B-1 bez wyjątku dla rowerów. Wjazd rowerem oznacza błąd drobny (`ZNAK-B1`), utratę 150 punktów i całej premii za czas. Wolno zsiąść i przeprowadzić rower.
+M24c dodaje do sześciu skrótów z M21a dwa przejścia przed odbiorem przesyłki. Skrót ma teraz 8 z 27 misji Wrocławia (30%). Na obu końcach każdego przejścia stoi B-1 bez wyjątku dla rowerów. Wjazd rowerem oznacza błąd drobny (`ZNAK-B1`), utratę 150 punktów, całej premii za czas i szansy na trzecią gwiazdkę. Wolno zsiąść i przeprowadzić rower.
 
 | Misja | Odcinek z B-1 | Trasa na trzy gwiazdki |
 |---|---|---|
 | [WRO-A1-02](screenshots/275-solny.png) | `wro-skrot-solny` między kamienicami | Poprowadź rower zachodnią stroną Rynku do Dzwoneczka. |
 | WRO-A1-03 | `wro-skrot-nadodrze` za zebrą | Po przejściu przez zebrę dojdź do drogi dla rowerów i skręć na bulwar. |
+| [WRO-A1-04](screenshots/296/ostrow.png) | `wro-skrot-ostrow` między domami na Ostrowie Tumskim | Objedź oficynę od północy. Przeprowadź rower po zapałki, zasygnalizuj skręt w prawo i wjedź na drogę dla rowerów przy moście. |
 | [WRO-A2-01](screenshots/275-kladka.png) | `wro-skrot-kladka` nad Odrą | Po zjeździe z ronda skorzystaj z mostu na zachód od kładki. |
 | WRO-A2-02 | `wro-skrot-zoo` przy stawie | Jedź dalej ciągiem pieszo-rowerowym, potem poprowadź rower do wejścia do Afrykarium. |
+| [WRO-A2-03](screenshots/296/bilet.png) | `wro-skrot-bilet` między magazynami na Południu | Objedź magazyn od północy. Drogą dla rowerów jedź na południe po bilet i zaczekaj na zielone. Za końcem drogi dla rowerów prowadź rower do dworca i przepuść pasażerów tramwaju. |
 | [WRO-A3-02](screenshots/275-wynik.png) | `wro-skrot-zachod` przy obwodnicy | Od znaku B-9 poprowadź rower na północ do bocznej drogi i jedź nią na wschód. |
 | WRO-A3-06 | `wro-skrot-ratusz` przy Rynku | Po powrocie z południa przejdź chodnikiem wzdłuż północnej krawędzi Rynku. |
 

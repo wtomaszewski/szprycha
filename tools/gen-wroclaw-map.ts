@@ -280,6 +280,30 @@ shortcut(
   [2944, 1882],
 );
 
+// Only the two story missions start in these courtyards. The southern
+// passage ends at the cycle path and stays clear of Kuba's route.
+zone('ostrow-podworze', 2080, 320, 64, 256, 'park_path', 'gravel');
+zone('ostrow-objazd', 2080, 256, 512, 64, 'park_path', 'gravel');
+zone('ostrow-wyjscie', 2528, 320, 64, 320, 'park_path', 'gravel');
+zone('ostrow-dojscie', 2144, 512, 96, 64, 'park_path', 'gravel');
+shortcut(
+  'wro-skrot-ostrow',
+  [2240, 512, 288, 64],
+  ['W', 2240, 574],
+  [2528, 574],
+);
+
+// Keep the passage outside the search radius for the sky-ddr order client.
+zone('bilet-podworze', 2080, 2336, 64, 224, 'park_path', 'gravel');
+zone('bilet-objazd', 2080, 2272, 512, 64, 'park_path', 'gravel');
+zone('bilet-dojscie', 2144, 2496, 96, 64, 'park_path', 'gravel');
+shortcut(
+  'wro-skrot-bilet',
+  [2240, 2496, 352, 64],
+  ['W', 2240, 2496],
+  [2592, 2496],
+);
+
 function linePoint(j: Junction, side: Side, inlet: boolean): Point {
   const { x, y } = sideVector[side];
   const offset = inlet ? 32 : -32;

@@ -135,10 +135,11 @@
   zleceniodawca: pan_latarnik
   typ: dostawa_na_czas
   wymagania: { misje_ukonczone: [WRO-A1-03] }
-  start: { poi: ostrow-za }
+  start: { poi: wro-podworze-ostrow }
+  skrot: { odcinek: wro-skrot-ostrow }
   ruch_ai: false
   cele:
-    - { typ: odbierz, opis: misje.WRO-A1-04.cel1, przedmiot: zapalki }
+    - { typ: odbierz, poi: ostrow-za, opis: misje.WRO-A1-04.cel1, przedmiot: zapalki }
     - { typ: dojedz, poi: most-tumski-polnoc, opis: misje.WRO-A1-04.cel2 }
     - { typ: dojedz, poi: ostrow-przed, opis: misje.WRO-A1-04.cel3 }
     - { typ: oddaj, poi: latarnik, opis: misje.WRO-A1-04.cel4, przedmiot: zapalki }
@@ -265,10 +266,11 @@
   zleceniodawca: lena_mapa
   typ: dostawa_na_czas
   wymagania: { misje_ukonczone: [WRO-A2-02] }
-  start: { poi: sky-ddr }
+  start: { poi: wro-podworze-bilet }
+  skrot: { odcinek: wro-skrot-bilet }
   ruch_ai: false
   cele:
-    - { typ: odbierz, opis: misje.WRO-A2-03.cel1, przedmiot: bilet }
+    - { typ: odbierz, poi: sky-ddr, opis: misje.WRO-A2-03.cel1, przedmiot: bilet }
     - { typ: dojedz, poi: dworzec-przejazd-przed, opis: misje.WRO-A2-03.cel2 }
     - { typ: dojedz, poi: dworzec-przejazd-za, opis: misje.WRO-A2-03.cel3 }
     - { typ: dojedz, poi: dworzec-przystanek, opis: misje.WRO-A2-03.cel4 }

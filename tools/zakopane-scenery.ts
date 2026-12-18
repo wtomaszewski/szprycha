@@ -92,7 +92,7 @@ export function zakopaneScenery({
       point('mostek-meta', 1936, 2078, downhill, 48),
       point('swierki-start', 1494, 863),
       ...trees.map(([id, x, y]) => point(id, x, y)),
-      point('dworzec-podjazd', 3104, 896, Math.PI),
+      point('dworzec-podjazd', 3152, 896, Math.PI),
       point('dworzec-start', 2784, 688, downhill),
       point('dworzec-swiatla', 2784, 988, downhill, 48),
       point('dworzec-meta', 2784, 1504, downhill, 48),

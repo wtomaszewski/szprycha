@@ -109,6 +109,7 @@ zone(
 );
 
 zone('dworzec-podjazd', 3072, 416, 64, 512, 'park_path', 'cobble');
+zone('dworzec-placyk', 3136, 864, 64, 64, 'park_path', 'cobble');
 zone('dworzec-alejka', 2816, 416, 256, 64, 'park_path', 'cobble');
 zone('zak-skrot-dworzec', 2816, 864, 256, 64, 'park_path', 'gravel');
 sign('B-1', 'zak-skrot-dworzec', 'E', 3072, 864);

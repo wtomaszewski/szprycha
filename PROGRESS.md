@@ -2,6 +2,8 @@
 
 Stan na 18.12.2026.
 
+M24c (#296) — [Dwa nowe skróty we Wrocławiu](docs/03_misje.md#skróty-we-wrocławiu-m21a) podnoszą udział misji ze skrótem do 8/27. W WRO-A1-04 i WRO-A2-03 objazd oraz przeprowadzenie roweru dają po trzy gwiazdki. Przejazd pod B-1 skraca czas, ale obniża wynik z 1600 do 950 punktów. [Audyt dostępności](docs/AUDYT_DOSTEPNOSCI.md#skróty-po-m24) obejmuje wszystkie 11 nowych skrótów M24. Opis sklepu ostrzega przed skrótami we wszystkich miastach.
+
 M24b (#294) — [Skróty przed odbiorem przesyłki](docs/03_misje.md#skróty-w-łodzi-poznaniu-zakopanem-i-na-wsi-m24b) zwiększają liczbę misji ze skrótem do 3/11 w Łodzi i Zakopanem oraz 3/10 w Poznaniu i na Wsi. Objazd i przeprowadzenie roweru pozwalają zdobyć trzy gwiazdki. Wjazd pod B-1 kończy próbę bez punktów. Katalogi Zleceń dnia i Sezonu zachowują dotychczasowe trasy.
 
 M24a (#292) — [Skróty w Warszawie i Krakowie](docs/03_misje.md#skróty-w-warszawie-i-krakowie-m24a). Trzy nowe przejścia w Warszawie i dwa w Krakowie zwiększają liczbę misji ze skrótem do 8/27 i 6/18. W każdym z pięciu scenariuszy jazda przez B-1 skraca czas, ale kosztuje punkty, premię czasową i trzecią gwiazdkę. Porada o B-1 działa we wszystkich miastach.

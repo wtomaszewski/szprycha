@@ -244,7 +244,7 @@ Mapa [wroclaw.tmj](../maps/wroclaw.tmj)
 
 **Misje na mapie** `WRO-A1-01`, `WRO-A1-02`, `WRO-A1-03`, `WRO-A1-04`, `WRO-A1-05`, `WRO-A1-06`, `WRO-A2-01`, `WRO-A2-02`, `WRO-A2-03`, `WRO-A2-04`, `WRO-A2-05`, `WRO-A2-06`, `WRO-A3-01`, `WRO-A3-02`, `WRO-A3-03`, `WRO-A3-04`, `WRO-A3-05`, `WRO-A3-06`, `WRO-B-01`, `WRO-B-02`, `WRO-B-03`, `WRO-B-04`, `WRO-B-05`, `WRO-B-06`, `WRO-B-07`
 
-**`skrot.odcinek`** `WRO-A1-02` → `wro-skrot-solny` · `WRO-A1-03` → `wro-skrot-nadodrze` · `WRO-A2-01` → `wro-skrot-kladka` · `WRO-A2-02` → `wro-skrot-zoo` · `WRO-A3-02` → `wro-skrot-zachod` · `WRO-A3-06` → `wro-skrot-ratusz`
+**`skrot.odcinek`** `WRO-A1-02` → `wro-skrot-solny` · `WRO-A1-03` → `wro-skrot-nadodrze` · `WRO-A1-04` → `wro-skrot-ostrow` · `WRO-A2-01` → `wro-skrot-kladka` · `WRO-A2-02` → `wro-skrot-zoo` · `WRO-A2-03` → `wro-skrot-bilet` · `WRO-A3-02` → `wro-skrot-zachod` · `WRO-A3-06` → `wro-skrot-ratusz`
 
 **Pościg-pomoc** `WRO-A2-06` · `mapa-gangu` (91 m) · `MAN-04`, `MAN-05`
 

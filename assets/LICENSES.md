@@ -127,3 +127,7 @@ Zrzuty w `docs/screenshots/290/` wykonano lokalnie w Chromium za pomocą Playwri
 ## M24a — skróty w Warszawie i Krakowie (#292)
 
 Przejścia i znaki B-1 w `maps/warszawa.tmj` i `maps/krakow.tmj` powstały w generatorach `tools/gen-warsaw-map.ts` i `tools/gen-krakow-map.ts` z własnych kafelków i znaków gry. Zrzuty w `docs/screenshots/292/` wykonano lokalnie w Chromium za pomocą Playwright podczas misji WAW-A2-01 i KRA-A2-01.
+
+## M24c — skróty we Wrocławiu i widoczność B-1 (#296)
+
+Przejścia, znaki, zabudowa i punkty startowe w `maps/wroclaw.tmj` powstają w `tools/gen-wroclaw-map.ts`, `tools/wroclaw-scenery.ts` i `tools/wroclaw-missions.ts`. W Łodzi, Poznaniu i Zakopanem poprawiono kadr startowy w `tools/{lodz,poznan,zakopane}-scenery.ts` oraz nawierzchnie w `tools/gen-{lodz,zakopane}-map.ts`. Wszystkie mapy korzystają z własnych kafelków, brył i znaków gry. Zrzuty w `docs/screenshots/296/` wykonano lokalnie w Chromium przez Playwright.
