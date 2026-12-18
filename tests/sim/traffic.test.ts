@@ -55,12 +55,14 @@ it.each([1403, 17])(
     const traffic = simulate(seed);
     const { agents } = traffic;
     expect(agents).toHaveLength(14);
+    const roundaboutLanes = new Set<string>();
     const lastMovement = agents.map(({ pos }) => ({ ...pos, tick: 0 }));
     const duration = 600 * TICKS_PER_SECOND;
     for (let tick = 0; tick < duration; tick++) {
       traffic.step(clear);
       for (let i = 0; i < agents.length; i++) {
         const a = agents[i]!;
+        if (a.laneId?.startsWith('rondo-')) roundaboutLanes.add(a.laneId);
         const previous = lastMovement[i]!;
         // A moving queue at a short side phase can require several cycles.
         if (Math.hypot(a.pos.x - previous.x, a.pos.y - previous.y) > 0.3)
@@ -78,6 +80,7 @@ it.each([1403, 17])(
         }
       }
     }
+    expect(roundaboutLanes.size).toBe(8);
     expect(
       Math.min(...agents.map(({ junctionsPassed }) => junctionsPassed)),
     ).toBeGreaterThan(25);
@@ -97,7 +100,7 @@ it('reproduces traffic from the same seed after a reset', () => {
 });
 
 it('waits at red and refuses an S-2 arrow for a straight movement', () => {
-  const traffic = simulate(469, 1);
+  const traffic = simulate(313, 1);
   const car = traffic.agents[0]!;
   expect([car.laneId, car.maneuver]).toEqual(['lights-S', 'straight']);
   for (const phase of ['red', 'red-yellow', 'arrow', 'green'] as const) {
@@ -113,7 +116,7 @@ it('waits at red and refuses an S-2 arrow for a straight movement', () => {
 });
 
 it('uses the traffic officer’s order instead of the signal for cars', () => {
-  const traffic = simulate(469, 1);
+  const traffic = simulate(313, 1);
   const car = traffic.agents[0]!;
   expect(car.laneId).toBe('lights-S');
   const hold: EnvState = {
@@ -135,7 +138,7 @@ it('uses the traffic officer’s order instead of the signal for cars', () => {
 });
 
 it('stops on yellow when there is room and continues when braking would be unsafe', () => {
-  const traffic = simulate(469, 1);
+  const traffic = simulate(313, 1);
   const car = traffic.agents[0]!;
   const green: EnvState = {
     ...clear,
@@ -162,7 +165,7 @@ it('stops on yellow when there is room and continues when braking would be unsaf
 });
 
 it('fully stops at S-2 and yields to green traffic before turning right', () => {
-  const traffic = simulate(466, 1);
+  const traffic = simulate(325, 1);
   const car = traffic.agents[0]!;
   expect([car.laneId, car.maneuver]).toEqual(['lights-S', 'right']);
   const env: EnvState = {
@@ -186,7 +189,7 @@ it('fully stops at S-2 and yields to green traffic before turning right', () => 
 
 it('reports protective braking to the rule engine as a priority violation', () => {
   const manager = new IntersectionManager(world);
-  const traffic = simulate(9, 1, manager);
+  const traffic = simulate(2441, 1, manager);
   const rules = new RuleEngine(world, content, manager);
   const car = traffic.agents[0]!;
   const player = rider(1264, 511, Math.PI / 2, 3.5);
@@ -229,8 +232,8 @@ function riderAtApproach(laneId: string, distance: number, speed: number) {
 }
 
 it.each([
-  ['equal-N', 'equal-W', 4609, 0],
-  ['equal-N', 'equal-W', 4609, 3],
+  ['equal-N', 'equal-W', 9715, 0],
+  ['equal-N', 'equal-W', 9715, 3],
   ['yield-N', 'yield-W', 2414, 0],
 ] as const)(
   '%s yields to the rider on %s (seed %i, speed %i m/s)',
@@ -277,8 +280,8 @@ function queueStraightCars(seed: number, laneIds: string[]) {
 }
 
 it.each([
-  ['stop-N', 'stop-W', 13686],
-  ['equal-N', 'equal-W', 4609],
+  ['stop-N', 'stop-W', 10823],
+  ['equal-N', 'equal-W', 9715],
 ] as const)(
   '%s lets the car on %s cross first (seed %i)',
   (yieldingLane, priorityLane, seed) => {
@@ -300,7 +303,7 @@ it.each([
 );
 
 it('clears a four-car right-hand priority cycle', () => {
-  const traffic = queueStraightCars(809922, [
+  const traffic = queueStraightCars(1067974, [
     'equal-N',
     'equal-E',
     'equal-S',

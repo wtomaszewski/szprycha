@@ -1,0 +1,150 @@
+map: maps/miasteczko.tmj
+scenarios:
+  - name: PIER-08 oczekiwanie przed południowym wlotem i wjazd bez sygnału
+    player: { x: 2192, y: 1603, heading: -90, speed: 0 }
+    agents:
+      - {
+          id: car,
+          kind: car,
+          x: 2059,
+          y: 1552,
+          heading: 0,
+          speed: 5,
+          laneId: rondo-S-W,
+          leaveAt: 0.55,
+        }
+    inputs: [{ t: 0.65, speed: 3 }, { t: 0.9, y: 1570 }]
+    expect: { PIER-08: [good], MAN-01: [] }
+
+  - name: PIER-08 wymuszenie na aucie z pierścienia
+    player: { x: 2192, y: 1603, heading: -90, speed: 4 }
+    agents:
+      - {
+          id: car,
+          kind: car,
+          x: 2074,
+          y: 1552,
+          heading: 0,
+          speed: 8,
+          laneId: rondo-S-W,
+        }
+    inputs: [{ t: 0.5, y: 1570 }]
+    expect: { PIER-08: [major] }
+
+  - name: MAN-01 zjazd z ronda przy prawej krawędzi z sygnałem
+    player: { x: 1952, y: 1230, heading: 90, speed: 2, signal: right }
+    duration: 3
+    inputs: &exit
+      - { t: 2, y: 1320 }
+      - { t: 2.4, x: 1946, y: 1328, heading: 180 }
+      - { t: 3, x: 1920, y: 1312 }
+    expect: { MAN-01: [good], MAN-02: [] }
+
+  - name: MAN-01 zjazd z ronda bez sygnału
+    player: { x: 1952, y: 1230, heading: 90, speed: 2 }
+    duration: 3
+    inputs: *exit
+    expect: { MAN-01: [minor] }
+
+  - name: MAN-02 szeroki skręt przy zjeździe z ronda
+    player: { x: 1986, y: 1290, heading: 90, speed: 3 }
+    inputs:
+      [
+        { t: 0.45, y: 1320 },
+        { t: 0.7, x: 1960, y: 1352, heading: 180 },
+        { t: 1, x: 1920 },
+      ]
+    expect: { MAN-02: [minor] }
+
+  - name: GDZIE-11 wolne minięcie pieszego przy szkole z odstępem
+    player: { x: 850, y: 438, speed: 1 }
+    agents: &school
+      - { id: pedestrian-school, kind: pedestrian, x: 886, y: 416, speed: 1.2 }
+    inputs: [{ t: 1, x: 872 }]
+    expect: { GDZIE-11: [] }
+
+  - name: GDZIE-11 za szybka jazda obok pieszego na ciągu
+    player: { x: 850, y: 438, speed: 3 }
+    agents: *school
+    inputs: [{ t: 1, x: 914 }]
+    expect: { GDZIE-11: [minor] }
+    evidence: { GDZIE-11: { pedestrian: pedestrian-school } }
+
+  - name: GDZIE-11 zajechanie drogi pieszemu mimo wolnej jazdy
+    player: { x: 860, y: 416, speed: 1.5 }
+    agents:
+      - {
+          id: pedestrian-school,
+          kind: pedestrian,
+          x: 886,
+          y: 416,
+          heading: 180,
+          speed: 1.2,
+        }
+    expect: { GDZIE-11: [minor] }
+
+  # GDZIE-11 and GDZIE-07 only emit minor. The serious conflicts are at the exits.
+  - name: MSC-03 wyjazd z ciągu przy szkole przed nadjeżdżający samochód
+    player: { x: 1160, y: 416, speed: 4 }
+    agents:
+      - { id: car, kind: car, x: 1240, y: 416, heading: 90, speed: 3 }
+    inputs: [{ t: 1, x: 1240 }]
+    expect: { MSC-03: [major] }
+
+  - name: GDZIE-07 zatrzymanie przed pieszym na jezdni osiedlowej
+    player: { x: 1650, y: 112, speed: 0 }
+    agents: &residential
+      - {
+          id: pedestrian-residential,
+          kind: pedestrian,
+          x: 1690,
+          y: 113,
+          heading: 174,
+          speed: 1.35,
+          leaveAt: 0.65,
+        }
+    inputs: [{ t: 0.7, speed: 2 }, { t: 1, x: 1663 }]
+    expect: { GDZIE-07: [] }
+
+  - name: GDZIE-07 jazda wprost na pieszego poniżej limitu
+    player: { x: 1650, y: 112, speed: 2 }
+    agents: *residential
+    expect: { GDZIE-07: [minor] }
+    evidence: { GDZIE-07: { pedestrian: pedestrian-residential } }
+
+  - name: GDZIE-07 jazda powyżej 20 km/h w strefie D-40
+    player: { x: 1650, y: 112, speed: 6 }
+    expect: { GDZIE-07: [minor] }
+
+  - name: MSC-03 wyjazd ze strefy za D-41 przed samochód
+    player: { x: 1992, y: 112, speed: 4 }
+    agents:
+      - { id: car, kind: car, x: 2072, y: 112, heading: 90, speed: 3 }
+    inputs: [{ t: 1, x: 2072 }]
+    expect: { MSC-03: [major] }
+
+  - name: MSC-03 postój przy D-47 i przepuszczenie pieszego
+    player: { x: 1134, y: 1520, heading: -90, speed: 0 }
+    agents:
+      - {
+          id: pedestrian-driveway,
+          kind: pedestrian,
+          x: 1134,
+          y: 1488,
+          speed: 1.1,
+          leaveAt: 0.45,
+        }
+    inputs: [{ t: 0.5, speed: 2 }, { t: 1, y: 1464 }]
+    expect: { MSC-03: [good], PIER-06: [] }
+
+  - name: MSC-03 przejazd przez chodnik przy D-47 bez postoju
+    player: { x: 1134, y: 1540, heading: -90, speed: 4 }
+    inputs: [{ t: 1, y: 1456 }]
+    expect: { MSC-03: [minor], PIER-06: [] }
+
+  - name: MSC-03 wymuszenie przy wyjeździe za D-47 po postoju
+    player: { x: 1134, y: 1512, heading: -90, speed: 0 }
+    agents:
+      - { id: car, kind: car, x: 1134, y: 1456, heading: 0, speed: 3 }
+    inputs: [{ t: 0.4, speed: 4 }, { t: 1, y: 1461 }]
+    expect: { MSC-03: [major], PIER-06: [] }

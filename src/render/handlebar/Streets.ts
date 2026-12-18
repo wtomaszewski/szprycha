@@ -36,6 +36,29 @@ function pavement(world: WorldModel) {
     c.fillStyle = '#566c86';
     c.fillRect(j.x, j.y, j.width, j.height);
   }
+  // The overhead view uses the Tiled island layer too. Cover centre
+  // lines under the island so the two cameras show the same obstruction.
+  for (const { x, y, width, height } of world.trafficIslands) {
+    c.beginPath();
+    c.ellipse(
+      x + width / 2,
+      y + height / 2,
+      width / 2,
+      height / 2,
+      0,
+      0,
+      2 * Math.PI,
+    );
+    c.fillStyle = '#73ba68';
+    c.fill();
+    c.strokeStyle = '#c0cbdc';
+    c.lineWidth = 0.2;
+    c.stroke();
+  }
+  for (const drive of world.driveways) {
+    c.fillStyle = '#566c86';
+    c.fillRect(drive.x, drive.y, drive.width, drive.height);
+  }
   for (const lane of world.lanes) {
     if (lane.type === 'tram') {
       c.strokeStyle = '#333c57';

@@ -8,14 +8,29 @@ import {
 import { tiledMap } from './tiled-map.ts';
 import { tileTerrain, type Surface } from './tile-terrain.ts';
 import { tiles } from '../src/render/artFrames.ts';
+import { otherSide, sides } from '../src/rules/world/LaneGraph.ts';
+import { sideVector, type Side } from '../src/rules/world/WorldModel.ts';
+
 const columns = [12, 38, 64];
 const rows = [16, 40];
 const width = 80,
   height = 60;
+// Four merge points replace the south-east equal junction. Keep the
+// existing 96 px approach lanes, with a narrower single circulating lane.
+const ring = { x: 2144, y: 1376, radius: 144, half: 64, edge: 224 };
+const inset = ring.radius + ring.half - 96;
 const surfaces: Surface[] = [],
   markings: number[] = [];
 for (let y = 0; y < height; y++)
   for (let x = 0; x < width; x++) {
+    if (
+      Math.abs(x * 32 + 16 - ring.x) < ring.edge &&
+      Math.abs(y * 32 + 16 - ring.y) < ring.edge
+    ) {
+      surfaces.push('asphalt');
+      markings.push(0);
+      continue;
+    }
     const vertical = columns.some((a) => x >= a && x < a + 6);
     const horizontal = rows.some((a) => y >= a && y < a + 6);
     const sidewalk =
@@ -25,18 +40,25 @@ for (let y = 0; y < height; y++)
     const cycleway = x === 19 && y >= 22 && y < 40;
     const workshopYard = x >= 55 && x < 61 && y >= 27 && y < 34;
     const gravelYard = x >= 22 && x < 25 && y >= 27 && y < 29;
+    const shared = x >= 20 && x < 37 && y >= 12 && y < 14;
+    const residential = x >= 45 && x < 63 && y >= 2 && y < 5;
+    const internal = x >= 34 && x < 36 && y >= 47;
     surfaces.push(
-      vertical || horizontal
-        ? 'asphalt'
-        : cycleway
-          ? 'bike'
-          : workshopYard
-            ? 'cobble'
-            : gravelYard
-              ? 'gravel'
-              : sidewalk
-                ? 'sidewalk'
-                : 'grass',
+      residential || internal
+        ? 'cobble'
+        : shared
+          ? 'sidewalk'
+          : vertical || horizontal
+            ? 'asphalt'
+            : cycleway
+              ? 'bike'
+              : workshopYard
+                ? 'cobble'
+                : gravelYard
+                  ? 'gravel'
+                  : sidewalk
+                    ? 'sidewalk'
+                    : 'grass',
     );
     const nearJunction = vertical
       ? rows.some((row) => y === row - 1 || y === row + 6)
@@ -123,17 +145,48 @@ for (const x of [384, 576, 1216, 1408, 2048, 2240])
     [32, 448],
     [768, 1184],
     [1568, 1888],
-  ])
-    curbs.push(rect('curb', x - 3, a!, 6, b! - a!, { kind: 'curb' }));
+  ]) {
+    const start = x >= 2048 && a === 1568 ? ring.y + ring.edge : a!;
+    const end = x >= 2048 && b === 1184 ? ring.y - ring.edge : b!;
+    const gap =
+      a === 32
+        ? x === 1216
+          ? [384, 448]
+          : x === 1408 || x === 2048
+            ? [64, 160]
+            : undefined
+        : undefined;
+    const curb = (from: number, to: number) =>
+      curbs.push(rect('curb', x - 3, from, 6, to - from, { kind: 'curb' }));
+    if (gap) {
+      curb(start, gap[0]!);
+      if (gap[1]! < end) curb(gap[1]!, end);
+    } else curb(start, end);
+  }
 for (const y of [512, 704, 1280, 1472])
   for (const [a, b] of [
     [32, 320],
     [640, 1152],
     [1472, 1984],
     [y <= 704 ? 2392 : 2352, 2528],
-  ])
-    curbs.push(rect('curb', a!, y - 3, b! - a!, 6, { kind: 'curb' }));
+  ]) {
+    const start = y >= 1280 && a === 2352 ? ring.x + ring.edge : a!;
+    const end = y >= 1280 && b === 1984 ? ring.x - ring.edge : b!;
+    if (y === 1472 && a === 640)
+      curbs.push(rect('curb', start, y - 3, 1088 - start, 6, { kind: 'curb' }));
+    else
+      curbs.push(rect('curb', start, y - 3, end - start, 6, { kind: 'curb' }));
+  }
 objectLayer('blocks', blocks);
+for (let strip = -5; strip <= 5; strip++) {
+  const dy = strip * 16;
+  const half = Math.floor(Math.sqrt(88 ** 2 - dy ** 2));
+  curbs.push(
+    rect(`rondo-wyspa-${strip}`, ring.x - half, ring.y + dy - 8, 2 * half, 16, {
+      kind: 'wall',
+    }),
+  );
+}
 objectLayer('collisions', curbs);
 objectLayer('spawns', [
   rect('player', 512, 1024, 0, 0),
@@ -144,7 +197,26 @@ objectLayer('spawns', [
 ]);
 const pois = [rect('workshop', 688, 896, 0, 0)];
 objectLayer('pois', pois);
+objectLayer('traffic_islands', [
+  rect('rondo-wyspa', ring.x - 93, ring.y - 93, 186, 186, {
+    road_radius: ring.edge,
+    corner_radius: 76,
+  }),
+]);
 const zones = [
+  rect(
+    'rondo',
+    ring.x - ring.edge,
+    ring.y - ring.edge,
+    ring.edge * 2,
+    ring.edge * 2,
+    { kind: 'roadway' },
+  ),
+  rect('school-path', 640, 384, 544, 64, { kind: 'shared_path' }),
+  rect('residential', 1440, 64, 576, 96, {
+    kind: 'living_zone',
+    speedLimit: 20,
+  }),
   ...columns.map((x) =>
     rect(`road-ns-${x}`, x * 32, 0, 192, 1920, { kind: 'roadway' }),
   ),
@@ -169,7 +241,7 @@ const zones = [
       }),
     ),
   ),
-  rect('sidewalk-wide', 1472, 1472, 512, 64, {
+  rect('sidewalk-wide', 1472, 1472, 448, 64, {
     kind: 'sidewalk',
     width_m: 3,
     speedLimit: 60,
@@ -190,7 +262,29 @@ const zones = [
 ];
 const intersections = [];
 const lanes = [];
-const signs = [];
+function sign(
+  code: string,
+  affects: string,
+  facing: Side,
+  x: number,
+  y: number,
+) {
+  return rect(`${affects}-${facing}-${code}`, x, y, 0, 0, {
+    code,
+    affects,
+    facing,
+  });
+}
+const signs = [
+  sign('C-13/C-16', 'school-path', 'W', 664, 454),
+  sign('C-13/C-16', 'school-path', 'E', 1160, 378),
+  sign('D-40', 'residential', 'W', 1460, 172),
+  sign('D-41', 'residential', 'E', 1460, 52),
+  sign('D-40', 'residential', 'E', 1996, 52),
+  sign('D-41', 'residential', 'W', 1996, 172),
+  sign('D-46', 'training-driveway', 'N', 1060, 1518),
+  sign('D-47', 'training-driveway', 'S', 1178, 1518),
+];
 const signals = [];
 const names = [
   ['equal', 'yield', 'lights'],
@@ -201,6 +295,7 @@ for (const [row, rowTile] of rows.entries()) {
     const x = columnTile * 32;
     const y = rowTile * 32;
     const name = names[row]![column]!;
+    if (name === 'south-east') continue;
     const controlled = name === 'yield' || name === 'stop';
     const kind = controlled
       ? 'priority'
@@ -257,6 +352,8 @@ for (const [row, rowTile] of rows.entries()) {
       upstream,
     } of approaches) {
       const id = `${name}-${side}`;
+      const fromRing = upstream === 'south-east';
+      const distance = fromRing ? length - inset : length;
       const vertical = dx === 0;
       const priorityClass = controlled
         ? vertical
@@ -266,7 +363,7 @@ for (const [row, rowTile] of rows.entries()) {
           ? 'signal'
           : 'equal';
       lanes.push({
-        ...rect(id, endX - dx * length, endY - dy * length, 0, 0, {
+        ...rect(id, endX - dx * distance, endY - dy * distance, 0, 0, {
           intersection: name,
           side,
           priorityClass,
@@ -274,7 +371,9 @@ for (const [row, rowTile] of rows.entries()) {
           turns: 'straight,left,right',
           ...(upstream
             ? {
-                from: `${upstream}-${{ N: 'S', E: 'W', S: 'N', W: 'E' }[side]}`,
+                from: fromRing
+                  ? `rondo-${otherSide(side, 2)}-${otherSide(side, 2)}`
+                  : `${upstream}-${{ N: 'S', E: 'W', S: 'N', W: 'E' }[side]}`,
               }
             : {}),
           width_px: 96,
@@ -286,7 +385,7 @@ for (const [row, rowTile] of rows.entries()) {
         }),
         polyline: [
           { x: 0, y: 0 },
-          { x: dx * length, y: dy * length },
+          { x: dx * distance, y: dy * distance },
         ],
       });
       if (!upstream) {
@@ -342,6 +441,81 @@ for (const [row, rowTile] of rows.entries()) {
     }
   }
 }
+type Point = [number, number];
+// Same counterclockwise ring and beveled corners as Hala Stulecia.
+for (const radial of sides) {
+  const { x: dx, y: dy } = sideVector[radial];
+  const cx = ring.x + dx * ring.radius;
+  const cy = ring.y + dy * ring.radius;
+  const intersection = `rondo-${radial}`;
+  intersections.push(
+    rect(
+      intersection,
+      cx - ring.half,
+      cy - ring.half,
+      2 * ring.half,
+      2 * ring.half,
+      { kind: 'roundabout' },
+    ),
+  );
+  const point = (along: number, right: number): Point => [
+    cx + dx * along + dy * right,
+    cy + dy * along - dx * right,
+  ];
+  const boundary = { N: 704, E: 2560, S: 1920, W: 1408 }[radial];
+  const distance = dx ? (boundary - cx) * dx : (boundary - cy) * dy;
+  const from = { N: 'lights-S', W: 'south-central-E', E: '', S: '' }[radial];
+  const id = `${intersection}-${radial}`;
+  lanes.push(
+    polyline(id, [point(distance, 48), point(ring.half, 48)], {
+      type: 'car',
+      intersection,
+      side: radial,
+      priorityClass: 'roundabout_in',
+      turns: 'right',
+      width_px: 96,
+      speedLimit: 18,
+      ...(from && { from }),
+    }),
+  );
+  if (!from)
+    lanes.push(
+      polyline(`${id}-out`, [point(ring.half, -48), point(distance, -48)], {
+        role: 'exit',
+        intersection,
+        side: radial,
+        speedLimit: 30,
+      }),
+    );
+  signs.push(
+    sign('A-7', id, radial, ...point(ring.half + 22, 108)),
+    sign('C-12', id, radial, ...point(ring.half + 62, 108)),
+  );
+
+  const previous = otherSide(radial, 1);
+  const reach = ring.radius + 32;
+  lanes.push(
+    polyline(
+      `${intersection}-${previous}`,
+      [
+        point(ring.half - ring.radius, -reach),
+        point(32 - 30, -reach),
+        point(32, 30 - reach),
+        point(32, -ring.half),
+      ],
+      {
+        type: 'car',
+        intersection,
+        side: previous,
+        from: `rondo-${previous}-${radial}`,
+        priorityClass: 'roundabout_ring',
+        turns: 'straight,right',
+        width_px: 64,
+        speedLimit: 18,
+      },
+    ),
+  );
+}
 const bikeLaneCrossings = columns.map((column, index) =>
   rect(`cycle-lane-${names[0]![index]}`, column * 32, 520, 192, 22, {
     kind: 'bike',
@@ -385,10 +559,12 @@ const emergencyPoints: [number, number][] = [
   [384, 1396],
   [576, 1396],
   [1216, 1396],
-  [1408, 1396],
-  [2048, 1396],
-  [2240, 1396],
-  [2560, 1396],
+  // Turn south before the narrow ring. Leave space on the right
+  // for cars to pull over along both streets.
+  [1260, 1396],
+  [1292, 1428],
+  [1292, 1472],
+  [1292, 1920],
 ];
 for (const [index, vertex] of [1, 4, 6].entries()) {
   const name = names[0]![index]!;
@@ -415,6 +591,30 @@ for (const [index, vertex] of [1, 4, 6].entries()) {
   }
 }
 objectLayer('traffic_routes', [
+  polyline(
+    'pedestrian-school',
+    [
+      [688, 416],
+      [1152, 416],
+    ],
+    { kind: 'pedestrian', speed: 1.2 },
+  ),
+  polyline(
+    'pedestrian-residential',
+    [
+      [1490, 136],
+      [1930, 86],
+    ],
+    { kind: 'pedestrian', speed: 1.35 },
+  ),
+  polyline(
+    'pedestrian-driveway',
+    [
+      [1024, 1488],
+      [1180, 1488],
+    ],
+    { kind: 'pedestrian', speed: 1.1 },
+  ),
   polyline(
     'pedestrian-zebra',
     [
@@ -450,8 +650,9 @@ objectLayer('traffic_routes', [
   polyline(
     'cyclist-bike-lane',
     [
-      [2560, 531],
-      [0, 531],
+      // Keep clear of the rear overhang of cars turning left across the tram tracks.
+      [2560, 525],
+      [0, 525],
     ],
     { kind: 'cyclist', speed: 4.2 },
   ),
@@ -462,13 +663,14 @@ objectLayer('traffic_routes', [
       [1040, 639],
       [1040, 720],
     ],
-    { kind: 'passenger', speed: 1.5 },
+    { kind: 'passenger', speed: 1.1 },
   ),
   polyline('emergency-1', emergencyPoints, {
     kind: 'emergency',
     speed: 9,
     start_s: 4,
-    repeat_s: 42,
+    // The shorter route saves about five seconds. Preserve the interval between passes.
+    repeat_s: 47,
   }),
 ]);
 objectLayer('traffic_controls', [
@@ -481,13 +683,18 @@ objectLayer('traffic_controls', [
       lane: `tram-${names[0]![index]}-W`,
     }),
   ),
-  ...[1, 3, 5].map((vertex, index) =>
+  ...(
+    [
+      [1, 2, 'stop-W'],
+      [3, 6, 'south-central-W'],
+    ] as const
+  ).map(([vertex, exit, lane], index) =>
     rect(`emergency-control-${index}`, 0, 0, 0, 0, {
       kind: 'junction',
       route: 'emergency-1',
       vertex,
-      exit: vertex + 1,
-      lane: `${names[1]![index]}-W`,
+      exit,
+      lane,
     }),
   ),
   rect('stop-without-island', 1016, 634, 48, 70, {
@@ -513,7 +720,8 @@ objectLayer('intersections', intersections);
 objectLayer('signs', signs);
 objectLayer('signals', signals);
 crossings.push(
-  rect('rail-crossing', 2048, 1664, 192, 48, {
+  // Leave a full car length between the barriers and the yield line.
+  rect('rail-crossing', 2048, 1728, 192, 48, {
     kind: 'rail',
     axis: 'y',
     open_s: 12,
@@ -528,7 +736,10 @@ objectLayer('props', props);
 for (const name of ['triggers', 'districts', 'collectibles'])
   objectLayer(name, []);
 objectLayer('driveways', [
-  rect('training-driveway', 1112, 1450, 44, 82, { direction: 'N' }),
+  rect('training-driveway', 1088, 1450, 64, 470, { direction: 'N' }),
+  rect('school-exit', 1152, 384, 96, 64, { direction: 'E' }),
+  rect('residential-west', 1376, 64, 96, 96, { direction: 'W' }),
+  rect('residential-east', 1984, 64, 96, 96, { direction: 'E' }),
 ]);
 objectLayer('parked_cars', [rect('parked-training', 940, 1284, 56, 24)]);
 pois.push(
@@ -546,6 +757,7 @@ blocks.push(
   rect('garaz-kazika', 1760, 768, 192, 96, { height: 2, tint: 0x8dc6ad }),
 );
 for (const [kind, x, y, turn = 0] of [
+  ['tree', ring.x, ring.y],
   ['tree', 331, 742],
   ['tree', 718, 723],
   ['tree', 815, 780],
