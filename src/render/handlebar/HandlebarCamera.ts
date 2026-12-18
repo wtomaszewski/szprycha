@@ -1,7 +1,7 @@
 import type { CityCollectibles } from '../CityCollectibles';
 import { collectionCloseSize } from '../collectionFrames';
 import type { Outfit } from '../../content/workshop';
-import { scooterOutfits } from '../spriteFrames';
+import { type RiderLook, scooterOutfits } from '../spriteFrames';
 import { streetSprites, streetFrameSize } from '../streetFrames';
 import type { ReplayFrame } from '../../gameplay/ReplayBuffer';
 import type { AgentState, EnvState, Vec2 } from '../../rules/types';
@@ -66,10 +66,11 @@ export class HandlebarCamera {
     props: readonly (Vec2 & { kind: string })[],
     private streetSheet: HTMLImageElement,
     outfit: Outfit,
+    look: RiderLook,
     private collectionSheet: HTMLImageElement,
     private collectibles?: CityCollectibles,
   ) {
-    this.bar = cockpit(outfit);
+    this.bar = cockpit(outfit, look);
     const m = world.metersPerPixel;
     this.streets = new Streets(
       world,

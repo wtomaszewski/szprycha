@@ -66,6 +66,9 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
   for (const id of riderLooks)
     look.add(new Option(labels.looks[id], String(id)));
   appearance.append(rider, element('span', labels.look), look);
+  look.onfocus = () => {
+    grid.scrollTop = 0;
+  };
   look.onchange = () => {
     const id = riderLooks[look.selectedIndex];
     if (id === undefined) return;
