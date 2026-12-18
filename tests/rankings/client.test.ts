@@ -99,6 +99,9 @@ describe('ranking consent and uploads', () => {
 
   it('persists a bounded FIFO offline and retries transient failures after reload', async () => {
     const { client, db, fetcher, store } = await fixture();
+    store.change((p) => {
+      p.riderLook = 3;
+    });
     client.setEnabled(true);
     for (let seed = 0; seed <= rankingQueueLimit; seed++)
       await client.record(arcade, seed, client.consent!, hash);
@@ -138,6 +141,8 @@ describe('ranking consent and uploads', () => {
       ([, init]) => init?.method === 'POST',
     );
     expect(posts).toHaveLength(rankingQueueLimit + 1);
+    for (const [, init] of posts)
+      expect(String(init?.body)).not.toContain('riderLook');
     expect(posts[0]![1]!.body).toEqual(posts[1]![1]!.body);
     expect(new Headers(posts[1]![1]!.headers).get('authorization')).toBe(
       'Bearer ' + store.profile.profileId,

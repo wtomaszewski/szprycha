@@ -5,8 +5,12 @@ import { drawDecal } from './decals';
 import { trailColors } from './TireTrail';
 import type { Item, Outfit } from '../content/workshop';
 import { PixelTile } from './PixelTile';
-import { framePaint, helmets } from './riderGenerator';
-import type { HelmetColor } from './spriteFrames';
+import { drawRider, framePaint, helmets, riderPaint } from './riderGenerator';
+import {
+  idleRiderPose,
+  type RiderLook,
+  type HelmetColor,
+} from './spriteFrames';
 import {
   ink,
   shadow,
@@ -231,12 +235,26 @@ export const pins: Record<Part, [number, number]> = {
   saddle: [75, 15],
 };
 
+export function previewRider(
+  canvas: HTMLCanvasElement,
+  color: HelmetColor,
+  outfit: Outfit,
+  look: RiderLook,
+) {
+  canvas.width = canvas.height = 32;
+  const tile = new PixelTile(new ImageData(32, 32));
+  drawRider(tile, idleRiderPose, look, helmets[color], outfit);
+  canvas.getContext('2d')!.putImageData(tile.image, 0, 0);
+}
+
 export function garageArt(
   canvas: HTMLCanvasElement,
   color: HelmetColor,
   outfit: Outfit,
   inspection: Inspection,
+  look: RiderLook,
 ) {
+  const [, shirt, bright, , complexion, build] = riderPaint[look];
   canvas.width = 148;
   canvas.height = 94;
   const tile = new PixelTile(new ImageData(canvas.width, canvas.height));
@@ -255,15 +273,15 @@ export function garageArt(
     tile.bevel(x - 1, 72, 10, 5, ink);
     tile.rect(x, 74, 8, 2, white);
   }
-  tile.bevel(12, 43, 26, 14, ink);
-  tile.bevel(13, 44, 24, 10, blue);
-  tile.rect(13, 54, 4, 6, skin);
-  tile.rect(33, 54, 4, 6, skin);
-  tile.rect(17, 44, 16, 16, ink);
-  tile.rect(18, 44, 14, 14, blue);
-  tile.rect(18, 51, 14, 3, mint);
+  tile.bevel(12 - build, 43, 26 + 2 * build, 14, ink);
+  tile.bevel(13 - build, 44, 24 + 2 * build, 10, shirt);
+  tile.rect(13 - build, 54, 4, 6, complexion);
+  tile.rect(33 + build, 54, 4, 6, complexion);
+  tile.rect(17 - build, 44, 16 + 2 * build, 16, ink);
+  tile.rect(18 - build, 44, 14 + 2 * build, 14, shirt);
+  tile.rect(18 - build, 51, 14 + 2 * build, 3, bright);
   tile.bevel(16, 28, 18, 17, ink);
-  tile.bevel(18, 32, 15, 12, skin);
+  tile.bevel(18, 32, 15, 12, complexion);
   tile.rect(17, 30, 7, 4, tan);
   tile.rect(24, 30, 8, 2, tan);
   tile.rect(19, 29, 5, 1, gold);
@@ -271,8 +289,13 @@ export function garageArt(
   tile.rect(22, 35, 2, 3, ink);
   tile.rect(29, 35, 2, 3, ink);
   tile.rect(25, 40, 4, 1, ink);
-  if (inspection.status('helmet') !== 'fault') {
-    helmet(tile, 14, 20, color, outfit.kask);
+  helmet(tile, 14, 20, color, outfit.kask);
+  if (inspection.status('helmet') === 'fault') {
+    tile.line(18, 34, 14, 42, gold);
+    tile.line(32, 34, 36, 42, gold);
+    tile.rect(13, 41, 2, 2, white);
+    tile.rect(36, 41, 2, 2, white);
+  } else {
     tile.line(18, 34, 22, 44, ink);
     tile.line(32, 34, 30, 44, ink);
   }

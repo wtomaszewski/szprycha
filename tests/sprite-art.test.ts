@@ -7,12 +7,18 @@ import manifest from '../assets/manifest.json';
 import { dialogueFileSchema, portraitEmotions } from '../src/content/dialogues';
 import { portraitArt } from '../tools/portrait-art';
 import { encodeSprite, spriteArt, Tile } from '../tools/sprite-art';
-import { drawRider, helmets } from '../src/render/riderGenerator';
+import {
+  drawRider,
+  drawWaterPose,
+  helmets,
+} from '../src/render/riderGenerator';
 import { paints, patterns, decals, rewards } from '../src/content/workshop';
 import { encodeSpriteSheet } from '../tools/sprite-png';
 import {
   helmetColors,
   idleRiderPose,
+  riderLooks,
+  riderPoses,
   pedalFrames,
   pedestrianDirections,
   pedestrianSeasonRows,
@@ -320,4 +326,20 @@ test('every frame decal is distinct in all 16 directions, even with the default 
     );
   }
   for (const seen of directions) expect(seen.size).toBe(designs.length);
+});
+
+test('every rider look keeps the helmet in riding, walking and water poses', () => {
+  const helmet = Buffer.from([0xff, 0xcd, 0x75, 255]);
+  for (const look of riderLooks) {
+    for (let pose = 0; pose < riderPoses; pose++) {
+      const tile = new Tile(32, 32);
+      drawRider(tile, pose, look, helmets.gold);
+      expect(tile.image.data.includes(helmet)).toBe(true);
+    }
+    for (let pose = 0; pose < 15; pose++) {
+      const tile = new Tile(32, 32);
+      drawWaterPose(tile, helmets.gold, pose, look);
+      expect(tile.image.data.includes(helmet)).toBe(true);
+    }
+  }
 });

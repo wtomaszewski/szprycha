@@ -22,7 +22,7 @@ W M18 scenariusze ze zwykłym rowerzystą AI są powtarzane z hulajnogą elektry
 
 ### M17 — przegląd przed jazdą
 
-Osobny tryb `garaz` ma [scenariusze w Vitest](../missions/garage.test.ts). Obejmują KASK-01, WYP-01..03, KONTROLA-01, trójkątny odblask, próbę wyjazdu z niesprawnym hamulcem lub bez kasku w WAW-T-02 oraz zapis mastery.
+Osobny tryb `garaz` ma [scenariusze w Vitest](../missions/garage.test.ts). Obejmują KASK-01, WYP-01..03, KONTROLA-01, trójkątny odblask, próbę wyjazdu z niesprawnym hamulcem lub z rozpiętym paskiem kasku w WAW-T-02 oraz zapis mastery.
 
 ### M3c, część 1
 

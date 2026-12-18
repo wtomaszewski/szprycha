@@ -315,6 +315,7 @@ test('a waiting release leaves the current mission intact and retains the local 
     await expect(canvas).toHaveAttribute('data-mission', 'WRO-T-01');
     const { weekStats: statsBeforeRestart, ...beforeRestart } =
       await readProfile(page);
+    expect(beforeRestart.riderLook).toBe(0);
 
     await page.close();
     const restarted = await context.newPage();
