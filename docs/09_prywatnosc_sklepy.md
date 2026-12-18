@@ -9,6 +9,10 @@
 6. **Linki zewnętrzne** (polityka prywatności, strona projektu) wyłącznie w Strefie Rodzica, za bramką.
 7. **Dane na serwerze** w UE, możliwość usunięcia profilu z serwera jednym przyciskiem.
 
+### Statystyki tygodnia (#299)
+
+Profil v22 zapisuje lokalnie datę poniedziałku, XP, liczbę ukończonych misji, dystans, rekord serii i identyfikatory reguł z postępem w bieżącym tygodniu. Z poprzedniego tygodnia pozostają tylko sumy i rekord, w tym sama liczba reguł. Gra nie wysyła tych zestawień na serwer, również przy włączonych rankingach. Usunięcie profilu w Strefie Rodzica usuwa oba zestawienia.
+
 ### Przepisy do powtórki w klasie (#254)
 
 **Wysyłka.** Po włączeniu rankingów przez rodzica [klient](../src/rankings/RankingClient.ts) dołącza pole `practiceRuleIds` do zgłoszenia do klasy (`POST /v1/class/join`) i aktualizacji wyników (`PUT /v1/class/progress`). Lista zawiera do 5 różnych identyfikatorów przepisów. Gra [wybiera](../src/progression/mastery.ts) te, które uczeń już ćwiczył i opanował najsłabiej. Bierze pod uwagę tylko wyniki dopuszczone do rankingu, niższe od progu `licencja.mastery_min_modul` w `content/balans.yaml` (obecnie 70%). Lista nie zawiera ocen, odpowiedzi, liczby błędów, czasu ani miejsca zdarzeń.

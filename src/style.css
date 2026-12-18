@@ -1179,6 +1179,7 @@ html[data-gamepad-navigation]
 
 .skill-map header {
   position: sticky;
+  z-index: 1;
   top: -16px;
   display: flex;
   align-items: center;
@@ -1230,6 +1231,36 @@ html[data-gamepad-navigation]
 
 .skill-badge.zloto {
   color: var(--ui-accent);
+}
+
+.week-stats {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--reading-small)/1.1 var(--reading-font);
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-stats caption {
+  color: var(--ui-accent);
+  text-align: left;
+  font-size: var(--reading-size);
+}
+
+.week-stats :is(th, td) {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.week-stats tbody th {
+  text-align: left;
+  font-weight: normal;
+}
+
+.week-stats tbody td:first-of-type {
+  color: var(--ui-accent);
+  background: var(--ui-panel);
 }
 
 .skill-map dl {
@@ -2438,6 +2469,9 @@ html[data-reduced-effects]
   }
 }
 @media (max-height: 480px) {
+  .skill-map header {
+    top: -8px;
+  }
   .game-dialog {
     padding: 8px 10px;
   }

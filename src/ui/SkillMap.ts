@@ -16,6 +16,46 @@ export function moduleLevels(progress: MissionProgress, content: GameContent) {
   });
 }
 
+function weekTable(progress: MissionProgress) {
+  const labels = ui.skillMap.week;
+  const stats = progress.store.currentWeekStats();
+  const previous = stats.previous;
+  const table = document.createElement('table');
+  table.className = 'week-stats';
+  table.createCaption().textContent = labels.title;
+  const header = table.createTHead().insertRow();
+  header.insertCell();
+  for (const label of [labels.current, previous && labels.previous]) {
+    if (!label) continue;
+    const column = document.createElement('th');
+    column.scope = 'col';
+    column.textContent = label;
+    header.append(column);
+  }
+  const body = table.createTBody();
+  function metric(label: string, value: number, last?: number) {
+    const row = body.insertRow();
+    const name = document.createElement('th');
+    name.scope = 'row';
+    name.textContent = label;
+    row.append(name);
+    row.insertCell().textContent = number.format(value);
+    if (last !== undefined) row.insertCell().textContent = number.format(last);
+  }
+  metric(labels.xp, stats.xp, previous?.xp);
+  metric(labels.missions, stats.missions, previous?.missions);
+  metric(
+    labels.meters,
+    Math.floor(stats.meters),
+    previous && Math.floor(previous.meters),
+  );
+  metric(labels.series, stats.longestSeries, previous?.longestSeries);
+  metric(labels.improved, stats.improved.length, previous?.improved);
+  const tip = document.createElement('p');
+  tip.textContent = labels.tip;
+  return [table, tip];
+}
+
 export function skillMapButton(
   progress: MissionProgress,
   content: GameContent,
@@ -106,6 +146,7 @@ export function skillMapButton(
       notice,
       ...tipParagraphs,
       modules,
+      ...weekTable(progress),
       scoresHeading,
       scores.childElementCount ? scores : empty,
       streak,

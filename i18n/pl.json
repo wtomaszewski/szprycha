@@ -622,6 +622,17 @@
     "continue": "Ruszaj dalej"
   },
   "skillMap": {
+    "week": {
+      "title": "Statystyki tygodnia",
+      "current": "W tym tygodniu",
+      "previous": "W zeszłym tygodniu",
+      "xp": "Zdobyte XP",
+      "missions": "Ukończone misje",
+      "meters": "Dystans w metrach",
+      "series": "Najdłuższa Seria Bezpieczeństwa",
+      "improved": "Liczba reguł z postępem",
+      "tip": "Każdy bezpieczny manewr się liczy. Ćwicz we własnym tempie!"
+    },
     "title": "Mapa Umiejętności",
     "close": "Wróć do menu",
     "xp": "XP Reputacji",

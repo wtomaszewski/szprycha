@@ -60,6 +60,8 @@ Przepisz nazwę, opis i kategorię z [`content/sklep.yaml`](../content/sklep.yam
 - [ ] **Krok wydawcy.** W obu ankietach uwzględnij sceny edukacyjne bez przemocy, brak hazardu, płatnych losowań i publikacji treści użytkowników. Przed włączeniem klas lub raportu nauczyciela ponownie oceń zakres danych według sekcji o wariancie sieciowym w deklaracjach.
 - [ ] **Krok wydawcy.** Porównaj opis z funkcjami paczki. Wgraj zrzuty do odpowiednich grup urządzeń oraz grafikę promocyjną i ikonę do Google Play. Obejrzyj podgląd kart obu sklepów.
 
+Statystyki tygodnia z Mapy Umiejętności pozostają na urządzeniu we wszystkich wariantach. Bieżące liczniki i jedno poprzednie podsumowanie są częścią profilu. Nie zmieniają deklaracji zbierania danych w Data safety ani App Privacy. Przy teście usuwania profilu sprawdź też usunięcie tych statystyk.
+
 W wydaniu z rankingami i klasami zweryfikuj osobno Data safety i App Privacy. W opisie danych o postępach w grze uwzględnij XP, opanowanie modułów i listę do 5 identyfikatorów przepisów do ćwiczenia powiązaną na serwerze z członkostwem w klasie. Nauczyciel otrzymuje zestawienie przepisów bez nicków z progiem co najmniej 3 uczniów na przepis. Deklaracje o braku zbierania danych dotyczą wyłącznie wariantu offline.
 
 Jeśli konfiguracja wydania zmieni sposób użycia danych, dostosuj politykę prywatności i formularze do rzeczywistego działania paczki. [Założenia prywatności i klasyfikacji](09_prywatnosc_sklepy.md) · [Polityka licencji](LICENCJE.md)

@@ -101,6 +101,8 @@ Przejazd trzeba ukończyć bez naruszenia przepisów i bez wpadnięcia do wody. 
 
 **Lokalne (MVP, offline):** najlepsze wyniki misji, rekord serii, ranking placu i statystyki tygodnia.
 
+Mapa Umiejętności pokazuje XP, ukończone misje (także zlecenia dnia i Sezonu), dystans jazdy w metrach, najdłuższą Serię Bezpieczeństwa i liczbę różnych reguł, których opanowanie wzrosło choć raz. Prowadzenie roweru i wymuszone przesunięcia nie zwiększają dystansu. Tydzień zaczyna się w poniedziałek o północy w strefie Europe/Warsaw. Gra pokazuje obok wyniki poprzedniego tygodnia, jeśli są dostępne. Liczniki działają również przy wyłączonych rankingach i wolniejszym tempie gry. Nie ma nagrody za czas gry.
+
 W Arcade plac mierzy czas wszystkich sześciu ćwiczeń. Czas płynie podczas wykonywania zadania, także przy zatrzymaniu roweru, i pomija pauzę oraz przerwy na informację zwrotną. Do rankingu i medali kwalifikuje się przejazd bez błędów. Progi złota, srebra i brązu wynoszą domyślnie odpowiednio 33, 42 i 55 s. Profil przechowuje pięć najszybszych różnych czasów oraz trasę najlepszego przejazdu do odtworzenia na placu. Geometria i parametry fizyki identyfikują wersję rankingu.
 
 **Online (M10, opcjonalne, za zgodą rodzica):**
