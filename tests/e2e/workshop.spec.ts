@@ -282,3 +282,66 @@ test('gold bell shows the licence requirement and becomes wearable without check
   await page.screenshot({ path: info.outputPath('equipped.png') });
   expect((await profile(page)).workshop.equipped.dzwonek).toBe('bellGold');
 });
+
+for (const [id, shirt] of [0xef7d57, 0x38b764, 0x41a6f6, 0xff77a8].entries()) {
+  test(`rider look ${id + 1} persists in the garage and on the road`, async ({
+    page,
+    baseURL,
+  }, info) => {
+    await seedProgress(page, baseURL, {
+      hints: 'finish',
+      riderLook: id === 0 ? 1 : 0,
+    });
+    await page.goto('/');
+    const open = button(page, labels.title);
+    await open.click();
+    const look = page.getByRole('combobox', { name: labels.look });
+    const preview = page.locator('.workshop-look canvas');
+    const before = await preview.evaluate((c) =>
+      (c as HTMLCanvasElement).toDataURL(),
+    );
+    await look.press('Home');
+    for (let i = 0; i < id; i++) await look.press('ArrowDown');
+    await expect(look).toHaveValue(String(id));
+    expect(
+      await preview.evaluate((c) => (c as HTMLCanvasElement).toDataURL()),
+    ).not.toBe(before);
+    await expect.poll(async () => (await profile(page)).riderLook).toBe(id);
+    await page.reload();
+    await open.click();
+    await expect(look).toHaveValue(String(id));
+    await button(page, pl.garage.train).click();
+    const color = Buffer.from([
+      shirt >> 16,
+      (shirt >> 8) & 255,
+      shirt & 255,
+      255,
+    ]);
+    const garage = await page
+      .locator('.garage-board canvas')
+      .screenshot({ path: info.outputPath('garage.png') });
+    expect(PNG.sync.read(garage).data.includes(color)).toBe(true);
+    await button(page, pl.garage.back).click();
+    await page.keyboard.press('Escape');
+    await chooseCity(page, 'warszawa');
+    const game = page.locator('canvas[data-map]');
+    await expect(game).toHaveAttribute('data-y', /\d+/);
+    await button(page, pl.controlHint.title).click();
+    const { x, y, width, height } = (await game.boundingBox())!;
+    const clip = {
+      x: x + width / 2 - 36,
+      y: y + height / 2 - 36,
+      width: 72,
+      height: 72,
+    };
+    await expect
+      .poll(async () =>
+        PNG.sync
+          .read(
+            await page.screenshot({ clip, path: info.outputPath('ride.png') }),
+          )
+          .data.includes(color),
+      )
+      .toBe(true);
+  });
+}

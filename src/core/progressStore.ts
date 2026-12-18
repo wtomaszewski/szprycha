@@ -34,7 +34,11 @@ import {
 import { addWeeklyXp, rankingState, rankingWeekStart } from '../rankings/state';
 import { gameSpeeds, RideTempo, type GameSpeed } from './RideTempo';
 import { touchLayoutSchema } from './touchLayout';
-import { helmetColors, type HelmetColor } from '../render/spriteFrames';
+import {
+  helmetColors,
+  riderLooks,
+  type HelmetColor,
+} from '../render/spriteFrames';
 import { ageBands, TICKS_PER_SECOND, type Verdict } from '../rules/types';
 import type {
   ProfileRecords,
@@ -233,9 +237,10 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 22;
+const profileVersion = 23;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
+  riderLook: z.literal(riderLooks).catch(0),
   workshop: inventorySchema.catch(emptyInventory),
   weekStats: weekStatsSchema.optional().catch(undefined),
   localOnlyXp: z.number().nonnegative().optional(),
@@ -298,6 +303,7 @@ function addStories(
   return {
     ...profile,
     version: profileVersion,
+    riderLook: 0,
     workshop: emptyInventory(),
     gameSpeed: 100,
     stories: {},
@@ -527,9 +533,10 @@ function decodeProfile(
       raw.version === 18 ||
       raw.version === 19 ||
       raw.version === 20 ||
-      raw.version === 21)
+      raw.version === 21 ||
+      raw.version === 22)
   )
-    raw = { ...raw, version: profileVersion };
+    raw = { ...raw, version: profileVersion, riderLook: 0 };
   const current = profileSchema.safeParse(raw);
   if (current.success) return { profile: current.data, reset: false };
   const krakow = krakowProfileSchema.safeParse(raw);
@@ -538,6 +545,7 @@ function decodeProfile(
       profile: {
         ...krakow.data,
         version: profileVersion,
+        riderLook: 0,
         workshop: emptyInventory(),
         gameSpeed: 100,
       },
@@ -549,6 +557,7 @@ function decodeProfile(
       profile: {
         ...stories.data,
         version: profileVersion,
+        riderLook: 0,
         workshop: emptyInventory(),
         gameSpeed: 100,
       },

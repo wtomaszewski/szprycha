@@ -60,6 +60,7 @@ test('earns, prints and reopens the licence entirely offline', async ({
     completed: content.misje
       .filter(({ miasto, poboczna }) => miasto === 'warszawa' && !poboczna)
       .map(({ id }) => id),
+    riderLook: 2,
     missionPoints: 40_000,
     minimap: true,
     mastery: Object.fromEntries(
@@ -92,6 +93,7 @@ test('earns, prints and reopens the licence entirely offline', async ({
     });
   const before = await profile(page);
   expect(before.progression.tokens).toBe(saved.progression.tokens + 50);
+  expect(before.riderLook).toBe(2);
   expect(before.licencePassed).toBe(false);
   await open.click();
   await panel.getByRole('button', { name: exam.startTheory }).click();

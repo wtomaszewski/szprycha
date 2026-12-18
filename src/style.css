@@ -3564,6 +3564,22 @@ html[data-reduced-effects]
 .workshop-grid section {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.workshop-look {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  font: var(--reading-size)/1.2 var(--reading-font);
+}
+.workshop-look canvas {
+  grid-row: span 2;
+  width: 80px;
+  image-rendering: pixelated;
+}
+.workshop-look select {
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+}
 .workshop-grid h3 {
   grid-column: 1/-1;
   font: var(--reading-size)/1 var(--reading-font);
@@ -3580,7 +3596,7 @@ html[data-reduced-effects]
 .workshop-grid button[aria-pressed='true'] {
   background: var(--ui-panel);
 }
-.workshop-grid canvas {
+.workshop-grid button canvas {
   grid-row: span 2;
   width: 48px;
 }
@@ -3736,7 +3752,7 @@ html[data-reduced-effects]
   .workshop-grid button {
     padding: 1px 4px;
   }
-  .workshop-grid canvas {
+  .workshop-grid button canvas {
     width: 36px;
   }
 }
@@ -3948,10 +3964,14 @@ html[data-reduced-effects]
   }
 }
 @media (max-width: 700px) {
+  .workshop-look canvas {
+    width: 64px;
+  }
+  .workshop-look,
   .workshop-grid button {
     font-size: var(--reading-small);
   }
-  .workshop-grid canvas {
+  .workshop-grid button canvas {
     width: 28px;
   }
 }

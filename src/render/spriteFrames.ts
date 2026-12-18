@@ -9,6 +9,8 @@ export const signalStages = 5;
 export const glanceStages = 3;
 export const ridingPoses = pedalFrames * signalStages * glanceStages;
 export const riderPoses = ridingPoses + walkFrames + 2;
+export const riderLooks = [0, 1, 2, 3] as const;
+export type RiderLook = (typeof riderLooks)[number];
 export const helmetColors = ['gold', 'blue', 'pink'] as const;
 export type HelmetColor = (typeof helmetColors)[number];
 

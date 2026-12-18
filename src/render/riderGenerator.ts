@@ -24,6 +24,7 @@ import {
   tan,
 } from './spritePalette.ts';
 import {
+  type RiderLook,
   pedalFrames,
   signalStages,
   ridingPoses,
@@ -32,11 +33,11 @@ import {
 import type { Outfit } from '../content/workshop';
 import type { PixelTile } from './PixelTile';
 export const framePaint = { lime: mint, coral: red };
-const riderPaint = [
-  [burgundy, orange, gold, steel, skin],
-  [teal, green, mint, steel, tan],
-  [navy, blue, cyan, mint, skin],
-  [purple, pink, cream, steel, tan],
+export const riderPaint = [
+  [burgundy, orange, gold, steel, skin, 0],
+  [teal, green, mint, steel, tan, 1],
+  [navy, blue, cyan, mint, skin, -1],
+  [purple, pink, cream, steel, tan, 0],
 ] as const;
 export const helmets = { gold, blue, pink };
 export const helmetShade = new Map([
@@ -100,8 +101,9 @@ export function drawRider(
   palette: number,
   helmet: number,
   outfit: Outfit = {},
+  npc = false,
 ) {
-  const [shade, shirt, bright, frame, complexion] = riderPaint[palette]!;
+  const [shade, shirt, bright, frame, complexion, build] = riderPaint[palette]!;
   const { walking, dismount, bikeX, bodyX } = riderLayout(pose);
   const onFoot = walking || dismount >= 0;
   const cycle = walking
@@ -111,7 +113,7 @@ export function drawRider(
     ? 0
     : (Math.floor(pose / pedalFrames) % signalStages) - 2;
   const look = onFoot ? 0 : Math.floor(pose / (pedalFrames * signalStages));
-  bicycle(tile, bikeX, frame);
+  bicycle(tile, bikeX, npc ? frame : steel);
   if (outfit.rama) {
     const paint = framePaint[outfit.rama];
     // Wider fork and rear stays remain visible around the rider and saddle.
@@ -135,7 +137,6 @@ export function drawRider(
     tile.oval(knee - 1, footY - 1, 4, 4, ink);
     tile.rect(knee, footY, 2, 1, steel);
   }
-  const build = [0, 1, -1, 0][palette]!;
   tile.oval(bodyX - 5 - build, 11, 11 + build * 2, 9, ink);
   tile.oval(bodyX - 4 - build, 12, 9 + build * 2, 7, shade);
   tile.oval(bodyX - 4 - build, 11, 8 + build * 2, 6, shirt);
@@ -161,7 +162,7 @@ export function drawRider(
     tile.oval(handX - 1, handY - 1, 3, 3, complexion);
     tile.rect(handX, handY + 1, 1, 1, tan);
   }
-  if (palette !== 0) {
+  if (npc) {
     tile.bevel(bodyX - 3, 15, 7, 5, ink);
     tile.bevel(bodyX - 2, 15, 5, 4, shade);
     tile.rect(bodyX - 1, 16, 3, 1, bright);
@@ -194,5 +195,83 @@ export function drawRider(
       tile.rect(bikeX + 3, 19, 1, 5, paint);
     }
     tile.rect(bikeX - 1, 24, 3, 1, burgundy);
+  }
+}
+
+// North-facing poses. The two arms are half a stroke apart: reach, pull,
+// pass the hip, lift the elbow and bring the hand forward again.
+const crawl = [
+  [6, 9, 5, 2],
+  [7, 11, 8, 5],
+  [8, 14, 11, 11],
+  [7, 16, 8, 19],
+  [5, 17, 5, 23],
+  [9, 17, 7, 20],
+  [11, 13, 9, 13],
+  [9, 9, 7, 6],
+] as const;
+
+export function drawWaterPose(
+  t: PixelTile,
+  helmet: number,
+  pose: number,
+  look: RiderLook,
+) {
+  const [shade, shirt, , , complexion, build] = riderPaint[look];
+  const swimming = pose < 8;
+  const flying = pose === 12;
+  const surfacing = pose === 13;
+  const shaking = pose === 14;
+  const stride = swimming
+    ? pose % 2
+      ? 2
+      : -2
+    : ([0, 3, 0, -3][pose - 8] ?? 0);
+  if (!swimming && !flying && !surfacing) t.oval(9, 14, 15, 12, ink, 70);
+  if (!surfacing)
+    for (const side of [-1, 1]) {
+      const x = 16 + side * (flying ? 6 : 3);
+      const y = (swimming ? 25 : 22) + stride * side;
+      t.stroke(16 + side * 2, 17, x, y, 2, ink);
+      t.stroke(16 + side * 2, 17, x, y, 1, royal);
+      t.rect(x - 1, y, 3, 2, swimming ? cyan : steel);
+    }
+  t.oval(10 - build, 10, 13 + 2 * build, 11, ink);
+  t.oval(11 - build, 11, 11 + 2 * build, 9, shade);
+  t.oval(11 - build, 11, 10 + 2 * build, 7, shirt);
+  for (const side of [-1, 1]) {
+    const [ex, ey, hx, hy] = swimming
+      ? crawl[(pose + (side < 0 ? 4 : 0)) % 8]!
+      : flying
+        ? [9, 11, 12, 5]
+        : surfacing || shaking
+          ? [8, 16, 10, 13]
+          : [6, 15, 6, 17 - stride * side];
+    const x = 16 + side * ex,
+      hand = 16 + side * hx;
+    t.stroke(16 + 4 * side, 13, x, ey, 2, ink);
+    t.stroke(x, ey, hand, hy, 2, ink);
+    t.stroke(16 + 4 * side, 13, x, ey, 1, shirt);
+    t.stroke(x, ey, hand, hy, 1, complexion);
+    t.oval(hand - 1, hy - 1, 3, 3, complexion);
+  }
+  const y = surfacing ? 10 : 6;
+  t.oval(11, y, 11, 10, ink);
+  t.oval(12, y + 1, 9, 8, helmetShade.get(helmet)!);
+  t.oval(12, y + 1, 8, 6, helmet);
+  t.line(13, y + 3, 15, y + 2, white);
+  t.rect(17, y + 3, 2, 1, shadow);
+  t.rect(16, y + 5, 2, 1, shadow);
+  if (surfacing) {
+    t.rect(12, 17, 9, 4, complexion);
+    t.rect(13, 17, 2, 1, ink);
+    t.rect(18, 17, 2, 1, ink);
+    t.rect(16, 19, 1, 2, ink);
+    t.rect(9, 21, 15, 2, cyan);
+    t.rect(10, 21, 6, 1, white);
+  }
+  if (swimming) {
+    t.line(11, 19, 15, 21, cyan);
+    t.line(17, 21, 21, 19, white);
   }
 }

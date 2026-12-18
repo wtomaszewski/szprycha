@@ -257,6 +257,13 @@
     }
   },
   "workshop": {
+    "look": "Wygląd postaci · bezpłatnie",
+    "looks": [
+      "Pomarańczowa koszulka",
+      "Zielona koszulka",
+      "Niebieska koszulka",
+      "Różowa koszulka"
+    ],
     "title": "Warsztat",
     "greeting": "Przymierz coś! Zmieniasz tylko wygląd i brzmienie.",
     "balance": "Żetony: {count}",

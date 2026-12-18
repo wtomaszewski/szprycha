@@ -1,7 +1,7 @@
 import { TireTrail } from './TireTrail';
 import type { Outfit } from '../content/workshop';
 import { PixelTile } from './PixelTile';
-import { drawRider, helmets } from './riderGenerator';
+import { drawRider, drawWaterPose, helmets } from './riderGenerator';
 import type { GameObjects, Scene } from 'phaser';
 import { WaterArt } from './WaterArt';
 import { sceneDepth } from './effectFrames';
@@ -16,14 +16,22 @@ import {
   riderFrame,
   spriteDirection,
   type HelmetColor,
+  type RiderLook,
 } from './spriteFrames';
 
 // Generate only the equipped combination, once per scene. Keep original
 // frame numbers so replay, lighting and the unmodified atlas share the poses.
-function customAtlas(scene: Scene, helmet: HelmetColor, outfit: Outfit) {
+function customAtlas(
+  scene: Scene,
+  helmet: HelmetColor,
+  outfit: Outfit,
+  look: RiderLook,
+) {
   const key = 'workshop-rider';
   const [size, , columns] = spriteSheets.rider;
-  const count = riderPoses * riderDirections;
+  // The 15 water poses fit in the unused end of the last row.
+  const ridingFrames = riderPoses * riderDirections;
+  const count = ridingFrames + 15;
   const texture = scene.textures.createCanvas(
     key,
     columns * size,
@@ -33,10 +41,20 @@ function customAtlas(scene: Scene, helmet: HelmetColor, outfit: Outfit) {
   const tile = new PixelTile(texture.context.createImageData(size, size));
   for (let pose = 0; pose < riderPoses; pose++) {
     tile.image.data.fill(0);
-    drawRider(tile, pose, 0, helmets[helmet], outfit);
+    drawRider(tile, pose, look, helmets[helmet], outfit);
     tile.writeDirections(sheet, pose, riderDirections);
   }
   texture.context.putImageData(sheet, 0, 0);
+  for (let pose = 0; pose < 15; pose++) {
+    tile.image.data.fill(0);
+    drawWaterPose(tile, helmets[helmet], pose, look);
+    const i = ridingFrames + pose;
+    texture.context.putImageData(
+      tile.image,
+      (i % columns) * size,
+      Math.floor(i / columns) * size,
+    );
+  }
   const start = riderFrame(helmetColors.indexOf(helmet), 0, 0);
   for (let i = 0; i < count; i++)
     texture.add(
@@ -57,6 +75,7 @@ export class RiderArt {
   private readonly lights: GameObjects.Image;
   private readonly effects: GameObjects.Graphics;
   private readonly helmet: number;
+  private readonly waterStart: number;
   private readonly trail?: TireTrail;
   private water?: WaterArt;
   private hadEffects = false;
@@ -64,14 +83,19 @@ export class RiderArt {
   constructor(
     scene: Scene,
     helmet: HelmetColor,
+    look: RiderLook = 0,
     outfit: Outfit = {},
     private readonly goldenBell = false,
   ) {
     this.helmet = helmetColors.indexOf(helmet);
     const key =
-      outfit.rama || outfit.kask || outfit.naklejka
-        ? customAtlas(scene, helmet, outfit)
+      look !== 0 || outfit.rama || outfit.kask || outfit.naklejka
+        ? customAtlas(scene, helmet, outfit, look)
         : 'rider';
+    this.waterStart =
+      key === 'rider'
+        ? this.helmet * 16
+        : riderFrame(this.helmet, 0, 0) + riderPoses * riderDirections;
     this.image = scene.add
       .image(0, 0, key, riderFrame(this.helmet, idleRiderPose, 0))
       .setDepth(20);
@@ -106,7 +130,13 @@ export class RiderArt {
   ) {
     if (frame.water) {
       this.trail?.clear();
-      this.water ??= new WaterArt(this.image.scene, this.helmet);
+      this.water ??= new WaterArt(
+        this.image.scene,
+        this.image.texture.key === 'rider'
+          ? 'rider-water'
+          : this.image.texture.key,
+        this.waterStart,
+      );
       this.image.setVisible(false);
       this.lights.setVisible(false);
       this.effects.clear();

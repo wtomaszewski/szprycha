@@ -14,10 +14,11 @@ export class WaterArt {
 
   constructor(
     scene: Scene,
-    private readonly helmet: number,
+    key: string,
+    private readonly start: number,
   ) {
     this.bike = scene.add.image(0, 0, 'rider-water', 15).setDepth(18);
-    this.child = scene.add.image(0, 0, 'rider-water', 0).setDepth(20);
+    this.child = scene.add.image(0, 0, key, start).setDepth(20);
     this.spray = scene.add.graphics().setDepth(21);
   }
 
@@ -85,7 +86,7 @@ export class WaterArt {
     }
     this.child
       .setVisible(t < 0.16 || t >= 0.23)
-      .setFrame(this.helmet * 16 + pose)
+      .setFrame(this.start + pose)
       .setPosition(Math.round(x), Math.round(y))
       .setRotation(angle)
       .setScale(1 + (reduced ? 0 : hop * 0.23));
