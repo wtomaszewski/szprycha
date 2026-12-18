@@ -322,6 +322,19 @@ Po pięciu szkoleniach kampania odblokowuje po dwie misje główne na akt. Post�
 | Akt 2 | `ZAK-A2-01` Zielone przy dworcu · `ZAK-A2-02` Kartka spod regli | Przejazd z S-6 i ocena pierwszeństwa, kask i lampki we mgle, dostosowanie prędkości i wcześniejsze hamowanie na zjeździe. |
 | Akt 3 | `ZAK-A3-01` Pomoc za mostkiem · `ZAK-A3-02` Plansza za torami | Światła po zmroku, prowadzenie roweru przy B-9, pierwsza pomoc i symulacja rozmowy z 112, prawe pobocze i oczekiwanie na otwarcie zapór. |
 
+## Skróty w Łodzi, Poznaniu, Zakopanem i na Wsi (M24b)
+
+Przed odbiorem przesyłki możesz wybrać objazd albo zsiąść i przeprowadzić rower przez krótsze przejście. Na obu końcach stoi B-1 bez wyjątku dla rowerów. Wjazd rowerem z dowolnej strony daje werdykt `ZNAK-B1`. W tych czterech misjach każdy błąd kończy próbę (`dowolny_blad`), więc za skrót dostaniesz 0 punktów i 0 gwiazdek.
+
+| Misja | Odcinek z B-1 | Trasa na trzy gwiazdki |
+| --- | --- | --- |
+| [LOD-A3-02](screenshots/294/oficyna.png) | `lod-skrot-oficyna` przy oficynie | Wyjedź z podwórka na północ. Skręć w lewo i wróć drogą dla rowerów po sterownik. Na zielonym przejedź do hali. |
+| POZ-A2-02 | `poz-skrot-bulwar` przy bulwarze | Omiń skwer brukowaną alejką od zachodu. Odbierz plan, zajmij śluzę i rusz prosto na zielonym. |
+| ZAK-A2-01 | `zak-skrot-dworzec` przy willi | Objedź willę od północy. Drogą dla rowerów dojedź po szkic. Poczekaj na zielone i wolny przejazd. |
+| [WIE-A1-01](screenshots/294/lesniczowka.png) | `wie-skrot-lesniczowka` pod lasem | Jedź żwirową drogą po południowej stronie drzew. Odbierz pudełko i jedź prawym poboczem do bramy szkoły. |
+
+Zlecenia dnia i Sezon korzystają z dotychczasowych tras od miejsca odbioru. Dojazd po przesyłkę należy do misji fabularnej.
+
 ## Wspólne — Miasteczko Ruchu Drogowego
 
 ### Garaż Pana Kazika (#240)

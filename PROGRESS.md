@@ -1,6 +1,8 @@
 # Postęp projektu
 
-Stan na 17.12.2026.
+Stan na 18.12.2026.
+
+M24b (#294) — [Skróty przed odbiorem przesyłki](docs/03_misje.md#skróty-w-łodzi-poznaniu-zakopanem-i-na-wsi-m24b) zwiększają liczbę misji ze skrótem do 3/11 w Łodzi i Zakopanem oraz 3/10 w Poznaniu i na Wsi. Objazd i przeprowadzenie roweru pozwalają zdobyć trzy gwiazdki. Wjazd pod B-1 kończy próbę bez punktów. Katalogi Zleceń dnia i Sezonu zachowują dotychczasowe trasy.
 
 M23 (#286) — [Pościg-pomoc](docs/03_misje.md#pościg-pomoc-we-wrocławiu-m23) w WRO-A2-06. Kuba jedzie DDR, czeka na zielone i na gracza, sygnalizuje skręt i pojawia się w powtórkach. Oddanie mapy wymaga zatrzymania obok niego po punkcie kontrolnym. Przejazd bez limitu i premii czasowej można ukończyć na trzy gwiazdki. Dwie zmienione kwestie Leny czekają na nagranie.
 

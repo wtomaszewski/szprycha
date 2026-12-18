@@ -116,6 +116,10 @@ Zrzuty `docs/screenshots/267-*.png` pochodzą z lokalnej gry w Chromium. Trasy k
 
 Zrzut `docs/screenshots/278-kontrola-swiatel.png` pochodzi z lokalnego buildu gry w Chromium. Test Playwright `tests/e2e/wies.spec.ts` pokazuje komunikat przy starcie `WIE-B-03`.
 
+## M24b — skróty w Łodzi, Poznaniu, Zakopanem i na Wsi (#294)
+
+Generatory `tools/gen-{lodz,poznan,zakopane,wies}-map.ts` tworzą dojazdy, przejścia i pary znaków B-1 w odpowiadających im plikach `maps/*.tmj`. Oficyna, skwer i willa korzystają z własnych grafik budynków, drzew, ławek i latarni w generatorach scenerii. Nawierzchnie i znaki pochodzą z gry. Zrzuty `docs/screenshots/294/oficyna.png` i `docs/screenshots/294/lesniczowka.png` wykonano lokalnie w Chromium za pomocą Playwright.
+
 ## Audyt dostępności po M21–M23 (#290)
 
 Zrzuty w `docs/screenshots/290/` wykonano lokalnie w Chromium za pomocą Playwright. Pokazują istniejące grafiki gry i lokalne fonty w podglądzie nocy oraz na ekranie wyników.

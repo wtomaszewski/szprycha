@@ -1,5 +1,9 @@
 # Notatki dla człowieka
 
+## M24b — Skróty przed odbiorem przesyłki (#294)
+
+W czterech misjach pozostaje warunek `dowolny_blad`. Choć `ZNAK-B1` ma wagę `minor`, próba kończy się już na wjeździe. W tabeli wyników PR czas skrótu oznacza czas do wykrycia naruszenia. Bez nowych kwestii do nagrania i bez zmian wymagających weryfikacji przepisów.
+
 ## M23 — Pościg-pomoc (#286)
 
 Do ponownego nagrania według manifestu `assets/voice/manifest.json` są kwestie Leny `dialogi.WRO-A2-06.start_tekst` i `dialogi.WRO-A2-06.koniec_tekst`. Do tego czasu gra pomija stare nagrania dzięki kontroli skrótu tekstu. Konsultant powinien uwzględnić przy weryfikacji MAN-05 sytuację, w której Kuba sygnalizuje skręt w prawo. Gracz może spokojnie pozostać za nim.

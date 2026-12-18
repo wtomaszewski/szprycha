@@ -16,6 +16,8 @@ Mapa [gdansk.tmj](../maps/gdansk.tmj)
 
 **Misje na mapie** `GDA-A1-01`, `GDA-A1-02`, `GDA-A1-03`, `GDA-A2-01`, `GDA-A2-02`, `GDA-A2-03`, `GDA-A3-01`, `GDA-A3-02`, `GDA-A3-03`, `GDA-B-01`, `GDA-B-02`, `GDA-B-03`, `GDA-B-04`
 
+**`skrot.odcinek`** `GDA-B-03` → `skrot-przez-wydmy` · `GDA-A1-01` → `skrot-przez-targ` · `GDA-A3-01` → `skrot-przez-wydmy` · `GDA-A3-03` → `skrot-miedzy-halami`
+
 **Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
@@ -51,6 +53,8 @@ Mapa [gdansk.tmj](../maps/gdansk.tmj)
 Mapa [krakow.tmj](../maps/krakow.tmj)
 
 **Misje na mapie** `KRA-A1-01`, `KRA-A1-02`, `KRA-A1-03`, `KRA-A1-04`, `KRA-A1-05`, `KRA-A2-01`, `KRA-A2-02`, `KRA-A2-03`, `KRA-A2-04`, `KRA-A2-05`, `KRA-A3-01`, `KRA-A3-02`, `KRA-A3-03`, `KRA-A3-04`, `KRA-A3-05`, `KRA-B-01`, `KRA-B-02`, `KRA-B-03`
+
+**`skrot.odcinek`** `KRA-A1-01` → `krk-skrot-rynek` · `KRA-A2-02` → `krk-skrot-kazimierz` · `KRA-A3-03` → `krk-skrot-kopiec` · `KRA-A3-05` → `krk-skrot-kopiec`
 
 **Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 
@@ -88,6 +92,8 @@ Mapa [lodz.tmj](../maps/lodz.tmj)
 
 **Misje na mapie** `LOD-A1-01`, `LOD-A1-02`, `LOD-A1-03`, `LOD-A2-01`, `LOD-A2-02`, `LOD-A3-01`, `LOD-A3-02`, `LOD-B-01`, `LOD-B-02`, `LOD-B-03`, `LOD-B-04`
 
+**`skrot.odcinek`** `LOD-B-01` → `pasaz-wylaczony` · `LOD-A1-01` → `pasaz-wylaczony` · `LOD-A3-02` → `lod-skrot-oficyna`
+
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
@@ -124,6 +130,8 @@ Mapa [poznan.tmj](../maps/poznan.tmj)
 
 **Misje na mapie** `POZ-A1-01`, `POZ-A1-02`, `POZ-A2-01`, `POZ-A2-02`, `POZ-A3-01`, `POZ-A3-02`, `POZ-B-01`, `POZ-B-02`, `POZ-B-03`, `POZ-B-04`
 
+**`skrot.odcinek`** `POZ-B-01` → `skrot-przez-pasaz` · `POZ-A1-01` → `skrot-przez-pasaz` · `POZ-A2-02` → `poz-skrot-bulwar`
+
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
@@ -133,7 +141,7 @@ Mapa [poznan.tmj](../maps/poznan.tmj)
 | Sygnalizacja + S-2 + S-6/S-7 | ✓ | `aleja-E-s1`, `aleja-N-s1`, `aleja-S-s1`, `aleja-W-s1`, `aleja-przejazd`, `aleja-strzalka`, `aleja-tram-N-s1` | — |
 | Rondo | ✓ | `rondo-E`, `rondo-N`, `rondo-S`, `rondo-W` | — |
 | Tramwaj + przystanek bez wysepki | ✓ | `przystanek-bez-wysepki`, `tramwaj-warta` | — |
-| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `aleja-ddr-polnoc`, `aleja-ddr-poludnie`, `browar-kontrapas`, `bulwar-pieszo-rowerowy`, `ddr-warta-0`, `ddr-warta-1088`, `ddr-warta-2560`, `ddr-warta-4064`, `dojazd-do-sluzy`, `most-tumski`, `ostrow-dojscie`, `sluza-rowerowa` | — |
+| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `aleja-ddr-polnoc`, `aleja-ddr-poludnie`, `browar-kontrapas`, `bulwar-pieszo-rowerowy`, `ddr-warta-0`, `ddr-warta-1088`, `ddr-warta-2560`, `ddr-warta-4064`, `dojazd-do-sluzy`, `lacznik-do-pasa`, `most-tumski`, `ostrow-dojscie`, `sluza-rowerowa` | — |
 | Przejazd dla rowerzystów | ✓ | `aleja-przejazd`, `warta-przejazd-1024`, `warta-przejazd-2432`, `warta-przejazd-4000` | — |
 | Strefa zamieszkania / pieszych | ✓ | `dziedziniec-browaru`, `ostrow-tumski`, `skrot-przez-pasaz`, `stary-rynek` | — |
 | Wyjazd z drogi wewnętrznej | ✓ | `browar-wyjazd` | — |
@@ -159,6 +167,8 @@ Mapa [poznan.tmj](../maps/poznan.tmj)
 Mapa [warszawa.tmj](../maps/warszawa.tmj)
 
 **Misje na mapie** `WAW-A1-01`, `WAW-A1-02`, `WAW-A1-03`, `WAW-A1-04`, `WAW-A1-05`, `WAW-A1-06`, `WAW-A2-01`, `WAW-A2-02`, `WAW-A2-03`, `WAW-A2-04`, `WAW-A2-05`, `WAW-A2-06`, `WAW-A3-01`, `WAW-A3-02`, `WAW-A3-03`, `WAW-A3-04`, `WAW-A3-05`, `WAW-A3-06`, `WAW-B-01`, `WAW-B-02`, `WAW-B-03`, `WAW-B-04`, `WAW-B-05`, `WAW-B-06`, `WAW-B-07`
+
+**`skrot.odcinek`** `WAW-A1-03` → `pasaz_pierogi` · `WAW-A1-04` → `uliczka-jednokierunkowa` · `WAW-A2-06` → `uliczka-jednokierunkowa` · `WAW-A3-05` → `stadion-skrot` · `WAW-A3-06` → `stadion-skrot`
 
 **Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 
@@ -196,6 +206,8 @@ Mapa [wies.tmj](../maps/wies.tmj)
 
 **Misje na mapie** `WIE-A1-01`, `WIE-A1-02`, `WIE-A2-01`, `WIE-A2-02`, `WIE-A3-01`, `WIE-A3-02`, `WIE-B-01`, `WIE-B-02`, `WIE-B-03`, `WIE-B-04`
 
+**`skrot.odcinek`** `WIE-B-04` → `skrot-gospodarczy` · `WIE-A1-01` → `wie-skrot-lesniczowka` · `WIE-A3-02` → `skrot-gospodarczy`
+
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`
 
 | Sytuacja drogowa | Pokrycie | Wykryte obiekty lub misje | Brakujące elementy |
@@ -231,6 +243,8 @@ Mapa [wies.tmj](../maps/wies.tmj)
 Mapa [wroclaw.tmj](../maps/wroclaw.tmj)
 
 **Misje na mapie** `WRO-A1-01`, `WRO-A1-02`, `WRO-A1-03`, `WRO-A1-04`, `WRO-A1-05`, `WRO-A1-06`, `WRO-A2-01`, `WRO-A2-02`, `WRO-A2-03`, `WRO-A2-04`, `WRO-A2-05`, `WRO-A2-06`, `WRO-A3-01`, `WRO-A3-02`, `WRO-A3-03`, `WRO-A3-04`, `WRO-A3-05`, `WRO-A3-06`, `WRO-B-01`, `WRO-B-02`, `WRO-B-03`, `WRO-B-04`, `WRO-B-05`, `WRO-B-06`, `WRO-B-07`
+
+**`skrot.odcinek`** `WRO-A1-02` → `wro-skrot-solny` · `WRO-A1-03` → `wro-skrot-nadodrze` · `WRO-A2-01` → `wro-skrot-kladka` · `WRO-A2-02` → `wro-skrot-zoo` · `WRO-A3-02` → `wro-skrot-zachod` · `WRO-A3-06` → `wro-skrot-ratusz`
 
 **Pościg-pomoc** `WRO-A2-06` · `mapa-gangu` (91 m) · `MAN-04`, `MAN-05`
 
@@ -269,6 +283,8 @@ Mapa [wroclaw.tmj](../maps/wroclaw.tmj)
 Mapa [zakopane.tmj](../maps/zakopane.tmj)
 
 **Misje na mapie** `ZAK-A1-01`, `ZAK-A1-02`, `ZAK-A2-01`, `ZAK-A2-02`, `ZAK-A3-01`, `ZAK-A3-02`, `ZAK-B-01`, `ZAK-B-02`, `ZAK-B-03`, `ZAK-B-04`, `ZAK-B-05`
+
+**`skrot.odcinek`** `ZAK-B-04` → `krupowki` · `ZAK-A1-01` → `krupowki` · `ZAK-A2-01` → `zak-skrot-dworzec`
 
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 
