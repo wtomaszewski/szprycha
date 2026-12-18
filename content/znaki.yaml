@@ -52,6 +52,7 @@ znaki:
   - { kod: D-40, kategoria: informacyjny, nazwa: "Strefa zamieszkania", dla_dziecka: "Piesi mają pierwszeństwo, max 20 km/h.", rzadkosc: rzadki, reguly: [GDZIE-07] }
   - { kod: D-41, kategoria: informacyjny, nazwa: "Koniec strefy zamieszkania", dla_dziecka: "Wyjeżdżasz ze strefy zamieszkania — włączasz się do ruchu.", rzadkosc: rzadki, reguly: [PIER-06] }
   - { kod: D-46, kategoria: informacyjny, nazwa: "Droga wewnętrzna", dla_dziecka: "Droga wewnętrzna (np. osiedlowa) — wyjeżdżając z niej, ustępujesz wszystkim.", rzadkosc: rzadki, reguly: [PIER-06, MSC-03] }
+  - { kod: D-47, kategoria: informacyjny, nazwa: "Koniec drogi wewnętrznej", dla_dziecka: "Zatrzymaj się przed chodnikiem, przepuść pieszych i ustąp pojazdom na jezdni.", rzadkosc: rzadki, reguly: [PIER-06, MSC-03] }
 
   # Tabliczki i urządzenia
   - { kod: T-22, kategoria: tabliczka, nazwa: "Nie dotyczy roweru jednośladowego", dla_dziecka: "Znak nad tabliczką nie dotyczy rowerów (np. kontraruch).", rzadkosc: epicki, reguly: [ZNAK-B2T22] }

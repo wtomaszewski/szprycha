@@ -131,3 +131,7 @@ Przejścia i znaki B-1 w `maps/warszawa.tmj` i `maps/krakow.tmj` powstały w gen
 ## M24c — skróty we Wrocławiu i widoczność B-1 (#296)
 
 Przejścia, znaki, zabudowa i punkty startowe w `maps/wroclaw.tmj` powstają w `tools/gen-wroclaw-map.ts`, `tools/wroclaw-scenery.ts` i `tools/wroclaw-missions.ts`. W Łodzi, Poznaniu i Zakopanem poprawiono kadr startowy w `tools/{lodz,poznan,zakopane}-scenery.ts` oraz nawierzchnie w `tools/gen-{lodz,zakopane}-map.ts`. Wszystkie mapy korzystają z własnych kafelków, brył i znaków gry. Zrzuty w `docs/screenshots/296/` wykonano lokalnie w Chromium przez Playwright.
+
+## M25a — mini-rondo w Miasteczku (#298)
+
+Mapa z generatora `tools/gen-training-map.ts` korzysta z własnych kafelków, znaków i obiektów gry. Zrzuty `docs/screenshots/298/rondo.png` oraz `docs/screenshots/298/kierownica.png` pochodzą z lokalnej gry w Chromium uruchomionej przez Playwright.

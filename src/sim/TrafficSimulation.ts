@@ -106,6 +106,7 @@ export class TrafficSimulation {
   readonly agents: readonly RoadTrafficAgent[];
   private readonly cars: Car[];
   private readonly junctions = new Map<Intersection, Car>();
+  private readonly requested = new Set<Intersection>();
   private readonly approaches: LaneEdge[];
   private readonly crossingIntervals = new Map<
     LaneEdge,
@@ -256,9 +257,11 @@ export class TrafficSimulation {
         player.pos.y +
         Math.sin(player.heading) * player.speed * PLAYER_LOOKAHEAD;
     }
+    this.requested.clear();
     for (const car of this.cars) {
       car.gap = this.gapAhead(car);
       this.prepare(car, at, env);
+      if (car.request) this.requested.add(car.edge.lane!.intersection);
     }
     for (const intersection of this.world.intersections)
       this.reserve(intersection, at, env, conditions);
@@ -361,22 +364,27 @@ export class TrafficSimulation {
 
   private gapAhead(car: Car) {
     let gap = Infinity;
+    const ahead = car.crossing ? car.route!.to : car.edge;
     for (const other of this.cars) {
-      if (other === car) continue;
+      if (
+        other === car ||
+        other.edge !== ahead ||
+        (car.crossing && other.crossing)
+      )
+        continue;
       const reach = car.footprint.halfLength + other.footprint.halfLength;
       if (
         Math.abs(this.lateralOffset(car) - this.lateralOffset(other)) >=
         car.footprint.halfWidth + other.footprint.halfWidth
       )
         continue;
-      if (car.edge === other.edge && !car.crossing) {
+      if (!car.crossing) {
         const distance = other.crossing
           ? car.edge.path.length + other.distance
           : other.distance;
         if (distance > car.distance)
           gap = Math.min(gap, distance - car.distance - reach);
-      }
-      if (car.crossing && other.edge === car.route!.to && !other.crossing)
+      } else
         gap = Math.min(
           gap,
           car.route!.path.length - car.distance + other.distance - reach,
@@ -461,7 +469,13 @@ export class TrafficSimulation {
       current.reserved = undefined;
       this.junctions.delete(intersection);
     }
-    if (conditions?.occupiedJunctions.has(intersection)) return;
+    // Release expired reservations above even when nobody is waiting.
+    // Only a requesting car can win a new reservation.
+    if (
+      !this.requested.has(intersection) ||
+      conditions?.occupiedJunctions.has(intersection)
+    )
+      return;
     const transit = conditions?.priorityAgents ?? [];
     const approaching = this.junctionAgents;
     approaching.length = 0;

@@ -2,6 +2,8 @@
 
 Stan na 18.12.2026.
 
+M25a (#298) — [Miasteczko Ruchu](docs/05_mapy.md#ćwiczenia-w-miasteczku-m25a) ma mini-rondo, wspólną drogę przy szkole, strefę zamieszkania i wyjazd D-47. [Pokrycie](docs/coverage.md#miasteczko-wspólny-hub) wzrosło z 7 do 11 z 13 sytuacji. Mapa zachowała rozmiar 80 × 60 kafli i trasy samouczka. Na M25b pozostają pobocze z B-9, kontraruch i M07. Sześć porad czeka na nagranie.
+
 Statystyki tygodnia (#299) — Mapa Umiejętności pokazuje [statystyki tygodnia](docs/04_punktacja_rankingi.md) także offline. Profil v22 zachowuje jedno poprzednie podsumowanie. Migracja zachowuje rekordy i zaczyna liczyć od pierwszej aktywności po aktualizacji.
 
 M24c (#296) — [Dwa nowe skróty we Wrocławiu](docs/03_misje.md#skróty-we-wrocławiu-m21a) podnoszą udział misji ze skrótem do 8/27. W WRO-A1-04 i WRO-A2-03 objazd oraz przeprowadzenie roweru dają po trzy gwiazdki. Przejazd pod B-1 skraca czas, ale obniża wynik z 1600 do 950 punktów. [Audyt dostępności](docs/AUDYT_DOSTEPNOSCI.md#skróty-po-m24) obejmuje wszystkie 11 nowych skrótów M24. Opis sklepu ostrzega przed skrótami we wszystkich miastach.

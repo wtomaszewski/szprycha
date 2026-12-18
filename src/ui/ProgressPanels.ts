@@ -114,7 +114,10 @@ function album(progress: MissionProgress, content: GameContent) {
     if (photo) {
       const image = new Image(64, 64);
       image.src = photo;
+      const descriptions: Readonly<Record<string, string>> = ui.quiz.signAlt;
       image.alt = nazwa;
+      if (descriptions[kod])
+        image.setAttribute('aria-description', descriptions[kod]);
       const images = document.createElement('div');
       images.className = 'album-images';
       images.append(image);

@@ -49,6 +49,15 @@ async function openCity(
         ].includes(layer.name)
       )
         layer.objects = [];
+    // Remove only signs referencing the driveways stripped above.
+    const signs = map.layers.find(({ name }) => name === 'signs')!;
+    signs.objects = signs.objects.filter(
+      ({ properties }) =>
+        !properties.some(
+          ({ name, value }) =>
+            name === 'code' && (value === 'D-46' || value === 'D-47'),
+        ),
+    );
     const zones = map.layers.find(({ name }) => name === 'zones')!;
     zones.objects = zones.objects.filter(
       ({ name }) =>

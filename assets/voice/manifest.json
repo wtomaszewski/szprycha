@@ -1194,6 +1194,14 @@
       "text": "UPS, zatrzymaj się przed przeszkodą i wybierz inną drogę.",
       "hash": "4fdb42ae9877484995126bb3a2b58025abc62acdfee947161009ab4237a60560"
     },
+    "driving.internalExitHint": {
+      "text": "Przy D-47 zatrzymaj się przed chodnikiem, przepuść pieszych i ustąp pojazdom na jezdni.",
+      "hash": "06d506d63ec0e9ec28bd96bee48d2cbf0efc829f764ee6a172ac9a06961a03fa"
+    },
+    "driving.internalRoadHint": {
+      "text": "D-46 oznacza drogę wewnętrzną, z której trzeba ostrożnie wyjechać.",
+      "hash": "ace3a3e6a28e2946a3b57cc8f16cbd4284c583a60d2f6346c2841e44c3a21d19"
+    },
     "driving.mermaidFacts.syrenka-1": {
       "text": "Pasy przy bazarze to przejście dla pieszych, więc przeprowadź rower na drugą stronę.",
       "hash": "50931579e0d50aba77fb63ed1ca406725bd910c628b80bebd225a107fc1f03ba"
@@ -1233,6 +1241,22 @@
     "driving.mermaidFacts.syrenka-9": {
       "text": "Pionowa kreska na znaku rozdziela drogę na dwie części, więc jedź po stronie symbolu roweru.",
       "hash": "75f542ff4478bbbe570b081f9a3fca1149476a5b60873337628bebf0fbd53747"
+    },
+    "driving.residentialExitHint": {
+      "text": "Przy D-41 wyjeżdżasz ze strefy zamieszkania i ustępujesz wszystkim.",
+      "hash": "cb744035af194f107aa8ae7ae4ccd4b2ea691d47fb68a3b167a9d9c8d03cddbd"
+    },
+    "driving.residentialHint": {
+      "text": "Za D-40 piesi mogą iść całą szerokością drogi, więc ustępuj im i jedź najwyżej 20 km/h.",
+      "hash": "306b9a4c4ff83715ff6bf7467f4624df7123e1b6e93a15732c2c219b77430601"
+    },
+    "driving.roundaboutHint": {
+      "text": "Przy A-7 i C-12 ustąp jadącym po rondzie, a przed zjazdem wyciągnij prawą rękę.",
+      "hash": "a6f06c66e75cf15afa11e83ea603307875a4ea222ff2fbbcd2d863e6b2d246cb"
+    },
+    "driving.sharedPathHint": {
+      "text": "Na wspólnej drodze C-13/C-16 zwolnij i ustąp pieszym.",
+      "hash": "11860419bb58fb37219b7990ede6cd80537f25a3365d02e6af4be4dee31796fe"
     },
     "driving.shortcutHint": {
       "text": "Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower, jeśli jest chodnik.",

@@ -498,14 +498,14 @@ scenarios:
     expect: { MAN-11: [] }
 
   - name: MSC-01 otwarta zapora i wyłączony sygnał
-    player: { x: 2190, y: 1734, heading: -90, speed: 3 }
-    inputs: [{ t: 1, y: 1652 }]
+    player: { x: 2190, y: 1798, heading: -90, speed: 3 }
+    inputs: [{ t: 1, y: 1716 }]
     expect: { MSC-01: [] }
 
   - name: MSC-01 zapora jeszcze otwarta przy czerwonym migającym sygnale
     env: { railOverrides: { rail-crossing: { barrier: open, flashing: true } } }
-    player: { x: 2190, y: 1734, heading: -90, speed: 3 }
-    inputs: [{ t: 1, y: 1652 }]
+    player: { x: 2190, y: 1798, heading: -90, speed: 3 }
+    inputs: [{ t: 1, y: 1716 }]
     expect: { MSC-01: [major] }
 
   - name: MSC-01 podnosząca się zapora nadal zakazuje wjazdu
@@ -513,21 +513,21 @@ scenarios:
       {
         railOverrides: { rail-crossing: { barrier: raising, flashing: false } },
       }
-    player: { x: 2190, y: 1734, heading: -90, speed: 3 }
-    inputs: [{ t: 1, y: 1652 }]
+    player: { x: 2190, y: 1798, heading: -90, speed: 3 }
+    inputs: [{ t: 1, y: 1716 }]
     expect: { MSC-01: [major] }
 
   - name: MSC-01 wyprzedzenie jadącego roweru przed przejazdem
-    player: { x: 2190, y: 1835, heading: -90, speed: 4 }
+    player: { x: 2190, y: 1899, heading: -90, speed: 4 }
     agents:
-      [{ id: cyclist, kind: cyclist, x: 2208, y: 1797, heading: -90, speed: 1 }]
-    inputs: [{ t: 0.9, y: 1769 }]
+      [{ id: cyclist, kind: cyclist, x: 2208, y: 1861, heading: -90, speed: 1 }]
+    inputs: [{ t: 0.9, y: 1833 }]
     expect: { MSC-01: [minor] }
 
   - name: MSC-01 zatrzymanie na torach po wjeździe przy otwartym przejeździe
-    player: { x: 2190, y: 1734, heading: -90, speed: 3 }
+    player: { x: 2190, y: 1798, heading: -90, speed: 3 }
     duration: 1.6
-    inputs: [{ t: 0.5, y: 1697, speed: 0 }]
+    inputs: [{ t: 0.5, y: 1761, speed: 0 }]
     expect: { MSC-01: [major] }
     evidence: { MSC-01: { stoppedOnTracks: true } }
 

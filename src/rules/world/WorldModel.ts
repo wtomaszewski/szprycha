@@ -320,6 +320,7 @@ export class WorldModel {
   readonly playerSpawn?: PointOfInterest;
   readonly collectibles: ReadonlyMap<string, CityCollectible>;
   readonly crossings: readonly Crossing[];
+  readonly trafficIslands: readonly Box[];
   readonly driveways: readonly Driveway[];
   readonly coachSweep?: Box;
   readonly parkedCars: readonly Box[];
@@ -482,6 +483,7 @@ export class WorldModel {
       .boolean()
       .default(false)
       .parse(mapProperties.dusk_free_ride_only);
+    this.trafficIslands = layer('traffic_islands').map(box);
     this.driveways = layer('driveways').map((object) => ({
       ...box(object),
       direction: sideSchema.parse(properties(object).direction),

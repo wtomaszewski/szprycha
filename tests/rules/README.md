@@ -104,3 +104,7 @@ Testy w `tests/plac/records.test.ts` obejmują progi medali, kolejność czasów
 Scenariusze M14 w [tests/scenarios/street-events.test.ts](../scenarios/street-events.test.ts) sprawdzają odstęp przy wyprzedzaniu dorożki i omijaniu robót (MAN-04), drogę zatrzymania oraz kontakt z ptakami (MAN-08).
 
 Nachylenie i odległość zatrzymania dla MAN-08 oraz zachowanie we mgle sprawdzają scenariusze w [tests/sim/zakopane.test.ts](../sim/zakopane.test.ts).
+
+### M25a — Miasteczko Ruchu
+
+[16 scenariuszy](m25a.yaml) korzysta z wygenerowanej mapy Miasteczka. Przy wjeździe na rondo sprawdzają PIER-08, przy zjeździe MAN-01 i MAN-02, a na drodze wewnętrznej MSC-03 i brak podwójnej oceny PIER-06. Na ciągu pieszo-rowerowym i w strefie zamieszkania GDZIE-11 i GDZIE-07 oceniają zachowanie przy pieszych. Oba detektory przyznają tylko błędy drobne. Błąd poważny na tych odcinkach sprawdzamy przy wyjeździe przez chodnik przed nadjeżdżający samochód (MSC-03).
