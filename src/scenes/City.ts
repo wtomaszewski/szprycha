@@ -1995,6 +1995,7 @@ export class City extends Scene {
       status: 'completed',
       verdicts: result.verdicts,
       illegalShortcut: result.illegalShortcut,
+      setback: Boolean(result.fellInWater || result.missedHabit),
       habitRuleId: gloryRule ? gloryRule.id : undefined,
     });
     results.show(

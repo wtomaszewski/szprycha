@@ -40,6 +40,10 @@ describe('komentarz DJ-a po misji', () => {
     expect(djCategory(ride({ verdicts: [good], illegalShortcut: true }))).toBe(
       'mistakes',
     );
+    expect(djCategory(ride({ verdicts: [good], setback: true }))).toBe(
+      'mistakes',
+    );
+    expect(djCategory(ride({ setback: true }))).toBe('mistakes');
     for (let count = 1; count <= 40; count++) {
       const comment = djComment(
         'WAW-A1-01',

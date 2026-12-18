@@ -31,6 +31,8 @@ export interface DjRide {
   status: 'completed' | 'failed';
   verdicts: readonly Pick<Verdict, 'kind' | 'ruleId'>[];
   illegalShortcut?: boolean;
+  /** Upadek do wody albo powrót po pominiętym nawyku: przejazd nie był czysty. */
+  setback?: boolean;
   /** Reguła wskazana w wyniku jako dobry nawyk (np. z klipu chwały). */
   habitRuleId?: string;
 }
@@ -48,6 +50,7 @@ export function djCategory(ride: DjRide): DjCategory | undefined {
   // Błąd lub nielegalny skrót nigdy nie dostaje pochwały.
   if (
     ride.illegalShortcut ||
+    ride.setback ||
     ride.verdicts.some(({ kind }) => kind === 'minor' || kind === 'major')
   )
     return 'mistakes';

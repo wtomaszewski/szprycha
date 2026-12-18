@@ -500,5 +500,5 @@ Na kolejną prośbę użytkownika kamera miasta ma zoom 0,75: widoczny obszar je
 ### #305 — komentarz DJ-a Dzwonka po misji
 
 - Po ukończeniu misji fabularnej, zlecenia dnia lub zlecenia miasta ekran wyniku pokazuje jedną kwestię DJ-a Dzwonka z portretem. Po porażce kwestia pojawia się pod wskazówką Sierżant Oli. Samouczek i egzamin nie mają tego komentarza.
-- Kwestię wybiera `src/progression/djComment.ts` bez Phasera i losowości. Ziarnem jest id misji i numer przejazdu w sesji. Kategorie to przejazd bez błędów, dobry nawyk z nazwą reguły z `content/przepisy.yaml`, błędy (zachęta do wskazówki i ponownej próby) oraz porażka. Błąd poważny, drobny lub nielegalny skrót wykluczają kategorie z pochwałą.
+- Kwestię wybiera `src/progression/djComment.ts` bez Phasera i losowości. Ziarnem jest id misji i numer przejazdu w sesji. Kategorie to przejazd bez błędów, dobry nawyk z nazwą reguły z `content/przepisy.yaml`, błędy (zachęta do wskazówki i ponownej próby) oraz porażka. Błąd poważny, drobny, nielegalny skrót, upadek do wody i powrót po pominiętym nawyku wykluczają kategorie z pochwałą. Numer przejazdu liczy licznik w sesji gry, więc po uruchomieniu gry pierwszy przejazd misji dostaje tę samą kwestię.
 - 16 kwestii jest w `i18n/pl.json`. Lektor dostał 12 z nich do nagrania (#93), do tego czasu widać napis.
