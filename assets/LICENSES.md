@@ -139,3 +139,7 @@ Mapa z generatora `tools/gen-training-map.ts` korzysta z własnych kafelków, zn
 ## M25b — Miasteczko Ruchu (#303)
 
 Generator `tools/gen-training-map.ts` wykorzystuje istniejące kafelki, znaki i grafiki gry. Scenka używa portretu Sierżant Oli i pytań z WRO-A3-05. Zrzuty obu widoków w `docs/screenshots/303/` wykonano lokalnie w Chromium za pomocą Playwright.
+
+## Audyt po M25 (#309)
+
+Jasne obramowanie przekreślenia D-41 w `src/render/TrainingRoad.ts` i `src/render/handlebar/art.ts` oraz piktogram roweru T-22 w widoku z kierownicy powstają z własnych figur geometrycznych i palety gry. Zrzuty w `docs/screenshots/309/` wykonano lokalnie w Chromium za pomocą Playwright. Korzystają wyłącznie z zasobów gry.
