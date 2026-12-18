@@ -23,6 +23,10 @@ export function wroclawScenery({
     });
   const pergola = { x: 4902, y: 105, width: 296, height: 86 };
   const blocks = [
+    block('oficyna-ostrow', 2240, 352, 256, 128, 2, 'tile', 'plaster'),
+    block('dom-ostrow', 2256, 592, 224, 48, 1, 'tile', 'sand'),
+    block('magazyn-bilet', 2256, 2368, 288, 96, 1, 'copper', 'brick'),
+    block('magazyn-aleja', 2080, 2592, 448, 128, 1, 'copper', 'brick'),
     block(
       'ratusz-korpus',
       3072,

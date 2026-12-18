@@ -290,20 +290,26 @@ test('the Zoo coach reverses towards the road, waits and gives a tip', async ({
   }
 });
 
-test('announces B-1 before the flower shop shortcut', async ({
-  page,
-  baseURL,
-}) => {
-  const id = 'WRO-A1-02';
-  await seedProgress(page, baseURL, { completed: ['WRO-A1-01'] });
-  await openWroclaw(page);
-  await page.keyboard.press('KeyM');
-  await page
-    .getByRole('button', { name: `${pl.phone.start} · ${pl.misje[id].tytul}` })
-    .click();
-  await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
-  await expect(page.getByRole('status', { name: pl.rules.notice })).toHaveText(
-    'Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower, jeśli jest chodnik.',
-  );
-  await expect(page.locator('.rule-badge')).toBeHidden();
-});
+for (const [id, previous] of [
+  ['WRO-A1-02', 'WRO-A1-01'],
+  ['WRO-A1-04', 'WRO-A1-03'],
+] as const) {
+  test(`${id}: announces B-1 before entering the shortcut`, async ({
+    page,
+    baseURL,
+  }) => {
+    await seedProgress(page, baseURL, { completed: [previous] });
+    await openWroclaw(page);
+    await page.keyboard.press('KeyM');
+    await page
+      .getByRole('button', {
+        name: `${pl.phone.start} · ${pl.misje[id].tytul}`,
+      })
+      .click();
+    await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
+    await expect(
+      page.getByRole('status', { name: pl.rules.notice }),
+    ).toHaveText(pl.driving.shortcutHint);
+    await expect(page.locator('.rule-badge')).toBeHidden();
+  });
+}
