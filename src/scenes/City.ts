@@ -870,6 +870,7 @@ export class City extends Scene {
         props,
         this.textures.get('street-events').getSourceImage() as HTMLImageElement,
         this.progress.store.profile.workshop.equipped,
+        this.progress.store.profile.riderLook,
         this.textures
           .get('collections-close')
           .getSourceImage() as HTMLImageElement,
