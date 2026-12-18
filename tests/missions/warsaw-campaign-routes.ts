@@ -55,21 +55,56 @@ export const stadiumShortcut: Waypoint[] = [
   { x: 1856, y: 3168 },
 ];
 
-export const campaignRoutes = {
+const palaceDelivery: Waypoint[] = [
+  { x: 3312, y: 1504 },
+  { x: 3248, y: 1808, walking: true },
+  { x: 3359, y: 1808, until: 'bike-green', walking: false },
+  { x: 3560, y: 1808 },
+  { x: 4660, y: 1808 },
+  { x: 4580, y: 1834, walking: true },
+  { x: 3570, y: 1834, walking: false, until: 'main-east-red' },
+  { x: 3570, y: 1834, until: 'main-east-green' },
+  { x: 3305, y: 1834 },
+];
+
+const stationDelivery: Waypoint[] = [
+  { x: 3424, y: 2358, walking: true, until: 'rail-closed' },
+  { x: 3424, y: 2358, until: 'rail-open' },
+  { x: 3424, y: 2480 },
+  { x: 3376, y: 2520 },
+  { x: 3376, y: 2760, walking: false },
+  { x: 3424, y: 2780, walking: true },
+  { x: 3424, y: 2885 },
+  { x: 3520, y: 2912 },
+  { x: 3658, y: 2976 },
+  { x: 3658, y: 2912 },
+  { x: 4700, y: 2912, walking: false },
+  { x: 4810, y: 2920 },
+];
+
+const stationReturn: Waypoint[] = [
+  { x: 4670, y: 3480, maxInput: 0.35 },
+  { x: 3536, y: 3480, maxInput: 0.35 },
+  { x: 3488, y: 3268, walking: true, until: 'rail-south-open' },
+  { x: 3488, y: 3140 },
+  { x: 3488, y: 2980 },
+  { x: 3658, y: 2976 },
+];
+
+export const deliveryShortcuts = {
   'WAW-A2-01': [
-    { x: 3312, y: 1504 },
-    { x: 3248, y: 1808 },
-    { x: 3359, y: 1808, until: 'bike-green' },
-    { x: 3560, y: 1808 },
-    { x: 4660, y: 1808 },
-    { x: 4580, y: 1856 },
-    { x: 3570, y: 1856, until: 'main-east-red' },
-    { x: 3570, y: 1856, until: 'main-east-green' },
-    { x: 3305, y: 1856 },
-    ...toRiver,
+    ...palaceDelivery,
+    toRiver[0]!,
+    { x: 3190, y: 1700, walking: true },
+    { x: 2880, y: 1696, walking: false },
     ...riverTour,
     ...fromRiver,
   ],
+  'WAW-A3-03': [...stationDelivery, ...stationReturn],
+} satisfies Record<string, Waypoint[]>;
+
+export const campaignRoutes = {
+  'WAW-A2-01': [...palaceDelivery, ...toRiver, ...riverTour, ...fromRiver],
   'WAW-A2-02': [
     { x: 3424, y: 1769, until: 'arrow', wait: 0.6, signal: 'right' },
     { x: 3424, y: 1840, maxInput: 0.45, signal: 'right' },
@@ -128,22 +163,9 @@ export const campaignRoutes = {
     ...parkTour,
   ],
   'WAW-A3-03': [
-    { x: 3424, y: 2358, until: 'rail-closed' },
-    { x: 3424, y: 2358, until: 'rail-open' },
-    { x: 3424, y: 2480 },
-    { x: 3424, y: 2885, signal: 'left' },
-    { x: 3520, y: 2912, signal: 'left' },
-    { x: 3658, y: 2976, walking: true },
-    { x: 3658, y: 2912 },
-    { x: 4700, y: 2912, walking: false },
-    { x: 4810, y: 2920 },
-    { x: 4810, y: 3480, maxInput: 0.25 },
-    { x: 4670, y: 3480, maxInput: 0.25 },
-    { x: 3488, y: 3480, maxInput: 0.25 },
-    { x: 3488, y: 3268, until: 'rail-south-open' },
-    { x: 3488, y: 3140 },
-    { x: 3488, y: 2980 },
-    { x: 3658, y: 2976, walking: true },
+    ...stationDelivery,
+    { x: 4810, y: 3480, maxInput: 0.35 },
+    ...stationReturn,
   ],
   'WAW-A3-04': [
     { x: 3560, y: 1808 },

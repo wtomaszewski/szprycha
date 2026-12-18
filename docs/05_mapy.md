@@ -186,7 +186,7 @@ Wybierz **Kampania → Kraków**, aby otrzymać najbliższe nieukończone zlecen
 
 SzprychaApp udostępnia kolejne zlecenia po ukończeniu poprzednich. Szkolenie obejmuje trzy ćwiczenia z mapy #105. Zachowane identyfikatory `KRA-B-01`–`KRA-B-03` pozwalają wczytać wcześniejsze ukończenia i odblokowania dzielnic. Po szkoleniu jest 15 zleceń głównych w trzech aktach. Ukończenie kampanii dodaje Kraków do miast dostępnych w egzaminie po spełnieniu wymagań Licencji Szprychy. [Fabuła](02_fabula.md#kraków--błyskawica-nad-wisłą) · [Lista misji](03_misje.md#kampania--kraków)
 
-Na mapie leży siedem drewnianych obwarzanków. Zsiądź z roweru, podejdź i rozwiąż zagadkę. Zdobycz zapisuje się w profilu. Cztery misje mają oznaczone skróty przez przejścia z B-1 na Rynku, Kazimierzu i pod Kopcem. Jazda skrótem nalicza karę za zakaz i odbiera premię czasową. W pobliżu każdego przejścia można pojechać legalną trasą.
+Na mapie leży siedem drewnianych obwarzanków. Zsiądź z roweru, podejdź i rozwiąż zagadkę. Zdobycz zapisuje się w profilu. Sześć misji ma oznaczone skróty przez przejścia z B-1 na Rynku, przy Wawelu, na Kazimierzu i pod Kopcem. Jazda skrótem nalicza karę za zakaz i odbiera premię czasową. W pobliżu każdego przejścia można pojechać legalną trasą.
 
 W Wolnej jeździe auta korzystają z połączonego grafu dróg i zatrzymują się przy zielonej fazie dla pieszych i rowerzystów. Piesi chodzą po placach, ciągu wspólnym i przejściu z sygnalizacją. Rowerzysta przejeżdża wzdłuż Wisły. Srebrno-grafitowy tramwaj zatrzymuje się przy przystanku bez wysepki i przepuszcza wysiadającego pasażera. Na zachodzie działają zapory przejazdu kolejowego. Zmrok zapada po 90 sekundach.
 

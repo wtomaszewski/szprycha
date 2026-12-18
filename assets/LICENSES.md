@@ -123,3 +123,7 @@ Generatory `tools/gen-{lodz,poznan,zakopane,wies}-map.ts` tworzą dojazdy, przej
 ## Audyt dostępności po M21–M23 (#290)
 
 Zrzuty w `docs/screenshots/290/` wykonano lokalnie w Chromium za pomocą Playwright. Pokazują istniejące grafiki gry i lokalne fonty w podglądzie nocy oraz na ekranie wyników.
+
+## M24a — skróty w Warszawie i Krakowie (#292)
+
+Przejścia i znaki B-1 w `maps/warszawa.tmj` i `maps/krakow.tmj` powstały w generatorach `tools/gen-warsaw-map.ts` i `tools/gen-krakow-map.ts` z własnych kafelków i znaków gry. Zrzuty w `docs/screenshots/292/` wykonano lokalnie w Chromium za pomocą Playwright podczas misji WAW-A2-01 i KRA-A2-01.

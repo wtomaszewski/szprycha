@@ -54,7 +54,7 @@ Mapa [krakow.tmj](../maps/krakow.tmj)
 
 **Misje na mapie** `KRA-A1-01`, `KRA-A1-02`, `KRA-A1-03`, `KRA-A1-04`, `KRA-A1-05`, `KRA-A2-01`, `KRA-A2-02`, `KRA-A2-03`, `KRA-A2-04`, `KRA-A2-05`, `KRA-A3-01`, `KRA-A3-02`, `KRA-A3-03`, `KRA-A3-04`, `KRA-A3-05`, `KRA-B-01`, `KRA-B-02`, `KRA-B-03`
 
-**`skrot.odcinek`** `KRA-A1-01` → `krk-skrot-rynek` · `KRA-A2-02` → `krk-skrot-kazimierz` · `KRA-A3-03` → `krk-skrot-kopiec` · `KRA-A3-05` → `krk-skrot-kopiec`
+**`skrot.odcinek`** `KRA-A1-01` → `krk-skrot-rynek` · `KRA-A1-05` → `krk-skrot-wawel` · `KRA-A2-01` → `krk-skrot-plac` · `KRA-A2-02` → `krk-skrot-kazimierz` · `KRA-A3-03` → `krk-skrot-kopiec` · `KRA-A3-05` → `krk-skrot-kopiec`
 
 **Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 
@@ -168,7 +168,7 @@ Mapa [warszawa.tmj](../maps/warszawa.tmj)
 
 **Misje na mapie** `WAW-A1-01`, `WAW-A1-02`, `WAW-A1-03`, `WAW-A1-04`, `WAW-A1-05`, `WAW-A1-06`, `WAW-A2-01`, `WAW-A2-02`, `WAW-A2-03`, `WAW-A2-04`, `WAW-A2-05`, `WAW-A2-06`, `WAW-A3-01`, `WAW-A3-02`, `WAW-A3-03`, `WAW-A3-04`, `WAW-A3-05`, `WAW-A3-06`, `WAW-B-01`, `WAW-B-02`, `WAW-B-03`, `WAW-B-04`, `WAW-B-05`, `WAW-B-06`, `WAW-B-07`
 
-**`skrot.odcinek`** `WAW-A1-03` → `pasaz_pierogi` · `WAW-A1-04` → `uliczka-jednokierunkowa` · `WAW-A2-06` → `uliczka-jednokierunkowa` · `WAW-A3-05` → `stadion-skrot` · `WAW-A3-06` → `stadion-skrot`
+**`skrot.odcinek`** `WAW-A1-02` → `waw-skrot-bazar` · `WAW-A1-03` → `pasaz_pierogi` · `WAW-A1-04` → `uliczka-jednokierunkowa` · `WAW-A2-01` → `waw-skrot-planetarium` · `WAW-A2-06` → `uliczka-jednokierunkowa` · `WAW-A3-03` → `waw-skrot-kolej` · `WAW-A3-05` → `stadion-skrot` · `WAW-A3-06` → `stadion-skrot`
 
 **Dostępne zdarzenia M14** `dorozka`, `ptaki_na_sciezce`, `roboty_drogowe`
 

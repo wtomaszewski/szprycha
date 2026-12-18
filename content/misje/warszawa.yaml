@@ -111,6 +111,7 @@
   reguly_cwiczone: [PIER-06, MAN-01, MAN-07]
   zdarzenia_wymuszone:
     - { typ: pieszy_przy_bramie, przy: przed_brama, regula: PIER-06 }
+  skrot: { odcinek: waw-skrot-bazar }
   par_s: 170
   min_dobre_nawyki: 1
   nagrody: { zetony: 20, xp: 200 }
@@ -295,6 +296,7 @@
   reguly_cwiczone: [SYG-01, SYG-02, PIER-09]
   zdarzenia_wymuszone:
     - { typ: swiatla_palac, przy: palac_ddr_przed, regula: SYG-02 }
+  skrot: { odcinek: waw-skrot-planetarium }
   par_s: 245
   min_dobre_nawyki: 0
   nagrody: { zetony: 35, xp: 500 }
@@ -557,6 +559,7 @@
   reguly_cwiczone: [MSC-01, MAN-04]
   zdarzenia_wymuszone:
     - { typ: przejazd_kolejowy, przy: mokotow_kolej_przed, regula: MSC-01 }
+  skrot: { odcinek: waw-skrot-kolej }
   par_s: 175
   min_dobre_nawyki: 0
   nagrody: { zetony: 45, xp: 650 }
