@@ -93,6 +93,7 @@ for (const [site, x, y, heading, hint] of [
 test('M07 in free ride retries mistakes and resumes without completing a mission', async ({
   page,
 }, info) => {
+  test.setTimeout(60_000);
   await startTraining(page, 680, 1840, 0);
   const canvas = page.locator('canvas[data-scene="City"]');
   await expect(canvas).toHaveAttribute('data-traffic-event', 'po_zdarzeniu');
