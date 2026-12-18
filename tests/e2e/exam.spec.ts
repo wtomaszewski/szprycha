@@ -253,12 +253,20 @@ test('earns, prints and reopens the licence entirely offline', async ({
   await expect(panel.getByText(exam.reward)).toBeVisible();
   await expect.poll(async () => (await profile(page)).licencePassed).toBe(true);
   const earned = await profile(page);
+  const { zetony } = content.osiagniecia.osiagniecia.find(
+    ({ id }) => id === 'legenda',
+  )!;
+  const legendaXp = zetony * content.balans.osiagniecia.xp_za_zeton;
   expect(earned).toEqual({
     ...before,
-    achievementXp: { ...before.achievementXp, legenda: 400 },
+    achievementXp: { ...before.achievementXp, legenda: legendaXp },
+    weekStats: {
+      ...before.weekStats,
+      xp: before.weekStats!.xp + legendaXp,
+    },
     progression: {
       ...before.progression,
-      tokens: before.progression.tokens + 200,
+      tokens: before.progression.tokens + zetony,
     },
     licencePassed: true,
     licence: {

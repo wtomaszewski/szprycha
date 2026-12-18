@@ -54,7 +54,15 @@ export function applyProfileMastery(
   if (!canRank) profile.rankedMastery ??= structuredClone(profile.mastery);
   else if (profile.rankedMastery)
     applyMastery(profile.rankedMastery, ruleId, kind, balance, day);
+  const before = profile.mastery[ruleId]?.value ?? 0;
   applyMastery(profile.mastery, ruleId, kind, balance, day, unusedEntries);
+  const improved = profile.weekStats?.improved;
+  if (
+    improved &&
+    profile.mastery[ruleId]!.value > before &&
+    !improved.includes(ruleId)
+  )
+    improved.push(ruleId);
 }
 
 /** Keep content order for tied mastery, both locally and in class reports. */

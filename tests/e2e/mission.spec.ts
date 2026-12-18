@@ -94,6 +94,7 @@ test('recovers from a helmet mistake and keeps XP, mastery and mission progress 
   await expect(lesson).toBeHidden();
   await expect(canvas).toHaveAttribute('data-y', start!);
   await expect(canvas).toHaveAttribute('data-speed', '0');
+  await page.context().setOffline(true);
   await expect(timer).toHaveText('1:30');
   await expect(pointsHud).toHaveText('0');
   await expect(page.getByLabel(pl.progression.attention)).toHaveText(/0\/3/);
@@ -138,8 +139,12 @@ test('recovers from a helmet mistake and keeps XP, mastery and mission progress 
     page.getByRole('button', { name: pl.missionUi.equip }),
   ).toBeVisible();
 
+  await page.context().setOffline(false);
   await page.reload();
-  await page.getByRole('button', { name: pl.skillMap.title }).click();
+  const skills = page.getByRole('button', { name: pl.skillMap.title });
+  await expect(skills).toBeVisible();
+  await page.context().setOffline(true);
+  await skills.click();
   const skillMap = page.getByRole('dialog', { name: pl.skillMap.title });
   const formatter = new Intl.NumberFormat('pl-PL');
   await expect(skillMap).toContainText(
@@ -158,6 +163,40 @@ test('recovers from a helmet mistake and keeps XP, mastery and mission progress 
     content.balans.mastery.good / moduleRules.length,
   );
   await page.screenshot({ path: 'test-results/m5b-mapa-umiejetnosci.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const labels = pl.skillMap.week;
+  const stats = skillMap.getByRole('table', { name: labels.title });
+  const value = (name: string) =>
+    stats.getByRole('row').filter({ hasText: name }).getByRole('cell');
+  await expect(value(labels.xp)).toHaveText(formatter.format(points / 2));
+  await expect(value(labels.missions)).toHaveText('1');
+  await expect(value(labels.series)).toHaveText('1');
+  await expect(value(labels.improved)).toHaveText(/[1-9]/);
+  expect(Number(await value(labels.meters).textContent())).toBeGreaterThan(0);
+  await stats.evaluate((table) => table.scrollIntoView({ block: 'center' }));
+  expect(
+    await skillMap.evaluate(
+      (dialog) => dialog.scrollWidth <= dialog.clientWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({ path: 'test-results/299-phone.png' });
+  await skillMap.getByRole('button', { name: pl.skillMap.close }).click();
+  await page.clock.setFixedTime(new Date(Date.now() + 7 * 86400000));
+  await skills.click();
+  await expect(value(labels.missions)).toHaveText(['0', '1']);
+  await expect(value(labels.xp)).toHaveText([
+    '0',
+    formatter.format(points / 2),
+  ]);
+  await stats.evaluate((table) => table.scrollIntoView({ block: 'center' }));
+  expect(
+    await skillMap.evaluate(
+      (dialog) => dialog.scrollWidth <= dialog.clientWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({ path: 'test-results/299-comparison.png' });
+  await page.context().setOffline(false);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await skillMap.getByRole('button', { name: pl.skillMap.close }).click();
   await chooseCity(page, 'warszawa');
   await expect(canvas).toHaveAttribute('data-scene', 'City');

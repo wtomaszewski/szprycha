@@ -2,6 +2,8 @@
 
 Stan na 18.12.2026.
 
+Statystyki tygodnia (#299) — Mapa Umiejętności pokazuje [statystyki tygodnia](docs/04_punktacja_rankingi.md) także offline. Profil v22 zachowuje jedno poprzednie podsumowanie. Migracja zachowuje rekordy i zaczyna liczyć od pierwszej aktywności po aktualizacji.
+
 M24c (#296) — [Dwa nowe skróty we Wrocławiu](docs/03_misje.md#skróty-we-wrocławiu-m21a) podnoszą udział misji ze skrótem do 8/27. W WRO-A1-04 i WRO-A2-03 objazd oraz przeprowadzenie roweru dają po trzy gwiazdki. Przejazd pod B-1 skraca czas, ale obniża wynik z 1600 do 950 punktów. [Audyt dostępności](docs/AUDYT_DOSTEPNOSCI.md#skróty-po-m24) obejmuje wszystkie 11 nowych skrótów M24. Opis sklepu ostrzega przed skrótami we wszystkich miastach.
 
 M24b (#294) — [Skróty przed odbiorem przesyłki](docs/03_misje.md#skróty-w-łodzi-poznaniu-zakopanem-i-na-wsi-m24b) zwiększają liczbę misji ze skrótem do 3/11 w Łodzi i Zakopanem oraz 3/10 w Poznaniu i na Wsi. Objazd i przeprowadzenie roweru pozwalają zdobyć trzy gwiazdki. Wjazd pod B-1 kończy próbę bez punktów. Katalogi Zleceń dnia i Sezonu zachowują dotychczasowe trasy.

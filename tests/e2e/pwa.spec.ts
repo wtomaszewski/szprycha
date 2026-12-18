@@ -313,7 +313,8 @@ test('a waiting release leaves the current mission intact and retains the local 
     await page.screenshot({ path: info.outputPath('74-pwa-aktualizacja.png') });
     await ride(page);
     await expect(canvas).toHaveAttribute('data-mission', 'WRO-T-01');
-    const beforeRestart = await readProfile(page);
+    const { weekStats: statsBeforeRestart, ...beforeRestart } =
+      await readProfile(page);
 
     await page.close();
     const restarted = await context.newPage();
@@ -353,7 +354,12 @@ test('a waiting release leaves the current mission intact and retains the local 
       'data-scene',
       'MainMenu',
     );
-    expect(await readProfile(restarted)).toEqual(beforeRestart);
+    const { weekStats, ...afterRestart } = await readProfile(restarted);
+    expect(afterRestart).toEqual(beforeRestart);
+    // Closing the page can flush the last batch of ridden meters.
+    expect(weekStats?.meters).toBeGreaterThanOrEqual(
+      statsBeforeRestart?.meters ?? 0,
+    );
     await expect(
       restarted.getByText(pl.pwaUpdate, { exact: true }),
     ).toBeHidden();

@@ -304,7 +304,8 @@ export class MissionProgress {
     reward?: MissionReward,
     legal = false,
   ) {
-    return this.store.change((profile) => {
+    return this.store.change((profile, _canRank, stats) => {
+      stats.missions++;
       if (!profile.completed.includes(mission.id)) {
         profile.completed.push(mission.id);
         if (!mission.poboczna) this.catalog?.awardProgress(profile);
@@ -400,12 +401,13 @@ export class MissionProgress {
       !legalOrderRide(result)
     )
       return { tokens: 0 };
-    return this.store.change((profile) => {
+    return this.store.change((profile, _canRank, stats) => {
       if (profile.season?.week !== seasonWeek) return { tokens: 0 };
       const entries = profile.season.cities[definition.miasto]?.orders;
       const entry = entries?.find(({ id }) => id === definition.id);
       if (!entry || entry.done) return { tokens: 0 };
       entry.done = true;
+      stats.missions++;
       profile.missionPoints += Math.max(0, result.points);
       if (!entries?.every((item) => item.done)) return { tokens: 0 };
       const tokens = content.balans.sezon.zetony;
@@ -423,9 +425,14 @@ export class MissionProgress {
     story?: StoryOrder,
   ) {
     return this.store.change(
-      (profile): { tokens: number; unlocked?: boolean; sticker?: string } => {
+      (
+        profile,
+        _canRank,
+        stats,
+      ): { tokens: number; unlocked?: boolean; sticker?: string } => {
         const progress = profile.stories[city];
         if (!story) {
+          stats.missions++;
           profile.missionPoints += Math.max(0, points);
           if (progress || !clean) return { tokens: 0 };
           profile.stories[city] = {
@@ -446,6 +453,7 @@ export class MissionProgress {
         )
           return { tokens: 0 };
 
+        stats.missions++;
         profile.missionPoints += Math.max(0, points);
         progress.step++;
         if (progress.step < template.kinds.length) return { tokens: 0 };

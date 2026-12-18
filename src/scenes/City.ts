@@ -58,6 +58,7 @@ import {
   canRide,
   FIXED_STEP,
   METERS_PER_PIXEL,
+  riddenMeters,
   stepRider,
   type Obstacle,
   type Rider,
@@ -2980,10 +2981,11 @@ export class City extends Scene {
         else this.message('driving.collision');
       }
       const meters =
-        this.rankingRide && !walking && !this.rider.impact
-          ? Math.hypot(this.rider.x - x, this.rider.y - y) *
-            this.world.metersPerPixel
-          : 0;
+        this.water || wasSwimming
+          ? 0
+          : riddenMeters(this.rider, x, y, walking, this.world.metersPerPixel);
+      if (!this.tutorial && !this.examRide)
+        this.progress.store.recordDistance(meters);
       this.stepWorld(collided, meters);
       const target =
         this.mission?.target?.position ?? this.campaignTarget?.center;
