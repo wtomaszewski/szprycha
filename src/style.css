@@ -812,6 +812,41 @@ html[data-gamepad-navigation]
 .result-glory p {
   margin: 0.15em 0 0;
 }
+.dj-comment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0.65em 0;
+  padding: 0.35em 0.5em;
+  background: var(--ui-panel);
+  border-left: 3px solid var(--ui-cyan);
+  text-align: start;
+}
+.dj-comment .dialogue-portrait {
+  flex: none;
+}
+.dj-comment p {
+  flex: 1 1 9em;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dj-comment strong {
+  display: block;
+  color: var(--ui-cyan);
+}
+@media (max-height: 480px) {
+  .dj-comment {
+    gap: 6px;
+    margin: 0.4em 0;
+  }
+  .dj-comment .dialogue-portrait {
+    width: 40px;
+    height: 40px;
+    background-size: auto 100%;
+  }
+}
 .result-scores > div {
   display: flex;
   justify-content: space-between;

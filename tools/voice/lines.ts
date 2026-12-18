@@ -12,6 +12,7 @@ import {
   ruleFeedbackLine,
   voiceNoticeIds,
 } from '../../src/audio/voiceLines.ts';
+import { djVoiceKeys } from '../../src/progression/djComment.ts';
 import { readContent } from '../content.ts';
 import { hash, voiceIdSchema, type Manifest } from './manifest.ts';
 
@@ -84,6 +85,7 @@ export function collectLines(
     'garage.ready',
     ...streetEvents.map((id) => `trafficEvents.${id}`),
     ...Object.values(resultVoiceIds),
+    ...djVoiceKeys,
     examRideIntro,
     'exam.cleanExercise',
     'missionUi.checkpointHint',

@@ -8,6 +8,8 @@ import { HandlebarCamera } from '../render/handlebar/HandlebarCamera';
 import { startScene } from './startScene';
 import { cacheAfterInstall } from '../platform/pwa';
 import { showsLegend } from '../progression/reputation';
+import { djComment, type DjRide } from '../progression/djComment';
+import { recordingUrls } from '../audio/recordings';
 import proceduralRoutes from 'virtual:procedural-routes';
 import {
   DailyOrderGenerator,
@@ -224,6 +226,9 @@ class DownloadingTilemap extends Loader.FileTypes.TilemapJSONFile {
     });
   }
 }
+
+/** Numer przejazdu misji w tej sesji: ziarno komentarza DJ-a po misji. */
+const djRides = new Map<string, number>();
 
 export class City extends Scene {
   private readonly environment: EnvState = {
@@ -1731,6 +1736,28 @@ export class City extends Scene {
     this.missionVerdictBatches.length = 0;
   }
 
+  private djLine(
+    ride: Omit<DjRide, 'missionType' | 'exam'>,
+  ): { line: VoiceLine; text: string } | undefined {
+    const definition = this.mission?.definition;
+    if (!definition) return undefined;
+    const count = (djRides.get(definition.id) ?? 0) + 1;
+    djRides.set(definition.id, count);
+    const comment = djComment(definition.id, count, {
+      ...ride,
+      missionType: definition.typ,
+      exam: Boolean(this.examRide),
+    });
+    if (!comment) return undefined;
+    const line = localizedVoiceLine(comment.key);
+    const rule =
+      comment.ruleId &&
+      translate('dj.after.habitRule', {
+        rule: this.feedback.ruleTitle({ ruleId: comment.ruleId }),
+      });
+    return { line, text: rule ? `${line.text} ${rule}` : line.text };
+  }
+
   private showMissionFailure(
     result: Extract<MissionResult, { status: 'failed' }>,
   ) {
@@ -1749,6 +1776,11 @@ export class City extends Scene {
       (verdict && this.feedback.explanation(verdict)) ||
       localizedVoiceLine(`missionFailure.tips.${reason}`);
     const rule = verdict && this.feedback.ruleTitle(verdict);
+    const dj = this.djLine({
+      status: 'failed',
+      verdicts: result.verdicts,
+      illegalShortcut: result.illegalShortcut,
+    });
     this.failureDialog?.show(
       rule
         ? `${ui.missionFailure.reasons[reason]} · ${rule}`
@@ -1758,6 +1790,7 @@ export class City extends Scene {
       reduced,
       this.replayDialog.button,
       result.rivalPenalty,
+      dj?.text,
     );
     this.feedback.lesson(this.rules.at, tip);
   }
@@ -1958,6 +1991,12 @@ export class City extends Scene {
           ?.feedback ?? '');
     audio.setActivity(false);
     this.replayDialog.prepare();
+    const dj = this.djLine({
+      status: 'completed',
+      verdicts: result.verdicts,
+      illegalShortcut: result.illegalShortcut,
+      habitRuleId: gloryRule ? gloryRule.id : undefined,
+    });
     results.show(
       result,
       translate(definition.tytul, this.dailyOrder?.text),
@@ -1969,6 +2008,7 @@ export class City extends Scene {
       this.reducedEffects,
       this.replayDialog.button,
       {
+        dj: dj?.text,
         storyMessage,
         repeated: this.escort.repeated,
         storyStep:
@@ -1982,9 +2022,12 @@ export class City extends Scene {
     );
     if (result.stars > 0) audio.play('stars');
     if (unlocked) audio.play('unlock', 1, result.stars > 0 ? 0.75 : 0);
+    // DJ czyta komentarz, gdy jest nagrany; do tego czasu zostaje napis.
     audio.read(
       'results',
-      localizedVoiceLine(resultVoiceIds[habit ? 'glory' : 'completed']),
+      dj && recordingUrls(dj.line).length
+        ? dj.line
+        : localizedVoiceLine(resultVoiceIds[habit ? 'glory' : 'completed']),
     );
     this.resultsElapsed = this.reducedEffects ? undefined : 0;
     this.drawGlory(this.resultsElapsed);

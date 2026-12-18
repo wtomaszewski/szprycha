@@ -3380,5 +3380,35 @@
       "noHandSignal": "Trzymaj wyciągniętą rękę od żółtej linii do mety.",
       "timeout": "Ukończ tor przed końcem czasu."
     }
+  },
+  "dj": {
+    "after": {
+      "clean": {
+        "1": "Halo, tu Radio Szprycha FM! Przejazd bez jednego błędu. Mój dzwonek aż zaniemówił z wrażenia. Dzyń!",
+        "2": "Suchar dnia: co mówi rower po świetnym kursie? „Ale ze mnie szprycha!” A na trasie zero błędów.",
+        "3": "Na antenie cisza, bo nie było czego poprawiać! Cała trasa bez błędu. Puszczam dżingiel!",
+        "4": "Rubryka „Wzorowa trasa”: dziś bez żadnej uwagi. Gdyby przepisy miały fanklub, właśnie zyskałyby nowego członka."
+      },
+      "habit": {
+        "1": "Uwaga, uwaga, do studia dzwonią z gratulacjami! Na trasie widać było świetny nawyk.",
+        "2": "Suchar na rozgrzewkę: co robi dzwonek po dobrej jeździe? Dzwoni z radości! A ja dzwonię z pochwałą.",
+        "3": "Puszczam kawałek „Dobre nawyki na dwóch kółkach” z dedykacją za mądry ruch na trasie.",
+        "4": "Mam w studiu szufladę na dobre nawyki i właśnie wkładam do niej kolejny."
+      },
+      "mistakes": {
+        "1": "Kilka rzeczy zazgrzytało, ale spokojnie, w radiu też czasem trzeszczy. Przeczytaj wskazówkę i następnym razem pójdzie gładko.",
+        "2": "Suchar na pocieszenie: czemu szprycha poszła do serwisu? Bo chciała się trochę naprostować! Ty też możesz: zajrzyj do wskazówki i spróbuj jeszcze raz.",
+        "3": "Mistrzowie też ćwiczą. Sprawdź wskazówkę na tym ekranie, a kolejna trasa będzie jeszcze lepsza.",
+        "4": "Wiadomość z naszej rozgłośni: każdy błąd to lekcja za darmo. Przejrzyj wskazówkę, a ja stroję dzwonek na następną rundę."
+      },
+      "failure": {
+        "1": "Tym razem się nie udało. Nic straconego, w studiu też czasem urywa się sygnał. Weź oddech i spróbuj jeszcze raz!",
+        "2": "Suchar na poprawę humoru: co robi zmęczony rower? Staje na postoju! Możesz chwilę odpocząć i wrócić na trasę.",
+        "3": "Każdy kurier czasem wraca do bazy. Posłuchaj rady Sierżant Oli, a następna próba będzie spokojniejsza.",
+        "4": "Ta piosenka skończyła się za wcześnie, ale mamy bis! Kiedy zechcesz, ruszaj jeszcze raz."
+      },
+      "habitRule": "Nawyk dnia: {rule}.",
+      "label": "Komentarz DJ-a Dzwonka"
+    }
   }
 }

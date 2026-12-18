@@ -1178,6 +1178,54 @@
       "text": "Symbol roweru na nawierzchni może oznaczać pas dla rowerów.",
       "hash": "f7a8f602fa20071ad330ad7e2f4c13b93fa4fdeb6560d5ecd8c3d30035944162"
     },
+    "dj.after.clean.1": {
+      "text": "Halo, tu Radio Szprycha FM! Przejazd bez jednego błędu. Mój dzwonek aż zaniemówił z wrażenia. Dzyń!",
+      "hash": "98add48135f79a74307b8b3156793add6af5db0e19f7b72daa9ab78bc856b41d"
+    },
+    "dj.after.clean.2": {
+      "text": "Suchar dnia: co mówi rower po świetnym kursie? „Ale ze mnie szprycha!” A na trasie zero błędów.",
+      "hash": "24e884702b1d302aba353f1062d8c7c300518299f3ab50457c83de07519998d1"
+    },
+    "dj.after.clean.3": {
+      "text": "Na antenie cisza, bo nie było czego poprawiać! Cała trasa bez błędu. Puszczam dżingiel!",
+      "hash": "d90eff49fa5b5b3961a43452cdbbaba3527a147cdd6bfba79734d162197de6b5"
+    },
+    "dj.after.clean.4": {
+      "text": "Rubryka „Wzorowa trasa”: dziś bez żadnej uwagi. Gdyby przepisy miały fanklub, właśnie zyskałyby nowego członka.",
+      "hash": "b64868aed8c042e270912a3317cb8b272c2f080d21318490f36636671a5890b2"
+    },
+    "dj.after.habit.1": {
+      "text": "Uwaga, uwaga, do studia dzwonią z gratulacjami! Na trasie widać było świetny nawyk.",
+      "hash": "784078b21dee090516f4d5e3127618622265b11547739009424c6ec6252b1bbd"
+    },
+    "dj.after.habit.2": {
+      "text": "Suchar na rozgrzewkę: co robi dzwonek po dobrej jeździe? Dzwoni z radości! A ja dzwonię z pochwałą.",
+      "hash": "6ea69c92e89e01619b75f334979551ca4a7d216bbb139d76a4f70437e8d07cb4"
+    },
+    "dj.after.habit.3": {
+      "text": "Puszczam kawałek „Dobre nawyki na dwóch kółkach” z dedykacją za mądry ruch na trasie.",
+      "hash": "3debcad2fdd0e63cbf05632880a7eab197536e396d453b50d4d35a65e51c45c7"
+    },
+    "dj.after.habit.4": {
+      "text": "Mam w studiu szufladę na dobre nawyki i właśnie wkładam do niej kolejny.",
+      "hash": "9bab4f43067f6972bc05a435a4cd59cf18abd57866b8959a9934092938c9bbe4"
+    },
+    "dj.after.mistakes.1": {
+      "text": "Kilka rzeczy zazgrzytało, ale spokojnie, w radiu też czasem trzeszczy. Przeczytaj wskazówkę i następnym razem pójdzie gładko.",
+      "hash": "4365edd2aa56e7bad73873c47e93719e5625377f250aef0412b37d9067f93f67"
+    },
+    "dj.after.mistakes.2": {
+      "text": "Suchar na pocieszenie: czemu szprycha poszła do serwisu? Bo chciała się trochę naprostować! Ty też możesz: zajrzyj do wskazówki i spróbuj jeszcze raz.",
+      "hash": "0716d32250b9a5ca2014c62e835e31d4e717c7df6fd31db088d5fe97b2dc7385"
+    },
+    "dj.after.mistakes.3": {
+      "text": "Mistrzowie też ćwiczą. Sprawdź wskazówkę na tym ekranie, a kolejna trasa będzie jeszcze lepsza.",
+      "hash": "b991127dd23a0a6d2690224bb4303b8afa9b2cf522aa2b23f8be895e5513f7ae"
+    },
+    "dj.after.mistakes.4": {
+      "text": "Wiadomość z naszej rozgłośni: każdy błąd to lekcja za darmo. Przejrzyj wskazówkę, a ja stroję dzwonek na następną rundę.",
+      "hash": "06fdc74f5b91d6db45a549125d07369bb4782eeb0995592d77748e3960f9cb1e"
+    },
     "driving.bikeBanHint": {
       "text": "B-9 zabrania wjazdu rowerem. Wybierz drogę dla rowerów przy szkole.",
       "hash": "6b7c4c67dd453408101f6a7d9c128e6bd81dfb15f624423d90229bcfea13d1af"
