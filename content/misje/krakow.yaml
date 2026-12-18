@@ -327,6 +327,7 @@
     - typ: pieszy_na_pasach
       przy: krk-przed-zebra
       regula: MAN-08
+  skrot: { odcinek: krk-skrot-wawel }
   par_s: 110
   min_dobre_nawyki: 1
   nagrody:
@@ -374,6 +375,7 @@
     - typ: swiatla_palac
       przy: krk-przed-przejazdem
       regula: SYG-02
+  skrot: { odcinek: krk-skrot-plac }
   par_s: 100
   min_dobre_nawyki: 0
   nagrody:

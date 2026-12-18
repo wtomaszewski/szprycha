@@ -256,6 +256,20 @@ W sześciu misjach fabularnych krótszą drogę oznaczono z obu stron znakiem B-
 | Akt 2 | `KRA-A2-01` Plan Kazimierza · `KRA-A2-02` Boczne przejście · `KRA-A2-03` Dzwonek bez wysepki · `KRA-A2-04` Sygnał nad Wisłą · `KRA-A2-05` Znak przed rondem | Kontrapas, sygnalizacja, wysiadający pasażerowie, lampki po zmroku i pierwszeństwo na rondzie z A-7 |
 | Akt 3 | `KRA-A3-01` Część zza torów · `KRA-A3-02` Pomoc dla Turbo · `KRA-A3-03` Objazd pod Kopcem · `KRA-A3-04` Klucz za STOP-em · `KRA-A3-05` Festyn bez zakłóceń | Pobocze i zapory, pierwsze kroki pomocy i symulacja rozmowy z 112, pełne zatrzymanie na STOP-ie, objazd B-1 i jazda w kolumnie |
 
+### Skróty w Warszawie i Krakowie (M24a)
+
+Po dodaniu pięciu przejść skróty ma 8 z 27 misji Warszawy i 6 z 18 misji Krakowa. Na obu końcach każdego nowego przejścia stoi B-1 bez wyjątku dla rowerów. Możesz zsiąść i przeprowadzić rower. Wjazd rowerem oznacza błąd drobny (`ZNAK-B1`), 150 punktów kary, utratę premii za czas i najwyżej dwie gwiazdki.
+
+| Misja | Odcinek z B-1 | Trasa na trzy gwiazdki |
+|---|---|---|
+| WAW-A1-02 | `waw-skrot-bazar` za szkołą | Po dostawie na bazar jedź na zachód do skrzyżowania na osiedlu. Zasygnalizuj skręt w lewo i jedź na południe obok szkoły. |
+| [WAW-A2-01](screenshots/292/planetarium.png) | `waw-skrot-planetarium` przy planetarium | Po powrocie spod pałacu przeprowadź rower na zachód chodnikiem po północnej stronie alei. Na drodze dla rowerów skręć na północ. |
+| WAW-A3-03 | `waw-skrot-kolej` na wschód od stacji | Na końcu ulicy jedź południowym objazdem wzdłuż wschodniej krawędzi przejścia. Skręć na zachód i przed torami zaczekaj, aż zgasną czerwone światła. |
+| KRA-A1-05 | `krk-skrot-wawel` za zebrą | Przeprowadź rower przez zebrę i idź dalej chodnikiem na wschód. Skręć na południe przy bramie Wawelu. |
+| [KRA-A2-01](screenshots/292/kazimierz.png) | `krk-skrot-plac` na Kazimierzu | Jedź kontrapasem do końca, zasygnalizuj skręt w lewo i dojedź drogą dla rowerów do przejazdu. Zaczekaj na zielone. |
+
+W każdym mieście porada `driving.shortcutHint` pojawia się raz, przy pierwszym zbliżeniu na 12 m do skrótu z B-1 w aktywnej misji. Inne znaki i ustawienie wskazówek dopiero na mecie wyłączają tę poradę.
+
 ## Kampania — GDAŃSK
 
 | Etap | Misje | Ćwiczenia |

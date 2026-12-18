@@ -134,6 +134,13 @@ for (const [id, x, y, w] of [
   sign('B-1', id, 'W', x - 8, y + 28);
 }
 
+zone('krk-skrot-wawel', 1440, 1216, 224, 64, 'park_path', 'gravel');
+sign('B-1', 'krk-skrot-wawel', 'W', 1440, 1280);
+sign('B-1', 'krk-skrot-wawel', 'E', 1664, 1216, { displayOnly: true });
+zone('krk-skrot-plac', 2816, 1216, 224, 64, 'park_path', 'gravel');
+sign('B-1', 'krk-skrot-plac', 'E', 3040, 1232);
+sign('B-1', 'krk-skrot-plac', 'W', 2816, 1264, { displayOnly: true });
+
 sign('B-9', 'rynek-deptak', 'S', 1552, 716);
 sign('B-9', 'kopiec-zakaz', 'W', 3396, 2884);
 sign('D-40', 'rynek-dojscie', 'S', 1696, 950);

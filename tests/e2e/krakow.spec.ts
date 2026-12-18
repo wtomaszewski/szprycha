@@ -1,3 +1,4 @@
+import { seedProgress } from './helpers/profile';
 import { expect, test } from '@playwright/test';
 import questions from '../../content/pytania.json' with { type: 'json' };
 import pl from '../../i18n/pl.json' with { type: 'json' };
@@ -254,4 +255,45 @@ for (const [name, x, y, heading = 0] of views)
       expect(stoppedAt).toBeLessThan(y);
     }
     expect(errors).toEqual([]);
+  });
+
+for (const hints of ['many', 'finish'] as const)
+  test(`KRA-A2-01 respects the ${hints} setting for the B-1 hint`, async ({
+    page,
+    baseURL,
+  }, info) => {
+    await seedProgress(page, baseURL, {
+      hints,
+      completed: [
+        'KRA-B-01',
+        'KRA-B-02',
+        'KRA-B-03',
+        'KRA-A1-01',
+        'KRA-A1-02',
+        'KRA-A1-03',
+        'KRA-A1-04',
+        'KRA-A1-05',
+      ],
+    });
+    await page.goto('/');
+    await chooseCity(page, 'krakow', 'campaign');
+    await expect(page.locator('canvas')).toHaveAttribute(
+      'data-mission',
+      'KRA-A2-01',
+    );
+    await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
+    const notice = page.getByRole('status', { name: pl.rules.notice });
+    await expect(
+      page.getByText(pl.driving.shortcutHint, { exact: true }),
+    ).toHaveCount(0);
+    await driveTo(page, 'ArrowUp', 'y', 1510, false);
+    await expect(page.locator('.rule-badge')).toBeHidden();
+    if (hints === 'finish')
+      await expect(
+        page.getByText(pl.driving.shortcutHint, { exact: true }),
+      ).toHaveCount(0);
+    else {
+      await expect(notice).toHaveText(pl.driving.shortcutHint);
+      await page.screenshot({ path: info.outputPath('kazimierz.png') });
+    }
   });

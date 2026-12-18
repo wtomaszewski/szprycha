@@ -60,7 +60,7 @@ const trafficErrors = [
     'WAW-A2-01',
     [
       ...a['WAW-A2-01'].slice(0, 2),
-      { x: 3359, y: 1808, crossingRed: 'pod-palacem-przejazd' },
+      { x: 3359, y: 1808, walking: false, crossingRed: 'pod-palacem-przejazd' },
       a['WAW-A2-01'][3]!,
     ],
     'SYG-02',
@@ -92,7 +92,12 @@ const trafficErrors = [
     'GDZIE-09',
     'major',
   ],
-  ['WAW-A3-03', [a['WAW-A3-03'][0]!, a['WAW-A3-03'][2]!], 'MSC-01', 'major'],
+  [
+    'WAW-A3-03',
+    [a['WAW-A3-03'][0]!, { ...a['WAW-A3-03'][2]!, walking: false }],
+    'MSC-01',
+    'major',
+  ],
   [
     'WAW-A3-05',
     a['WAW-A3-05'].slice(0, 7).map((point) => ({ ...point, until: undefined })),

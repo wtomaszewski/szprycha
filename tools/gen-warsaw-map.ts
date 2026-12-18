@@ -56,6 +56,12 @@ const junctions = [
   mokotow,
 ];
 
+const shortcuts = [
+  rect('waw-skrot-bazar', 512, 1248, 512, 64, { kind: 'park_path' }),
+  rect('waw-skrot-planetarium', 2976, 1664, 224, 64, { kind: 'park_path' }),
+  rect('waw-skrot-kolej', 4672, 2944, 128, 480, { kind: 'park_path' }),
+];
+
 const zones = [
   rect('prog_osiedle', 384, 1280, 128, 32, {
     kind: 'roadway',
@@ -121,6 +127,7 @@ const zones = [
   rect('stadion-ddr-poludnie', 1568, 3136, 512, 64, { kind: 'bike_path' }),
   rect('stadion-skrot', 1792, 2560, 128, 576, { kind: 'roadway' }),
   ...extension.zones,
+  ...shortcuts,
 ];
 const hasTile = (
   x: number,
@@ -176,6 +183,11 @@ for (let row = 0; row < height; row++)
         zones.find(({ name }) => name === 'bulwar-nierownosci')!,
       )
     ) {
+      surfaces.push('cobble');
+      markings.push(0);
+      continue;
+    }
+    if (shortcuts.some((area) => hasTile(x, y, area))) {
       surfaces.push('cobble');
       markings.push(0);
       continue;
@@ -564,6 +576,23 @@ objectLayer('lanes', lanes);
 objectLayer('signs', [
   ...signs,
   ...extension.signs,
+  // B-1 covers both directions. The second sign only marks the far entrance.
+  ...shortcuts.flatMap(({ name, x, y, width, height }) => {
+    const horizontal = width > height;
+    return [
+      rect(`${name}-B-1`, horizontal ? x + width : x, y, 0, 0, {
+        code: 'B-1',
+        affects: name,
+        facing: horizontal ? 'E' : 'N',
+      }),
+      rect(`${name}-B-1-exit`, horizontal ? x : x + width, y + height, 0, 0, {
+        code: 'B-1',
+        affects: name,
+        facing: horizontal ? 'W' : 'S',
+        displayOnly: true,
+      }),
+    ];
+  }),
   rect('most-detektyw-c13', 2860, 327, 0, 0, {
     code: 'C-13',
     affects: 'ddr-most',

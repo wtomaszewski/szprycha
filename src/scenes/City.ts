@@ -2281,10 +2281,9 @@ export class City extends Scene {
 
   private resetRules() {
     const shortcut = this.mission?.definition.skrot?.odcinek;
-    const zone =
-      shortcut && this.mission?.definition.miasto === 'wroclaw'
-        ? this.world.zones.find(({ id }) => id === shortcut)
-        : undefined;
+    const zone = shortcut
+      ? this.world.zones.find(({ id }) => id === shortcut)
+      : undefined;
     this.shortcutApproach =
       zone && this.world.accessByZone.get(zone)?.code === 'B-1'
         ? zone
