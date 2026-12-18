@@ -106,6 +106,9 @@ async function generateCoverageReport(root: string) {
   for (const id of [...cities, hub]) {
     const world = worlds.get(id);
     const localMissions = missions.filter((mission) => mapId(mission) === id);
+    const shortcuts = localMissions.flatMap(({ id, skrot }) =>
+      skrot ? [`\`${id}\` → \`${skrot.odcinek}\``] : [],
+    );
     const chases: string[] = [];
     for (const mission of localMissions) {
       for (const goal of mission.cele) {
@@ -138,6 +141,9 @@ async function generateCoverageReport(root: string) {
       '',
       `**Misje na mapie** ${codeList(localMissions.map(({ id }) => id))}`,
       '',
+      ...(shortcuts.length
+        ? [`**\`skrot.odcinek\`** ${shortcuts.join(' · ')}`, '']
+        : []),
       ...chases,
       `**Dostępne zdarzenia M14** ${codeList(world ? availableStreetEvents(world) : [])}`,
       '',

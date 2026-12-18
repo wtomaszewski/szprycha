@@ -1,6 +1,8 @@
 # Postęp projektu
 
-Stan na 17.12.2026.
+Stan na 18.12.2026.
+
+M24a (#292) — [Skróty w Warszawie i Krakowie](docs/03_misje.md#skróty-w-warszawie-i-krakowie-m24a). Trzy nowe przejścia w Warszawie i dwa w Krakowie zwiększają liczbę misji ze skrótem do 8/27 i 6/18. W każdym z pięciu scenariuszy jazda przez B-1 skraca czas, ale kosztuje punkty, premię czasową i trzecią gwiazdkę. Porada o B-1 działa we wszystkich miastach. Pozostałe cztery miasta zaplanowano na drugą część M24.
 
 M23 (#286) — [Pościg-pomoc](docs/03_misje.md#pościg-pomoc-we-wrocławiu-m23) w WRO-A2-06. Kuba jedzie DDR, czeka na zielone i na gracza, sygnalizuje skręt i pojawia się w powtórkach. Oddanie mapy wymaga zatrzymania obok niego po punkcie kontrolnym. Przejazd bez limitu i premii czasowej można ukończyć na trzy gwiazdki. Dwie zmienione kwestie Leny czekają na nagranie.
 
