@@ -143,3 +143,7 @@ Generator `tools/gen-training-map.ts` wykorzystuje istniejące kafelki, znaki i 
 ## Wygląd postaci i Garaż (#306)
 
 Rękawy w widoku z kierownicy rysuje lokalnie `src/render/handlebar/art.ts` z palety `riderPaint` w `src/render/riderGenerator.ts`. Zrzuty w `docs/screenshots/306/` wykonano w lokalnej grze w Chromium przez Playwright. Podgląd postaci i plansza Garażu korzystają z własnej grafiki z `src/render/workshopArt.ts`.
+
+## Audyt po M25 (#309)
+
+Jasne obramowanie przekreślenia D-41 w `src/render/TrainingRoad.ts` i `src/render/handlebar/art.ts` oraz piktogram roweru T-22 w widoku z kierownicy powstają z własnych figur geometrycznych i palety gry. Zrzuty w `docs/screenshots/309/` wykonano lokalnie w Chromium za pomocą Playwright. Korzystają wyłącznie z zasobów gry.

@@ -13,6 +13,7 @@ import {
 import { signIllustration } from '../../ui/SignIllustration';
 import type { Block } from '../projection';
 import {
+  bicyclePlate,
   cockpit,
   instruments,
   participant,
@@ -90,8 +91,7 @@ export class HandlebarCamera {
       const image = signIllustration(code, '');
       this.sprites.set(code, image ?? streetSign(code));
     }
-    const plate = signIllustration('T-22', '');
-    if (plate) this.sprites.set('T-22', plate);
+    this.sprites.set('T-22', bicyclePlate());
     const canvas = this.ctx.canvas;
     this.frameElement.className = 'handlebar-frame';
     this.frameElement.append(canvas);
@@ -349,8 +349,7 @@ export class HandlebarCamera {
         add(sign, face, 1.05, 1.05, 1.65);
       if (sign.exceptBicycles) {
         const plate = this.sprites.get('T-22');
-        if (plate instanceof HTMLImageElement && plate.naturalWidth)
-          add(sign, plate, 0.8, 0.8, 0.88);
+        if (plate) add(sign, plate, 1.05, 0.59, 1.06);
       }
     }
     for (const crossing of this.world.crossings) {

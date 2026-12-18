@@ -409,7 +409,36 @@ export function tree(scale: number) {
   return c.canvas;
 }
 
-// Additional sign faces on the Warsaw map that don't have an album miniature.
+// The album plate loses its one-pixel strokes when projected at a distance.
+export function bicyclePlate() {
+  const c = surface(32, 18);
+  const box = brush(c);
+  box(ink, 0, 0, 32, 18);
+  box(white, 1, 1, 30, 16);
+  c.strokeStyle = ink;
+  c.lineWidth = 2;
+  for (const x of [9, 23]) {
+    c.beginPath();
+    c.arc(x, 11, 4, 0, 2 * Math.PI);
+    c.stroke();
+  }
+  c.beginPath();
+  c.moveTo(9, 11);
+  c.lineTo(13, 5);
+  c.lineTo(16, 11);
+  c.closePath();
+  c.moveTo(16, 11);
+  c.lineTo(21, 6);
+  c.lineTo(13, 6);
+  c.moveTo(23, 11);
+  c.lineTo(20, 3);
+  c.lineTo(24, 3);
+  c.stroke();
+  box(ink, 10, 3, 5, 2);
+  return c.canvas;
+}
+
+// Additional sign faces without an album miniature.
 export function streetSign(code: string) {
   const c = surface(40, 40),
     box = brush(c);
@@ -516,7 +545,10 @@ export function streetSign(code: string) {
       box(white, 21, 13, 12, 15);
       box(white, 10, 8, 4, 4);
       line(white, 12, 12, 10, 16);
-      if (code === 'D-41') line(red, 1, 39, 39, 1, 4);
+      if (code === 'D-41') {
+        line(white, 1, 39, 39, 1, 8);
+        line(red, 1, 39, 39, 1, 4);
+      }
     }
   }
   return c.canvas;

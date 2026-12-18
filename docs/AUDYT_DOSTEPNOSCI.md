@@ -239,3 +239,27 @@ W Chromium sprawdzono drzewo dostępności, klawiaturę i zrzuty z emulacji doty
 | [Garaż, WAW-T-02](screenshots/306/garaz.png) | Kask na telefonie, tryb dla daltonistów i „Mniej efektów” jednocześnie | Kask zostaje na głowie. Dwa końce paska rozchodzą się na boki i mają jasne końcówki. Przycisk kasku i opis obu odpowiedzi przez `aria-describedby` zawierają „Pasek kasku jest rozpięty.” Tak jak przy innych częściach przeglądu, `status` przekazuje wypowiedzi Kazika, w tym powód blokady wyjazdu. |
 | Warszawa, z góry | Cztery wyglądy przy tym samym starcie, noc z włączonymi światłami oraz dzienna ulewa | Na ciemnej jezdni widać kask z jasnym odbłyskiem i tylną lampkę. Koszulki są ciemniejsze niż za dnia, ale w każdym wariancie widać kolor na plecach. W deszczu kontur oddziela postać od mokrej drogi. |
 | Warszawa, z kierownicy | Te same osiem prób po zmianie kamery | Rękawy były zawsze pomarańczowe. Teraz mają kolor i cień wybranej koszulki. Ciemny kontur i jasny mankiet odcinają ręce od tła. W tej perspektywie głowa gracza jest poza kadrem, a stan zapięcia pokazuje ikona kasku w HUD. |
+
+## Uzupełnienie audytu po M25
+
+[Miasteczko Ruchu Drogowego](05_mapy.md#ćwiczenia-w-miasteczku-m25a) obejmuje [13 z 13 sytuacji i 7 z 7 modułów](coverage.md). W wolnej jeździe sprawdzono dojazdy z [testu Miasteczka](../tests/e2e/miasteczko.spec.ts). Każda z dziewięciu porad trafiła do regionu `status` „Komunikat na trasie”. Teksty w [manifeście lektora](../assets/voice/manifest.json) są identyczne z wyświetlanymi. Lista nagrań M25a i M25b pozostaje aktualna.
+
+W Chromium włączono łącznie „Mniej efektów”, tryb dla daltonistów i największy tekst. Widoki dotykowe to 844×390 oraz 640×360 i 360×640 z marginesami bezpiecznego obszaru z [testu małych telefonów](../tests/e2e/small-phone.spec.ts). Pełne teksty wszystkich dziewięciu porad mieściły się na ekranie. Znaki porównano z góry i z kierownicy przy 1280×720, za dnia i w podglądzie nocy F3. W wolnej jeździe mapa włącza zmrok po 90 sekundach.
+
+| Miejsce / porada | Sprawdzenie | Wynik |
+| --- | --- | --- |
+| Mini-rondo · `driving.roundaboutHint` | Zachodni wlot, A-7 i C-12 | Okrąg ze strzałkami odróżnia się od odwróconego trójkąta. |
+| Alejka przy szkole · `driving.sharedPathHint` | Wspólna droga C-13/C-16 | Piktogramy pieszego i roweru dzieli pozioma kreska. Z kierownicy całą tarczę widać wcześniej, przy samym wjeździe znika za prawą krawędzią kadru. |
+| Strefa zamieszkania · `driving.residentialHint` | Wjazd D-40 | Widać jasne sylwetki na niebieskim tle. Porada przypomina o pieszych i limicie 20 km/h. |
+| Koniec strefy · `driving.residentialExitHint` | Wyjazd D-41 | Po zmroku czerwona kreska zlewała się z niebieskim tłem. Jasne krawędzie przekreślenia wyróżniają wyjazd w obu kamerach. |
+| Droga wewnętrzna · `driving.internalRoadHint` | Wjazd D-46 | Jasna prostokątna tablica odcina się od pobocza. |
+| Koniec drogi wewnętrznej · `driving.internalExitHint` | Wyjazd D-47 | Widać przekreślenie tablicy. Porada przypomina o pieszych na chodniku. |
+| Objazd · `driving.bikeBanHint` | B-9 i alternatywna droga C-13 | Ciemny rower na jasnym polu odróżnia zakaz od jasnego roweru na niebieskim tle. |
+| [Kontrapas](screenshots/309/kontrapas.png) · `driving.contraflowHint` | B-2 z T-22 | Zmniejszenie ilustracji z Albumu gubiło koła roweru. W widoku z kierownicy tabliczka ma teraz prostokątny kształt i grubsze linie piktogramu. |
+| [Plac przy szkole](screenshots/309/plac.png) · `driving.trainingAidHint` | Dojście do scenki M07 | Porada wskazuje miejsce zatrzymania i zapowiada ćwiczenie rozmowy z 112. |
+
+### Pierwsza pomoc w wolnej jeździe
+
+[Scenka M07](screenshots/309/pomoc.png) korzysta z czterech pytań WRO-A3-05. Po otwarciu okna fokus trafiał na pytanie, ale CSS ukrywał obrys. Teraz widać ramkę wokół pytania. Test sprawdza ponowną próbę po błędzie, wybór strzałkami i Enterem, krzyżakiem i przyciskiem A emulowanego pada oraz dotykiem. Po odpowiedzi fokus przechodzi na przycisk kontynuacji.
+
+Pytanie jest dostępnym opisem okna dialogowego, a odpowiedzi mają nazwy zgodne z tekstem przycisków. Region `status` z wyjaśnieniem opisuje przycisk kontynuacji. Sprawdzono nazwy i opisy w Chromium. Odsłuch z TalkBack i VoiceOver wymaga urządzeń. Treść pytań pozostała bez zmian. PP-04 nadal czeka na konsultację (#7).

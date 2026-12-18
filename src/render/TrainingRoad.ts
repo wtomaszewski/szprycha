@@ -315,6 +315,8 @@ export class TrainingRoad {
           .lineBetween(x, y + 2, x + 2, y + 6);
         if (sign.code === 'D-41')
           signs
+            .lineStyle(7, 0xf4f4f4)
+            .lineBetween(x - 18, y + 9, x + 18, y - 9)
             .lineStyle(3, 0xe43b44)
             .lineBetween(x - 18, y + 9, x + 18, y - 9);
       } else if (sign.code === 'B-1') {
