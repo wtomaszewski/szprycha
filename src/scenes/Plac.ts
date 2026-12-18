@@ -120,6 +120,7 @@ export class Plac extends Scene {
     this.riderArt = new RiderArt(
       this,
       this.progress.store.profile.avatarId,
+      this.progress.store.profile.riderLook,
       this.progress.store.profile.workshop.equipped,
     );
     this.ghostArt = this.add

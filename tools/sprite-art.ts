@@ -28,7 +28,7 @@ import {
   gait,
   riderLayout,
   helmets,
-  helmetShade,
+  drawWaterPose,
 } from '../src/render/riderGenerator.ts';
 import { PNG } from 'pngjs';
 import { PixelTile } from '../src/render/PixelTile.ts';
@@ -94,19 +94,6 @@ function sheet(id: SpriteSheet, paint: Paint, directions = 0) {
   return result;
 }
 
-// North-facing poses. The two arms are half a stroke apart: reach, pull,
-// pass the hip, lift the elbow and bring the hand forward again.
-const crawl = [
-  [6, 9, 5, 2],
-  [7, 11, 8, 5],
-  [8, 14, 11, 11],
-  [7, 16, 8, 19],
-  [5, 17, 5, 23],
-  [9, 17, 7, 20],
-  [11, 13, 9, 13],
-  [9, 9, 7, 6],
-] as const;
-
 function drawWaterRider(t: Tile, row: number, pose: number) {
   if (pose === 15) {
     t.oval(1, 11, 30, 15, ink, 65);
@@ -135,63 +122,7 @@ function drawWaterRider(t: Tile, row: number, pose: number) {
     t.rect(15, 17, 2, 2, steel);
     return;
   }
-  const helmet = helmets[helmetColors[row]!];
-  const swimming = pose < 8;
-  const flying = pose === 12;
-  const surfacing = pose === 13;
-  const shaking = pose === 14;
-  const stride = swimming
-    ? pose % 2
-      ? 2
-      : -2
-    : ([0, 3, 0, -3][pose - 8] ?? 0);
-  if (!swimming && !flying && !surfacing) t.oval(9, 14, 15, 12, ink, 70);
-  if (!surfacing)
-    for (const side of [-1, 1]) {
-      const x = 16 + side * (flying ? 6 : 3);
-      const y = (swimming ? 25 : 22) + stride * side;
-      t.stroke(16 + side * 2, 17, x, y, 2, ink);
-      t.stroke(16 + side * 2, 17, x, y, 1, royal);
-      t.rect(x - 1, y, 3, 2, swimming ? cyan : steel);
-    }
-  t.oval(10, 10, 13, 11, ink);
-  t.oval(11, 11, 11, 9, burgundy);
-  t.oval(11, 11, 10, 7, orange);
-  for (const side of [-1, 1]) {
-    const [ex, ey, hx, hy] = swimming
-      ? crawl[(pose + (side < 0 ? 4 : 0)) % 8]!
-      : flying
-        ? [9, 11, 12, 5]
-        : surfacing || shaking
-          ? [8, 16, 10, 13]
-          : [6, 15, 6, 17 - stride * side];
-    const x = 16 + side * ex,
-      hand = 16 + side * hx;
-    t.stroke(16 + 4 * side, 13, x, ey, 2, ink);
-    t.stroke(x, ey, hand, hy, 2, ink);
-    t.stroke(16 + 4 * side, 13, x, ey, 1, orange);
-    t.stroke(x, ey, hand, hy, 1, skin);
-    t.oval(hand - 1, hy - 1, 3, 3, skin);
-  }
-  const y = surfacing ? 10 : 6;
-  t.oval(11, y, 11, 10, ink);
-  t.oval(12, y + 1, 9, 8, helmetShade.get(helmet)!);
-  t.oval(12, y + 1, 8, 6, helmet);
-  t.line(13, y + 3, 15, y + 2, white);
-  t.rect(17, y + 3, 2, 1, shadow);
-  t.rect(16, y + 5, 2, 1, shadow);
-  if (surfacing) {
-    t.rect(12, 17, 9, 4, skin);
-    t.rect(13, 17, 2, 1, ink);
-    t.rect(18, 17, 2, 1, ink);
-    t.rect(16, 19, 1, 2, ink);
-    t.rect(9, 21, 15, 2, cyan);
-    t.rect(10, 21, 6, 1, white);
-  }
-  if (swimming) {
-    t.line(11, 19, 15, 21, cyan);
-    t.line(17, 21, 21, 19, white);
-  }
+  drawWaterPose(t, helmets[helmetColors[row]!], pose, 0);
 }
 
 const walkers = [
@@ -594,11 +525,11 @@ export function spriteArt() {
         const body = Math.floor(row / pedalFrames);
         const pose = 2 * pedalFrames + (row % pedalFrames);
         if (body < cyclistVariants) {
-          drawRider(t, pose, 1 + body, [white, mint, gold][body]!);
+          drawRider(t, pose, 1 + body, [white, mint, gold][body]!, {}, true);
           return;
         }
         const rickshaw = body === cyclistVariants;
-        drawRider(t, pose, rickshaw ? 1 : 3, cream);
+        drawRider(t, pose, rickshaw ? 1 : 3, cream, {}, true);
         if (rickshaw) {
           for (const x of [7, 21]) t.bevel(x, 23, 4, 8, ink);
           t.bevel(8, 25, 16, 7, ink);

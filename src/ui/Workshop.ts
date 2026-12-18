@@ -7,7 +7,13 @@ import { categories, earnedDecals, type Item } from '../content/workshop';
 import { translate, ui } from '../core/presentation';
 import type { ProgressStore } from '../core/progressStore';
 import { available, workshopAction } from '../progression/workshop';
-import { itemIcon, previewBike, portraitCanvas } from '../render/workshopArt';
+import { riderLooks } from '../render/spriteFrames';
+import {
+  previewRider,
+  itemIcon,
+  previewBike,
+  portraitCanvas,
+} from '../render/workshopArt';
 
 const labels = ui.workshop;
 
@@ -53,6 +59,21 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
 
   const body = element('div', undefined, 'workshop-body');
   const grid = element('div', undefined, 'workshop-grid');
+  const appearance = element('label', undefined, 'workshop-look');
+  const rider = element('canvas');
+  rider.setAttribute('aria-hidden', 'true');
+  const look = element('select');
+  for (const id of riderLooks)
+    look.add(new Option(labels.looks[id], String(id)));
+  appearance.append(rider, element('span', labels.look), look);
+  look.onchange = () => {
+    const id = riderLooks[look.selectedIndex];
+    if (id === undefined) return;
+    store.change((p) => {
+      p.riderLook = id;
+    });
+    render();
+  };
   const fitting = element('div', undefined, 'workshop-preview');
   fitting.setAttribute('role', 'group');
   fitting.setAttribute('aria-label', labels.preview);
@@ -99,6 +120,7 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
     profile.workshop.equipped[item.kategoria] === item.id;
 
   function render() {
+    look.value = String(profile.riderLook);
     const tokens = profile.progression.tokens;
     balance.textContent = translate('workshop.balance', {
       count: String(tokens),
@@ -129,6 +151,7 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
         : labels.owned
       : status;
     const outfit = { ...profile.workshop.equipped, [item.kategoria]: item.id };
+    previewRider(rider, profile.avatarId, outfit, profile.riderLook);
     if (item.kategoria === 'avatar')
       preview.replaceChildren(portraitCanvas(item.id));
     else {
@@ -184,7 +207,7 @@ export function workshopPanel(store: ProgressStore, content: GameContent) {
   button.onclick = () => {
     const catalog = [...content.warsztat, ...earnedDecals(profile.stickers)];
     selected = catalog.find((item) => item.id === selected.id) ?? catalog[0]!;
-    grid.replaceChildren();
+    grid.replaceChildren(appearance);
     tiles.clear();
     line.textContent = labels.greeting;
     for (const category of categories) {

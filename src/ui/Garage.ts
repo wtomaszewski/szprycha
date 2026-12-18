@@ -101,7 +101,13 @@ export function showGarage(
   const targets = new Map<Part, HTMLButtonElement>();
   const partLabel = inspectionLabels(inspection);
   function draw() {
-    garageArt(picture, profile.avatarId, profile.workshop.equipped, inspection);
+    garageArt(
+      picture,
+      profile.avatarId,
+      profile.workshop.equipped,
+      inspection,
+      profile.riderLook,
+    );
     count.textContent = translate('garage.count', {
       done: String(parts.length - inspection.remaining),
     });

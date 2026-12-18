@@ -36,7 +36,11 @@ const good = [{ ruleId: 'ZNAK-STOP', kind: 'good' }] as const;
 
 const uuidV4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const currentVersion = { version: 22, workshop: { owned: [], equipped: {} } };
+const currentVersion = {
+  version: 23,
+  riderLook: 0,
+  workshop: { owned: [], equipped: {} },
+};
 const migratedIdentity = {
   gameSpeed: 100,
   profileId: expect.any(String) as unknown,
@@ -46,8 +50,10 @@ const migratedIdentity = {
 };
 
 function beforeTempo() {
-  const { gameSpeed, workshop, ...profile } = new ProgressStore().profile;
+  const { gameSpeed, workshop, riderLook, ...profile } = new ProgressStore()
+    .profile;
   expect(gameSpeed).toBe(100);
+  expect(riderLook).toBe(0);
   expect(workshop.owned).toEqual([]);
   return profile;
 }
@@ -56,6 +62,7 @@ function previousProfile() {
   const profile = new ProgressStore().profile;
   for (const field of [
     'workshop',
+    'riderLook',
     'gameSpeed',
     'profileId',
     'nickname',
@@ -680,9 +687,26 @@ it('creates a v4 UUID when a WebView only exposes random bytes', () => {
   }
 });
 
+it('migrates v22 without changing the rider and persists the new look locally', async () => {
+  const factory = new IDBFactory();
+  const initial = new ProgressStore().profile;
+  await seed(factory, { ...initial, version: 22, riderLook: undefined });
+  const store = await ProgressStore.open(factory);
+  expect(store.reset).toBe(false);
+  expect(store.profile).toEqual(initial);
+  store.change((p) => {
+    p.riderLook = 3;
+  });
+  await store.flush();
+  expect((await ProgressStore.open(factory)).profile).toEqual({
+    ...initial,
+    riderLook: 3,
+  });
+});
+
 it('preserves an unsupported future save', async () => {
   const factory = new IDBFactory();
-  const future = { version: 23, data: 'future' };
+  const future = { version: 24, data: 'future' };
   await seed(factory, future);
   const store = await ProgressStore.open(factory);
   expect(store).toMatchObject({ reset: false, sessionOnly: true });
@@ -978,8 +1002,8 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
   });
 });
 
-it.each([17, 18, 19, 20, 21])(
-  'loads v%i as v22 preserving collections, workshop items, season progress and title visibility',
+it.each([17, 18, 19, 20, 21, 22])(
+  'loads v%i as v23 preserving collections, workshop items, season progress and title visibility',
   async (version) => {
     const factory = new IDBFactory();
     const previous = {
@@ -1018,7 +1042,8 @@ it.each([17, 18, 19, 20, 21])(
     expect(store.reset).toBe(false);
     expect(store.profile).toEqual({
       ...previous,
-      version: 22,
+      version: 23,
+      riderLook: 0,
       season: {
         week: previous.season.week,
         cities: {

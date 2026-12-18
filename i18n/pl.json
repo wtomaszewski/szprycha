@@ -215,8 +215,8 @@
       "helmet": {
         "name": "Kask",
         "ok": "Kask leży prosto, pasek zapięty.",
-        "fault": "Na głowie brakuje kasku.",
-        "repair": "Załóż, dopasuj i zapnij kask"
+        "fault": "Pasek kasku jest rozpięty.",
+        "repair": "Dopasuj kask i zapnij pasek"
       },
       "brake": {
         "name": "Hamulec",
@@ -257,6 +257,13 @@
     }
   },
   "workshop": {
+    "look": "Wygląd postaci · bezpłatnie",
+    "looks": [
+      "Pomarańczowa koszulka",
+      "Zielona koszulka",
+      "Niebieska koszulka",
+      "Różowa koszulka"
+    ],
     "title": "Warsztat",
     "greeting": "Przymierz coś! Zmieniasz tylko wygląd i brzmienie.",
     "balance": "Żetony: {count}",
