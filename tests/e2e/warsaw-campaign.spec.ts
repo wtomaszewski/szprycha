@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseCity } from './city-picker';
+import { chooseCity, driveTo } from './city-picker';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import { installRideClock, setRideClockRate } from './helpers/ride-clock';
 import { seedProgress } from './helpers/profile';
@@ -325,4 +325,24 @@ test('WAW-A3-02 repeats a wrong GDZIE-10 choice on the escort trail', async ({
     pl.rules.escort.replace('{rule}', pl.dialogi.reguly['GDZIE-10']),
   );
   await page.screenshot({ path: 'test-results/283-eskorta.png' });
+});
+
+test('announces B-1 by the planetarium before riding into the passage', async ({
+  page,
+  baseURL,
+}, info) => {
+  const id = 'WAW-A2-01';
+  await seedProgress(page, baseURL, { completed: completedAct1 });
+  await page.goto('/');
+  await openPhone(page);
+  await order(page, id).click();
+  await dialogue(page)
+    .getByRole('button', { name: pl.dialogueUi.skip })
+    .click();
+  const notice = page.getByRole('status', { name: pl.rules.notice });
+  await expect(notice).toHaveText(pl.driving.shortcutHint);
+  await expect(page.locator('.rule-badge')).toBeHidden();
+  await useSimpleControls(page);
+  await driveTo(page, 'ArrowDown', 'y', 1590, true);
+  await page.screenshot({ path: info.outputPath('planetarium.png') });
 });

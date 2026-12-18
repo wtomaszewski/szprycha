@@ -2,6 +2,11 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { RuleEngine } from '../../src/rules/RuleEngine';
 import { WorldModel } from '../../src/rules/world/WorldModel';
+import { checkB1Shortcut } from './b1-shortcut';
+import {
+  campaignRoutes,
+  deliveryShortcuts,
+} from '../missions/warsaw-campaign-routes';
 import { missionScore } from '../../src/progression/missionScore';
 import {
   warsawRoutes,
@@ -16,12 +21,26 @@ const shortcuts = missionContent.misje.filter(
 const balance = missionContent.balans;
 const { kara_minor, kara_major } = balance.misja;
 
-it('uses two different marked shortcuts in Warsaw act one', () => {
+it('uses three different marked shortcuts in Warsaw act one', () => {
   expect(shortcuts.map(({ id, skrot }) => [id, skrot!.odcinek])).toEqual([
+    ['WAW-A1-02', 'waw-skrot-bazar'],
     ['WAW-A1-03', 'pasaz_pierogi'],
     ['WAW-A1-04', 'uliczka-jednokierunkowa'],
   ]);
 });
+
+it.each([
+  [
+    'WAW-A1-02',
+    warsawRoutes['WAW-A1-02'].legal,
+    warsawRoutes['WAW-A1-02'].shortcut,
+  ],
+  ['WAW-A2-01', campaignRoutes['WAW-A2-01'], deliveryShortcuts['WAW-A2-01']],
+  ['WAW-A3-03', campaignRoutes['WAW-A3-03'], deliveryShortcuts['WAW-A3-03']],
+] as const)(
+  '%s: riding past B-1 saves time but costs points and a star',
+  (id, legal, shortcut) => checkB1Shortcut(id, legal, shortcut),
+);
 
 it.each(shortcuts)(
   '$id: the legal route scores higher even against the largest possible shortcut time bonus',

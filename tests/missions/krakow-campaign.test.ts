@@ -3,6 +3,7 @@ import { MissionProgress } from '../../src/gameplay/MissionProgress';
 import { licenceRequirements } from '../../src/gameplay/exam/exam';
 import { examRoute } from '../../src/gameplay/exam/route';
 import { missionContent, runMissionRoute } from './run-mission-route';
+import { checkB1Shortcut } from '../progression/b1-shortcut';
 import type { Waypoint } from './warsaw-routes';
 
 const campaign = missionContent.misje.filter(
@@ -155,27 +156,44 @@ it('can use the Kraków route in the Licence exam', () => {
 
 const illegalRoutes: Record<string, Waypoint[]> = {
   'KRA-A1-01': [{ x: 2050, y: 816, maxInput: 0.42 }],
+  'KRA-A1-05': [
+    ...routes['KRA-A1-05']!.slice(0, 3),
+    { x: 1440, y: 1248 },
+    { x: 1728, y: 1252, walking: false },
+  ],
+  'KRA-A2-01': [
+    { x: 3152, y: 1395, coast: true, signal: 'left', look: true },
+    { x: 3085, y: 1310, coast: true, signal: 'left', look: true },
+    { x: 2790, y: 1185, coast: true, maxInput: 0.72 },
+    { x: 2784, y: 900 },
+  ],
   'KRA-A2-02': [{ x: 3620, y: 1511, maxInput: 0.42 }],
   'KRA-A3-03': [{ x: 3338, y: 2896 }],
   'KRA-A3-05': [{ x: 3338, y: 2896 }],
 };
 
-it('compares every marked shortcut with the corresponding clean ride', () => {
+it('covers every marked shortcut in the Kraków campaign', () => {
   expect(campaign.filter(({ skrot }) => skrot).map(({ id }) => id)).toEqual(
     Object.keys(illegalRoutes),
   );
-  for (const [id, route] of Object.entries(illegalRoutes)) {
-    const legal = runMissionRoute(id, routes[id]!).mission.result!;
-    const illegal = runMissionRoute(id, route).mission.result!;
-    expect(illegal, id).toMatchObject({
-      status: 'completed',
-      illegalShortcut: true,
-      timeBonus: 0,
-      timeBonusEligible: false,
-    });
-    expect(illegal.elapsedSeconds, id).toBeLessThan(legal.elapsedSeconds);
-    const controlBonus = missionContent.balans.uwaga_drogowki.bonus_madra_glowa;
-    expect(illegal.points + controlBonus, id).toBeLessThan(legal.points);
-    expect(illegal.penaltyPoints, id).toBeGreaterThan(0);
-  }
+});
+
+it.each(Object.entries(illegalRoutes))(
+  '%s: riding past B-1 saves time but costs points and a star',
+  (id, route) => checkB1Shortcut(id, routes[id]!, route),
+);
+
+it('allows walking the bike through the Wawel passage after the zebra', () => {
+  const id = 'KRA-A1-05';
+  const route = illegalRoutes[id]!.map((point) => ({
+    ...point,
+    walking: true,
+  }));
+  expect(runMissionRoute(id, route).mission.result).toMatchObject({
+    status: 'completed',
+    stars: 3,
+    illegalShortcut: false,
+    timeBonusEligible: true,
+    penaltyPoints: 0,
+  });
 });

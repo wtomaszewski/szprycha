@@ -63,14 +63,20 @@ const viaOldTown: Waypoint[] = [
   { x: 2880, y: 1016, maxInput: 0.5 },
 ];
 
-const bazaarToLoop: Waypoint[] = [
-  { x: 1450, y: 1058 },
-  { x: 480, y: 1058, signal: 'left' },
-  { x: 420, y: 1120, signal: 'left' },
+const bazaarDelivery: Waypoint[] = [
+  { x: 870, y: 975, until: 'traffic-ended' },
+  { x: 870, y: 975, until: 'signaled', signal: 'left' },
+  { x: 870, y: 1135, signal: 'left', look: true },
+  { x: 970, y: 1144, wait: 0.5, signal: 'left', look: true },
+  { x: 1446, y: 1132, look: true },
+];
+
+const bazaarReturn: Waypoint[] = [
   ...pragaLoop,
-  { x: 420, y: 1028, signal: 'left' },
-  { x: 420, y: 1120, signal: 'left' },
-  { x: 1446, y: 1132 },
+  { x: 420, y: 850, walking: true },
+  { x: 420, y: 1120 },
+  { x: 710, y: 1132 },
+  { x: 1446, y: 1132, walking: false },
 ];
 
 const halinaToLoop: Waypoint[] = [
@@ -108,12 +114,19 @@ export const warsawRoutes = {
   },
   'WAW-A1-02': {
     legal: [
-      { x: 870, y: 975, until: 'traffic-ended' },
-      { x: 870, y: 975, until: 'signaled', signal: 'left' },
-      { x: 870, y: 1135, signal: 'left', look: true },
-      { x: 970, y: 1144, wait: 0.5, signal: 'left', look: true },
-      { x: 1446, y: 1132, look: true },
-      ...bazaarToLoop,
+      ...bazaarDelivery,
+      { x: 1450, y: 1058 },
+      { x: 650, y: 1058 },
+      { x: 420, y: 1058, signal: 'left', look: true },
+      { x: 420, y: 1120, signal: 'left', look: true },
+      ...bazaarReturn,
+    ],
+    shortcut: [
+      ...bazaarDelivery,
+      { x: 1110, y: 1130, signal: 'left', look: true },
+      { x: 1000, y: 1255, signal: 'left', look: true },
+      { x: 420, y: 1260, signal: 'right' },
+      ...bazaarReturn,
     ],
   },
   'WAW-A1-03': {
