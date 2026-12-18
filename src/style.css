@@ -3674,7 +3674,20 @@ html[data-reduced-effects]
     font-size: var(--reading-small);
     padding: 4px;
   }
+  .workshop-look canvas {
+    grid-row: 1;
+  }
+  .workshop-look select {
+    grid-column: 1 / -1;
+  }
+  .workshop-host > button {
+    grid-column: 1 / -1;
+    font-size: inherit;
+    padding: 4px;
+  }
   .workshop-host {
+    display: grid;
+    grid-template-columns: auto 1fr;
     font-size: var(--reading-small);
     margin: 8px 0;
     gap: 6px;

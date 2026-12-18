@@ -1,8 +1,8 @@
-import { scooterOutfits } from '../spriteFrames';
+import { type RiderLook, scooterOutfits } from '../spriteFrames';
 import { drawDecal } from '../decals';
 import { PixelTile } from '../PixelTile';
 import type { Outfit } from '../../content/workshop';
-import { framePaint } from '../riderGenerator';
+import { framePaint, riderPaint } from '../riderGenerator';
 import { symbols } from '../../../tools/signal-symbols';
 import { ui } from '../../core/presentation';
 import type { AgentState, SignalPhase } from '../../rules/types';
@@ -30,7 +30,10 @@ function brush(c: CanvasRenderingContext2D) {
   };
 }
 
-export function cockpit(outfit: Outfit = {}) {
+export function cockpit(outfit: Outfit = {}, look: RiderLook = 0) {
+  const [shade, shirt] = riderPaint[look];
+  const sleeveShadow = '#' + shade.toString(16).padStart(6, '0');
+  const sleeve = '#' + shirt.toString(16).padStart(6, '0');
   const paint = outfit.rama
     ? '#' + framePaint[outfit.rama].toString(16)
     : undefined;
@@ -71,8 +74,8 @@ export function cockpit(outfit: Outfit = {}) {
       const x = 73 + Math.floor((y - 34) * 0.82),
         w = 34 + Math.floor((y - 34) * 0.36);
       box(ink, x, y, w, 1);
-      box(y < 50 ? dark : '#b13e53', x + 3, y, w - 6, 1);
-      box(y < 50 ? '#566c86' : '#ef7d57', x + 9, y, w - 15, 1);
+      box(y < 50 ? dark : sleeveShadow, x + 3, y, w - 6, 1);
+      box(y < 50 ? '#566c86' : sleeve, x + 9, y, w - 15, 1);
       if (y >= 46 && y < 51) box(gold, x + 3, y, w - 6, 1);
     }
     box(ink, 68, 17, 37, 23);

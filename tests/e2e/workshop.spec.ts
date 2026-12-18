@@ -140,6 +140,58 @@ function limePixels(png: Buffer) {
 test.describe('phone', () => {
   test.use({ hasTouch: true, isMobile: true });
   for (const [width, height] of [
+    [360, 640],
+    [844, 390],
+  ] as const) {
+    test(`rider choices fit the largest text at ${width} × ${height}`, async ({
+      page,
+      baseURL,
+    }, info) => {
+      await page.setViewportSize({ width, height });
+      await seedProgress(page, baseURL, {
+        colorblind: true,
+        resultsTextSize: 'largest',
+      });
+      await page.goto('/');
+      await button(page, labels.title).tap();
+      const look = page.getByRole('combobox', {
+        name: labels.look,
+        exact: true,
+      });
+      await page.keyboard.press('Shift+Tab');
+      await expect(look).toBeFocused();
+      await expect(page.locator('.workshop-look canvas')).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      );
+      for (const name of labels.looks)
+        await expect(
+          look.getByRole('option', { name, exact: true }),
+        ).toHaveCount(1);
+      await look.press('ArrowDown');
+      await expect(look).toHaveValue('1');
+      await look.press('ArrowUp');
+      await expect(look).toHaveValue('0');
+      await expect(page.locator('.workshop-look')).toBeInViewport({ ratio: 1 });
+      await expect(look).toBeInViewport({ ratio: 1 });
+      // Native selects can clip the selected text without increasing scrollWidth.
+      const fits = await look.evaluate(async (select: HTMLSelectElement) => {
+        await document.fonts.ready;
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        ctx.font = getComputedStyle(select).font;
+        return Array.from(select.options).every(
+          (option) =>
+            ctx.measureText(option.text).width + 24 <= select.clientWidth,
+        );
+      });
+      expect(fits).toBe(true);
+      await page.screenshot({ path: info.outputPath('look.png') });
+      await page.keyboard.press('Tab');
+      await expect(page.locator('.workshop-grid button').first()).toBeFocused();
+    });
+  }
+
+  for (const [width, height] of [
     [390, 844],
     [667, 375],
     [568, 320],
@@ -343,5 +395,12 @@ for (const [id, shirt] of [0xef7d57, 0x38b764, 0x41a6f6, 0xff77a8].entries()) {
           .data.includes(color),
       )
       .toBe(true);
+    await page.keyboard.press('KeyV');
+    await expect(page.locator('.handlebar')).toHaveCSS('opacity', '1');
+    const sleeves = await page.screenshot({
+      clip: { x: 0, y: 660, width: 1280, height: 60 },
+      path: info.outputPath('sleeves.png'),
+    });
+    expect(PNG.sync.read(sleeves).data.includes(color)).toBe(true);
   });
 }

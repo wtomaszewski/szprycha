@@ -227,6 +227,19 @@ We wszystkich próbach region `status` „Komunikat na trasie” zawierał pełn
 
 Żadna z tych misji nie zaczyna się nocą. Próba F3 sprawdza oprawę nocną bez zmiany reguł misji. Odsłuch z TalkBack i VoiceOver wymaga osobnego sprawdzenia na urządzeniach.
 
+### Uzupełnienie audytu po #302
+
+W Chromium sprawdzono drzewo dostępności, klawiaturę i zrzuty z emulacji dotyku. Test drzewa potwierdza nazwy przekazywane czytnikowi. Odsłuch na fizycznym telefonie z czytnikiem pozostaje do sprawdzenia.
+
+| Miejsce | Sprawdzenie | Wynik |
+| --- | --- | --- |
+| Warsztat, lista | Nazwa kontrolki i czterech opcji, podgląd w trybie dla daltonistów | Natywna lista „Wygląd postaci · bezpłatnie” podaje kolor koszulki słowami (pomarańczowa, zielona, niebieska, różowa). Wybrana opcja ma stan zaznaczenia. Podgląd ma `aria-hidden="true"`. |
+| Warsztat, klawiatura | Shift+Tab z pierwszej ramy, strzałki w dół i w górę, Tab | Fokus wraca na listę, strzałki zmieniają wybór i podgląd, Tab prowadzi do pierwszej ramy. Na ciemnym tle widać złoty obrys o grubości 3 px. |
+| Warsztat, telefon | [360 × 640](screenshots/306/pion.png) i [844 × 390](screenshots/306/poziom.png), tekst domyślny i największy | W pionie koniec „Pomarańczowa koszulka” był obcięty. Lista zajmuje teraz cały wiersz, a przycisk przeglądu jest pod wypowiedzią Kazika. Po przejściu na listę widać razem etykietę, podgląd i pełną nazwę. Katalog przewija się osobno. |
+| [Garaż, WAW-T-02](screenshots/306/garaz.png) | Kask na telefonie, tryb dla daltonistów i „Mniej efektów” jednocześnie | Kask zostaje na głowie. Dwa końce paska rozchodzą się na boki i mają jasne końcówki. Przycisk kasku i opis obu odpowiedzi przez `aria-describedby` zawierają „Pasek kasku jest rozpięty.” Tak jak przy innych częściach przeglądu, `status` przekazuje wypowiedzi Kazika, w tym powód blokady wyjazdu. |
+| Warszawa, z góry | Cztery wyglądy przy tym samym starcie, noc z włączonymi światłami oraz dzienna ulewa | Na ciemnej jezdni widać kask z jasnym odbłyskiem i tylną lampkę. Koszulki są ciemniejsze niż za dnia, ale w każdym wariancie widać kolor na plecach. W deszczu kontur oddziela postać od mokrej drogi. |
+| Warszawa, z kierownicy | Te same osiem prób po zmianie kamery | Rękawy były zawsze pomarańczowe. Teraz mają kolor i cień wybranej koszulki. Ciemny kontur i jasny mankiet odcinają ręce od tła. W tej perspektywie głowa gracza jest poza kadrem, a stan zapięcia pokazuje ikona kasku w HUD. |
+
 ## Uzupełnienie audytu po M25
 
 [Miasteczko Ruchu Drogowego](05_mapy.md#ćwiczenia-w-miasteczku-m25a) obejmuje [13 z 13 sytuacji i 7 z 7 modułów](coverage.md). W wolnej jeździe sprawdzono dojazdy z [testu Miasteczka](../tests/e2e/miasteczko.spec.ts). Każda z dziewięciu porad trafiła do regionu `status` „Komunikat na trasie”. Teksty w [manifeście lektora](../assets/voice/manifest.json) są identyczne z wyświetlanymi. Lista nagrań M25a i M25b pozostaje aktualna.

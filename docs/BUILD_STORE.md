@@ -40,7 +40,7 @@ Generator tworzy 44 poziome zrzuty, grafikę promocyjną i ikonę. Dla każdej g
 
 Zrzuty i grafika promocyjna są zapisywane jako PNG RGB. Ikona PNG RGBA korzysta z generatora ikon M9. Ikona App Store pochodzi z zestawu ikon projektu iOS tworzonego przez `npm run assets:mobile`. [Wymagania grafik Google Play](https://support.google.com/googleplay/android-developer/answer/9866151) · [Wymiary zrzutów App Store](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/)
 
-Przepisz nazwę, opis i kategorię z [`content/sklep.yaml`](../content/sklep.yaml). Pole `krotki_opis` jest krótkim opisem Google Play, a `slowa_kluczowe` służą do pola Keywords w App Store Connect. Limity wynoszą 30 znaków dla nazwy, 80 dla krótkiego opisu, 4000 dla pełnego i 100 dla słów kluczowych. Opis dotyczy gry offline bez reklam i zakupów za pieniądze. Żetony z gry służą do wyboru ozdób w Warsztacie. Build odrzuca wartości przekraczające limity lub zawierające zakazane nazwy.
+Przepisz nazwę, opis i kategorię z [`content/sklep.yaml`](../content/sklep.yaml). Pole `krotki_opis` jest krótkim opisem Google Play, a `slowa_kluczowe` służą do pola Keywords w App Store Connect. Limity wynoszą 30 znaków dla nazwy, 80 dla krótkiego opisu, 4000 dla pełnego i 100 dla słów kluczowych. Opis dotyczy gry offline bez reklam i zakupów za pieniądze. W Warsztacie wybór wyglądu postaci jest bezpłatny. Żetony z gry służą do wyboru ozdób. Build odrzuca wartości przekraczające limity lub zawierające zakazane nazwy.
 
 Po M25 sprawdź w pełnym opisie także ćwiczenia w Miasteczku Ruchu Drogowego. Rondo i kontrapas można przejechać rowerem. Żeby rozpocząć scenkę pierwszej pomocy, w wolnej jeździe zsiądź z roweru i podejdź na środek placu przy szkole.
 
