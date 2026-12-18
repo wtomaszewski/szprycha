@@ -48,7 +48,11 @@ test('walks along the Aleja znaków and photographs a board', async ({
     Object.keys((await readProfile(page)).signPhotos ?? {});
   await expect.poll(photos).toHaveLength(1);
   const [code] = await photos();
-  expect(['D-2', 'D-6b', 'C-16']).toContain(code);
+  // Whichever board of the alley's sidewalk column the walk stopped by.
+  expect([
+    ...['A-24', 'A-29', 'A-30', 'B-33', 'B-43', 'C-2', 'C-4', 'C-5', 'C-9'],
+    ...['C-13a', 'C-16', 'D-2', 'D-6b'],
+  ]).toContain(code);
 
   await page.reload();
   await page.getByRole('button', { name: pl.m5c.album, exact: true }).click();
@@ -63,16 +67,16 @@ test('walks along the Aleja znaków and photographs a board', async ({
     Buffer.from(src!.split(',')[1]!, 'base64'),
   );
   expect([width, height]).toEqual([64, 64]);
-  // The snapshot shows the board: its paper and its code plate.
+  // The snapshot is centred on the board: its paper and its wooden frame.
   let paper = 0;
-  let plate = 0;
+  let frame = 0;
   for (let i = 0; i < data.length; i += 4) {
     const colour = (data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!;
     if (colour === 0xf0dca8) paper++;
-    if (colour === 0x29366f) plate++;
+    if (colour === 0xb86f50 || colour === 0x5a3a2e) frame++;
   }
   expect(paper).toBeGreaterThan(10);
-  expect(plate).toBeGreaterThan(10);
+  expect(frame).toBeGreaterThan(40);
   await expect(album.locator('.album-missing')).toHaveCount(
     Object.keys(pl.quiz.signAlt).length - 1,
   );

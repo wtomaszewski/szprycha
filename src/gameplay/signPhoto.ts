@@ -1,6 +1,7 @@
 import type { Vec2 } from '../rules/types';
 import {
   contains,
+  type Box,
   type Exhibit,
   type WorldModel,
 } from '../rules/world/WorldModel';
@@ -11,10 +12,17 @@ type PhotoWorld = Pick<
 >;
 
 /**
- * Size of an exhibit board in map pixels, measured from its anchor: the frame
- * spans ±halfWidth, from `top` above to `bottom` below (post and code plate).
+ * Exhibit boards are drawn dot for dot at the riding camera's zoom (0.75), so
+ * one board dot spans 4/3 map pixels. Sizes are in board dots; the board
+ * stands on its legs at the anchor and rises above it.
  */
-export const exhibitBoard = { halfWidth: 14, top: 13, bottom: 19 } as const;
+export const exhibitBoard = {
+  pixel: 4 / 3,
+  board: { width: 22, height: 23 },
+  header: { width: 32, height: 23 },
+} as const;
+
+const pedestrianZones = new Set(['sidewalk', 'pedestrian_zone', 'park_path']);
 
 /** A pedestrian place off the carriageway, cycle paths and crossings. */
 export function safePhotoSpot(
@@ -24,30 +32,64 @@ export function safePhotoSpot(
   const zone = world.zones.find((area) => contains(area, position));
   return Boolean(
     zone &&
-    (zone.kind === 'sidewalk' ||
-      zone.kind === 'pedestrian_zone' ||
-      zone.kind === 'park_path') &&
+    pedestrianZones.has(zone.kind) &&
     !world.crossings.some((area) => contains(area, position)),
   );
 }
 
-/** Corners of the drawn board, which must all stand on a safe spot. */
-export function exhibitFootprint(
-  exhibit: Exhibit,
+/** The drawn board above its legs, in meters. */
+export function exhibitFace(exhibit: Exhibit, metersPerPixel: number): Box {
+  const { width, height } = exhibitBoard[exhibit.kind];
+  const w = width * exhibitBoard.pixel * metersPerPixel;
+  const h = height * exhibitBoard.pixel * metersPerPixel;
+  return {
+    id: exhibit.id,
+    x: exhibit.x - w / 2,
+    y: exhibit.y - h,
+    width: w,
+    height: h,
+  };
+}
+
+/** Where a photo is centred: the board itself, or the sign. */
+export function photoCenter(
+  subject: Vec2 | Exhibit,
   metersPerPixel: number,
-): Vec2[] {
-  const { halfWidth, top, bottom } = exhibitBoard;
-  return [
-    [0, 0],
-    [-halfWidth, -top],
-    [halfWidth, -top],
-    [-halfWidth, bottom],
-    [halfWidth, bottom],
-  ].map(([dx, dy]) => ({
-    // Stay just inside the right and bottom edges of a zone.
-    x: exhibit.x + (dx! - Math.sign(dx!) * 0.5) * metersPerPixel,
-    y: exhibit.y + (dy! - Math.sign(dy!) * 0.5) * metersPerPixel,
-  }));
+): Vec2 {
+  if (!('kind' in subject)) return subject;
+  const face = exhibitFace(subject, metersPerPixel);
+  return { x: face.x + face.width / 2, y: face.y + face.height / 2 };
+}
+
+/**
+ * An exhibit's legs stand on a pedestrian surface, off crossings, and the
+ * board above them may reach over a lawn but never over the roadway, a cycle
+ * path, a crossing or a building.
+ */
+export function exhibitPlacementOk(
+  world: Pick<WorldModel, 'zones' | 'crossings' | 'walls' | 'metersPerPixel'>,
+  exhibit: Exhibit,
+) {
+  const inset = world.metersPerPixel / 2;
+  if (!safePhotoSpot(world, { x: exhibit.x, y: exhibit.y - inset }))
+    return false;
+  const face = exhibitFace(exhibit, world.metersPerPixel);
+  const step = 2 * world.metersPerPixel;
+  for (let dx = inset; dx <= face.width - inset + 1e-9; dx += step)
+    for (let dy = inset; dy <= face.height - inset + 1e-9; dy += step) {
+      const point = {
+        x: face.x + Math.min(dx, face.width - inset),
+        y: face.y + Math.min(dy, face.height - inset),
+      };
+      const zone = world.zones.find((area) => contains(area, point));
+      if (
+        (zone && !pedestrianZones.has(zone.kind)) ||
+        world.crossings.some((area) => contains(area, point)) ||
+        world.walls.some((wall) => contains(wall, point))
+      )
+        return false;
+    }
+  return true;
 }
 
 export function nearbyPhotoSubject(
@@ -60,10 +102,15 @@ export function nearbyPhotoSubject(
   range: number,
 ) {
   if (speed !== 0 || !walking || !safePhotoSpot(world, position)) return;
-  let closest: (Vec2 & { code: string }) | undefined;
+  let closest: ((Vec2 | Exhibit) & { code: string }) | undefined;
   let distance = range;
-  // Alley boards are photographed exactly like the road signs they show.
-  for (const candidates of [world.signs, world.signals, world.exhibits]) {
+  // Alley boards are photographed exactly like the road signs they show;
+  // the alley's header boards show no sign and are never a photo subject.
+  const boards = world.exhibits.filter(
+    (exhibit): exhibit is Exhibit & { code: string } =>
+      exhibit.kind === 'board',
+  );
+  for (const candidates of [world.signs, world.signals, boards]) {
     for (const sign of candidates) {
       if (
         ('displayOnly' in sign && sign.displayOnly) ||

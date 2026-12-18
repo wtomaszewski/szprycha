@@ -82,6 +82,7 @@ it.each([
 // An Aleja znaków board next to the crossing, away from the stop sign.
 const board: WorldModel['exhibits'][number] = {
   id: 'aleja-P-13',
+  kind: 'board',
   code: 'P-13',
   x: 19,
   y: 1,
@@ -120,3 +121,25 @@ it.each([
     ).toBeUndefined();
   },
 );
+
+it('never photographs an alley header board', () => {
+  const header: WorldModel['exhibits'][number] = {
+    id: 'aleja-poczatek',
+    kind: 'header',
+    x: 19,
+    y: 1,
+    width: 0,
+    height: 0,
+  };
+  expect(
+    nearbyPhotoSubject(
+      { ...world, exhibits: [header] },
+      { x: 20, y: 1 },
+      0,
+      true,
+      alleyKnown,
+      {},
+      6,
+    ),
+  ).toBeUndefined();
+});

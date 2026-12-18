@@ -505,6 +505,6 @@ Na kolejną prośbę użytkownika kamera miasta ma zoom 0,75: widoczny obszar je
 
 ### #314 — Aleja znaków w Miasteczku (M26b)
 
-- 28 znaków Albumu bez prawdziwej sytuacji drogowej w grze (A-1 … S-7) dostało plansze edukacyjne w „Alei znaków”: na chodnikach wokół bloku obok startu samouczka, w kolejności grup A, B, C, D, T, P, S. Razem z M26a każdy z 55 kodów `content/znaki.yaml` ma miejsce do sfotografowania, więc „Kolekcjoner” jest osiągalny.
+- 28 znaków Albumu bez prawdziwej sytuacji drogowej w grze (A-1 … S-7) dostało plansze edukacyjne w „Alei znaków”: drewniane tablice z oknem, kodem i nóżkami, na chodnikach wokół bloku obok startu samouczka, w kolejności grup A, B, C, D, T, P, S, między tablicami nagłówkowymi „Aleja znaków”, których nie da się sfotografować. Tam, gdzie chodnik na to pozwala, plansze wychylają się nad trawnik, z dala od jezdni. Razem z M26a każdy z 55 kodów `content/znaki.yaml` ma miejsce do sfotografowania, więc „Kolekcjoner” jest osiągalny.
 - Plansze to osobna warstwa mapy `exhibits` (`WorldModel.exhibits`, same dane). Nie trafiają do `world.signs` i nie czytają ich detektory, misje, ruch NPC ani walidacja tras. Fotografuje się je jak znaki (`nearbyPhotoSubject`): pieszo, przy prędkości 0, z chodnika, poza przejściem.
 - `validate:content` przerywa build, gdy kod z Albumu nie ma miejsca do sfotografowania albo gdy plansza wychodzi poza chodnik, strefę pieszą lub ścieżkę parkową albo stoi na przejściu. Podpowiedź Albumu: „Miasteczko ruchu – Aleja znaków”.

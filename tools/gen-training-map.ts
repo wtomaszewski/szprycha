@@ -866,11 +866,14 @@ for (const [kind, x, y, turn = 0] of [
 ] as const)
   props.push(rect(`prop-${kind}-${x}-${y}`, x, y, 0, 0, { kind, turn }));
 // "Aleja znaków": educational boards for album signs with no real road
-// situation in the game. They stand on the sidewalks around block-west, next
-// to the tutorial start, and are display data only (never in `signs`). The
-// walk runs east along y = 22, south along x = 11 and west along y = 39, in
-// album group order (A, B, C, D, T, P, S). Gaps keep the lamp, the corner
-// tree and the B-2/B-20 signs clear.
+// situation in the game, display data only (never in `signs`). Each object is
+// the foot of a board's legs on the sidewalks around block-west, next to the
+// tutorial start; the board rises above it. A header board opens and closes
+// the walk east along y = 22, south along x = 11 (boards lean over the lawn,
+// away from the kerb) and west along y = 39 (boards over the lawn), in album
+// group order A, B, C, D, T, P, S. Gaps keep the lamp, the corner tree and
+// the B-2/B-20 signs clear. The sidewalk on y = 22 is the board's full height,
+// so those boards cannot move further from the roadway.
 const alley = [
   'A-1',
   'A-2',
@@ -902,17 +905,18 @@ const alley = [
   'S-7',
 ];
 const alleySpots = [
-  ...Array.from({ length: 8 }, (_, i) => [24 + i * 38, 22 * 32 + 13]),
-  ...Array.from({ length: 13 }, (_, i) => [11 * 32 + 16, 768 + i * 36]),
-  ...Array.from({ length: 7 }, (_, i) => [264 - i * 40, 39 * 32 + 13]),
+  ...Array.from({ length: 8 }, (_, i) => [60 + i * 32, 23 * 32 - 1]),
+  ...Array.from({ length: 13 }, (_, i) => [11 * 32 + 4, 802 + i * 36]),
+  ...Array.from({ length: 7 }, (_, i) => [276 - i * 34, 39 * 32 + 4]),
 ];
-objectLayer(
-  'exhibits',
-  alley.map((code, i) => {
+objectLayer('exhibits', [
+  rect('aleja-poczatek', 22, 23 * 32 - 1, 0, 0, { header: true }),
+  ...alley.map((code, i) => {
     const [x, y] = alleySpots[i]!;
     return rect(`aleja-${code}`, x!, y!, 0, 0, { code });
   }),
-);
+  rect('aleja-koniec', 24, 39 * 32 + 4, 0, 0, { header: true }),
+]);
 await write(
   'miasteczko',
   14,

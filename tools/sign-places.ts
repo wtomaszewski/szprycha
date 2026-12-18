@@ -1,6 +1,6 @@
 import { alleyPlace } from '../src/content/signPlaces.ts';
 import { campaignCity } from '../src/content/missions.ts';
-import { exhibitFootprint, safePhotoSpot } from '../src/gameplay/signPhoto.ts';
+import { exhibitPlacementOk } from '../src/gameplay/signPhoto.ts';
 import type { WorldModel } from '../src/rules/world/WorldModel.ts';
 
 /**
@@ -23,15 +23,17 @@ export function signPlaces(worlds: ReadonlyMap<string, WorldModel>) {
   for (const [id, world] of sorted) {
     for (const sign of [...world.signs, ...world.signals])
       if (!('displayOnly' in sign && sign.displayOnly)) add(sign.code, id);
-    for (const { code } of world.exhibits)
-      if (!places.get(code)?.includes(id)) add(code, alleyPlace(id));
+    for (const exhibit of world.exhibits)
+      if (exhibit.kind === 'board' && !places.get(exhibit.code)?.includes(id))
+        add(exhibit.code, alleyPlace(id));
   }
   return Object.fromEntries([...places].sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /**
  * Every album sign needs a place to photograph it, and every board must stand
- * on a pedestrian surface off the carriageway, cycle paths and crossings.
+ * on a pedestrian surface off crossings, its board clear of the carriageway,
+ * cycle paths, crossings and buildings.
  */
 export function checkSignPlaces(
   worlds: ReadonlyMap<string, WorldModel>,
@@ -40,17 +42,13 @@ export function checkSignPlaces(
   const catalog = new Set(codes);
   for (const [map, world] of worlds)
     for (const exhibit of world.exhibits) {
-      if (!catalog.has(exhibit.code))
+      if (exhibit.kind === 'board' && !catalog.has(exhibit.code))
         throw new Error(
           `Map ${map}: exhibit ${exhibit.id} shows ${exhibit.code} from outside the album`,
         );
-      if (
-        !exhibitFootprint(exhibit, world.metersPerPixel).every((point) =>
-          safePhotoSpot(world, point),
-        )
-      )
+      if (!exhibitPlacementOk(world, exhibit))
         throw new Error(
-          `Map ${map}: exhibit ${exhibit.id} must stand on a sidewalk, pedestrian zone or park path, off crossings`,
+          `Map ${map}: exhibit ${exhibit.id} must stand on a sidewalk, pedestrian zone or park path, off crossings and clear of the roadway, cycle paths and buildings`,
         );
     }
   const places = signPlaces(worlds);

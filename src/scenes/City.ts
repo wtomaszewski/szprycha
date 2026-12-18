@@ -92,7 +92,7 @@ import { RivalArt } from '../render/RivalArt';
 import { showError, translate, ui } from '../core/presentation';
 import { showSignalCountdowns, type CampaignRide } from '../core/progressStore';
 
-import { nearbyPhotoSubject } from '../gameplay/signPhoto';
+import { nearbyPhotoSubject, photoCenter } from '../gameplay/signPhoto';
 import {
   campaignCompleted,
   type ExamResult,
@@ -2518,7 +2518,11 @@ export class City extends Scene {
       signPhotos,
       this.content.balans.album.zasieg_zdjecia_m,
     );
-    if (sign) this.captureSign(sign);
+    if (sign)
+      this.captureSign({
+        code: sign.code,
+        ...photoCenter(sign, this.world.metersPerPixel),
+      });
     else if (showHint || walking) this.message('m5c.noPhoto');
     return Boolean(sign);
   }

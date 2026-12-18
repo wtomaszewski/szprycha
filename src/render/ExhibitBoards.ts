@@ -1,51 +1,37 @@
 import type { Scene } from 'phaser';
+import { ui } from '../core/presentation';
 import { exhibitBoard } from '../gameplay/signPhoto';
 import type { Exhibit, WorldModel } from '../rules/world/WorldModel';
 import { signIllustrationUrl } from '../ui/SignIllustration';
+import { drawPixelText, pixelTextWidth } from './pixelFont';
 
+// Warm wood, a colour no road sign uses, frames every board of the alley.
 const outline = '#5a3a2e';
+const wood = '#b86f50';
+const woodLight = '#d98a5a';
 const paper = '#f0dca8';
-const plate = '#29366f';
-const lettering = '#f4f4f4';
-/**
- * The board is drawn dot for dot at the riding camera's zoom (0.75), so its
- * code and the shrunk illustration stay sharp on screen.
- */
-const pixel = 4 / 3;
-const board = { width: 20, height: 24, illustration: 16, plateTop: 17 };
-/** A narrow pixel font for sign codes: rows of 5 dots, any width. */
-const glyphs: Readonly<Record<string, readonly string[]>> = {
-  A: ['010', '101', '111', '101', '101'],
-  B: ['110', '101', '110', '101', '110'],
-  C: ['011', '100', '100', '100', '011'],
-  D: ['110', '101', '101', '101', '110'],
-  P: ['110', '101', '110', '100', '100'],
-  S: ['011', '100', '010', '001', '110'],
-  T: ['111', '010', '010', '010', '010'],
-  a: ['000', '011', '101', '101', '011'],
-  b: ['100', '110', '101', '101', '110'],
-  '-': ['00', '00', '11', '00', '00'],
-  '0': ['111', '101', '101', '101', '111'],
-  '1': ['01', '11', '01', '01', '01'],
-  '2': ['110', '001', '010', '100', '111'],
-  '3': ['110', '001', '010', '001', '110'],
-  '4': ['101', '101', '111', '001', '001'],
-  '5': ['111', '100', '110', '001', '110'],
-  '6': ['011', '100', '110', '101', '010'],
-  '7': ['111', '001', '010', '010', '010'],
-  '8': ['010', '101', '010', '101', '010'],
-  '9': ['010', '101', '011', '001', '110'],
-};
+const lettering = '#f0dca8';
+const title = '#5a3a2e';
+/** Paper window inside the frame, in board dots. */
+const window = { left: 3, top: 2, height: 13 };
+const bandTop = 15;
 
 const sourceKey = (code: string) => `album-sign-${code}`;
-const boardKey = (code: string) => `album-board-${code}`;
+const boardKey = (exhibit: Exhibit) =>
+  exhibit.kind === 'board'
+    ? `alley-board-${exhibit.code}`
+    : `alley-header-${ui.m5c.alleyTitle}`;
 
 /**
- * Shrinks an album illustration, smoothing it and then snapping every pixel
- * back to a colour of the original, so thin pictograms survive and the board
- * keeps the illustration's palette.
+ * Shrinks an album illustration to fit the paper window, smoothing it and then
+ * snapping every pixel back to a colour of the original, so thin pictograms
+ * survive and the board keeps the illustration's palette.
  */
-function shrink(source: HTMLImageElement | HTMLCanvasElement) {
+function shrink(
+  source: HTMLImageElement | HTMLCanvasElement,
+  maxWidth: number,
+  maxHeight: number,
+) {
   const original = document.createElement('canvas');
   original.width = source.width;
   original.height = source.height;
@@ -58,7 +44,7 @@ function shrink(source: HTMLImageElement | HTMLCanvasElement) {
     source.width,
     source.height,
   );
-  // Fit the drawn part, so narrow signals and plates fill the board.
+  // Fit the drawn part, so narrow signals and plates fill the window.
   let left = source.width;
   let top = source.height;
   let right = 0;
@@ -78,10 +64,7 @@ function shrink(source: HTMLImageElement | HTMLCanvasElement) {
       bottom = Math.max(bottom, y + 1);
     }
   if (right <= left) return;
-  const fit = Math.min(
-    (board.width - 2) / (right - left),
-    board.illustration / (bottom - top),
-  );
+  const fit = Math.min(maxWidth / (right - left), maxHeight / (bottom - top));
   const width = Math.max(1, Math.round((right - left) * fit));
   const height = Math.max(1, Math.round((bottom - top) * fit));
   const canvas = document.createElement('canvas');
@@ -126,12 +109,19 @@ function shrink(source: HTMLImageElement | HTMLCanvasElement) {
   return canvas;
 }
 
-/** A framed board on two legs: illustration above, code plate below. */
-function boardTexture(scene: Scene, code: string) {
-  const key = boardKey(code);
+/**
+ * A wooden easel: a dark outline, a wide wood frame, a paper window with the
+ * picture, a dark band with the sign code and two legs.
+ */
+function boardTexture(scene: Scene, exhibit: Exhibit) {
+  const key = boardKey(exhibit);
   if (scene.textures.exists(key)) return key;
-  if (!scene.textures.exists(sourceKey(code))) return;
-  const { width, height, illustration, plateTop } = board;
+  if (
+    exhibit.kind === 'board' &&
+    !scene.textures.exists(sourceKey(exhibit.code))
+  )
+    return;
+  const { width, height } = exhibitBoard[exhibit.kind];
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -140,38 +130,53 @@ function boardTexture(scene: Scene, code: string) {
   context.fillRect(0, 0, width, height - 1);
   context.fillRect(3, height - 1, 2, 1);
   context.fillRect(width - 5, height - 1, 2, 1);
+  context.fillStyle = wood;
+  context.fillRect(1, 1, width - 2, bandTop - 1);
+  context.fillStyle = woodLight;
+  context.fillRect(1, 1, width - 2, 1);
+  const windowWidth = width - 2 * window.left;
   context.fillStyle = paper;
-  context.fillRect(1, 1, width - 2, plateTop - 1);
-  const image = shrink(
-    scene.textures.get(sourceKey(code)).getSourceImage() as HTMLImageElement,
-  );
-  if (image)
-    context.drawImage(
-      image,
-      Math.floor((width - image.width) / 2),
-      1 + Math.floor((illustration - image.height) / 2),
+  context.fillRect(window.left, window.top, windowWidth, window.height);
+  if (exhibit.kind === 'board') {
+    const image = shrink(
+      scene.textures
+        .get(sourceKey(exhibit.code))
+        .getSourceImage() as HTMLImageElement,
+      windowWidth,
+      window.height,
     );
-  context.fillStyle = plate;
-  context.fillRect(0, plateTop, width, height - 1 - plateTop);
-  context.fillStyle = lettering;
-  const letters = [...code].map((char) => glyphs[char] ?? []);
-  const textWidth =
-    letters.reduce((sum, rows) => sum + (rows[0]?.length ?? 0) + 1, 0) - 1;
-  let left = Math.floor((width - textWidth) / 2);
-  for (const rows of letters) {
-    for (const [row, dots] of rows.entries())
-      for (const [column, dot] of [...dots].entries())
-        if (dot === '1')
-          context.fillRect(left + column, plateTop + 1 + row, 1, 1);
-    left += (rows[0]?.length ?? 0) + 1;
+    if (image)
+      context.drawImage(
+        image,
+        window.left + Math.floor((windowWidth - image.width) / 2),
+        window.top + Math.floor((window.height - image.height) / 2),
+      );
+    context.fillStyle = lettering;
+    drawPixelText(
+      context,
+      exhibit.code,
+      Math.floor((width - pixelTextWidth(exhibit.code)) / 2),
+      bandTop + 1,
+    );
+  } else {
+    // "ALEJA / ZNAKÓW": one word per line, the second with room for accents.
+    context.fillStyle = title;
+    const lines = ui.m5c.alleyTitle.toLocaleUpperCase('pl').split(' ');
+    for (const [index, line] of lines.slice(0, 2).entries())
+      drawPixelText(
+        context,
+        line,
+        Math.floor((width - pixelTextWidth(line)) / 2),
+        window.top + 1 + index * 7,
+      );
   }
   scene.textures.addCanvas(key, canvas);
   return key;
 }
 
 /**
- * Boards of the Aleja znaków: an easel with the album illustration and its
- * code. The wooden frame and code plate keep them apart from road signs.
+ * Boards of the Aleja znaków. Their wood frame, paper window and legs keep
+ * them apart from road signs, which the game draws on a single grey post.
  */
 export class ExhibitBoards {
   constructor(
@@ -180,10 +185,11 @@ export class ExhibitBoards {
   ) {
     if (!world.exhibits.length) return;
     const { load, textures } = scene;
-    for (const { code } of world.exhibits) {
-      const url = signIllustrationUrl(code);
-      if (url && !textures.exists(sourceKey(code)))
-        load.image(sourceKey(code), url);
+    for (const exhibit of world.exhibits) {
+      if (exhibit.kind !== 'board') continue;
+      const url = signIllustrationUrl(exhibit.code);
+      if (url && !textures.exists(sourceKey(exhibit.code)))
+        load.image(sourceKey(exhibit.code), url);
     }
     if (load.list.size === 0) this.place();
     else {
@@ -196,16 +202,20 @@ export class ExhibitBoards {
 
   private place() {
     const scale = 1 / this.world.metersPerPixel;
-    for (const exhibit of this.world.exhibits) this.add(exhibit, scale);
-  }
-
-  private add(exhibit: Exhibit, scale: number) {
-    const key = boardTexture(this.scene, exhibit.code);
-    if (!key) return;
-    this.scene.add
-      .image(Math.round(exhibit.x * scale), Math.round(exhibit.y * scale), key)
-      .setOrigin(0.5, exhibitBoard.top / (board.height * pixel))
-      .setDisplaySize(board.width * pixel, board.height * pixel)
-      .setDepth(6);
+    const { pixel } = exhibitBoard;
+    for (const exhibit of this.world.exhibits) {
+      const key = boardTexture(this.scene, exhibit);
+      if (!key) continue;
+      const { width, height } = exhibitBoard[exhibit.kind];
+      this.scene.add
+        .image(
+          Math.round(exhibit.x * scale),
+          Math.round(exhibit.y * scale),
+          key,
+        )
+        .setOrigin(0.5, 1)
+        .setDisplaySize(width * pixel, height * pixel)
+        .setDepth(6);
+    }
   }
 }
