@@ -1,3 +1,4 @@
+import { trainingFirstAid } from '../src/gameplay/trainingFirstAid.ts';
 import { garageRules } from '../src/gameplay/garage/Inspection.ts';
 import type { MissionDefinition } from '../src/content/missions.ts';
 import type { GameContent } from '../src/content/schemas.ts';
@@ -250,9 +251,14 @@ export function analyseMapCoverage(
   world: WorldModel | undefined,
   missions: readonly MissionDefinition[],
   rules: readonly Rule[],
+  catalog: readonly MissionDefinition[] = missions,
 ) {
   const features = mapFeatures(world);
   const mapRuleIds = world ? mapRules(world, features) : new Set<string>();
+  const exercise = world && trainingFirstAid(world, catalog);
+  if (exercise)
+    for (const goal of exercise.cele)
+      if (goal.typ === 'wybor') mapRuleIds.add(goal.regula);
   const missionRuleIds = new Set(
     world
       ? missions.flatMap((mission) => [...missionRules(mission, world)])

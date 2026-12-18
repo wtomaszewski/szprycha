@@ -331,26 +331,26 @@ Mapa [miasteczko.tmj](../maps/miasteczko.tmj)
 | Sygnalizacja + S-2 + S-6/S-7 | ✓ | `cycle-lane-lights`, `lights-E-S-1`, `lights-N-S-1`, `lights-S-S-1`, `lights-S-S-2`, `lights-W-S-1`, `tram-signal` | — |
 | Rondo | ✓ | `rondo-E`, `rondo-N`, `rondo-S`, `rondo-W` | — |
 | Tramwaj + przystanek bez wysepki | ✓ | `stop-without-island`, `tram-1` | — |
-| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `bike-lane-top`, `ddr-west`, `ddr-west-north`, `ddr-west-south`, `school-path` | — |
+| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `bike-lane-top`, `contraflow`, `ddr-west`, `ddr-west-north`, `ddr-west-south`, `school-bypass`, `school-path` | — |
 | Przejazd dla rowerzystów | ✓ | `cycle-lane-equal`, `cycle-lane-lights`, `cycle-lane-lights-zebra`, `cycle-lane-yield`, `cycle-lane-zebra`, `ddr-crossing`, `ddr-crossing-south` | — |
 | Strefa zamieszkania / pieszych | ✓ | `residential` | — |
 | Wyjazd z drogi wewnętrznej | ✓ | `training-driveway` | — |
 | Przejazd kolejowy | ✓ | `rail-crossing` | — |
-| Pobocze, zakaz wjazdu rowerów | ✗ | — | pobocze, zakaz wjazdu rowerów |
-| Kontraruch | ✗ | — | B-2 z wyjątkiem dla rowerów |
+| Pobocze, zakaz wjazdu rowerów | ✓ | `school-alley`, `school-alley-W-B-9`, `south-shoulder` | — |
+| Kontraruch | ✓ | `one-way-E-B-2` | — |
 | Nocna jazda | ✓ | `WAW-T-02`, `WRO-T-02`, `dusk_at_s` | — |
 
 | Moduł | Pokrycie | Reguły z mapy | Reguły z misji |
 | --- | :---: | --- | --- |
 | M01 | ✓ | `WYP-04`, `WYP-05`, `WYP-06` | `KASK-01`, `KONTROLA-01`, `WYP-01`, `WYP-02`, `WYP-03`, `WYP-04`, `WYP-05`, `WYP-06` |
-| M02 | ✓ | `GDZIE-01`, `GDZIE-02`, `GDZIE-04`, `GDZIE-06`, `GDZIE-07`, `GDZIE-11` | `GDZIE-06` |
-| M03 | ✓ | `SYG-01`, `SYG-02`, `ZNAK-A7`, `ZNAK-D1`, `ZNAK-S2`, `ZNAK-STOP` | `ZNAK-STOP` |
+| M02 | ✓ | `GDZIE-01`, `GDZIE-02`, `GDZIE-03b`, `GDZIE-04`, `GDZIE-06`, `GDZIE-07`, `GDZIE-09`, `GDZIE-11` | `GDZIE-06` |
+| M03 | ✓ | `SYG-01`, `SYG-02`, `ZNAK-A7`, `ZNAK-B2T22`, `ZNAK-B9`, `ZNAK-C13`, `ZNAK-D1`, `ZNAK-S2`, `ZNAK-STOP` | `ZNAK-STOP` |
 | M04 | ✓ | `PIER-01`, `PIER-02`, `PIER-05`, `PIER-06`, `PIER-07`, `PIER-08`, `PIER-09` | — |
 | M05 | ✓ | `MAN-01`, `MAN-02`, `MAN-03`, `MAN-06` | — |
 | M06 | ✓ | `MSC-01`, `MSC-02`, `MSC-03`, `MSC-04` | `MSC-04` |
-| M07 | ✗ | — | — |
+| M07 | ✓ | `PP-01`, `PP-02`, `PP-03`, `PP-04` | — |
 
-**Pokrycie** 11/13 sytuacji, 6/7 modułów.
+**Pokrycie** 13/13 sytuacji, 7/7 modułów.
 
 ## Plac manewrowy (M08)
 

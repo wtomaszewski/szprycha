@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import pl from '../../i18n/pl.json' with { type: 'json' };
-import { waitForCity } from './city-picker';
-import { seedProgress } from './helpers/profile';
+import { driveTo, waitForCity } from './city-picker';
+import { profile, seedProgress } from './helpers/profile';
 
 async function startTraining(
   page: Page,
@@ -68,4 +68,59 @@ test('Miasteczko respects hints only at the finish', async ({
   await expect(page.locator('.drive-notice')).not.toContainText(
     pl.driving.internalExitHint,
   );
+});
+
+for (const [site, x, y, heading, hint] of [
+  ['pobocze', 1424, 1856, -Math.PI / 2, undefined],
+  ['objazd', 610, 74, 0, pl.driving.bikeBanHint],
+  ['plac-pomoc', 680, 1840, 0, pl.driving.trainingAidHint],
+  ['kontraruch', 446, 1296, Math.PI, pl.driving.contraflowHint],
+] as const)
+  test(`Miasteczko – ${site} in both camera modes`, async ({ page }, info) => {
+    await startTraining(page, x, y, heading);
+    await expect(page.locator('canvas')).toHaveAttribute('data-x', String(x));
+    if (hint)
+      await expect(
+        page.getByRole('status', { name: pl.rules.notice }),
+      ).toHaveText(hint);
+    await page.screenshot({ path: info.outputPath(`${site}.png`) });
+    await page.keyboard.press('KeyV');
+    await expect(page.locator('.handlebar')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.camera-notice')).toBeHidden();
+    await page.screenshot({ path: info.outputPath(`${site}-kierownica.png`) });
+  });
+
+test('M07 in free ride retries mistakes and resumes without completing a mission', async ({
+  page,
+}, info) => {
+  await startTraining(page, 680, 1840, 0);
+  const canvas = page.locator('canvas[data-scene="City"]');
+  await expect(canvas).toHaveAttribute('data-traffic-event', 'po_zdarzeniu');
+  await page.keyboard.press('KeyX');
+  await expect(canvas).toHaveAttribute('data-walking', 'true');
+  await driveTo(page, 'ArrowUp', 'x', 760, true);
+  const aid = pl.misje['WRO-A3-05'];
+  for (const [question, answer] of [
+    [aid.cel2_pytanie, aid.cel2_odp1],
+    [aid.cel2_pytanie, aid.cel2_odp2],
+    [aid.cel3_pytanie, aid.cel3_odp3],
+    [aid.cel4_pytanie, pl.driving.trainingCall],
+    [aid.cel5_pytanie, aid.cel5_odp2],
+  ] as const) {
+    await expect(page.getByText(question, { exact: true })).toBeVisible();
+    if (question === aid.cel4_pytanie)
+      await page.screenshot({ path: info.outputPath('pomoc.png') });
+    await page.getByRole('button', { name: answer, exact: true }).click();
+    await page.getByRole('button', { name: pl.progression.continue }).click();
+  }
+  await driveTo(page, 'ArrowUp', 'x', 820, true);
+  await expect
+    .poll(async () => (await profile(page)).mastery)
+    .toMatchObject({
+      'PP-01': expect.anything(),
+      'PP-02': expect.anything(),
+      'PP-03': expect.anything(),
+      'PP-04': expect.anything(),
+    });
+  expect((await profile(page)).completed).toEqual([]);
 });

@@ -97,6 +97,7 @@ import {
   type ExamRide,
 } from '../gameplay/exam/exam';
 import { examRoute } from '../gameplay/exam/route';
+import { aidApproach, trainingFirstAid } from '../gameplay/trainingFirstAid';
 import { MissionRace } from '../gameplay/MissionRace';
 import {
   missionEnvironment,
@@ -289,6 +290,7 @@ export class City extends Scene {
   private mapChunks: GameObjects.Image[] = [];
   private ground?: ReturnType<typeof drawMapGround>;
   private mission?: MissionSystem;
+  private firstAid?: { exercise: MissionSystem; area: Box };
   private minimap?: Minimap;
   private campaignArrow?: GoalArrow;
   private detourArrow?: GoalArrow;
@@ -1075,6 +1077,9 @@ export class City extends Scene {
       this.updateMissionHud();
     }
     this.resetRules();
+    this.firstAid = undefined;
+    if (mapId === defaultMap && !definition && !tutorial && !examRide)
+      this.resetFirstAid();
     if (
       mapId === this.city &&
       (this.rankingCity || dailyOrder) &&
@@ -2033,7 +2038,7 @@ export class City extends Scene {
   }
 
   private showMissionChoice() {
-    const mission = this.mission;
+    const mission = this.mission ?? this.firstAid?.exercise;
     const goal = mission?.pendingChoice;
     if (!mission || !goal) return false;
     this.rider.speed = 0;
@@ -2236,6 +2241,7 @@ export class City extends Scene {
     });
     this.traffic.reset(this.rankingRide?.seed);
     this.trafficEvents.reset(this.rankingRide?.seed);
+    if (this.firstAid) this.resetFirstAid();
     this.environment.officerOrders = undefined;
     this.citySound.reset();
     this.syncActorObstacles();
@@ -2284,6 +2290,33 @@ export class City extends Scene {
     this.cameras.main.setVisible(true);
   }
 
+  private resetFirstAid() {
+    const exercise = trainingFirstAid(this.world, this.content.misje);
+    if (!exercise) return;
+    const mission = new MissionSystem(
+      exercise,
+      this.world,
+      this.content.balans,
+    );
+    this.firstAid = {
+      exercise: mission,
+      area: this.world.triggers.get(aidApproach)!,
+    };
+    this.markStop(mission.start);
+  }
+
+  private markStop(position: Vec2) {
+    const x = position.x / this.world.metersPerPixel;
+    const y = position.y / this.world.metersPerPixel;
+    this.missionMarker ??= this.add.graphics().setDepth(8);
+    this.missionMarker
+      .clear()
+      .lineStyle(5, 0x1a1c2c)
+      .strokeRect(x - 16, y - 16, 32, 32)
+      .lineStyle(2, 0xffcd75)
+      .strokeRect(x - 16, y - 16, 32, 32);
+  }
+
   private resetRules() {
     const shortcut = this.mission?.definition.skrot?.odcinek;
     const zone = shortcut
@@ -2319,8 +2352,10 @@ export class City extends Scene {
       !this.examRide &&
       !this.mission &&
       !this.tutorial
-        ? this.world.signs.filter((sign) =>
-            Object.hasOwn(trainingSignHints, sign.code),
+        ? this.world.signs.filter(
+            (sign) =>
+              Object.hasOwn(trainingSignHints, sign.code) &&
+              (sign.code !== 'B-2' || sign.exceptBicycles),
           )
         : [];
     this.contextHint = undefined;
@@ -2490,16 +2525,9 @@ export class City extends Scene {
         target.area === this.mission.walkingZone.area
       )
         audio.read('feedback', localizedVoiceLine(target.goal.opis));
-      const marker = this.missionMarker!.clear();
-      if (target && (target.goal.typ !== 'dogon' || target.eventWaypoint)) {
-        const x = (target.area.x + target.area.width / 2) / scale;
-        const y = (target.area.y + target.area.height / 2) / scale;
-        marker
-          .lineStyle(5, 0x1a1c2c)
-          .strokeRect(x - 16, y - 16, 32, 32)
-          .lineStyle(2, 0xffcd75)
-          .strokeRect(x - 16, y - 16, 32, 32);
-      }
+      if (target && (target.goal.typ !== 'dogon' || target.eventWaypoint))
+        this.markStop(boxCenter(target.area));
+      else this.missionMarker!.clear();
     }
     this.missionHud?.update(
       this.mission,
@@ -2757,6 +2785,18 @@ export class City extends Scene {
         );
       }
       this.attention.step(this.tickVerdicts, !this.water && rider.speed > 0);
+    }
+    const aid = this.firstAid;
+    if (aid && !aid.exercise.result && contains(aid.area, rider.pos)) {
+      aid.exercise.step(
+        rider.pos,
+        [],
+        this.startForced,
+        this.forcedPending,
+        undefined,
+        rider.speed,
+      );
+      if (aid.exercise.result) this.missionMarker?.clear();
     }
     const collectible = this.mission?.collectibleTarget;
     const effects = this.mission?.step(
