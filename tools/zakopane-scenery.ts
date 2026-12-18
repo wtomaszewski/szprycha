@@ -33,6 +33,7 @@ export function zakopaneScenery({
     block('szalas-przy-poboczu', 1172, 3280, 105, 82, 3),
     block('dom-przy-mostku', 1743, 1460, 115, 64, 3),
     block('dom-za-potokiem', 1725, 1950, 112, 83, 4),
+    block('willa-przy-dworcu', 2872, 608, 148, 112, 4),
   ];
   const props = [
     prop('bench', 1442, 787),
@@ -41,6 +42,9 @@ export function zakopaneScenery({
     prop('bench', 1775, 788),
     prop('cafe', 2084, 773),
     prop('shelter', 2578, 864),
+    prop('tree', 2856, 770),
+    prop('tree', 3012, 774),
+    prop('bench', 2944, 754),
     prop('bench', 1528, 1620),
     prop('bench', 2002, 2067),
   ];
@@ -88,6 +92,7 @@ export function zakopaneScenery({
       point('mostek-meta', 1936, 2078, downhill, 48),
       point('swierki-start', 1494, 863),
       ...trees.map(([id, x, y]) => point(id, x, y)),
+      point('dworzec-podjazd', 3104, 896, Math.PI),
       point('dworzec-start', 2784, 688, downhill),
       point('dworzec-swiatla', 2784, 988, downhill, 48),
       point('dworzec-meta', 2784, 1504, downhill, 48),

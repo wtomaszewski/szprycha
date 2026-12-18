@@ -115,6 +115,15 @@ for (const [start, end] of [
 sign('C-13', 'ddr-warta-2560', 'W', 3850, 2314);
 zone('aleja-ddr-polnoc', 2752, 640, 64, 384, 'bike_path', 'bike');
 zone('aleja-ddr-poludnie', 2752, 1152, 64, 64, 'bike_path', 'bike');
+
+zone('bulwar-alejka', 1792, 1280, 64, 128, 'park_path', 'cobble');
+zone('bulwar-plac', 1792, 1408, 320, 96, 'park_path', 'cobble');
+zone('bulwar-wyjazd', 1792, 1216, 288, 64, 'park_path', 'cobble');
+zone('lacznik-do-pasa', 1952, 1152, 96, 64, 'bike_path', 'bike');
+zone('poz-skrot-bulwar', 1952, 1280, 64, 128, 'park_path', 'gravel');
+sign('B-1', 'poz-skrot-bulwar', 'S', 2016, 1408);
+sign('B-1', 'poz-skrot-bulwar', 'N', 1952, 1280, { displayOnly: true });
+
 zone('dojazd-do-sluzy', 2016, 1120, 224, 32, 'bike_lane', 'bike', {
   direction: 'E',
 });

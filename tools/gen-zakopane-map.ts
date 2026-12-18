@@ -107,6 +107,13 @@ zone(
   'bike_path',
   'bike',
 );
+
+zone('dworzec-podjazd', 3072, 416, 64, 512, 'park_path', 'cobble');
+zone('dworzec-alejka', 2816, 416, 256, 64, 'park_path', 'cobble');
+zone('zak-skrot-dworzec', 2816, 864, 256, 64, 'park_path', 'gravel');
+sign('B-1', 'zak-skrot-dworzec', 'E', 3072, 864);
+sign('B-1', 'zak-skrot-dworzec', 'W', 2816, 928, { displayOnly: true });
+
 sign('C-13', 'ddr-polnoc', 'N', 2823, 658);
 sign('C-13', 'ddr-poludnie', 'S', 2745, 2610);
 for (const [side, x, direction] of [

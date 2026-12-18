@@ -3,6 +3,7 @@ import { MissionProgress } from '../../src/gameplay/MissionProgress';
 import { licenceRequirements } from '../../src/gameplay/exam/exam';
 import { examRoute } from '../../src/gameplay/exam/route';
 import { missionContent, runMissionRoute } from './run-mission-route';
+import { checkPickupShortcut } from '../progression/pickup-shortcut';
 import type { Waypoint } from './warsaw-routes';
 
 const campaign = missionContent.misje.filter(({ miasto }) => miasto === 'wies');
@@ -10,11 +11,24 @@ const railStop = { x: 1170, y: 1290, maxInput: 0.42, wait: 1 };
 const railEnd = { x: 1170, y: 1140, maxInput: 0.42 };
 const gate = { x: 942, y: 2240, maxInput: 0.3 };
 
+const detour: Waypoint[] = [
+  { x: 1392, y: 880 },
+  { x: 1392, y: 976 },
+  { x: 1232, y: 976 },
+  { x: 1232, y: 868 },
+  { x: 1208, y: 868 },
+];
+const delivery: Waypoint[] = [
+  { x: 1208, y: 552, maxInput: 0.42, answer: 0 },
+  { x: 1208, y: 288, maxInput: 0.24 },
+];
+
+it('WIE-A1-01: the detour and walking through B-1 earn three stars', () => {
+  checkPickupShortcut('WIE-A1-01', detour, [{ x: 1208, y: 868 }], delivery);
+});
+
 const routes: Record<string, Waypoint[]> = {
-  'WIE-A1-01': [
-    { x: 1208, y: 552, maxInput: 0.42, answer: 0 },
-    { x: 1208, y: 288, maxInput: 0.24 },
-  ],
+  'WIE-A1-01': [...detour, ...delivery],
   'WIE-A1-02': [
     { x: 1272, y: 340, walking: true },
     { x: 1328, y: 340 },

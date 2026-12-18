@@ -3,6 +3,7 @@ import { MissionProgress } from '../../src/gameplay/MissionProgress';
 import { licenceRequirements } from '../../src/gameplay/exam/exam';
 import { examRoute } from '../../src/gameplay/exam/route';
 import { missionContent, runMissionRoute } from './run-mission-route';
+import { checkPickupShortcut } from '../progression/pickup-shortcut';
 import type { Waypoint } from './warsaw-routes';
 
 const missions = missionContent.misje.filter(
@@ -21,6 +22,29 @@ const aid = { x: 1584, y: 2376, walking: true };
 const beforeTracks = { x: 1104, y: 3190, answer: 0 };
 const beyondTracks = { x: 1104, y: 2736, maxInput: 0.5 };
 
+const detour: Waypoint[] = [
+  { x: 3104, y: 448 },
+  { x: 2784, y: 448 },
+  { x: 2784, y: 688 },
+];
+const delivery: Waypoint[] = [
+  { ...lights, answer: 0 },
+  { ...lights, crossingGreen: 'dworzec-przejazd' },
+  beyondLights,
+];
+
+it('ZAK-A2-01: the detour and walking through B-1 earn three stars', () => {
+  checkPickupShortcut(
+    'ZAK-A2-01',
+    detour,
+    [
+      { x: 2784, y: 896 },
+      { x: 2784, y: 688 },
+    ],
+    delivery,
+  );
+});
+
 const routes: Record<string, Waypoint[]> = {
   'ZAK-A1-01': [krupowki, { x: 2072, y: 856, maxInput: 0.45 }],
   'ZAK-A1-02': [
@@ -28,11 +52,7 @@ const routes: Record<string, Waypoint[]> = {
     { x: 1740, y: 863 },
     { x: 2050, y: 863 },
   ],
-  'ZAK-A2-01': [
-    { ...lights, answer: 0 },
-    { ...lights, crossingGreen: 'dworzec-przejazd' },
-    beyondLights,
-  ],
+  'ZAK-A2-01': [...detour, ...delivery],
   'ZAK-A2-02': [descentStop, descentEnd],
   'ZAK-A3-01': [
     bridge,
@@ -158,6 +178,7 @@ it.each([
     'ZAK-A2-01',
     'SYG-02',
     [
+      ...detour,
       { ...lights, answer: 0 },
       { ...lights, crossingRed: 'dworzec-przejazd' },
       beyondLights,

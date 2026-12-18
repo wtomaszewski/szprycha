@@ -92,7 +92,7 @@ Mapa [lodz.tmj](../maps/lodz.tmj)
 
 **Misje na mapie** `LOD-A1-01`, `LOD-A1-02`, `LOD-A1-03`, `LOD-A2-01`, `LOD-A2-02`, `LOD-A3-01`, `LOD-A3-02`, `LOD-B-01`, `LOD-B-02`, `LOD-B-03`, `LOD-B-04`
 
-**`skrot.odcinek`** `LOD-B-01` → `pasaz-wylaczony` · `LOD-A1-01` → `pasaz-wylaczony`
+**`skrot.odcinek`** `LOD-B-01` → `pasaz-wylaczony` · `LOD-A1-01` → `pasaz-wylaczony` · `LOD-A3-02` → `lod-skrot-oficyna`
 
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 
@@ -130,7 +130,7 @@ Mapa [poznan.tmj](../maps/poznan.tmj)
 
 **Misje na mapie** `POZ-A1-01`, `POZ-A1-02`, `POZ-A2-01`, `POZ-A2-02`, `POZ-A3-01`, `POZ-A3-02`, `POZ-B-01`, `POZ-B-02`, `POZ-B-03`, `POZ-B-04`
 
-**`skrot.odcinek`** `POZ-B-01` → `skrot-przez-pasaz` · `POZ-A1-01` → `skrot-przez-pasaz`
+**`skrot.odcinek`** `POZ-B-01` → `skrot-przez-pasaz` · `POZ-A1-01` → `skrot-przez-pasaz` · `POZ-A2-02` → `poz-skrot-bulwar`
 
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 
@@ -141,7 +141,7 @@ Mapa [poznan.tmj](../maps/poznan.tmj)
 | Sygnalizacja + S-2 + S-6/S-7 | ✓ | `aleja-E-s1`, `aleja-N-s1`, `aleja-S-s1`, `aleja-W-s1`, `aleja-przejazd`, `aleja-strzalka`, `aleja-tram-N-s1` | — |
 | Rondo | ✓ | `rondo-E`, `rondo-N`, `rondo-S`, `rondo-W` | — |
 | Tramwaj + przystanek bez wysepki | ✓ | `przystanek-bez-wysepki`, `tramwaj-warta` | — |
-| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `aleja-ddr-polnoc`, `aleja-ddr-poludnie`, `browar-kontrapas`, `bulwar-pieszo-rowerowy`, `ddr-warta-0`, `ddr-warta-1088`, `ddr-warta-2560`, `ddr-warta-4064`, `dojazd-do-sluzy`, `most-tumski`, `ostrow-dojscie`, `sluza-rowerowa` | — |
+| DDR, pas rowerowy, ciąg pieszo-rowerowy | ✓ | `aleja-ddr-polnoc`, `aleja-ddr-poludnie`, `browar-kontrapas`, `bulwar-pieszo-rowerowy`, `ddr-warta-0`, `ddr-warta-1088`, `ddr-warta-2560`, `ddr-warta-4064`, `dojazd-do-sluzy`, `lacznik-do-pasa`, `most-tumski`, `ostrow-dojscie`, `sluza-rowerowa` | — |
 | Przejazd dla rowerzystów | ✓ | `aleja-przejazd`, `warta-przejazd-1024`, `warta-przejazd-2432`, `warta-przejazd-4000` | — |
 | Strefa zamieszkania / pieszych | ✓ | `dziedziniec-browaru`, `ostrow-tumski`, `skrot-przez-pasaz`, `stary-rynek` | — |
 | Wyjazd z drogi wewnętrznej | ✓ | `browar-wyjazd` | — |
@@ -206,7 +206,7 @@ Mapa [wies.tmj](../maps/wies.tmj)
 
 **Misje na mapie** `WIE-A1-01`, `WIE-A1-02`, `WIE-A2-01`, `WIE-A2-02`, `WIE-A3-01`, `WIE-A3-02`, `WIE-B-01`, `WIE-B-02`, `WIE-B-03`, `WIE-B-04`
 
-**`skrot.odcinek`** `WIE-B-04` → `skrot-gospodarczy` · `WIE-A3-02` → `skrot-gospodarczy`
+**`skrot.odcinek`** `WIE-B-04` → `skrot-gospodarczy` · `WIE-A1-01` → `wie-skrot-lesniczowka` · `WIE-A3-02` → `skrot-gospodarczy`
 
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`
 
@@ -284,7 +284,7 @@ Mapa [zakopane.tmj](../maps/zakopane.tmj)
 
 **Misje na mapie** `ZAK-A1-01`, `ZAK-A1-02`, `ZAK-A2-01`, `ZAK-A2-02`, `ZAK-A3-01`, `ZAK-A3-02`, `ZAK-B-01`, `ZAK-B-02`, `ZAK-B-03`, `ZAK-B-04`, `ZAK-B-05`
 
-**`skrot.odcinek`** `ZAK-B-04` → `krupowki` · `ZAK-A1-01` → `krupowki`
+**`skrot.odcinek`** `ZAK-B-04` → `krupowki` · `ZAK-A1-01` → `krupowki` · `ZAK-A2-01` → `zak-skrot-dworzec`
 
 **Dostępne zdarzenia M14** `ptaki_na_sciezce`, `roboty_drogowe`
 

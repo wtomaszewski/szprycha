@@ -124,6 +124,16 @@ zone('uliczka-osady', 2752, 2304, 96, 192, 'roadway', 'asphalt', {
   direction: 'S',
 });
 zone('sciezka-rezerwatu', 2720, 2720, 448, 64, 'no_bikes', 'gravel');
+
+// Fit the footpath and the southern approach between the existing tree trunks.
+zone('lesniczowka-dojazd', 1376, 864, 32, 96, 'park_path', 'gravel');
+zone('lesniczowka-polanka', 1408, 864, 96, 32, 'park_path', 'gravel');
+zone('lesniczowka-luk', 1216, 960, 192, 32, 'park_path', 'gravel');
+zone('lesniczowka-wyjazd', 1216, 864, 32, 96, 'park_path', 'gravel');
+zone('wie-skrot-lesniczowka', 1248, 864, 128, 32, 'park_path', 'sand');
+sign('B-1', 'wie-skrot-lesniczowka', 'E', 1376, 864);
+sign('B-1', 'wie-skrot-lesniczowka', 'W', 1248, 896, { displayOnly: true });
+
 zone('skrot-gospodarczy', 896, 2272, 96, 128, 'park_path', 'gravel');
 sign('C-13', 'ddr-las', 'S', 2690, 1984);
 sign('C-13/C-16', 'ciag-lesny', 'W', 2692, 2214);
@@ -559,6 +569,7 @@ objectLayer('pois', [
   poi('wie-szkola-dziedziniec', 1224, 340, 0, 16),
   poi('wie-pole-start', 3798, 444, 90, 16),
   poi('wie-pole-pomoc', 3798, 662, 90, 24),
+  poi('wie-lesniczowka', 1472, 880, 180, 20),
   poi('wie-pobocze-start', 1208, 868, -90, 16),
   poi('wie-widocznosc-kierowcy', 1208, 552, -90, 28),
   poi('wie-pobocze-meta', 1208, 288, -90, 28),

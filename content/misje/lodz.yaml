@@ -311,7 +311,8 @@
   zleceniodawca: lena_mapa
   typ: dostawa
   wymagania: { misje_ukonczone: [LOD-A3-01] }
-  start: { poi: lod-aleja-przejazd-start }
+  start: { poi: lod-oficyna }
+  skrot: { odcinek: lod-skrot-oficyna }
   ruch_ai: false
   cele:
     - { typ: odbierz, poi: lod-aleja-przejazd-start, przedmiot: uklad_sterujacy, opis: misje.LOD-A3-02.odbior }

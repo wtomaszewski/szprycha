@@ -81,6 +81,13 @@ paint(3104, 960, 32, 64, 'bike');
 
 zone('aleja-ddr-polnoc', 2752, 640, 64, 384, 'bike_path', 'bike');
 zone('aleja-ddr-poludnie', 2752, 1152, 64, 64, 'bike_path', 'bike');
+
+// The yard opens onto the street north of the service passage.
+zone('oficyna-podworze', 2912, 672, 64, 256, 'park_path', 'cobble');
+zone('lod-skrot-oficyna', 2816, 832, 96, 64, 'park_path', 'gravel');
+sign('B-1', 'lod-skrot-oficyna', 'E', 2912, 832);
+sign('B-1', 'lod-skrot-oficyna', 'W', 2816, 896, { displayOnly: true });
+
 sign('C-13', 'aleja-ddr-polnoc', 'N', 2744, 660);
 sign('D-6a', 'aleja-E', 'E', 2866, 1010);
 sign('D-6', 'aleja-E', 'E', 2886, 1010);

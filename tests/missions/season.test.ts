@@ -31,13 +31,33 @@ function setup(city: CampaignCity) {
     JSON.parse(readFileSync(`maps/${city}.tmj`, 'utf8')),
     content.balans.silnik.kafel_m,
   );
-  const generator = new DailyOrderGenerator(
-    city,
-    new RouteCatalog(city, world, content),
-    content,
-  );
-  return { world, generator };
+  const catalog = new RouteCatalog(city, world, content);
+  const generator = new DailyOrderGenerator(city, catalog, content);
+  return { world, generator, catalog };
 }
+
+it.each(['lodz', 'poznan', 'zakopane', 'wies'] as const)(
+  'keeps the daily and season routes in %s identical to starting at pickup',
+  (city) => {
+    const { world, catalog } = setup(city);
+    const misje = content.misje.map((mission) => {
+      const first = mission.cele[0];
+      if (
+        mission.miasto !== city ||
+        !mission.skrot ||
+        first?.typ !== 'odbierz' ||
+        !first.poi
+      )
+        return mission;
+      return { ...mission, start: { ...mission.start, poi: first.poi } };
+    });
+    expect(catalog).toEqual(
+      new RouteCatalog(city, world, { ...content, misje }),
+    );
+  },
+  30000,
+);
+
 it.each(campaignCity.options)(
   'rotates three distinct certified routes for %s by seed and ISO week',
   (city) => {
