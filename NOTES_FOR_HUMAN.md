@@ -1,5 +1,11 @@
 # Notatki dla człowieka
 
+## M25a — Miasteczko Ruchu (#298)
+
+Do nagrania według procedury #93 jest sześć kwestii w `assets/voice/manifest.json` — `driving.roundaboutHint`, `driving.sharedPathHint`, `driving.residentialHint`, `driving.residentialExitHint`, `driving.internalRoadHint` i `driving.internalExitHint`. Do tego czasu gra wyświetla teksty porad.
+
+Przy weryfikacji GDZIE-11 warto sprawdzić wspólny wariant C-13/C-16 przy szkole. GDZIE-11 i GDZIE-07 mają wyłącznie wagę `minor`. W scenariuszach poważnego błędu na końcach tych odcinków MSC-03 ocenia wymuszenie przy wyjeździe przez chodnik. Nie zmieniono wag ani przepisów.
+
 ## M24c — Skróty we Wrocławiu i audyt po M24 (#296)
 
 Oba dojazdy korzystają z istniejącej porady `driving.shortcutHint`. W audycie #290 wskazano tę kwestię do nagrania. Plików OGG i M4A nadal brakuje. Nie ma nowych kwestii do nagrania ani zmian przepisów. WAW-A3-03 zaczyna się za dnia, więc do sprawdzenia widoczności nocą użyto podglądu F3 w Chromium. Odsłuch z TalkBack i VoiceOver pozostaje do sprawdzenia na urządzeniach.

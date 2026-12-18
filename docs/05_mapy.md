@@ -399,6 +399,19 @@ Zrzuty kampanii pokazują [wybór Zakopanego](screenshots/142-kampania.webp), [f
 ## Miasteczko Ruchu Drogowego (wspólny hub, osobna mała mapa 80×60)
 Wzorowane na prawdziwych szkolnych miasteczkach ruchu: małe skrzyżowania każdego typu, mini-rondo, sygnalizacja, przejazd kolejowy z zaporami, znaki z Albumu na tablicach, **plac manewrowy** (ósemka, slalom, tor wąski, pole zatrzymania). Tu: samouczek, plac, quiz w budynku szkoły, egzamin Licencji.
 
+### Ćwiczenia w Miasteczku (M25a)
+
+| Gdzie jechać | Co można przećwiczyć |
+| --- | --- |
+| Południowo-wschodnie skrzyżowanie, na północ od torów | Cztery wloty A-7 i C-12 prowadzą na jednokierunkowe mini-rondo. PIER-08 sprawdza pierwszeństwo, MAN-01 sygnał przed zjazdem, a MAN-02 tor skrętu. |
+| Alejka między zachodnią DDR a środkową ulicą, przy szkole | Znaki C-13/C-16 po obu stronach wyznaczają wspólną drogę. Pieszy idzie środkiem alejki. GDZIE-11 ocenia prędkość i ustępowanie. |
+| Brukowana ulica na północnym wschodzie | Między D-40 i D-41 pieszy idzie w poprzek toru jazdy. GDZIE-07 sprawdza pierwszeństwo pieszego i limit 20 km/h. |
+| Droga wewnętrzna na wschód od południowej szkoły | D-46 oznacza wjazd, D-47 wyjazd. Przed wjazdem na jezdnię trzeba przepuścić pieszych na chodniku i pojazdy na drodze. Działają MSC-03 i PIER-06. |
+
+Na rondzie samochody wybierają zjazd lub kolejny odcinek pierścienia. Pojazd uprzywilejowany skręca na południe na poprzednim skrzyżowaniu, gdzie auta mają miejsce, żeby zjechać na bok. Między południowym wlotem ronda a zaporami mieści się cały samochód. W wolnej jeździe wskazówki o znakach trafiają na pasek „Komunikat na trasie”. Ustawienie porad dopiero na mecie wyłącza je podczas jazdy.
+
+Mini-rondo w Chromium [z góry](screenshots/298/rondo.png) i [z kierownicy](screenshots/298/kierownica.png).
+
 ## Tabela pokrycia (każde miasto musi mieć ✓ w każdym wierszu)
 | Sytuacja | Warszawa | Wrocław | Kraków | Gdańsk | Wieś i las | Poznań | Łódź | Zakopane |
 |---|---|---|---| --- | --- | --- | --- | --- |
