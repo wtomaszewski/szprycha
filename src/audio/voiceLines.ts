@@ -4,6 +4,8 @@ import { translate } from '../core/presentation';
 export type VoiceLine = { id: string; text: string };
 
 export const trainingSignHints = {
+  'B-9': 'driving.bikeBanHint',
+  'B-2': 'driving.contraflowHint',
   'C-12': 'driving.roundaboutHint',
   'C-13/C-16': 'driving.sharedPathHint',
   'D-40': 'driving.residentialHint',
@@ -16,6 +18,7 @@ export const voiceNoticeIds = [
   ...Object.values(trainingSignHints),
   'driving.collision',
   'driving.coachHint',
+  'driving.trainingAidHint',
   'driving.shortcutHint',
   'driving.slowDown',
   'driving.blocked',

@@ -1178,6 +1178,10 @@
       "text": "Symbol roweru na nawierzchni może oznaczać pas dla rowerów.",
       "hash": "f7a8f602fa20071ad330ad7e2f4c13b93fa4fdeb6560d5ecd8c3d30035944162"
     },
+    "driving.bikeBanHint": {
+      "text": "B-9 zabrania wjazdu rowerem. Wybierz drogę dla rowerów przy szkole.",
+      "hash": "6b7c4c67dd453408101f6a7d9c128e6bd81dfb15f624423d90229bcfea13d1af"
+    },
     "driving.blocked": {
       "text": "Odsuń się od ściany, zanim wsiądziesz.",
       "hash": "da5fb67ba1782ebfd3ef25815f4da1bb7ee340ceb1e8fae4df962c48dba2ac86"
@@ -1193,6 +1197,10 @@
     "driving.collision": {
       "text": "UPS, zatrzymaj się przed przeszkodą i wybierz inną drogę.",
       "hash": "4fdb42ae9877484995126bb3a2b58025abc62acdfee947161009ab4237a60560"
+    },
+    "driving.contraflowHint": {
+      "text": "Pod B-2 jest tabliczka T-22, więc możesz wjechać rowerem po kontrapasie.",
+      "hash": "8a500091c4ed8f8054d888540735dfcaff3a771215943f125596059b80ed26ab"
     },
     "driving.internalExitHint": {
       "text": "Przy D-47 zatrzymaj się przed chodnikiem, przepuść pieszych i ustąp pojazdom na jezdni.",
@@ -1265,6 +1273,10 @@
     "driving.slowDown": {
       "text": "Zahamuj, zanim wsiądziesz lub zsiądziesz.",
       "hash": "62e89d2c19d0053d66099da453b07c6be15def14228b606a9e377e3bb8c8dd46"
+    },
+    "driving.trainingAidHint": {
+      "text": "Ktoś upadł przy szkole. Zatrzymaj się na środku placu, zawołaj dorosłego i przećwicz rozmowę z 112.",
+      "hash": "f386e410fb6727f966ad351fba3da5fbcec34c1f54613fe4adbf82086931d051"
     },
     "driving.walkingHint": {
       "text": "Prowadzisz rower.",

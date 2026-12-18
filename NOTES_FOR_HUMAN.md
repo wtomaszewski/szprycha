@@ -1,5 +1,15 @@
 # Notatki dla człowieka
 
+## M25b — Miasteczko Ruchu (#303)
+
+Do nagrania według procedury #93 są trzy kwestie z `assets/voice/manifest.json`.
+
+- `driving.bikeBanHint` — B-9 zabrania wjazdu rowerem. Wybierz drogę dla rowerów przy szkole.
+- `driving.contraflowHint` — Pod B-2 jest tabliczka T-22, więc możesz wjechać rowerem po kontrapasie.
+- `driving.trainingAidHint` — Ktoś upadł przy szkole. Zatrzymaj się na środku placu, zawołaj dorosłego i przećwicz rozmowę z 112.
+
+Scenka korzysta z pytań i wyjaśnień WRO-A3-05. W odpowiedzi do dyspozytora zmienia się miejsce zdarzenia. W ramach przeglądu M07 przed wydaniem prosimy ratownika lub nauczyciela EDB o sprawdzenie również tej wersji, w tym PP-04 oznaczonej do weryfikacji.
+
 ## M25a — Miasteczko Ruchu (#298)
 
 Do nagrania według procedury #93 jest sześć kwestii w `assets/voice/manifest.json` — `driving.roundaboutHint`, `driving.sharedPathHint`, `driving.residentialHint`, `driving.residentialExitHint`, `driving.internalRoadHint` i `driving.internalExitHint`. Do tego czasu gra wyświetla teksty porad.

@@ -128,6 +128,7 @@ async function generateCoverageReport(root: string) {
       world,
       localMissions,
       rules.przepisy,
+      missions,
     );
     const name = mapNames[id] ?? id;
     const mapFile = `../maps/${id}.tmj`;
