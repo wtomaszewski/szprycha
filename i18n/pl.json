@@ -368,7 +368,7 @@
     "riding": "Jedziesz rowerem",
     "waterTitle": "Wpadnięcie do wody",
     "coachWarning": "Uwaga, autokar cofa!",
-    "shortcutHint": "Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower.",
+    "shortcutHint": "Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower, jeśli jest chodnik.",
     "coachHint": "Kierowca cofającego autokaru może Cię nie widzieć — zaczekaj albo omiń autokar z daleka.",
     "waterHint": "Brrr! Przy wodzie jedź wolno i trzymaj się z dala od brzegu.",
     "findBike": "Podejdź do roweru",

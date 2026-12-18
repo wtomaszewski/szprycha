@@ -303,7 +303,7 @@ test('announces B-1 before the flower shop shortcut', async ({
     .click();
   await page.getByRole('button', { name: pl.dialogueUi.skip }).click();
   await expect(page.getByRole('status', { name: pl.rules.notice })).toHaveText(
-    pl.driving.shortcutHint,
+    'Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower, jeśli jest chodnik.',
   );
   await expect(page.locator('.rule-badge')).toBeHidden();
 });

@@ -1235,8 +1235,8 @@
       "hash": "75f542ff4478bbbe570b081f9a3fca1149476a5b60873337628bebf0fbd53747"
     },
     "driving.shortcutHint": {
-      "text": "Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower.",
-      "hash": "d9d26bd3eea908b697f0d5e303968ebe2ab69122c7a4b9b4edeb96572b203bfc"
+      "text": "Przed skrótem stoi znak B-1 – wybierz inną drogę albo przeprowadź rower, jeśli jest chodnik.",
+      "hash": "c6ff5624230258e87542153e71112c149ad8657e1eadccf42244f617475444d4"
     },
     "driving.slowDown": {
       "text": "Zahamuj, zanim wsiądziesz lub zsiądziesz.",
