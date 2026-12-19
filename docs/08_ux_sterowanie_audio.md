@@ -170,7 +170,7 @@ Dymki mają portret 64×64. Lektor odtwarza pakowane nagrania przez Web Audio i 
 
 ## Audio
 - **Radio Szprycha FM 2.0** działa podczas jazdy. Przycisk FM przełącza na następną stację, a ustawienia pozwalają wybrać dowolną i zapisują wybór w profilu.
-- **SFX:** dzwonek (kilka wariantów kosmetycznych), hamowanie, kocie łby, tramwaj (dzwonek tramwajowy!), zapory kolejowe (dzwonek przejazdu), syrena pojazdu uprzywilejowanego, sygnał dźwiękowy sygnalizatora dla niewidomych na przejściach, gołębie, pawie, „UPS!”, fanfara gwiazdek, odblokowanie.
+- **SFX:** dzwonek (kilka wariantów kosmetycznych), hamowanie, kocie łby, tramwaj (dzwonek tramwajowy!), cichy szum silnika hulajnogi elektrycznej AI w promieniu 160 px (najwyżej co 1,2 s, głośniej z bliska; hulajnogę widać na ekranie i w widoku z kierownicy, #340), zapory kolejowe (dzwonek przejazdu), syrena pojazdu uprzywilejowanego, sygnał dźwiękowy sygnalizatora dla niewidomych na przejściach, gołębie, pawie, „UPS!”, fanfara gwiazdek, odblokowanie.
 - Placeholdery SFX generowane proceduralnie (jsfxr-podobny generator w `tools/`).
 - Głośności oddzielnie: muzyka / efekty / lektor. Domyślnie muzyka 60%.
 
