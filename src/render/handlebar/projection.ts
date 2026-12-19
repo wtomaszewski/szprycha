@@ -7,6 +7,8 @@ export interface Wall extends Vec2 {
   height: number;
   floors: number;
   wall?: string;
+  /** Storeys of clear space under a viaduct deck; the ray passes below it. */
+  elevation?: number;
 }
 
 // Ray = forward + screen offset × right. Its forward component is always one,

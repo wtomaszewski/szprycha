@@ -175,7 +175,9 @@ export class Blocks {
       .sort((a, b) => a.floors - b.floors)
       .map((block, i) => {
         let support: Block | undefined;
-        if (block.landmarkId) {
+        // A raised deck projects its walls down to an invisible tier, not the ground.
+        if (block.elevation) support = { ...block, floors: block.elevation };
+        else if (block.landmarkId) {
           const tiers = landmarkTiers.get(block.landmarkId) ?? [];
           support = supportingTier(block, tiers);
           tiers.push(block);

@@ -3,6 +3,7 @@ import { artHash, roofDetails, roofKinds, wallKinds } from './artFrames';
 import { paintAfrykariumGlass, paintAfrykariumRoof } from './LandmarkArt';
 import { FLOOR_PX, type Block } from './projection';
 import { shadowColor, shadowRise } from './shadows';
+import { isViaduct, paintViaductRoof, paintViaductWall } from './viaductArt';
 
 const isPalaceTower = (b: Block) =>
   b.landmarkId === 'palace-test' || b.landmarkId === 'pkin';
@@ -53,6 +54,7 @@ export function visitRoofDetails(
   if (
     isPalaceTower(b) ||
     isHighlandHouse(b) ||
+    isViaduct(b) ||
     b.landmarkId === 'planetarium' ||
     b.landmarkId === 'rotunda' ||
     b.landmarkId === 'schody-stacji' ||
@@ -89,6 +91,10 @@ export function roofTexture(scene: Scene, key: string, b: Block, hash: number) {
     Math.ceil(b.width),
     Math.ceil(b.height),
     (ctx) => {
+      if (isViaduct(b)) {
+        paintViaductRoof(ctx, b);
+        return;
+      }
       if (b.landmarkId === 'afrykarium') {
         paintAfrykariumRoof(ctx, b.width, b.height);
         return;
@@ -393,6 +399,7 @@ export function wallEmissionTexture(
     floors * FLOOR_PX,
     (ctx) => {
       if (
+        isViaduct(b) ||
         b.landmarkId === 'afrykarium' ||
         b.landmarkId === 'lodz-fabryka-komin' ||
         b.landmarkId?.startsWith('lodz-mural-')
@@ -434,6 +441,10 @@ export function wallTexture(
   const material = wallMaterial(b, hash);
   const height = floors * FLOOR_PX;
   return surfaceTexture(scene, key, Math.ceil(width), height, (ctx) => {
+    if (isViaduct(b)) {
+      paintViaductWall(ctx, b, width, height, sunny);
+      return;
+    }
     if (isHighlandHouse(b)) {
       ctx.fillStyle = sunny ? '#9c6545' : '#674431';
       ctx.fillRect(0, 0, width, height);

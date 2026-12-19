@@ -160,6 +160,10 @@ Komentarz używa istniejącego portretu `assets/generated/portraits/dj_dzwonek.p
 
 Plansze Alei znaków rysuje `src/render/ExhibitBoards.ts` w kodzie gry: ciemny obrys, szeroką ramę w barwie drewna, papierowe okno, ciemny pas z kodem i nóżki, wszystko w kolorach z `assets/palette.hex`. Kody i napis tablic nagłówkowych („Aleja znaków” z `i18n/pl.json`) składa własny pikselowy krój z `src/render/pixelFont.ts`. W oknie planszy jest istniejąca ilustracja z `assets/generated/signs/` (M26a, #311), pomniejszona w grze do 16×13 pikseli, z kolorami przyciąganymi z powrotem do barw tej ilustracji. Nie dodano nowych plików graficznych, plików z sieci ani zależności. Rozmieszczenie plansz zapisuje generator `tools/gen-training-map.ts` w warstwie `exhibits` mapy `maps/miasteczko.tmj`. Zrzut `docs/screenshots/314/aleja.png` wykonano lokalnie w Chromium za pomocą Playwright, a `docs/screenshots/314/plansza.png` to jego powiększony wycinek.
 
+## Wiadukty we Wrocławiu (#336)
+
+Wiadukt kolejowy, wiadukt obwodnicy, filary i nasyp rysuje w kodzie gry `src/render/viaductArt.ts` (widok z góry, przez `src/render/BlockArt.ts`) oraz `src/render/handlebar/art.ts` i `src/render/handlebar/Streets.ts` (widok z kierownicy), w kolorach z `assets/palette.hex`. To goły beton, tłuczeń, podkłady, szyny, bariery i trawa, bez napisów, logotypów, barw ani oznaczeń przewoźników czy zarządcy kolei. Rozmieszczenie zapisuje `tools/wroclaw-viaducts.ts`: pomosty w warstwie `map_decorations`, filary i nasyp w warstwie `blocks`. Bez plików z sieci i nowych zależności. Zrzuty w `docs/screenshots/336/` wykonano lokalnie w Chromium za pomocą Playwright.
+
 ## Latarnik na Ostrowie Tumskim (#336)
 
 Latarnika rysuje w kodzie gry `src/render/Lamplighter.ts` (widok z góry) oraz `src/render/handlebar/lamplighterArt.ts` (widok z kierownicy). To granatowy płaszcz, czapka z daszkiem i tyczka z płomykiem, w kolorach z `assets/palette.hex`. Poświata płomyka to istniejąca klatka `lamp` z `assets/generated/city-effects.png`. Trasę zapisuje `tools/wroclaw-scenery.ts` w warstwie `map_decorations`. Bez logotypów, nazw firm, plików z sieci i nowych zależności. Zrzuty w `docs/screenshots/336/` wykonano lokalnie w Chromium za pomocą Playwright.
@@ -167,3 +171,7 @@ Latarnika rysuje w kodzie gry `src/render/Lamplighter.ts` (widok z góry) oraz `
 ## Audyt po M26 (#317)
 
 Plansze Alei znaków rysuje teraz wspólny moduł `src/render/exhibitBoardArt.ts`, z którego korzystają `src/render/ExhibitBoards.ts` (widok z góry) i `src/render/handlebar/HandlebarCamera.ts` (widok z kierownicy). Pas z kodem ma barwę `#1a1c2c`, a kod `#f4f4f4`. Napis tablic nagłówkowych ma barwę `#1a1c2c`. Wszystkie te kolory pochodzą z `assets/palette.hex`. W widoku z kierownicy plansza ma dłuższe nóżki z tego samego rysunku. Sylwetki w Albumie to nadal ilustracje z `assets/generated/signs/` z filtrem CSS. Zrzuty w `docs/screenshots/317/` wykonano lokalnie w Chromium za pomocą Playwright. Bez nowych plików graficznych, plików z sieci i zależności.
+
+## Plac zabaw na Pradze i scena na Wyspie Słodowej (#335)
+
+Plac zabaw, scenę plenerową i grupki młodzieży rysuje w kodzie gry `src/render/ParkArt.ts` (widok z góry) oraz `src/render/handlebar/art.ts` (widok z kierownicy), w kolorach z `assets/palette.hex` i odcieniach używanych już przez rabaty i kładki z `src/render/LandmarkArt.ts` i `src/render/MapDecorations.ts`. Rozmieszczenie zapisują `tools/gen-warsaw-map.ts` i `tools/wroclaw-scenery.ts` w warstwie `map_decorations`. Bez logotypów, nazw firm, plików z sieci i nowych zależności. Zrzuty w `docs/screenshots/335/` wykonano lokalnie w Chromium za pomocą Playwright.
