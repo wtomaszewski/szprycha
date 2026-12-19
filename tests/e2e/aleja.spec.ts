@@ -1,8 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 import pl from '../../i18n/pl.json' with { type: 'json' };
 import { waitForCity } from './city-picker';
 import { readProfile } from './progress-profile';
+import { mockGamepad } from './helpers/gamepad';
+import { profile } from './helpers/profile';
 
 test('walks along the Aleja znaków and photographs a board', async ({
   page,
@@ -81,3 +83,91 @@ test('walks along the Aleja znaków and photographs a board', async ({
     Object.keys(pl.quiz.signAlt).length - 1,
   );
 });
+
+/** Walk the sidewalk north from the tutorial start into the alley (#317). */
+async function walkIntoAlley(page: Page) {
+  await page.route('**/maps/miasteczko.tmj', async (route) => {
+    const response = await route.fetch();
+    const map = await response.json();
+    const player = map.layers
+      .find(({ name }: { name: string }) => name === 'spawns')
+      .objects.find(({ name }: { name: string }) => name === 'player');
+    player.x = 368;
+    player.y = 1236;
+    await route.fulfill({ response, json: map });
+  });
+  await page.goto('/');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
+  return {
+    canvas,
+    async walk() {
+      await page.keyboard.press('Enter');
+      await waitForCity(page);
+      await expect(canvas).toHaveAttribute('data-x', '368');
+      await page.keyboard.press('KeyX');
+      await expect(canvas).toHaveAttribute('data-walking', 'true');
+      await page.keyboard.down('ArrowUp');
+      await expect
+        .poll(async () => Number(await canvas.getAttribute('data-y')), {
+          timeout: 15_000,
+        })
+        .toBeLessThan(1180);
+      await page.keyboard.up('ArrowUp');
+      await expect(canvas).toHaveAttribute('data-speed', '0');
+    },
+  };
+}
+
+for (const input of ['keyboard', 'gamepad', 'touch'] as const)
+  test.describe(`Aleja znaków · ${input} (#317)`, () => {
+    test.use({ hasTouch: input === 'touch' });
+
+    test('the boards stand in both cameras and the photo is announced', async ({
+      page,
+    }) => {
+      const pad = input === 'gamepad' ? await mockGamepad(page) : undefined;
+      const alley = await walkIntoAlley(page);
+      if (input === 'keyboard') {
+        await profile(page, { colorblind: true });
+        await page.reload();
+        await expect(alley.canvas).toHaveAttribute('data-scene', 'MainMenu');
+      }
+      await alley.walk();
+      const view = page.locator('.handlebar');
+      if (input !== 'touch') {
+        // The handlebar view used to leave the alley empty.
+        await page.keyboard.press('KeyV');
+        await expect(view).toHaveCSS('opacity', '1');
+        await expect
+          .poll(async () => Number(await view.getAttribute('data-boards')))
+          .toBeGreaterThan(0);
+      }
+      if (input === 'gamepad') {
+        await page.keyboard.press('F3');
+        await page
+          .getByRole('button', { name: pl.driving.previewNight })
+          .click();
+        await page.keyboard.press('F3');
+        await expect(page.locator('canvas[data-map]')).toHaveAttribute(
+          'data-lighting',
+          'night',
+        );
+      }
+      await page.screenshot({
+        path: test.info().outputPath(`aleja-${input}.png`),
+      });
+
+      if (input === 'keyboard') await page.keyboard.press('KeyP');
+      else if (pad) await pad.tap(15);
+      else await page.getByRole('button', { name: pl.m5c.camera }).tap();
+      await expect(
+        page.getByRole('status', { name: pl.rules.notice }),
+      ).toHaveText(pl.m5c.photoSaved);
+      await expect
+        .poll(async () =>
+          Object.keys((await readProfile(page)).signPhotos ?? {}),
+        )
+        .toHaveLength(1);
+    });
+  });

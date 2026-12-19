@@ -1,6 +1,6 @@
 # Postęp projektu
 
-Stan na 18.12.2026.
+Stan na 19.12.2026.
 
 M25b (#303) — [Miasteczko Ruchu](docs/05_mapy.md#ćwiczenia-w-miasteczku-m25b) ma [13/13 sytuacji i 7/7 modułów](docs/coverage.md#miasteczko-wspólny-hub). Doszły przejezdne pobocze, objazd przy B-9, kontrapas z B-2 i T-22 oraz ćwiczenie pierwszej pomocy w wolnej jeździe. Mapa nadal ma 80 × 60 kafli. Trzy porady czekają na nagranie.
 
@@ -508,3 +508,10 @@ Na kolejną prośbę użytkownika kamera miasta ma zoom 0,75: widoczny obszar je
 - 28 znaków Albumu bez prawdziwej sytuacji drogowej w grze (A-1 … S-7) dostało plansze edukacyjne w „Alei znaków”: drewniane tablice z oknem, kodem i nóżkami, na chodnikach wokół bloku obok startu samouczka, w kolejności grup A, B, C, D, T, P, S, między tablicami nagłówkowymi „Aleja znaków”, których nie da się sfotografować. Tam, gdzie chodnik na to pozwala, plansze wychylają się nad trawnik, z dala od jezdni. Razem z M26a każdy z 55 kodów `content/znaki.yaml` ma miejsce do sfotografowania, więc „Kolekcjoner” jest osiągalny.
 - Plansze to osobna warstwa mapy `exhibits` (`WorldModel.exhibits`, same dane). Nie trafiają do `world.signs` i nie czytają ich detektory, misje, ruch NPC ani walidacja tras. Fotografuje się je jak znaki (`nearbyPhotoSubject`): pieszo, przy prędkości 0, z chodnika, poza przejściem.
 - `validate:content` przerywa build, gdy kod z Albumu nie ma miejsca do sfotografowania albo gdy plansza wychodzi poza chodnik, strefę pieszą lub ścieżkę parkową albo stoi na przejściu. Podpowiedź Albumu: „Miasteczko ruchu – Aleja znaków”.
+
+### #317 — audyt dostępności po M26
+
+- [Audyt](docs/AUDYT_DOSTEPNOSCI.md#uzupełnienie-audytu-po-m26) objął Album Znaków i Aleję znaków. Widok z kierownicy nie pokazywał plansz Alei. Teraz plansza ma tam szerokość znaku (1,05 m) i dłuższe nóżki, a kod widać nad kierownicą. Rysunek plansz trafił do wspólnego modułu `src/render/exhibitBoardArt.ts`.
+- Pas z kodem i napis tablic nagłówkowych korzystają z atramentu i bieli palety. Nocą kontrast kodu wzrósł w widoku z góry z 3,17:1 do 4,49:1, a w widoku z kierownicy z 2,42:1 do 3,24:1. Progi sprawdza `tests/exhibit-boards.test.ts`.
+- Kafle Albumu można wybrać klawiszem Tab i krzyżakiem pada. Mają widoczną ramkę i nie chowają się pod nagłówkiem panelu. Czytnik odczytuje kod, opis wyglądu znaku z `quiz.signAlt` i podpowiedź „Gdzie szukać”. Kod nieznalezionego znaku ma rozmiar tekstu do czytania. Sylwetka ma 48 px i kontrast powyżej 4,5:1. Na wąskim telefonie Album ma jedną kolumnę, więc podpowiedzi nie dzielą słów.
+- Pełny opis sklepu wspomina 55 znaków w Albumie i Aleję znaków. Kwestie lektora bez zmian. Zrzuty w `docs/screenshots/317/`.

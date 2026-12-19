@@ -226,7 +226,9 @@ button[aria-pressed='true'] {
   color: var(--ui-accent);
 }
 .control-hint > div:focus-visible,
+.album-cards > li:focus-visible,
 :is(button, a[href], input, select, textarea, summary):focus-visible,
+html[data-gamepad-navigation] .album-cards > li:focus,
 html[data-gamepad-navigation]
   :is(button, a[href], input, select, textarea, summary):focus {
   outline: 3px solid var(--ui-accent);
@@ -1371,6 +1373,16 @@ html[data-gamepad-navigation]
   list-style: none;
 }
 
+/* One column on narrow phones, so the hints keep whole words (#317). */
+.album-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+/* Keep a focused card clear of the sticky panel header. */
+.album-cards > li {
+  scroll-margin-block: 72px 8px;
+}
+
 .album-cards li,
 .progress-cards li {
   border: 1px solid var(--ui-border);
@@ -1414,6 +1426,7 @@ html[data-gamepad-navigation]
 
 .album-missing h3 {
   color: var(--ui-muted);
+  font: var(--reading-large) / 1.1 var(--reading-font);
 }
 
 .album-missing {
@@ -1429,11 +1442,12 @@ html[data-gamepad-navigation]
   color: var(--ui-muted);
 }
 
-/* Shape only: the symbol stays hidden until the photo is taken. */
+/* Shape only: the symbol stays hidden until the photo is taken. The light
+   silhouette stays above 4.5:1 against the panel in every theme (#317). */
 .album-silhouette {
-  width: 32px;
-  height: 32px;
-  filter: brightness(0) invert(1) opacity(0.35);
+  width: 48px;
+  height: 48px;
+  filter: brightness(0) invert(1) opacity(0.6);
 }
 
 .weekly-challenge {

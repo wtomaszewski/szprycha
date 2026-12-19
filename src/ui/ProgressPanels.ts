@@ -16,12 +16,41 @@ import { stickerIcon, weeklyCard } from './WeeklyChallenge';
 import { signIllustration } from './SignIllustration';
 import { signHint } from './SignHint';
 
+const signDescriptions: Readonly<Record<string, string>> = ui.quiz.signAlt;
+const cardId = (code: string, part: string) =>
+  `album-${code.replaceAll('/', '_')}-${part}`;
+
+/**
+ * Shape only: the symbol stays hidden until the photo is taken. Screen readers
+ * get the description of the sign instead (#317).
+ */
 function silhouette(code: string) {
-  const image = signIllustration(code, '');
+  const image = signIllustration(code, signDescriptions[code] ?? '');
   if (!image) return [];
   image.className = 'album-silhouette';
-  image.setAttribute('aria-hidden', 'true');
+  image.id = cardId(code, 'image');
   return [image];
+}
+
+/**
+ * Every card is a stop for Tab and the gamepad, so the whole Album can be
+ * browsed without touch. It is named by its heading and described by the
+ * look of the sign and the text below it.
+ */
+function albumCard(
+  card: HTMLLIElement,
+  code: string,
+  title: HTMLHeadingElement,
+  text: HTMLParagraphElement,
+) {
+  title.id = cardId(code, 'title');
+  text.id = cardId(code, 'text');
+  card.tabIndex = 0;
+  card.setAttribute('aria-labelledby', title.id);
+  card.setAttribute(
+    'aria-describedby',
+    [card.querySelector('img[id]')?.id, text.id].filter(Boolean).join(' '),
+  );
 }
 
 function paragraph(text: string) {
@@ -123,20 +152,26 @@ function album(progress: MissionProgress, content: GameContent) {
     if (photo) {
       const image = new Image(64, 64);
       image.src = photo;
-      const descriptions: Readonly<Record<string, string>> = ui.quiz.signAlt;
       image.alt = nazwa;
-      if (descriptions[kod])
-        image.setAttribute('aria-description', descriptions[kod]);
       const images = document.createElement('div');
       images.className = 'album-images';
       images.append(image);
-      const illustration = signIllustration(kod, '');
-      if (illustration) images.append(illustration);
-      card.append(images, heading(`${kod} · ${nazwa}`), paragraph(dla_dziecka));
+      const illustration = signIllustration(kod, signDescriptions[kod] ?? '');
+      if (illustration) {
+        illustration.id = cardId(kod, 'image');
+        images.append(illustration);
+      }
+      const title = heading(`${kod} · ${nazwa}`);
+      const text = paragraph(dla_dziecka);
+      card.append(images, title, text);
+      albumCard(card, kod, title, text);
       found.push(card);
     } else {
       card.className = 'album-missing';
-      card.append(...silhouette(kod), heading(kod), paragraph(signHint(kod)));
+      const title = heading(kod);
+      const text = paragraph(signHint(kod));
+      card.append(...silhouette(kod), title, text);
+      albumCard(card, kod, title, text);
       missing.push(card);
     }
   }
