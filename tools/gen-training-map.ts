@@ -57,6 +57,8 @@ for (let y = 0; y < height; y++)
       (y === 47 && x >= 46 && x < 62);
     const cycleway = x === 19 && y >= 22 && y < 40;
     const aidYard = x >= 20 && x < 34 && y >= 56 && y < 59;
+    // #329: paved forecourt between the street sidewalk and the south school door.
+    const schoolYard = x >= 26 && x < 30 && y >= 47 && y < 50;
     const workshopYard = x >= 55 && x < 61 && y >= 27 && y < 34;
     const gravelYard = x >= 22 && x < 25 && y >= 27 && y < 29;
     const shared = x >= 20 && x < 37 && y >= 12 && y < 14;
@@ -75,7 +77,7 @@ for (let y = 0; y < height; y++)
                 ? 'cobble'
                 : gravelYard
                   ? 'gravel'
-                  : sidewalk
+                  : sidewalk || schoolYard
                     ? 'sidewalk'
                     : 'grass',
     );
@@ -238,6 +240,7 @@ const zones = [
     { kind: 'roadway' },
   ),
   rect('aid-yard', 640, 1792, 448, 96, { kind: 'park_path' }),
+  rect('school-yard', 832, 1504, 128, 96, { kind: 'sidewalk', width_m: 3 }),
   rect('school-alley', 704, 32, 384, 64, { kind: 'no_bikes' }),
   rect('school-bypass', 576, 128, 640, 64, { kind: 'bike_path' }),
   rect('school-fork-west', 576, 32, 128, 96, { kind: 'roadway' }),
@@ -803,7 +806,13 @@ objectLayer('crossings', crossings);
 const props: ReturnType<typeof rect>[] = [];
 objectLayer('props', props);
 pois.push(rect('training-first-aid', 736, 1792, 256, 96));
-objectLayer('triggers', [rect('training-aid-approach', 640, 1792, 448, 96)]);
+// #329: the quiz opens at the south school door after a stop or on foot.
+pois.push(rect('school-quiz', 864, 1568, 64, 32));
+objectLayer('triggers', [
+  rect('training-aid-approach', 640, 1792, 448, 96),
+  rect('school-entrance', 832, 1504, 128, 96),
+  rect('school-approach', 800, 1280, 192, 224),
+]);
 for (const name of ['districts', 'collectibles']) objectLayer(name, []);
 objectLayer('driveways', [
   rect('training-driveway', 1088, 1450, 64, 470, { direction: 'N' }),

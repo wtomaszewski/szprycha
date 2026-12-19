@@ -38,7 +38,18 @@ function heading(text: string) {
   return element;
 }
 
-export function quizPanel(progress: MissionProgress, content: GameContent) {
+export type QuizPanelOptions = {
+  /** Replaces the menu label, e.g. when the quiz opens during a ride. */
+  closeLabel?: string;
+  /** Shown only while `available()` holds (the current Licence requirements). */
+  exam?: { available: () => boolean; open: () => void };
+};
+
+export function quizPanel(
+  progress: MissionProgress,
+  content: GameContent,
+  options: QuizPanelOptions = {},
+) {
   const { store } = progress;
   const dialog = document.createElement('dialog');
   dialog.className = 'game-dialog quiz-panel';
@@ -52,7 +63,9 @@ export function quizPanel(progress: MissionProgress, content: GameContent) {
   const title = document.createElement('h2');
   title.id = 'quiz-title';
   title.textContent = labels.title;
-  const close = button(labels.close, () => dialog.close());
+  const close = button(options.closeLabel ?? labels.close, () =>
+    dialog.close(),
+  );
   dialog.addEventListener('close', () => audio.stopReading('lesson'));
   close.autofocus = true;
   header.append(face, title, close);
@@ -66,6 +79,17 @@ export function quizPanel(progress: MissionProgress, content: GameContent) {
   const updateNotice = () => {
     notice.textContent = progressNotice(progress);
     notice.hidden = !notice.textContent;
+  };
+
+  const examButton = () => {
+    const { exam } = options;
+    if (!exam?.available()) return [];
+    const open = button(labels.exam, () => {
+      dialog.close();
+      exam.open();
+    });
+    open.className = 'quiz-exam';
+    return [open];
   };
 
   function showModes() {
@@ -97,6 +121,7 @@ export function quizPanel(progress: MissionProgress, content: GameContent) {
       heading(labels.modules),
       modules,
       paragraph(streak(), 'quiz-meta'),
+      ...examButton(),
     );
     quick.focus();
   }
@@ -185,7 +210,7 @@ export function quizPanel(progress: MissionProgress, content: GameContent) {
     dialog.showModal();
     if (!progress.unlocks(content).has('quiz')) {
       updateNotice();
-      body.replaceChildren(paragraph(labels.locked));
+      body.replaceChildren(paragraph(labels.locked), ...examButton());
     } else if (module) {
       updateNotice();
       start(module);

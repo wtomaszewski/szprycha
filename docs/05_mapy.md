@@ -420,8 +420,11 @@ Mini-rondo w Chromium [z góry](screenshots/298/rondo.png) i [z kierownicy](scre
 | Na północ od szkoły | Przed B-9 wybierz drogę dla rowerów oznaczoną C-13. Łączy obie ulice. Przy wjeździe na zakazaną alejkę GDZIE-09 ma pierwszeństwo przed ZNAK-B9. | [Objazd](screenshots/303/objazd.png) | [Objazd](screenshots/303/objazd-kierownica.png) |
 | Zachodni wylot skrzyżowania ze STOP-em | T-22 pod B-2 pozwala rowerzyście jechać na zachód kontrapasem. Auta mają tylko wlot od zachodu i jadą na wschód. | [Kontraruch](screenshots/303/kontraruch.png) | [Kontraruch](screenshots/303/kontraruch-kierownica.png) |
 | Brukowany plac na południe od drugiej szkoły | Zatrzymaj się pośrodku placu. Przećwicz wybór bezpiecznego miejsca, zawołanie dorosłego i sprawdzenie reakcji, rozmowę z numerem 112 oraz oczekiwanie na pomoc. | [Plac](screenshots/303/plac-pomoc.png) i [rozmowa z 112](screenshots/303/pomoc.png) | [Dojazd](screenshots/303/plac-pomoc-kierownica.png) |
+| Dziedziniec przed wejściem do drugiej (południowej) szkoły, od strony ulicy | Na jezdni przed szkołą pasek „Komunikat na trasie” podpowiada, żeby zsiąść. Zsiądź przed chodnikiem i podprowadź rower na dziedziniec albo zatrzymaj się przy wejściu. Otwiera się ten sam quiz Sierżant Oli co w menu, z tymi samymi powtórkami. Gdy wymagania Licencji są spełnione, w panelu jest też przycisk „Egzamin Licencji”. Szkołę oznacza zielony domek na mapie w SzprychaApp i na minimapie. | [Wejście](screenshots/329/szkola.png) i [quiz](screenshots/329/szkola-quiz.png) | [Szkoła](screenshots/329/szkola-kierownica.png) |
 
 Scenkę uruchamia `po_zdarzeniu` na placu. Po czterech poprawnych wyborach wracasz do jazdy. Odpowiedzi dotyczą PP-01, PP-03, PP-02 i PP-04. Ćwiczenie można powtórzyć po rozpoczęciu jazdy od nowa. Nie zalicza misji we Wrocławiu ani nie przyznaje jej nagród.
+
+Quiz w szkole (#329) otwiera się tylko po zatrzymaniu albo przy prowadzeniu roweru na dziedzińcu, raz na wizytę. Dziedziniec jest chodnikiem, więc jazda po nim rowerem to błąd GDZIE-04. Po zamknięciu panelu wracasz do jazdy w tym samym miejscu. Panel na telefonie: [w pionie](screenshots/329/szkola-telefon-pion.png) i [w poziomie](screenshots/329/szkola-telefon-poziom.png).
 
 ## Tabela pokrycia (każde miasto musi mieć ✓ w każdym wierszu)
 | Sytuacja | Warszawa | Wrocław | Kraków | Gdańsk | Wieś i las | Poznań | Łódź | Zakopane |

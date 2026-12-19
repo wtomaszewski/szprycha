@@ -6,6 +6,8 @@ import type { Vec2 } from '../rules/types';
 import type { WorldModel } from '../rules/world/WorldModel';
 
 const svg = 'http://www.w3.org/2000/svg';
+/** A small house with a pitched roof (school marker), centred on the door. */
+export const schoolShape = 'M-5 5V-1L0 -6L5 -1V5Z';
 
 // Shared by the HUD minimap and the SzprychaApp map (#325).
 export function mapDescription(
@@ -42,6 +44,7 @@ export class Minimap {
   private readonly route = this.path('none', '#ffcd75', 5);
   private readonly goal = this.path('#ffcd75', '#191d32', 3);
   private readonly via = this.path('#fff', '#191d32', 2);
+  private readonly school = this.path('#a7f070', '#191d32', 2);
   private readonly arrow = this.path('#54f5d2', '#191d32', 3);
   private readonly navigate;
   private next = 0;
@@ -51,6 +54,8 @@ export class Minimap {
     world: WorldModel,
     completed: readonly string[],
     private readonly found: readonly Vec2[] = [],
+    /** #329: the school with the quiz, drawn when it is in view. */
+    private readonly schoolDoor?: Vec2,
   ) {
     this.root.classList.add('minimap');
     this.collected.classList.add('collection-marks');
@@ -61,6 +66,7 @@ export class Minimap {
     this.route.setAttribute('stroke-dasharray', '8 3');
     this.goal.setAttribute('d', 'M0 -12L12 0L0 12L-12 0Z');
     this.via.setAttribute('d', 'M-5 -5H5V5H-5Z');
+    this.school.setAttribute('d', schoolShape);
     this.arrow.setAttribute('d', 'M12 0L-9 -9L-5 0L-9 9Z');
     this.navigate = navigation(world, completed);
     parent.append(this.root);
@@ -138,6 +144,7 @@ export class Minimap {
     };
     place(this.goal, target);
     place(this.via, waypoint);
+    place(this.school, this.schoolDoor);
     place(this.arrow, pos, (heading * 180) / Math.PI);
   }
 }

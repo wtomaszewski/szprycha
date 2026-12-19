@@ -1198,7 +1198,13 @@ html[data-contrast] .phone-map-streets {
   stroke: var(--ui-cyan);
   stroke-width: 1.5;
 }
-:is(.phone-map-goal, .phone-map-start, .phone-map-detour, .phone-map-player) {
+:is(
+  .phone-map-goal,
+  .phone-map-start,
+  .phone-map-detour,
+  .phone-map-player,
+  .phone-map-school
+) {
   stroke: var(--ui-bg);
   stroke-width: 1.5;
   stroke-linejoin: round;
@@ -1211,6 +1217,9 @@ html[data-contrast] .phone-map-streets {
 }
 .phone-map-player {
   fill: var(--ui-cyan);
+}
+.phone-map-school {
+  fill: #a7f070;
 }
 .dialogue-window {
   width: 600px;

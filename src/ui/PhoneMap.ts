@@ -1,6 +1,6 @@
 import { translate, ui } from '../core/presentation';
 import { compassDirection } from './GoalArrow';
-import { mapDescription } from './Minimap';
+import { mapDescription, schoolShape } from './Minimap';
 import { fullProjection, navigation, streetOutline } from '../gameplay/minimap';
 import type { Detour } from '../gameplay/StreetSites';
 import type { Vec2 } from '../rules/types';
@@ -14,6 +14,8 @@ export type PhoneMapState = {
   detour?: Detour;
   starts?: readonly Vec2[];
   found?: readonly Vec2[];
+  /** #329: the school with the quiz in Miasteczko. */
+  school?: Vec2;
 };
 
 const legendKeys = [
@@ -23,6 +25,7 @@ const legendKeys = [
   'route',
   'start',
   'found',
+  'school',
 ] as const;
 export type PhoneMapLegend = (typeof legendKeys)[number];
 
@@ -34,6 +37,7 @@ const shapes = {
   start: 'M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z',
   found: 'M-3 0l2 2 4 -4',
   route: 'M-7 0H7',
+  school: schoolShape,
 } satisfies Record<PhoneMapLegend, string>;
 
 type View = ReturnType<typeof fullProjection>;
@@ -77,6 +81,15 @@ export function phoneMapModel(
       }),
     found.length > 0 &&
       translate('phone.map.foundCount', { count: String(found.length) }),
+    state.school &&
+      translate('phone.map.school', {
+        direction:
+          Math.hypot(state.school.x - pos.x, state.school.y - pos.y) < 0.5
+            ? ui.missionUi.atGoal
+            : compassDirection(
+                Math.atan2(state.school.y - pos.y, state.school.x - pos.x),
+              ),
+      }),
   ]
     .filter(Boolean)
     .join(' ');
@@ -89,6 +102,7 @@ export function phoneMapModel(
         route: route.length > 1,
         start: starts.length > 0,
         found: found.length > 0,
+        school: !!state.school,
       })[key],
   );
   return {
@@ -106,6 +120,7 @@ export function phoneMapModel(
     detour: waypoint && fit(waypoint),
     starts: starts.map(fit),
     found: found.map(fit),
+    school: state.school && fit(state.school),
     description,
     legend,
   };
@@ -129,6 +144,7 @@ export class PhoneMap {
   private readonly found;
   private readonly detour;
   private readonly goal;
+  private readonly school;
   private readonly player;
   private readonly legend = document.createElement('ul');
 
@@ -159,6 +175,7 @@ export class PhoneMap {
     this.found = shape(this.map, 'phone-map-found');
     this.starts = shape(this.map, 'phone-map-start');
     this.detour = shape(this.map, 'phone-map-detour', shapes.detour);
+    this.school = shape(this.map, 'phone-map-school', shapes.school);
     this.goal = shape(this.map, 'phone-map-goal', shapes.goal);
     this.player = shape(this.map, 'phone-map-player', shapes.player);
     this.legend.className = 'phone-map-legend';
@@ -193,6 +210,7 @@ export class PhoneMap {
         );
     };
     place(this.detour, model.detour);
+    place(this.school, model.school);
     place(this.goal, model.goal);
     place(this.player, model.player, model.player.angle);
     this.legend.replaceChildren(

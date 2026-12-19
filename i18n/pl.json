@@ -378,6 +378,7 @@
     "bikeBanHint": "B-9 zabrania wjazdu rowerem. Wybierz drogę dla rowerów przy szkole.",
     "contraflowHint": "Pod B-2 jest tabliczka T-22, więc możesz wjechać rowerem po kontrapasie.",
     "trainingAidHint": "Ktoś upadł przy szkole. Zatrzymaj się na środku placu, zawołaj dorosłego i przećwicz rozmowę z 112.",
+    "schoolQuizHint": "Szkoła z quizem. Zsiądź z roweru przed chodnikiem i podprowadź go do wejścia.",
     "trainingCall": "Przy południowej szkole w Miasteczku Ruchu upadł rowerzysta i nie odpowiada. Pomocy potrzebuje jedna osoba.",
     "roundaboutHint": "Przy A-7 i C-12 ustąp jadącym po rondzie, a przed zjazdem wyciągnij prawą rękę.",
     "sharedPathHint": "Na wspólnej drodze C-13/C-16 zwolnij i ustąp pieszym.",
@@ -2415,13 +2416,15 @@
       "label": "Mapa całej dzielnicy",
       "nearest": "Najbliższe zlecenie: {direction}.",
       "foundCount": "Znalezione z kolekcji: {count}.",
+      "school": "Szkoła z quizem: {direction}.",
       "legend": {
         "player": "Ty i kierunek jazdy",
         "goal": "Cel misji",
         "detour": "Punkt objazdu",
         "route": "Trasa",
         "start": "Start zlecenia",
-        "found": "Znalezione z kolekcji"
+        "found": "Znalezione z kolekcji",
+        "school": "Szkoła z quizem"
       }
     }
   },
@@ -3358,6 +3361,8 @@
     "repeat": "Wybierz kolejny quiz",
     "caughtUp": "W tym zestawie wszystkie powtórki na dziś są już zrobione.",
     "achievement": "Zdobyte osiągnięcie",
+    "backToRide": "Wróć do jazdy",
+    "exam": "Egzamin Licencji",
     "signAlt": {
       "A-1": "Żółty trójkąt w czerwonej obwódce z czarną strzałką zakręcającą w prawo",
       "A-2": "Żółty trójkąt w czerwonej obwódce z czarną strzałką zakręcającą w lewo",

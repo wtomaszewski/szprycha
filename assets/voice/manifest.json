@@ -1322,6 +1322,10 @@
       "text": "Przy A-7 i C-12 ustąp jadącym po rondzie, a przed zjazdem wyciągnij prawą rękę.",
       "hash": "a6f06c66e75cf15afa11e83ea603307875a4ea222ff2fbbcd2d863e6b2d246cb"
     },
+    "driving.schoolQuizHint": {
+      "text": "Szkoła z quizem. Zsiądź z roweru przed chodnikiem i podprowadź go do wejścia.",
+      "hash": "9d4d9e208ff620817f870ca32e571acb87dea4b53c3a5e9dce937069376dec1a"
+    },
     "driving.sharedPathHint": {
       "text": "Na wspólnej drodze C-13/C-16 zwolnij i ustąp pieszym.",
       "hash": "11860419bb58fb37219b7990ede6cd80537f25a3365d02e6af4be4dee31796fe"
