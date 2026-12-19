@@ -36,9 +36,12 @@ describe('Album sign illustrations', () => {
         plateHeight[code] ?? signSize,
       ]);
       const colours = new Set<string>();
+      // One expect per sign, not per pixel: ~225k matcher calls pushed this
+      // test past the 5 s timeout on a busy CI runner.
+      const alphas = new Set<number>();
       for (let i = 0; i < image.data.length; i += 4) {
         const alpha = image.data[i + 3]!;
-        expect([0, 255], code).toContain(alpha);
+        alphas.add(alpha);
         if (alpha)
           colours.add(
             [...image.data.subarray(i, i + 3)]
@@ -46,6 +49,10 @@ describe('Album sign illustrations', () => {
               .join(''),
           );
       }
+      expect(
+        [...alphas].filter((alpha) => alpha !== 0 && alpha !== 255),
+        code,
+      ).toEqual([]);
       expect(colours.size, code).toBeGreaterThan(1);
       for (const colour of colours)
         expect(palette.has(colour), `${code}: #${colour}`).toBe(true);
