@@ -58,13 +58,13 @@
     {
       "id": "city-effects",
       "file": "generated/city-effects.png",
-      "width": 896,
+      "width": 1024,
       "height": 128,
       "frameWidth": 128,
       "frameHeight": 128,
-      "frames": 7,
+      "frames": 8,
       "directions": 1,
-      "description": "Przezroczyste klatki od lewej: aureola latarni, stożek roweru, podwójny reflektor pojazdu, neon, zapętlone desenie deszczu i śniegu oraz gradient mgły. Lewa krawędź stożków wyznacza początek wiązki."
+      "description": "Przezroczyste klatki od lewej: aureola latarni, stożek roweru, podwójny reflektor pojazdu, neon, zapętlone desenie deszczu i śniegu, gradient mgły oraz zapętlone poziome smugi silnego wiatru z liśćmi i piaskiem. Lewa krawędź stożków wyznacza początek wiązki."
     },
     {
       "id": "training",

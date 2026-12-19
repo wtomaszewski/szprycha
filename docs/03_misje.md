@@ -12,7 +12,7 @@
 | **Detektyw znaków** | Znajdź i sfotografuj znaki (Album), wykryj znak, który „nie pasuje” | Szukanie, zagadka | Znaczenie znaków |
 | **Przegląd przed jazdą** | Garaż: znajdź, czego brakuje w rowerze/stroju | Na czas, mini-gra | Wyposażenie obowiązkowe, kask |
 | **Nocny kurs** | Misja po zmroku: bez świateł nie widać, a AI Cię nie widzi | Widoczność | Światła, odblaski, kamizelka |
-| **Pogoda** | Deszcz/śnieg/silny wiatr | Zmiana przepisów w locie | Kiedy wolno jechać chodnikiem |
+| **Pogoda** | Deszcz/śnieg/silny wiatr/gołoledź | Zmiana przepisów w locie | Kiedy wolno jechać chodnikiem |
 | **Pierwsza pomoc** | Scenka po upadku: kolejność działań w formie interaktywnej | Presja (spokojna) | Zabezpieczenie, 112, pozycja bezpieczna |
 | **Plac manewrowy** | Tor zręcznościowy na czas z karami za błędy | Arcade | Praktyczna część egzaminu |
 | **Konwój** | Prowadzisz kolumnę rowerów (max 15) | Koordynacja | Jazda w kolumnie, polecenia policjanta |
@@ -224,7 +224,9 @@ W B-02, B-04 i B-06 pole `strefa_prowadzenia` wskazuje obszar POI i grupę widoc
 | WRO-A3-05 | Upadek na bulwarze | pierwsza pomoc | Bulwary | PP-01..04 |
 | WRO-A3-06 | Parada Krasnali | konwój/finał | → Rynek | MSC-05, SYG-03, wszystkie |
 
-**Poboczne Wrocław (8):** 100 krasnali (kolekcja w wolnej jeździe, każdy krasnal = mini-zagadka drogowa) · Fontanna o zmroku (nocny) · Mostowy maraton (12 mostów, wąskie przejazdy) · Dworcowy kurier (wielopunktowa) · Kontraruch na Nadodrzu (B-2 + T-22) · Lody na Wyspie Słodowej (na czas) · Japoński Ogród (delikatna, piesi) · Wyzwanie: Rondo ×5 bez błędu.
+**Poboczne Wrocław (9):** 100 krasnali (kolekcja w wolnej jeździe, każdy krasnal = mini-zagadka drogowa) · Fontanna o zmroku (nocny) · Mostowy maraton (12 mostów, wąskie przejazdy) · Dworcowy kurier (wielopunktowa) · Kontraruch na Nadodrzu (B-2 + T-22) · Lody na Wyspie Słodowej (na czas) · Japoński Ogród (delikatna, piesi) · Wyzwanie: Rondo ×5 bez błędu · Szklanka na chodniku (pogoda: gołoledź).
+
+**WRO-B-08 · Szklanka na chodniku** (po WRO-A3-03, `start.pogoda: gololedz`, reguły GDZIE-04, GDZIE-05, MAN-08). Na oblodzonej ulicy przy Rynku wolno wyjątkowo jechać chodnikiem: w tempie kroku i z pierwszeństwem pieszych. Wylot ulicy Nadodrze trasa pokonuje, prowadząc rower. Zdarzenie `piesi_na_chodniku` wypuszcza pieszych z trasy `piesi-oblodzony-chodnik`, a za szybkie mijanie daje GDZIE-05. Dialog końcowy radzi, żeby przy bardzo śliskiej nawierzchni prowadzić rower albo zostawić go w domu. Przy gołoledzi hamowanie jest dłuższe (`balans.silnik.przyczepnosc.ice = 0.35`), a oprawę wiatru i lodu opisuje `docs/06` §10.
 
 ### Pościg-pomoc we Wrocławiu (M23)
 
@@ -236,7 +238,7 @@ Nie ma limitu czasu ani premii za tempo (`premia_czasowa: false`). Warto zachowa
 
 ### Skróty we Wrocławiu (M21a)
 
-M24c dodaje do sześciu skrótów z M21a dwa przejścia przed odbiorem przesyłki. Skrót ma teraz 8 z 27 misji Wrocławia (30%). Na obu końcach każdego przejścia stoi B-1 bez wyjątku dla rowerów. Wjazd rowerem oznacza błąd drobny (`ZNAK-B1`), utratę 150 punktów, całej premii za czas i szansy na trzecią gwiazdkę. Wolno zsiąść i przeprowadzić rower.
+M24c dodaje do sześciu skrótów z M21a dwa przejścia przed odbiorem przesyłki. Skrót ma teraz 8 z 28 misji Wrocławia (29%). Na obu końcach każdego przejścia stoi B-1 bez wyjątku dla rowerów. Wjazd rowerem oznacza błąd drobny (`ZNAK-B1`), utratę 150 punktów, całej premii za czas i szansy na trzecią gwiazdkę. Wolno zsiąść i przeprowadzić rower.
 
 | Misja | Odcinek z B-1 | Trasa na trzy gwiazdki |
 |---|---|---|

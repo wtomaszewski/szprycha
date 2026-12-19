@@ -7,6 +7,8 @@ import type { readProps } from './CityProps';
 import { EFFECT_TILE, effectFrame, sceneDepth } from './effectFrames';
 
 const trailLength = 8;
+/** World grid (px) for the deterministic black-ice patches. */
+const iceCell = 96;
 
 export class CityAtmosphere {
   private readonly precipitation;
@@ -96,13 +98,15 @@ export class CityAtmosphere {
       weather !== this.weather;
     const wet = weather === 'rain_light' || weather === 'rain_heavy';
     const snow = weather === 'snow';
+    const wind = weather === 'wind_strong';
+    const ice = weather === 'ice';
     const fog = weather === 'fog' || weather === 'fog_dense';
     const x = camera.scrollX + camera.width / 2;
     const y = camera.scrollY + camera.height / 2;
     const width = Math.ceil(camera.width / camera.zoom) + 4;
     const height = Math.ceil(camera.height / camera.zoom) + 4;
-    this.precipitation.setVisible(wet || snow);
-    this.puddles.setVisible(wet);
+    this.precipitation.setVisible(wet || snow || wind);
+    this.puddles.setVisible(wet || ice);
     this.fog.setVisible(fog);
     if (fog)
       this.fog
@@ -118,7 +122,7 @@ export class CityAtmosphere {
       this.drawWarnings(fog, steep);
       this.steep = steep;
     }
-    if (wet || snow) {
+    if (wet || snow || wind) {
       this.precipitation.setPosition(x, y);
       if (
         this.precipitation.width !== width ||
@@ -126,21 +130,37 @@ export class CityAtmosphere {
       )
         this.precipitation.setSize(width, height);
       if (update) {
-        const frame = snow ? effectFrame.snow : effectFrame.rain;
+        const frame = wind
+          ? effectFrame.wind
+          : snow
+            ? effectFrame.snow
+            : effectFrame.rain;
         if (this.precipitationFrame !== frame) {
           this.precipitation.setFrame(frame);
           this.precipitationFrame = frame;
         }
-        const phase = staticEffects
-          ? 0
-          : (tick * (snow ? 2 : 10)) % (EFFECT_TILE * (snow ? 4 : 2));
-        this.precipitation
-          .setAlpha(reduced ? 0.35 : weather === 'rain_light' ? 0.53 : 0.92)
-          .setTileScale(lite || reduced ? 1.5 : 1)
-          .setTilePosition(-Math.floor(phase / (snow ? 4 : 2)), -phase);
+        if (wind) {
+          // Gusts sweep sideways in one direction with a slight downward
+          // drift; reduced motion, lite mode and replays keep a still, fainter
+          // pattern.
+          const phase = staticEffects ? 0 : (tick * 14) % (EFFECT_TILE * 8);
+          this.precipitation
+            .setAlpha(reduced ? 0.3 : staticEffects ? 0.45 : 0.7)
+            .setTileScale(lite || reduced ? 1.5 : 1)
+            .setTilePosition(-phase, -Math.floor(phase / 8));
+        } else {
+          const phase = staticEffects
+            ? 0
+            : (tick * (snow ? 2 : 10)) % (EFFECT_TILE * (snow ? 4 : 2));
+          this.precipitation
+            .setAlpha(reduced ? 0.35 : weather === 'rain_light' ? 0.53 : 0.92)
+            .setTileScale(lite || reduced ? 1.5 : 1)
+            .setTilePosition(-Math.floor(phase / (snow ? 4 : 2)), -phase);
+        }
         if (wet) this.drawPuddles(camera, night);
       }
     }
+    if (ice && update) this.drawIce(camera, tick, staticEffects, night);
     if (update) {
       this.drawAmbient(camera, rider, at, staticEffects, lite, reviewing);
       this.tick = tick;
@@ -193,6 +213,51 @@ export class CityAtmosphere {
         .fillStyle(night ? 0xffcd75 : 0x73eff7, 0.72)
         .fillRect(px - 5, py + 1, 11, 2);
     }
+  }
+
+  /**
+   * Black ice: a cool, slightly glossy wash over the road surface and glassy
+   * patches at fixed world positions. Every patch has a white diagonal glint,
+   * so the hazard stays readable without relying on colour alone. Only the
+   * glint twinkles, and not with reduced motion, lite mode or in replays.
+   */
+  private drawIce(
+    camera: Cameras.Scene2D.Camera,
+    tick: number,
+    still: boolean,
+    night: boolean,
+  ) {
+    const ctx = this.puddles.clear();
+    const cx = camera.scrollX + camera.width / 2;
+    const cy = camera.scrollY + camera.height / 2;
+    const halfW = camera.width / (2 * camera.zoom) + 50;
+    const halfH = camera.height / (2 * camera.zoom) + 50;
+    ctx
+      .fillStyle(night ? 0x3b5dc9 : 0x73eff7, night ? 0.1 : 0.08)
+      .fillRect(cx - halfW, cy - halfH, halfW * 2, halfH * 2);
+    const left = Math.floor((cx - halfW) / iceCell);
+    const right = Math.floor((cx + halfW) / iceCell);
+    const top = Math.floor((cy - halfH) / iceCell);
+    const bottom = Math.floor((cy + halfH) / iceCell);
+    for (let row = top; row <= bottom; row++)
+      for (let column = left; column <= right; column++) {
+        const seed = artHash(column, row, 327);
+        if (seed % 3) continue;
+        const px = column * iceCell + 16 + ((seed >>> 4) % (iceCell - 32));
+        const py = row * iceCell + 10 + ((seed >>> 12) % (iceCell - 20));
+        const size = 22 + ((seed >>> 20) % 18);
+        const sparkle =
+          !still && (tick + ((seed >>> 8) & 31)) % 32 < 4 ? 0xffffff : 0xf4f4f4;
+        ctx
+          .fillStyle(0x94b0c2, 0.42)
+          .fillEllipse(px, py, size, Math.round(size * 0.42))
+          .fillStyle(0xc0cbdc, 0.5)
+          .fillEllipse(px - 2, py - 1, size - 8, Math.round(size * 0.24))
+          .fillStyle(sparkle, sparkle === 0xffffff ? 0.95 : 0.8)
+          .fillRect(px - 6, py + 1, 3, 2)
+          .fillRect(px - 3, py - 1, 3, 2)
+          .fillRect(px, py - 3, 3, 2);
+      }
   }
 
   private drawAmbient(

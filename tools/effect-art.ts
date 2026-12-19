@@ -88,5 +88,35 @@ export function effectArt() {
     }
   }
 
+  // Strong wind: horizontal gust streaks with a few blown leaves and grains of
+  // sand. Every mark wraps at the tile edge, so the pattern scrolls seamlessly.
+  for (let i = 0; i < 22; i++) {
+    const n = artHash(i, 73, 327);
+    const x = n & 127;
+    const y = (n >>> 9) & 127;
+    const length = 9 + ((n >>> 18) % 14);
+    for (let step = 0; step < length; step++)
+      dot(
+        effectFrame.wind,
+        (x + step) & 127,
+        y,
+        i % 3 ? 0xc0cbdc : 0xf4f4f4,
+        0.18 + (0.42 * step) / length,
+      );
+  }
+  for (let i = 0; i < 7; i++) {
+    const n = artHash(i, 91, 327);
+    const x = n & 127;
+    const y = (n >>> 9) & 127;
+    const leaf = i % 2 ? 0x8b6d5c : 0x3e8948;
+    dot(effectFrame.wind, x, y, leaf, 0.9);
+    dot(effectFrame.wind, (x + 1) & 127, y, leaf, 0.9);
+    dot(effectFrame.wind, (x + 1) & 127, (y + 1) & 127, leaf, 0.75);
+  }
+  for (let i = 0; i < 18; i++) {
+    const n = artHash(i, 17, 327);
+    dot(effectFrame.wind, n & 127, (n >>> 9) & 127, 0xe8c39e, 0.7);
+  }
+
   return sheet;
 }
