@@ -4,6 +4,8 @@ import type { EnvState, Vec2 } from '../rules/types';
 import { contains, type WorldModel } from '../rules/world/WorldModel';
 import { audio } from './GameAudio';
 
+const escooterRange = 160;
+
 export class CitySound {
   private readonly rough;
   private readonly crossings;
@@ -13,6 +15,7 @@ export class CitySound {
   private cobblesAt = 0;
   private reverseAt = 0;
   private tramAt = 0;
+  private escooterAt = 0;
   private railAt = 0;
   private crossingAt = 0;
   private peacockNearby = false;
@@ -37,6 +40,7 @@ export class CitySound {
       this.cobblesAt =
       this.reverseAt =
       this.tramAt =
+      this.escooterAt =
       this.railAt =
       this.crossingAt =
       this.pigeonAt =
@@ -65,6 +69,7 @@ export class CitySound {
     env: EnvState,
     tram: boolean,
     reversing = false,
+    escooter = Infinity,
   ) {
     if (!audio.effectsAudible || at < this.nextScan) return;
     this.nextScan = at + 0.1;
@@ -76,6 +81,10 @@ export class CitySound {
     if (tram && at >= this.tramAt) {
       audio.play('tram', 0.7);
       this.tramAt = at + 4;
+    }
+    if (escooter < escooterRange && at >= this.escooterAt) {
+      audio.play('escooter', 0.55 * (1 - escooter / escooterRange));
+      this.escooterAt = at + 1.2;
     }
     if (
       at >= this.cobblesAt &&

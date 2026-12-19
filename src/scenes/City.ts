@@ -3693,6 +3693,7 @@ export class City extends Scene {
     let sirenVolume = 0;
     let reversingNearby = false;
     let tramNearby = false;
+    let escooterDistance = Infinity;
     let bearing = 0;
     for (let index = 0; index < this.agents.length; index++) {
       const agent = this.agents[index]!;
@@ -3726,6 +3727,11 @@ export class City extends Scene {
         (x - r.x) ** 2 + (y - r.y) ** 2 < 225 ** 2
       )
         tramNearby = true;
+      if (visible && agent.kind === 'escooter')
+        escooterDistance = Math.min(
+          escooterDistance,
+          Math.hypot(x - r.x, y - r.y),
+        );
       if (
         agent === this.traffic.coach &&
         pose.signalActive &&
@@ -3756,6 +3762,7 @@ export class City extends Scene {
         this.environment,
         tramNearby,
         reversingNearby,
+        escooterDistance,
       );
     const time = night ? 'night' : 'day';
     const canvas = this.game.canvas;

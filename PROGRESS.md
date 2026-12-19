@@ -2,6 +2,8 @@
 
 Stan na 19.12.2026.
 
+Zgłoszenie #340 — hulajnogi elektryczne AI z M18 mają cichy, syntetyczny szum silnika (`escooter` w `src/audio/effects.ts`). Gra, gdy widoczna hulajnoga jest bliżej niż 160 px, najwyżej co 1,2 s i głośniej z bliska. Detektory zasad i ruch AI się nie zmieniają. Testy w `tests/audio/citySound.test.ts`.
+
 Zgłoszenie #335 — [Praga](docs/05_mapy.md) ma plac zabaw na trawniku między parkingiem osiedla a ścieżką przy szkole, a [Wyspa Słodowa](docs/05_mapy.md) małą scenę plenerową i cztery grupki młodzieży na trawie. To wyłącznie dekoracje widoczne z góry i z kierownicy, w dzień i w nocy. Nie trafiają do `WorldModel` i nie zasłaniają jezdni, chodników, przejść ani ścieżek, co sprawdza test. [Zrzuty](docs/screenshots/335/).
 
 M25b (#303) — [Miasteczko Ruchu](docs/05_mapy.md#ćwiczenia-w-miasteczku-m25b) ma [13/13 sytuacji i 7/7 modułów](docs/coverage.md#miasteczko-wspólny-hub). Doszły przejezdne pobocze, objazd przy B-9, kontrapas z B-2 i T-22 oraz ćwiczenie pierwszej pomocy w wolnej jeździe. Mapa nadal ma 80 × 60 kafli. Trzy porady czekają na nagranie.
