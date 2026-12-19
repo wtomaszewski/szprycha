@@ -2399,7 +2399,21 @@
     "start": "Rozpocznij misję",
     "empty": "Brak zleceń na tej mapie.",
     "active": "Najpierw zakończ trwającą misję.",
-    "controls": "Tab / M · Select"
+    "controls": "Tab / M · Select",
+    "map": {
+      "heading": "Mapa",
+      "label": "Mapa całej dzielnicy",
+      "nearest": "Najbliższe zlecenie: {direction}.",
+      "foundCount": "Znalezione z kolekcji: {count}.",
+      "legend": {
+        "player": "Ty i kierunek jazdy",
+        "goal": "Cel misji",
+        "detour": "Punkt objazdu",
+        "route": "Trasa",
+        "start": "Start zlecenia",
+        "found": "Znalezione z kolekcji"
+      }
+    }
   },
   "dialogueUi": {
     "title": "Rozmowa",

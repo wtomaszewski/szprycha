@@ -166,7 +166,8 @@ import { hintKey } from '../ui/ControlHint';
 import { GoalArrow } from '../ui/GoalArrow';
 import { showGarage } from '../ui/Garage';
 import { Minimap } from '../ui/Minimap';
-import { showMinimap } from '../gameplay/minimap';
+import { PhoneMap } from '../ui/PhoneMap';
+import { showMinimap, showPhoneMap } from '../gameplay/minimap';
 import { ControlQuestionDialog } from '../ui/ControlQuestionDialog';
 import { QuestionStop, safeQuestionStop } from '../gameplay/QuestionStop';
 import { RoadAttention } from '../progression/RoadAttention';
@@ -308,6 +309,7 @@ export class City extends Scene {
   private mission?: MissionSystem;
   private firstAid?: { exercise: MissionSystem; area: Box };
   private minimap?: Minimap;
+  private phoneMap?: PhoneMap;
   private campaignArrow?: GoalArrow;
   private detourArrow?: GoalArrow;
   private campaignPanel?: HTMLElement;
@@ -1227,6 +1229,7 @@ export class City extends Scene {
       this.approach.reset();
       this.createHandlebar = this.handlebar = undefined;
       this.minimap = undefined;
+      this.phoneMap = undefined;
       this.controls.destroy();
       this.examRide = undefined;
       this.collectibles = undefined;
@@ -1561,6 +1564,31 @@ export class City extends Scene {
       this.mapId === defaultMap || this.examRide
         ? undefined
         : this.progress.weeklyChallenge(this.content, this.mapId),
+      showPhoneMap(!!this.examRide) ? this.drawPhoneMap() : undefined,
+    );
+  }
+
+  // #325: drawn once per opening. Independent of the HUD minimap setting.
+  private drawPhoneMap() {
+    this.phoneMap ??= new PhoneMap(this.world);
+    const active = !!this.mission && !this.mission.result;
+    const starts: Vec2[] = [];
+    if (!active) {
+      if (this.campaignTarget) starts.push(this.campaignTarget.center);
+      // The same clients DailyClientSprites shows in the street.
+      if (this.dailyClientSprites && !this.mission)
+        starts.push(...this.dailyOffers.map((order) => order.clientPosition));
+    }
+    return this.phoneMap.render(
+      {
+        pos: this.rulesRider.pos,
+        heading: this.rider.heading,
+        target: active ? this.mission?.target?.position : undefined,
+        detour: this.trafficEvents.detour,
+        starts,
+        found: this.collectibles?.found,
+      },
+      this.progress.store.profile.completed,
     );
   }
 

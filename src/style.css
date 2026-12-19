@@ -1146,6 +1146,72 @@ html[data-gamepad-navigation]
   color: var(--ui-muted);
   cursor: default;
 }
+/* #325: whole-district map above the order lists; the dialog scrolls. */
+.phone-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.mission-phone .phone-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  font-size: var(--reading-small);
+}
+.phone-map-legend svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.phone-map-view {
+  display: block;
+  width: 100%;
+  height: min(36vh, 220px);
+  margin-top: 8px;
+  background: #191d32;
+  border: 2px solid var(--ui-border);
+  border-radius: 8px;
+}
+html[data-contrast] .phone-map-view {
+  background: #000;
+}
+.phone-map-streets {
+  fill: #57647c;
+}
+html[data-contrast] .phone-map-streets {
+  fill: #8a8a8a;
+}
+:is(.phone-map-route, .phone-map-found) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.phone-map-route {
+  stroke: var(--ui-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
+.phone-map-found {
+  stroke: var(--ui-cyan);
+  stroke-width: 1.5;
+}
+:is(.phone-map-goal, .phone-map-start, .phone-map-detour, .phone-map-player) {
+  stroke: var(--ui-bg);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+:is(.phone-map-goal, .phone-map-start) {
+  fill: var(--ui-accent);
+}
+.phone-map-detour {
+  fill: var(--ui-text);
+}
+.phone-map-player {
+  fill: var(--ui-cyan);
+}
 .dialogue-window {
   width: 600px;
 }
