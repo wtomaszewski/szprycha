@@ -277,3 +277,58 @@ test('shows local progress and opens the earned certificate offline', async ({
     certificate.getByRole('button', { name: pl.exam.print }),
   ).toBeVisible();
 });
+
+test('shows the local errors-drop measure behind the gate', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const { open, gate, settings } = parentZone(page);
+  await open.click();
+  await answer(gate, (b) => b.click());
+  const learning = settings.getByRole('region', { name: labels.learning });
+  await expect(learning).toContainText(
+    labels.learningEmpty.replace('{count}', '10'),
+  );
+  await expect(learning.locator('li')).toHaveCount(0);
+  await settings.getByRole('button', { name: pl.m5c.close }).click();
+
+  await profile(page, {
+    firstSituations: {
+      // 3 → 1, 1 → 0 and 2 → 2 mistakes; MAN-01 has only nine situations.
+      'ZNAK-STOP': { n: 10, bad: 0b0000100111 },
+      'KASK-01': { n: 10, bad: 0b0000000001 },
+      'SYG-01': { n: 10, bad: 0b0001100011 },
+      'MAN-01': { n: 9, bad: 0b11111 },
+    },
+  });
+  await page.reload();
+  await open.click();
+  await expect(learning).toHaveCount(0);
+  await answer(gate, (b) => b.click());
+  await expect(
+    learning.getByRole('heading', { name: labels.learning }),
+  ).toBeVisible();
+  const items = learning.locator('li');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0)).toContainText(/^Do 16\. urodzin/);
+  await expect(items.nth(0)).toContainText(
+    'Pierwsze 5 sytuacji: 1 błąd · kolejne 5: 0 błędów',
+  );
+  await expect(items.nth(1)).toContainText(/^Przy znaku STOP/);
+  await expect(items.nth(1)).toContainText(
+    'Pierwsze 5 sytuacji: 3 błędy · kolejne 5: 1 błąd',
+  );
+  await expect(learning).toContainText(
+    'Błędów ubyło o co najmniej 50% w 2 z 3 przepisów (67%).',
+  );
+  const violations = await new AxeBuilder({ page })
+    .include('.parent-learning')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations.violations).toEqual([]);
+  await learning.scrollIntoViewIfNeeded();
+  await page.screenshot({
+    path: test.info().outputPath('323-uczy-sie-na-bledach.png'),
+    animations: 'disabled',
+  });
+});

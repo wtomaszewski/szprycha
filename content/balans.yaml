@@ -36,6 +36,9 @@ mastery:
   major: -20
   waga_bazowa: 10
   progi_odznak: { braz: 40, srebro: 70, zloto: 90 }
+postep:
+  # Miernik z docs/01: spadek błędów w regule między sytuacjami 1–5 a 6–10 (Strefa Rodzica).
+  spadek_bledow_min: 0.5
 leitner_odstepy_dni: [0, 1, 3, 7, 14]
 quiz: { szybki_pytan: 10, xp_za_poprawna: 10 }
 gwiazdki:

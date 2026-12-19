@@ -37,7 +37,7 @@ const good = [{ ruleId: 'ZNAK-STOP', kind: 'good' }] as const;
 const uuidV4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const currentVersion = {
-  version: 23,
+  version: 24,
   riderLook: 0,
   workshop: { owned: [], equipped: {} },
 };
@@ -704,9 +704,151 @@ it('migrates v22 without changing the rider and persists the new look locally', 
   });
 });
 
+it('migrates v23 without a situation log and keeps the chosen rider', async () => {
+  const factory = new IDBFactory();
+  const initial = new ProgressStore().profile;
+  const previous = {
+    ...initial,
+    version: 23,
+    riderLook: 2,
+    mastery: { 'ZNAK-STOP': { value: 40, goodToday: 0 } },
+  };
+  await seed(factory, previous);
+  const store = await ProgressStore.open(factory);
+  expect(store.reset).toBe(false);
+  expect(store.profile).toEqual({ ...previous, version: 24 });
+  expect(store.profile.firstSituations).toBeUndefined();
+  const saved = await new Promise<unknown>((resolve, reject) => {
+    const open = factory.open(progressDatabase, 1);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const request = db
+        .transaction(progressStoreName)
+        .objectStore(progressStoreName)
+        .get(progressRecordKey);
+      request.onsuccess = () => {
+        db.close();
+        resolve(request.result);
+      };
+      request.onerror = () => reject(request.error);
+    };
+  });
+  expect(saved).toMatchObject({ version: 24, riderLook: 2 });
+
+  const progress = new MissionProgress(store);
+  progress.recordRide(
+    [{ ruleId: 'ZNAK-STOP', kind: 'minor' }],
+    0,
+    balans.mastery,
+    '2026-12-19',
+  );
+  await store.flush();
+  expect((await ProgressStore.open(factory)).profile.firstSituations).toEqual({
+    'ZNAK-STOP': { n: 1, bad: 1 },
+  });
+});
+
+it('drops a damaged situation log without resetting the profile', async () => {
+  const factory = new IDBFactory();
+  const initial = new ProgressStore().profile;
+  await seed(factory, {
+    ...initial,
+    quizXp: 30,
+    firstSituations: { 'ZNAK-STOP': { n: 2, bad: 4 } },
+  });
+  const store = await ProgressStore.open(factory);
+  expect(store.reset).toBe(false);
+  expect(store.profile.quizXp).toBe(30);
+  expect(store.profile.firstSituations).toBeUndefined();
+});
+
+it('saves only the first ten road situations per rule', async () => {
+  const factory = new IDBFactory();
+  const store = await ProgressStore.open(factory);
+  const progress = new MissionProgress(store);
+  const day = '2026-12-19';
+  const ride = (kind: Verdict['kind'], ruleId = 'ZNAK-STOP') =>
+    progress.recordRide([{ ruleId, kind }], 0, balans.mastery, day);
+  const kinds: Verdict['kind'][] = [
+    'major',
+    'good',
+    'minor',
+    'good',
+    'major',
+    'good',
+    'good',
+    'minor',
+    'good',
+    'good',
+  ];
+  for (const kind of kinds.slice(0, 4)) ride(kind);
+  await store.flush();
+  for (const kind of kinds.slice(4)) ride(kind);
+  ride('good', 'KASK-01');
+  await store.flush();
+  const expected = {
+    'ZNAK-STOP': { n: 10, bad: 0b0010010101 },
+    'KASK-01': { n: 1, bad: 0 },
+  };
+  expect(store.profile.firstSituations).toEqual(expected);
+  expect((await ProgressStore.open(factory)).profile.firstSituations).toEqual(
+    expected,
+  );
+
+  // The 11th situation still changes mastery, but not the saved log.
+  const before = progress.ruleMastery('ZNAK-STOP');
+  for (const kind of ['major', 'good'] as const)
+    progress.recordRide(
+      [{ ruleId: 'ZNAK-STOP', kind }],
+      0,
+      balans.mastery,
+      '2026-12-20',
+    );
+  await store.flush();
+  const after = progress.ruleMastery('ZNAK-STOP');
+  expect(after).not.toBe(before);
+  expect(store.profile.firstSituations).toEqual(expected);
+  const reloaded = await ProgressStore.open(factory);
+  expect(reloaded.profile.firstSituations).toEqual(expected);
+  expect(reloaded.profile.mastery['ZNAK-STOP']!.value).toBe(after);
+});
+
+it('keeps the situation log only in memory for a session-only profile', async () => {
+  const factory = new IDBFactory();
+  const store = await ProgressStore.open(factory);
+  store.sessionOnly = true;
+  const progress = new MissionProgress(store);
+  progress.recordRide(
+    [{ ruleId: 'ZNAK-STOP', kind: 'major' }],
+    0,
+    balans.mastery,
+    '2026-12-19',
+  );
+  await store.flush();
+  expect(store.profile.firstSituations).toEqual({
+    'ZNAK-STOP': { n: 1, bad: 1 },
+  });
+  expect(
+    (await ProgressStore.open(factory)).profile.firstSituations,
+  ).toBeUndefined();
+
+  const memory = new ProgressStore();
+  expect(memory.sessionOnly).toBe(true);
+  new MissionProgress(memory).recordRide(
+    [{ ruleId: 'KASK-01', kind: 'good' }],
+    0,
+    balans.mastery,
+    '2026-12-19',
+  );
+  expect(memory.profile.firstSituations).toEqual({
+    'KASK-01': { n: 1, bad: 0 },
+  });
+});
+
 it('preserves an unsupported future save', async () => {
   const factory = new IDBFactory();
-  const future = { version: 24, data: 'future' };
+  const future = { version: 25, data: 'future' };
   await seed(factory, future);
   const store = await ProgressStore.open(factory);
   expect(store).toMatchObject({ reset: false, sessionOnly: true });
@@ -1003,7 +1145,7 @@ it('migrates v16 at full speed and persists the independent parental lock', asyn
 });
 
 it.each([17, 18, 19, 20, 21, 22])(
-  'loads v%i as v23 preserving collections, workshop items, season progress and title visibility',
+  'loads v%i as v24 preserving collections, workshop items, season progress and title visibility',
   async (version) => {
     const factory = new IDBFactory();
     const previous = {
@@ -1042,7 +1184,7 @@ it.each([17, 18, 19, 20, 21, 22])(
     expect(store.reset).toBe(false);
     expect(store.profile).toEqual({
       ...previous,
-      version: 23,
+      version: 24,
       riderLook: 0,
       season: {
         week: previous.season.week,

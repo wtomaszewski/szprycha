@@ -4200,3 +4200,7 @@ html[data-reduced-effects]
   display: block;
   color: var(--ui-cyan);
 }
+.parent-learning {
+  display: grid;
+  gap: 6px;
+}

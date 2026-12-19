@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest';
 import { MissionProgress } from '../../src/gameplay/MissionProgress';
-import { certificateAccess, practiceRules } from '../../src/ui/ParentProgress';
+import {
+  certificateAccess,
+  learningReport,
+  practiceRules,
+} from '../../src/ui/ParentProgress';
+import pl from '../../i18n/pl.json';
 import { moduleLevels } from '../../src/ui/SkillMap';
 import { readContent } from '../../tools/content';
 
@@ -69,4 +74,60 @@ it('offers export only after passing and with working browser printing', () => {
   expect(certificateAccess(true, false, true)).toBe('available');
   expect(certificateAccess(true, false, false)).toBe('unsupported');
   expect(certificateAccess(true, true, true)).toBe('unsupported');
+});
+
+it('explains the errors-drop measure until a rule has ten situations with an early mistake', () => {
+  const progress = new MissionProgress();
+  const empty = learningReport(progress, content);
+  expect(empty).toEqual({
+    rules: [],
+    summary: pl.parentZone.learningEmpty.replace('{count}', '10'),
+  });
+  progress.store.profile.firstSituations = {
+    'ZNAK-STOP': { n: 9, bad: 0b11111 },
+    'KASK-01': { n: 10, bad: 0b1111100000 },
+  };
+  expect(learningReport(progress, content)).toEqual(empty);
+});
+
+it('lists at most three learning rules with child-friendly texts and a profile share', () => {
+  const progress = new MissionProgress();
+  const rules = content.przepisy.przepisy;
+  const ids = rules.slice(0, 6).map(({ id }) => id);
+  // A → B: 3 → 1, 2 → 0, 1 → 0, 4 → 2, 5 → 0 and 2 → 2 (below threshold).
+  const masks = [
+    0b0000100111, 0b0000000011, 0b0000000001, 0b0001101111, 0b0000011111,
+    0b0001100011,
+  ];
+  progress.store.profile.firstSituations = Object.fromEntries(
+    ids.map((id, i) => [id, { n: 10, bad: masks[i]! }]),
+  );
+  const before = structuredClone(progress.store.profile);
+  const report = learningReport(progress, content);
+  expect(report.rules.map(({ id }) => id)).toEqual([ids[4], ids[1], ids[2]]);
+  expect(report.rules[0]).toEqual({
+    id: ids[4],
+    description: rules[4]!.dla_dziecka,
+    change: 'Pierwsze 5 sytuacji: 5 błędów · kolejne 5: 0 błędów',
+  });
+  expect(report.rules[1]!.change).toBe(
+    'Pierwsze 5 sytuacji: 2 błędy · kolejne 5: 0 błędów',
+  );
+  expect(report.rules[2]!.change).toBe(
+    'Pierwsze 5 sytuacji: 1 błąd · kolejne 5: 0 błędów',
+  );
+  expect(report.summary).toBe(
+    'Błędów ubyło o co najmniej 50% w 5 z 6 przepisów (83%).',
+  );
+  expect(report.note).toContain('na urządzeniu');
+  for (const text of [report.summary, report.note!])
+    expect(text).not.toMatch(/słab|źle|zł[ey]/i);
+  expect(progress.store.profile).toEqual(before);
+
+  progress.store.profile.firstSituations = {
+    [ids[0]!]: { n: 10, bad: 0b0000100111 },
+  };
+  expect(learningReport(progress, content).summary).toBe(
+    'Błędów ubyło o co najmniej 50% w 1 z 1 przepisu (100%).',
+  );
 });
