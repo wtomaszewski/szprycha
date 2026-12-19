@@ -173,6 +173,24 @@ it('keeps the bridge investigation open if the rider skips the photograph', () =
   expect(run.mission.result).toBeUndefined();
 });
 
+it('keeps the bridge investigation open after a photo of the C-13 decoy', () => {
+  const id = 'WAW-A2-06';
+  const photo = a[id].findIndex((point) => 'photo' in point && point.photo);
+  const decoy = { x: 2878, y: 347, photo: true };
+  const lost = runMissionRoute(id, [...a[id].slice(0, photo), decoy]);
+  expect(lost.target).toBe('most_detektyw_foto');
+  expect(lost.mission.photoHint).toBeUndefined();
+  const found = runMissionRoute(id, [
+    ...a[id].slice(0, photo),
+    decoy,
+    ...a[id].slice(photo),
+  ]);
+  expect(found.mission.result).toMatchObject({
+    status: 'completed',
+    photos: 1,
+  });
+});
+
 it.each([
   ['WAW-A3-02', 0, 0, 'GDZIE-10'],
   ['WAW-A3-04', 2, 0, 'PP-01'],

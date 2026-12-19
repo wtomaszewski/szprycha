@@ -195,7 +195,9 @@ export const warsawRoutes = {
       { x: 3587, y: 500 },
       { x: 3587, y: 541, walking: true },
       { x: 3708, y: 541 },
-      { x: 3708, y: 373, photo: true },
+      { x: 3708, y: 373 },
+      // D-6 and A-29 fit the zebra and the lights ahead; C-12 does not.
+      { x: 3644, y: 373, photo: true },
       { x: 3810, y: 372 },
       { x: 3820, y: 346 },
       { x: 3860, y: 346, walking: false },

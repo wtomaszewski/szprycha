@@ -170,6 +170,7 @@ export class MissionHud {
           target.goal.typ === 'dogon'
             ? translate(target.goal.prowadz)
             : ui.missionUi.eventWaypoint;
+      else if (mission.photoHint) instruction = translate(mission.photoHint);
       else
         instruction = target.goal.opis
           ? translate(target.goal.opis, this.orderText)

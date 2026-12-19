@@ -49,6 +49,11 @@ export function collectLines(
         localized(goal.pytanie);
         localized(goal.wyjasnienie);
       }
+      if (goal.typ === 'sfotografuj' && goal.wabiki) {
+        localized(goal.wyjasnienie!);
+        localized(goal.podpowiedz!);
+        for (const decoy of goal.wabiki) localized(decoy.wyjasnienie);
+      }
     }
   for (const { hint } of Object.values(content.plac.exercises)) localized(hint);
   for (const fault of Object.keys(translations.plac.faults))

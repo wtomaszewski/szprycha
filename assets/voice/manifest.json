@@ -438,6 +438,10 @@
       "text": "Wieziemy kruchą syrenkę. Zwolnij na kocich łbach i pilnuj paska wstrząsów.",
       "hash": "da23b7ebf4710ef6fe3ef60b88a0960a550cba769a059d4b08fef46bbdc3a88b"
     },
+    "dialogi.WAW-A1-06.detektyw": {
+      "text": "Za zamkiem przy zebrze Zakłócacz oznaczył błyskawicą trzy znaki. Przestawił tylko jeden. Znajdź znak, który tu nie pasuje.",
+      "hash": "c7f85f2209742926696c70a01ab48039cbee4fe1891c0289b3561b509840d522"
+    },
     "dialogi.WAW-A1-06.final": {
       "text": "Akt 1 ukończony! Mamy pierwszą wskazówkę i wiemy, gdzie szukać dalej.",
       "hash": "71f03845ea47b45b83f66aa35d003a64b5f48db88300493992218156dbad6377"
@@ -449,6 +453,10 @@
     "dialogi.WAW-A1-06.start_tekst": {
       "text": "Kieruję ruchem przy zamku. Zatrzymaj się na mój znak, nawet jeśli światło będzie zielone.",
       "hash": "a95651f8ee8a2ea19228464f4fb6bc454bbe9a0a96b580a4a99f87d83ad0a25c"
+    },
+    "dialogi.WAW-A1-06.znak": {
+      "text": "Znak ronda przed skrzyżowaniem ze światłami? Ten znak mówi nieprawdę, więc ktoś go tu przestawił.",
+      "hash": "95022803f62659e2f0691e9772a51f589c6788cdc582af93339169113133eb58"
     },
     "dialogi.WAW-A2-01.koniec_tekst": {
       "text": "Części na miejscu, ale ktoś znów przestawił sterownik.",
@@ -497,6 +505,10 @@
     "dialogi.WAW-A2-06.start_tekst": {
       "text": "Ktoś namalował swój znak przy wjeździe na most, sprawdź prawdziwe oznakowanie.",
       "hash": "361180f41e691d4ce5994eab55a3b9ef7bf9e838fe726e613c20df7d2e53a545"
+    },
+    "dialogi.WAW-A2-06.znak": {
+      "text": "Zakaz wjazdu rowerów na drodze dla rowerów? B-9 i C-13 tu się wykluczają, a ta droga jest dla rowerów.",
+      "hash": "8fce06da6ee295e62006277f15bad372b71792ebdd43dea704af6cccc434c2e2"
     },
     "dialogi.WAW-A3-01.koniec_tekst": {
       "text": "Ostrzeżenie dotarło, a przy parku ktoś widział Turbo.",
@@ -1602,9 +1614,37 @@
       "text": "Wróć przed linię i zatrzymaj się całkowicie przed znakiem STOP.",
       "hash": "2be4d70a6b7be735fd1a9e93b6156cc9fe002bd19b0c190db6e6f5fb167ee3d4"
     },
+    "misje.WAW-A1-06.podpowiedz": {
+      "text": "Spójrz na skrzyżowanie przy zamku. Jest tam rondo czy światła? Który znak mówi co innego?",
+      "hash": "b63d323167148004a6683fdf2370ca8a5e08f575b913ec882c5fc195da41f757"
+    },
+    "misje.WAW-A1-06.przestawiony": {
+      "text": "Mamy go! C-12 każe jechać dookoła ronda, a przy zamku są światła, nie rondo.",
+      "hash": "39fb72eef946b39ebbcd4c7f5ba7ee3eed1de2e9e3b09bc391491ad73b9aa6a0"
+    },
+    "misje.WAW-A1-06.wabik_a29": {
+      "text": "A-29 pasuje: przed Tobą są światła przy zamku. Szukaj dalej.",
+      "hash": "0acb00a595427e4815ba4d9b9b4763577b0d660c8f285a48200f1aa468e34fbe"
+    },
+    "misje.WAW-A1-06.wabik_d6": {
+      "text": "D-6 pasuje: tu naprawdę jest przejście dla pieszych. Szukaj dalej.",
+      "hash": "82614ca984bb738aee19a5c71efff860e3ee1a4c3ae20104d029309c921e76df"
+    },
     "misje.WAW-A2-02.powrot": {
       "text": "Wróć przed sygnalizator i zatrzymaj się przed skrętem na zielonej strzałce.",
       "hash": "2e518efaf6598a9f42d09a28a2c3f7bba79cf8b8a96e263d3c9cd2849f25c37e"
+    },
+    "misje.WAW-A2-06.podpowiedz": {
+      "text": "Którędy jedziesz: drogą dla rowerów czy chodnikiem? Który znak mówi, że rowerem tu nie wolno?",
+      "hash": "d586675370f8aa4de930ab695b280f17894a280f880d7a3d798b7ad032ad6b80"
+    },
+    "misje.WAW-A2-06.przestawiony": {
+      "text": "Mamy go! B-9 zakazuje wjazdu rowerów, a to droga dla rowerów. Tu pasuje C-13.",
+      "hash": "d7abf433075cc46727a488fda5807f2f5bfc22f211440dab5b7225191b16419e"
+    },
+    "misje.WAW-A2-06.wabik_c13": {
+      "text": "C-13 pasuje: właśnie jedziesz drogą dla rowerów przez most. Szukaj dalej.",
+      "hash": "91b839e8f66c41df15deb763e4661ccdc168f848fd1f94008838fe9225e4c003"
     },
     "misje.WAW-A3-02.cel1Feedback": {
       "text": "Franek ma siedem lat i jedzie chodnikiem pod opieką Kazika.",

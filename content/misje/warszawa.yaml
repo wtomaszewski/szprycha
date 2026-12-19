@@ -245,7 +245,15 @@
   cele:
     - { typ: dojedz, poi: posterunek_oli, opis: misje.WAW-A1-06.cel1 }
     - { typ: dojedz, poi: za_skrzyzowaniem, opis: misje.WAW-A1-06.cel2 }
-    - { typ: sfotografuj, poi: foto_znak, znak: znak-przestawiony, opis: misje.WAW-A1-06.cel3 }
+    - typ: sfotografuj
+      poi: foto_znak
+      znak: znak-przestawiony
+      opis: misje.WAW-A1-06.cel3
+      wyjasnienie: misje.WAW-A1-06.przestawiony
+      podpowiedz: misje.WAW-A1-06.podpowiedz
+      wabiki:
+        - { znak: zamek-wabik-d6, wyjasnienie: misje.WAW-A1-06.wabik_d6 }
+        - { znak: zamek-wabik-a29, wyjasnienie: misje.WAW-A1-06.wabik_a29 }
     - { typ: dojedz, poi: podpis_zakloczacza, opis: misje.WAW-A1-06.cel4 }
     - { typ: dojedz, poi: starowka_lacznik, opis: misje.WAW-A1-06.objazd1 }
     - { typ: dojedz, poi: bulwar_polnoc, opis: misje.WAW-A1-06.objazd2 }
@@ -256,7 +264,7 @@
     - { typ: dojedz, poi: starowka_lacznik, opis: misje.WAW-A1-06.objazd7 }
     - { typ: dojedz, poi: podpis_zakloczacza, opis: misje.WAW-A1-06.objazd8 }
   checkpointy: [posterunek_oli, za_skrzyzowaniem, bulwar_srodek, bulwary_noca]
-  reguly_cwiczone: [SYG-03, ZNAK-A7]
+  reguly_cwiczone: [SYG-03, GDZIE-06]
   zdarzenia_wymuszone:
     - { typ: polecenie_oli, przy: posterunek_oli, regula: SYG-03 }
   par_s: 205
@@ -438,7 +446,14 @@
   ruch_ai: false
   cele:
     - { typ: dojedz, poi: most_detektyw_srodek, opis: misje.WAW-A2-06.cel1 }
-    - { typ: sfotografuj, poi: most_detektyw_foto, opis: misje.WAW-A2-06.cel2, znak: most-detektyw-c13 }
+    - typ: sfotografuj
+      poi: most_detektyw_foto
+      opis: misje.WAW-A2-06.cel2
+      znak: most-detektyw-b9
+      wyjasnienie: misje.WAW-A2-06.przestawiony
+      podpowiedz: misje.WAW-A2-06.podpowiedz
+      wabiki:
+        - { znak: most-detektyw-c13, wyjasnienie: misje.WAW-A2-06.wabik_c13 }
     - { typ: dojedz, poi: bulwar_polnoc, opis: misje.WAW-A2-06.cel3 }
     - { typ: dojedz, poi: starowka_lacznik, opis: misje.WAW-A2-06.objazd1 }
     - { typ: dojedz, poi: bulwary_noca, opis: misje.WAW-A2-06.objazd2 }

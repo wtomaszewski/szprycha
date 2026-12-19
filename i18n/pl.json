@@ -610,7 +610,7 @@
     "swiatla_palac": "Spójrz na sygnalizator, który obowiązuje na przejeździe dla rowerów.",
     "zielona_strzalka": "Strzałka pozwala skręcić po zatrzymaniu i ustąpieniu pierwszeństwa.",
     "delikatny_czujnik": "Na nierównym odcinku zwolnij, żeby ochronić czujnik.",
-    "wskazowka_na_moscie": "Zatrzymaj się przy niebieskim znaku i dodaj zdjęcie do Albumu.",
+    "wskazowka_na_moscie": "Zatrzymaj się przy znakach na końcu mostu i znajdź ten, który tu nie pasuje.",
     "ulewa": "W ulewie włącz światła, a jeżeli wybierzesz chodnik, jedź powoli i ustępuj pieszym.",
     "eskorta_franka": "Franek jedzie z Kazikiem, pokaż im, jak bezpiecznie dotrzeć do parku.",
     "przejazd_kolejowy": "Przed torami zwolnij, sprawdź obie strony i zwróć uwagę na sygnały ostrzegawcze.",
@@ -1737,10 +1737,14 @@
     },
     "WAW-A1-06": {
       "tytul": "Błyskawica na znaku",
-      "opis": "Sprawdź, dlaczego znak przy zamku znalazł się w dziwnym miejscu.",
+      "opis": "Zakłócacz zostawił błyskawice na znakach za zamkiem. Znajdź znak, który tu nie pasuje.",
       "cel1": "Jedź do posterunku Sierżant Oli.",
       "cel2": "Zatrzymaj się przed linią i rusz dopiero na polecenie Oli.",
-      "cel3": "Przeprowadź rower przez zebrę, zatrzymaj się przy znaku i zrób zdjęcie.",
+      "cel3": "Przeprowadź rower przez zebrę. Znajdź znak, który tu nie pasuje, i zrób mu zdjęcie.",
+      "przestawiony": "Mamy go! C-12 każe jechać dookoła ronda, a przy zamku są światła, nie rondo.",
+      "wabik_d6": "D-6 pasuje: tu naprawdę jest przejście dla pieszych. Szukaj dalej.",
+      "wabik_a29": "A-29 pasuje: przed Tobą są światła przy zamku. Szukaj dalej.",
+      "podpowiedz": "Spójrz na skrzyżowanie przy zamku. Jest tam rondo czy światła? Który znak mówi co innego?",
       "cel4": "Poszukaj podpisu za zamkiem.",
       "objazd1": "Dojedź do łącznika Starówki i bulwarów.",
       "objazd2": "Zamelduj się na wysokości Centrum Nauki.",
@@ -1826,9 +1830,12 @@
     },
     "WAW-A2-06": {
       "tytul": "Detektyw na moście",
-      "opis": "Ktoś namalował swój znak przy wjeździe na most, sprawdź prawdziwe oznakowanie. Po zdjęciu sprawdź, dokąd prowadzi prawidłowo oznaczona droga, i wróć z meldunkiem.",
+      "opis": "Przy zjeździe z mostu Zakłócacz zostawił błyskawice na znakach. Znajdź znak, który tu nie pasuje. Potem sprawdź, dokąd prowadzi prawidłowo oznaczona droga, i wróć z meldunkiem.",
       "cel1": "Przejedź przez most po oznaczonej drodze rowerowej.",
-      "cel2": "Zatrzymaj się i zrób zdjęcie znaku C-13.",
+      "cel2": "Zatrzymaj się przy znakach na końcu mostu i zrób zdjęcie znaku, który tu nie pasuje.",
+      "przestawiony": "Mamy go! B-9 zakazuje wjazdu rowerów, a to droga dla rowerów. Tu pasuje C-13.",
+      "wabik_c13": "C-13 pasuje: właśnie jedziesz drogą dla rowerów przez most. Szukaj dalej.",
+      "podpowiedz": "Którędy jedziesz: drogą dla rowerów czy chodnikiem? Który znak mówi, że rowerem tu nie wolno?",
       "cel3": "Zanieś zdjęcie do punktu na bulwarach.",
       "objazd1": "Dołącz do łącznika ze Starówką.",
       "objazd2": "Jedź drogą rowerową w stronę fontann.",
@@ -2789,6 +2796,8 @@
     },
     "WAW-A1-06": {
       "start_tekst": "Kieruję ruchem przy zamku. Zatrzymaj się na mój znak, nawet jeśli światło będzie zielone.",
+      "detektyw": "Za zamkiem przy zebrze Zakłócacz oznaczył błyskawicą trzy znaki. Przestawił tylko jeden. Znajdź znak, który tu nie pasuje.",
+      "znak": "Znak ronda przed skrzyżowaniem ze światłami? Ten znak mówi nieprawdę, więc ktoś go tu przestawił.",
       "koniec_tekst": "Błyskawica i podpis „Zakłócacz”! Ktoś celowo przestawia znaki.",
       "final": "Akt 1 ukończony! Mamy pierwszą wskazówkę i wiemy, gdzie szukać dalej."
     },
@@ -2814,6 +2823,7 @@
     },
     "WAW-A2-06": {
       "start_tekst": "Ktoś namalował swój znak przy wjeździe na most, sprawdź prawdziwe oznakowanie.",
+      "znak": "Zakaz wjazdu rowerów na drodze dla rowerów? B-9 i C-13 tu się wykluczają, a ta droga jest dla rowerów.",
       "koniec_tekst": "Błyskawica to ślad Zawiły, a nadajnik wskazuje Pałac Kultury."
     },
     "WAW-A3-01": {

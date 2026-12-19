@@ -538,8 +538,24 @@ signs.push(
     affects: 'deptak',
     facing: 'W',
   }),
-  rect('znak-przestawiony', 3712, 373, 0, 0, {
-    code: 'A-7',
+  // WAW-A1-06: three signs on the sidewalk by the zebra behind the castle,
+  // all marked with the Disruptor's lightning. Only C-12 does not fit: the
+  // junction ahead has traffic lights, not a roundabout. D-6 marks the zebra
+  // and A-29 warns of the lights ahead, so both fit this place.
+  rect('znak-przestawiony', 3640, 373, 0, 0, {
+    code: 'C-12',
+    affects: 'zamek-E',
+    facing: 'E',
+    displayOnly: true,
+  }),
+  rect('zamek-wabik-d6', 3712, 373, 0, 0, {
+    code: 'D-6',
+    affects: 'zamek-E',
+    facing: 'E',
+    displayOnly: true,
+  }),
+  rect('zamek-wabik-a29', 3776, 373, 0, 0, {
+    code: 'A-29',
     affects: 'zamek-E',
     facing: 'E',
     displayOnly: true,
@@ -593,7 +609,15 @@ objectLayer('signs', [
       }),
     ];
   }),
-  rect('most-detektyw-c13', 2860, 327, 0, 0, {
+  // WAW-A2-06: the bike path off the bridge carries C-13, so the B-9 next
+  // to it, banning bicycles from that same path, is the one that does not fit.
+  rect('most-detektyw-b9', 2836, 327, 0, 0, {
+    code: 'B-9',
+    affects: 'ddr-most',
+    facing: 'W',
+    displayOnly: true,
+  }),
+  rect('most-detektyw-c13', 2876, 327, 0, 0, {
     code: 'C-13',
     affects: 'ddr-most',
     facing: 'E',
@@ -750,7 +774,9 @@ objectLayer('pois', [
   rect('patrol_start', 3248, 480, 0, 0, { heading: 0 }),
   rect('posterunek_oli', 3300, 456, 51, 54, { heading: 0 }),
   rect('za_skrzyzowaniem', 3540, 452, 60, 58),
-  rect('foto_znak', 3678, 366, 62, 18),
+  // Wide enough for all three WAW-A1-06 signs. Its centre lies between C-12
+  // and D-6, so the goal arrow leads to the place, not to one sign.
+  rect('foto_znak', 3556, 366, 240, 18),
   rect('podpis_zakloczacza', 3798, 316, 72, 62),
 ]);
 objectLayer('race_routes', [

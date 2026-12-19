@@ -51,6 +51,15 @@ export class RouteCatalog implements RouteCatalogData {
   readonly clientPositions: Readonly<Partial<Record<string, Vec2>>>;
 
   constructor(city: CampaignCity, world: WorldModel, content: Rules) {
+    // A detective's odd sign stands where it does not fit, so no order asks
+    // for a photo of it as an example of its rule.
+    const oddSigns = new Set(
+      content.misje.flatMap(({ cele }) =>
+        cele.flatMap((goal) =>
+          goal.typ === 'sfotografuj' && goal.wabiki ? [goal.znak] : [],
+        ),
+      ),
+    );
     const original = missionCity.safeParse(city).data;
     const scale = world.metersPerPixel;
     const generated = new Map<string, PointOfInterest>();
@@ -170,10 +179,12 @@ export class RouteCatalog implements RouteCatalogData {
       const proof = validateRoute(world, content, steps);
       if (!proof || proof.metres < 3 || proof.seconds > 240) return;
       const last = steps.at(-1)!.poi;
-      const signs = world.signs.filter((sign) =>
-        last.width === 0
-          ? Math.hypot(last.x - sign.x, last.y - sign.y) <= 1.5
-          : contains(last, sign),
+      const signs = world.signs.filter(
+        (sign) =>
+          !oddSigns.has(sign.id) &&
+          (last.width === 0
+            ? Math.hypot(last.x - sign.x, last.y - sign.y) <= 1.5
+            : contains(last, sign)),
       );
       const centre = poiCentre(last);
       const safeStop =

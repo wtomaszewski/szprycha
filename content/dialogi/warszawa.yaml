@@ -80,8 +80,14 @@ dialogi:
       - postac: sierzant_ola
         emocja: neutral
         tekst: dialogi.WAW-A1-06.start_tekst
+      - postac: sierzant_ola
+        emocja: neutral
+        tekst: dialogi.WAW-A1-06.detektyw
   - id: dialogi.WAW-A1-06.koniec
     linie:
+      - postac: sierzant_ola
+        emocja: surprised
+        tekst: dialogi.WAW-A1-06.znak
       - postac: lena_mapa
         emocja: surprised
         tekst: dialogi.WAW-A1-06.koniec_tekst
@@ -128,6 +134,7 @@ dialogi:
       - { postac: sierzant_ola, emocja: neutral, tekst: dialogi.WAW-A2-06.start_tekst }
   - id: dialogi.WAW-A2-06.koniec
     linie:
+      - { postac: sierzant_ola, emocja: proud, tekst: dialogi.WAW-A2-06.znak }
       - { postac: sierzant_ola, emocja: happy, tekst: dialogi.WAW-A2-06.koniec_tekst }
 
   - id: dialogi.WAW-A3-01.start
