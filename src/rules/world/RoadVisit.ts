@@ -111,8 +111,18 @@ export class RoadVisit {
         ({ code, affects, displayOnly }) =>
           code === 'D-3' && affects === roadway!.id && !displayOnly,
       );
+    const laneDirection =
+      zone?.kind === 'bike_lane' &&
+      zone.direction &&
+      sideVector[zone.direction];
+    // Przecięcie pasa w poprzek nie jest jazdą pod prąd (#333).
+    const againstBikeLane =
+      laneDirection &&
+      Math.cos(rider.heading) * laneDirection.x +
+        Math.sin(rider.heading) * laneDirection.y <=
+        -Math.SQRT1_2;
     const wrongWay =
-      zone?.kind === 'bike_lane' && !zones.followsBikePath
+      zone?.kind === 'bike_lane' && againstBikeLane
         ? zone
         : againstRoadDirection
           ? roadway

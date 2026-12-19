@@ -57,7 +57,7 @@ W `m3c-part2.yaml` pole `objects` dodaje obiekty do wskazanych warstw Tiled, a `
 
 | Detektor | Przypadki w YAML |
 | --- | --- |
-| GDZIE-02 | Kierunek zgodny, jazda pod prąd, prowadzenie roweru |
+| GDZIE-02 | Kierunek zgodny, jazda pod prąd (także ukośnie), prowadzenie roweru, przecięcie pasa w poprzek |
 | GDZIE-03 | Prawa krawędź, jazda lewą stroną, przygotowanie lewego skrętu |
 | GDZIE-03b | Pobocze przejezdne, nieprzejezdne i w przeciwnym kierunku |
 | GDZIE-07 | Granica 20 km/h, przekroczenie limitu, konflikt z pieszym |
