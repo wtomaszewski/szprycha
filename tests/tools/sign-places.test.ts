@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
 import {
@@ -153,7 +154,12 @@ describe('Aleja znaków', () => {
     without.layers = without.layers.filter(({ name }) => name !== 'exhibits');
     const plain = new WorldModel(without, kafel_m);
     expect(plain.exhibits).toEqual([]);
-    expect({ ...town, exhibits: [] }).toEqual({ ...plain });
+    // isDeepStrictEqual: the same structural check as toEqual (plus
+    // prototypes), without the 2–3 s of matcher bookkeeping on a whole map
+    // that pushed this test past the 5 s timeout in CI.
+    expect(isDeepStrictEqual({ ...town, exhibits: [] }, { ...plain })).toBe(
+      true,
+    );
   });
 
   test('boards stand on the sidewalk, clear of the kerb, signs, props and points of interest', () => {

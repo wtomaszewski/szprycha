@@ -1,16 +1,93 @@
 import type { GameContent } from '../content/schemas';
 import type { ProgressProfile } from '../core/progressStore';
+import { lightsRequired } from '../rules/detectors/MSC-04';
+import { distanceInto } from '../rules/priority/ConflictGeometry';
 import type { EnvState, RiderState, Vec2 } from '../rules/types';
 import {
+  contains,
   distanceToLine,
   lateralOffset,
+  type Crossing,
   type Lane,
   type WorldModel,
 } from '../rules/world/WorldModel';
 
 export type ContextHint =
-  'MAN-01' | 'MAN-07' | 'PIER-01' | 'PIER-08' | 'ZNAK-STOP';
+  | 'GDZIE-06'
+  | 'MAN-01'
+  | 'MAN-07'
+  | 'MSC-04'
+  | 'PIER-01'
+  | 'PIER-08'
+  | 'ZNAK-STOP';
 type Profile = Pick<ProgressProfile, 'mastery' | 'hints'>;
+
+/** Controls worth highlighting right now (docs/08 §Sterowanie). */
+export interface ControlCues {
+  lights: boolean;
+  dismount: boolean;
+}
+
+// Time to slow down and get off before the crossing, as for other approach hints.
+const DISMOUNT_LOOKAHEAD_S = 4;
+const DISMOUNT_MIN_M = 3;
+const DISMOUNT_MAX_M = 20;
+// Only a course at most 30° from the crossing's axis leads onto the stripes.
+const DISMOUNT_COURSE_COS = Math.cos(Math.PI / 6);
+// A course must hold briefly, so a sweep of the heading does not flash the cue.
+const DISMOUNT_HOLD_S = 0.25;
+
+/**
+ * Distance to a pedestrian crossing entered through a stripe end (the face
+ * across its axis), 0 when already on it, or Infinity. A ray that grazes the
+ * side of the zebra while the rider follows the road does not count.
+ */
+function intoStripes(crossing: Crossing, pos: Vec2, dx: number, dy: number) {
+  if (contains(crossing, pos)) return 0;
+  const alongX = crossing.axis === 'x';
+  const along = alongX ? dx : dy;
+  if (Math.abs(along) < DISMOUNT_COURSE_COS) return Infinity;
+  const start = alongX ? crossing.x : crossing.y;
+  const size = alongX ? crossing.width : crossing.height;
+  const distance =
+    ((along > 0 ? start : start + size) - (alongX ? pos.x : pos.y)) / along;
+  if (distance < 0) return Infinity;
+  const side = alongX ? crossing.y : crossing.x;
+  const hit = (alongX ? pos.y : pos.x) + (alongX ? dy : dx) * distance;
+  return hit >= side && hit < side + (alongX ? crossing.height : crossing.width)
+    ? distance
+    : Infinity;
+}
+
+/** Kind of the first crossing the rider's current course enters. */
+function crossingAhead(world: WorldModel, rider: RiderState) {
+  const range = Math.min(
+    DISMOUNT_MAX_M,
+    Math.max(DISMOUNT_MIN_M, rider.speed * DISMOUNT_LOOKAHEAD_S),
+  );
+  const dx = Math.cos(rider.heading);
+  const dy = Math.sin(rider.heading);
+  const horizontal = Math.abs(dx) > Math.abs(dy);
+  let nearest = range;
+  let kind: Crossing['kind'] | undefined;
+  for (const crossing of world.crossings) {
+    let distance: number;
+    if (crossing.kind === 'pedestrian')
+      distance = intoStripes(crossing, rider.pos, dx, dy);
+    else {
+      // Any other crossing on the course, e.g. a bike crossing beside the
+      // zebra, comes first. Same course test as ZoneTracker.
+      if ((crossing.axis === 'x') !== horizontal) continue;
+      distance = distanceInto(crossing, rider.pos, rider.heading);
+    }
+    if (distance < nearest || (distance === nearest && kind === 'pedestrian')) {
+      nearest = distance;
+      kind = crossing.kind;
+    }
+  }
+  // Already on the crossing: GDZIE-06 has been decided.
+  return nearest > 0 ? kind : undefined;
+}
 
 // SzprychaApp points to a waypoint, not a sequence of turns. Only suggest a
 // turn when the waypoint lies down a permitted side arm of this junction.
@@ -60,11 +137,16 @@ export class ContextHints {
   private stoppedAt?: number;
   private current?: ContextHint;
   private priorityShown = false;
+  private dismountSince?: number;
+  private lightsHintShown = false;
+  readonly cues: ControlCues = { lights: false, dismount: false };
 
   constructor(
     private readonly world: WorldModel,
     private readonly balance: GameContent['balans'],
     private readonly exam: boolean,
+    /** MSC-04 reaction window from the rule engine, so both always agree. */
+    private readonly lightsGraceUntil: () => number,
   ) {}
 
   // Missions defer profile updates until the end of the attempt.
@@ -91,16 +173,46 @@ export class ContextHints {
   ) {
     if (lane !== this.lane) {
       this.lane = lane;
-      this.stoppedAt = this.current = undefined;
+      this.stoppedAt = undefined;
+      // Crossings and lights do not belong to an approach lane.
+      if (this.current !== 'GDZIE-06' && this.current !== 'MSC-04')
+        this.current = undefined;
       this.priorityShown = false;
     }
-    const next =
-      !this.exam &&
-      profile.hints !== 'finish' &&
-      rider.mode === 'riding' &&
-      lane
-        ? this.select(rider, lane, at, env, profile, goal)
-        : undefined;
+    const enabled = !this.exam && profile.hints !== 'finish';
+    const riding = rider.mode === 'riding';
+    const lightsOff =
+      !!rider.lights && !(rider.lights.front && rider.lights.rear);
+    this.cues.lights = enabled && lightsRequired(env) && lightsOff;
+    const ahead =
+      enabled && riding && crossingAhead(this.world, rider) === 'pedestrian';
+    if (!ahead) this.dismountSince = undefined;
+    else if (this.dismountSince === undefined || at < this.dismountSince)
+      this.dismountSince = at;
+    this.cues.dismount =
+      this.dismountSince !== undefined &&
+      at - this.dismountSince >= DISMOUNT_HOLD_S;
+    // A lane hint may cover the whole reaction window. Then the lights hint
+    // follows it once, for as long as the window lasts.
+    const graceUntil = this.lightsGraceUntil();
+    const lightsWindow =
+      at < graceUntil ||
+      (!this.lightsHintShown &&
+        at < graceUntil + this.balance.silnik.swiatla_okno_reakcji_s);
+    let next: ContextHint | undefined;
+    if (enabled && riding) {
+      if (this.cues.dismount && this.eligible('GDZIE-06', profile))
+        next = 'GDZIE-06';
+      else if (lane) next = this.select(rider, lane, at, env, profile, goal);
+      if (
+        !next &&
+        this.cues.lights &&
+        lightsWindow &&
+        this.eligible('MSC-04', profile)
+      )
+        next = 'MSC-04';
+    }
+    if (next === 'MSC-04') this.lightsHintShown = true;
     if (next && next !== this.current) this.seen.add(next);
     this.current = next;
     return next;

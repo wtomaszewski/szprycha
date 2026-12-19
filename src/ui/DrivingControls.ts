@@ -1,5 +1,6 @@
 import type { DriveInput, Scheme, RiderState } from '../gameplay/bicycle';
 import { ui } from '../core/presentation';
+import type { ControlCues } from '../gameplay/ContextHints';
 import { CAMERA_HEIGHT_PX, MIN_CAMERA_HEIGHT_PX } from '../render/projection';
 import { graphicsQualities, type ProgressStore } from '../core/progressStore';
 import {
@@ -596,6 +597,16 @@ export class DrivingControls {
       this.onPause();
       if (explicit) this.onPauseOpened?.();
     }
+  }
+
+  /** Highlights the touch buttons for the controls a context cue points at. */
+  setCues({ lights, dismount }: ControlCues) {
+    for (const [button, on] of [
+      [this.lightButton, lights],
+      [this.toggleLabel, dismount],
+    ] as const)
+      if (button.classList.contains('control-cue') !== on)
+        button.classList.toggle('control-cue', on);
   }
 
   setLights(on: boolean) {
