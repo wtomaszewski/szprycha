@@ -3,7 +3,12 @@ import effectsUrl from '../../assets/generated/city-effects.png?url';
 import type { Rider } from '../gameplay/bicycle';
 import type { Vec2 } from '../rules/types';
 import { CityProps } from './CityProps';
-import { EFFECT_TILE, effectFrame, sceneDepth } from './effectFrames';
+import {
+  EFFECT_TILE,
+  effectFrame,
+  nightShade,
+  sceneDepth,
+} from './effectFrames';
 
 export function loadCityEffects(scene: Scene) {
   if (!scene.textures.exists('city-effects'))
@@ -32,7 +37,7 @@ export class NightLighting {
     neons: readonly Neon[],
   ) {
     this.ambient = scene.add
-      .rectangle(0, 0, 1, 1, 0x29366f, 0.64)
+      .rectangle(0, 0, 1, 1, nightShade.colour, nightShade.alpha)
       .setDepth(sceneDepth.night)
       .setBlendMode(BlendModes.MULTIPLY)
       .setVisible(false);
@@ -127,7 +132,10 @@ export class NightLighting {
     if (!night && !this.ambient.visible) return reflecting;
     this.ambient
       .setVisible(night)
-      .setFillStyle(0x29366f, reduced ? 0.46 : 0.64);
+      .setFillStyle(
+        nightShade.colour,
+        reduced ? nightShade.reducedAlpha : nightShade.alpha,
+      );
     const x = camera.scrollX + camera.width / 2;
     const y = camera.scrollY + camera.height / 2;
     const halfWidth = camera.width / (2 * camera.zoom);

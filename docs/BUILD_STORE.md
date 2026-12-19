@@ -44,6 +44,8 @@ Przepisz nazwę, opis i kategorię z [`content/sklep.yaml`](../content/sklep.yam
 
 Po M25 sprawdź w pełnym opisie także ćwiczenia w Miasteczku Ruchu Drogowego. Rondo i kontrapas można przejechać rowerem. Żeby rozpocząć scenkę pierwszej pomocy, w wolnej jeździe zsiądź z roweru i podejdź na środek placu przy szkole.
 
+Po M26 pełny opis podaje liczbę znaków w Albumie Znaków. Test `tests/tools/store-copy.test.ts` porównuje ją z `content/znaki.yaml`. Znaki, których nie ma przy trasach, gracz fotografuje na planszach Alei znaków w Miasteczku. Kadr `04-album-znakow.png` pozostaje bez zmian.
+
 ## Checklista wydania
 
 - [ ] **Krok wydawcy.** Potwierdź dane kont Google Play Console i Apple Developer / App Store Connect, identyfikatory paczek i dostęp do podpisywania.

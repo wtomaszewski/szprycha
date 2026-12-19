@@ -8,9 +8,13 @@ import type { AgentState, EnvState, Vec2 } from '../../rules/types';
 import {
   lateralOffset,
   sideVector,
+  type Exhibit,
   type WorldModel,
 } from '../../rules/world/WorldModel';
 import { signIllustration } from '../../ui/SignIllustration';
+import { exhibitBoard } from '../../gameplay/signPhoto';
+import { drawExhibitBoard } from '../exhibitBoardArt';
+import { nightShade } from '../effectFrames';
 import type { Block } from '../projection';
 import {
   bicyclePlate,
@@ -28,6 +32,10 @@ import { project } from './projection';
 import { Streets } from './Streets';
 
 type Image = HTMLCanvasElement | HTMLImageElement;
+/** Meters per board dot in this view: a board is 1.05 m wide, like a sign. */
+const boardDot = 1.05 / exhibitBoard.board.width;
+/** Leg height in board dots, so a board's top stands about 1.7 m high. */
+const boardLegs = 13;
 type Variants = (width: number, height: number) => HTMLCanvasElement;
 interface Sprite {
   depth: number;
@@ -51,6 +59,13 @@ export class HandlebarCamera {
   private readonly sprites = new Map<string, Image>();
   private readonly variants = new Map<string, Variants>();
   private readonly trees: Vec2[];
+  /** Aleja znaków boards, drawn once their album illustration has loaded. */
+  private readonly boards: {
+    exhibit: Exhibit;
+    illustration?: HTMLImageElement;
+    art?: HTMLCanvasElement;
+  }[];
+  private readonly boardArt = new Set<Image>();
   private viewport?: {
     width: number;
     height: number;
@@ -92,6 +107,13 @@ export class HandlebarCamera {
       this.sprites.set(code, image ?? streetSign(code));
     }
     this.sprites.set('T-22', bicyclePlate());
+    this.boards = world.exhibits.map((exhibit) => ({
+      exhibit,
+      illustration:
+        exhibit.kind === 'board'
+          ? signIllustration(exhibit.code, '')
+          : undefined,
+    }));
     const canvas = this.ctx.canvas;
     this.frameElement.className = 'handlebar-frame';
     this.frameElement.append(canvas);
@@ -352,6 +374,27 @@ export class HandlebarCamera {
         if (plate) add(sign, plate, 1.05, 0.59, 1.06);
       }
     }
+    for (const board of this.boards) {
+      const { exhibit, illustration } = board;
+      if (
+        !board.art &&
+        (exhibit.kind === 'header' || illustration?.naturalWidth)
+      ) {
+        board.art = drawExhibitBoard(exhibit, illustration, boardLegs);
+        if (board.art) this.boardArt.add(board.art);
+      }
+      if (!board.art) continue;
+      // A board is as wide as a sign face, so one right beside the sidewalk
+      // does not cover the view ahead, and its long legs lift the code above
+      // the handlebar.
+      const { width, height } = exhibitBoard[exhibit.kind];
+      add(
+        exhibit,
+        board.art,
+        width * boardDot,
+        (height - 1 + boardLegs) * boardDot,
+      );
+    }
     for (const crossing of this.world.crossings) {
       const light = crossing.signal;
       if (!light) continue;
@@ -411,8 +454,10 @@ export class HandlebarCamera {
       );
     }
     queue.sort((a, b) => b.depth - a.depth);
+    let boards = 0;
     for (const sprite of queue) {
       const { x, y, w: width, h: height, bottom, image, depth } = sprite;
+      let shown = false;
       // Clip individual spans, so a car can emerge gradually from behind a corner.
       const end = Math.min(w, x + width);
       let left = Math.max(x, 0);
@@ -439,11 +484,16 @@ export class HandlebarCamera {
         }
         c.drawImage(image, x, y, width, height);
         c.restore();
+        shown = true;
         left = right;
       }
+      if (shown && this.boardArt.has(image)) boards++;
     }
+    // Aleja znaków boards in sight, for tests like the main canvas data.
+    if (canvas.dataset.boards !== String(boards))
+      canvas.dataset.boards = String(boards);
     if (night || env.visibilityLow) {
-      c.fillStyle = night ? '#191c46a0' : '#c0cbdc55';
+      c.fillStyle = night ? nightShade.handlebar : '#c0cbdc55';
       c.fillRect(0, 0, w, h);
     }
     const scale = Math.max(

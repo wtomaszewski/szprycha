@@ -6,6 +6,13 @@ import type { GameContent } from '../../src/content/schemas';
 import { cityPin } from './city-picker';
 import { answer, parentZone } from './helpers/parent-gate';
 import { profile } from './helpers/profile';
+import {
+  expectCardInView,
+  expectWholeWords,
+  missingCard,
+  openMissingSigns,
+  silhouetteContrast,
+} from './helpers/album';
 
 type Insets = { top: number; right: number; bottom: number; left: number };
 const buttons = 'button:not([hidden])';
@@ -147,6 +154,62 @@ for (const { width, height, insets } of [
       hasTouch: true,
       reducedMotion: 'reduce',
       actionTimeout: 10_000,
+    });
+
+    test('largest · Album Znaków with silhouettes and hints (#317)', async ({
+      page,
+      context,
+    }, info) => {
+      await page.goto('/');
+      const canvas = page.locator('canvas');
+      await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
+      await profile(page, {
+        reducedEffects: true,
+        colorblind: true,
+        resultsTextSize: 'largest',
+      });
+      await page.reload();
+      await expect(canvas).toHaveAttribute('data-scene', 'MainMenu');
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-text-size',
+        'largest',
+      );
+      const album = await openMissingSigns(page, (target) => target.tap());
+      await fits(page, album, insets);
+      await checkControls(page, album.locator(targets), insets);
+      const measurements: string[] = [];
+      // A board-only sign and one with the longest hint.
+      for (const code of ['A-1', 'B-2']) {
+        const card = missingCard(album, code);
+        await card.scrollIntoViewIfNeeded();
+        await fits(page, card, insets);
+        await expectWholeWords(card.locator('p'));
+        measurements.push(
+          'Sylwetka ' +
+            code +
+            ' ' +
+            (await silhouetteContrast(card)).toFixed(2),
+          await inkContrast(card.locator('h3'), 'Kod ' + code),
+          await inkContrast(card.locator('p'), 'Podpowiedź ' + code),
+        );
+      }
+      await album.locator('summary').focus();
+      await page.keyboard.press('Tab');
+      const first = missingCard(album, 'A-1');
+      await expectCardInView(first);
+      measurements.push(await focusContrast(page, first, 'Obrys kafla'));
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: info.outputPath(width + 'x' + height + '-album.png'),
+        scale: 'css',
+        animations: 'disabled',
+      });
+      await info.attach('Kontrast (WCAG)', {
+        body: measurements.join('\n'),
+        contentType: 'text/plain',
+      });
     });
 
     for (const size of ['medium', 'largest'] as const) {

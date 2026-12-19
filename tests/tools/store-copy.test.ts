@@ -61,3 +61,13 @@ it.each([
     }).success,
   ).toBe(false);
 });
+
+it('counts every sign of the Album and points to the Aleja znaków (#317)', () => {
+  const { znaki } = parse(readFileSync('content/znaki.yaml', 'utf8')) as {
+    znaki: unknown[];
+  };
+  expect(copy.pelny_opis).toContain(
+    `W Albumie Znaków zbierzesz zdjęcia wszystkich ${znaki.length} znaków`,
+  );
+  expect(copy.pelny_opis).toContain('Alei znaków w Miasteczku');
+});
