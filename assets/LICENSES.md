@@ -164,6 +164,10 @@ Plansze Alei znaków rysuje `src/render/ExhibitBoards.ts` w kodzie gry: ciemny o
 
 Wiadukt kolejowy, wiadukt obwodnicy, filary i nasyp rysuje w kodzie gry `src/render/viaductArt.ts` (widok z góry, przez `src/render/BlockArt.ts`) oraz `src/render/handlebar/art.ts` i `src/render/handlebar/Streets.ts` (widok z kierownicy), w kolorach z `assets/palette.hex`. To goły beton, tłuczeń, podkłady, szyny, bariery i trawa, bez napisów, logotypów, barw ani oznaczeń przewoźników czy zarządcy kolei. Rozmieszczenie zapisuje `tools/wroclaw-viaducts.ts`: pomosty w warstwie `map_decorations`, filary i nasyp w warstwie `blocks`. Bez plików z sieci i nowych zależności. Zrzuty w `docs/screenshots/336/` wykonano lokalnie w Chromium za pomocą Playwright.
 
+## Latarnik na Ostrowie Tumskim (#336)
+
+Latarnika rysuje w kodzie gry `src/render/Lamplighter.ts` (widok z góry) oraz `src/render/handlebar/lamplighterArt.ts` (widok z kierownicy). To granatowy płaszcz, czapka z daszkiem i tyczka z płomykiem, w kolorach z `assets/palette.hex`. Poświata płomyka to istniejąca klatka `lamp` z `assets/generated/city-effects.png`. Trasę zapisuje `tools/wroclaw-scenery.ts` w warstwie `map_decorations`. Bez logotypów, nazw firm, plików z sieci i nowych zależności. Zrzuty w `docs/screenshots/336/` wykonano lokalnie w Chromium za pomocą Playwright.
+
 ## Audyt po M26 (#317)
 
 Plansze Alei znaków rysuje teraz wspólny moduł `src/render/exhibitBoardArt.ts`, z którego korzystają `src/render/ExhibitBoards.ts` (widok z góry) i `src/render/handlebar/HandlebarCamera.ts` (widok z kierownicy). Pas z kodem ma barwę `#1a1c2c`, a kod `#f4f4f4`. Napis tablic nagłówkowych ma barwę `#1a1c2c`. Wszystkie te kolory pochodzą z `assets/palette.hex`. W widoku z kierownicy plansza ma dłuższe nóżki z tego samego rysunku. Sylwetki w Albumie to nadal ilustracje z `assets/generated/signs/` z filtrem CSS. Zrzuty w `docs/screenshots/317/` wykonano lokalnie w Chromium za pomocą Playwright. Bez nowych plików graficznych, plików z sieci i zależności.

@@ -29,6 +29,15 @@ export function missionTime(
   return 'day';
 }
 
+/** Ride time when dusk falls, the moment `missionTime` leaves 'day'. */
+export function duskStartsAt(
+  world: WorldModel,
+  mission: MissionDefinition | undefined,
+) {
+  if (mission?.start.noc || mission?.start.zmrok) return 0;
+  return !mission || !world.duskInFreeRideOnly ? world.duskAt : Infinity;
+}
+
 export function missionEnvironment(
   world: WorldModel,
   mission?: MissionDefinition,

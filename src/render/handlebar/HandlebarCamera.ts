@@ -15,6 +15,8 @@ import { signIllustration } from '../../ui/SignIllustration';
 import { exhibitBoard } from '../../gameplay/signPhoto';
 import { drawExhibitBoard } from '../exhibitBoardArt';
 import { nightShade } from '../effectFrames';
+import { lamplighterSprite } from './lamplighterArt';
+import type { LamplighterPose } from '../../gameplay/lamplighter';
 import type { Block } from '../projection';
 import {
   bicyclePlate,
@@ -94,6 +96,8 @@ export class HandlebarCamera {
   private readonly position = { x: 0, y: 0 };
   private fade = 0;
   private yaw = 0;
+  /** The Ostrów lamplighter in metres, updated by the City scene each frame. */
+  lamplighter?: Vec2 & { pose: LamplighterPose; step: number };
 
   constructor(
     private world: WorldModel,
@@ -484,6 +488,19 @@ export class HandlebarCamera {
         0.94,
         1.4,
         1.65,
+      );
+    }
+    if (this.lamplighter) {
+      const { pose, step } = this.lamplighter;
+      // Walking alternates the stride frame with the standing one.
+      const stance = pose === 'walk' && step % 2 === 0 ? 'idle' : pose;
+      add(
+        this.lamplighter,
+        this.sizes('lamplighter-' + stance, (scale) =>
+          lamplighterSprite(scale, stance),
+        ),
+        0.8,
+        2,
       );
     }
     queue.sort((a, b) => b.depth - a.depth);

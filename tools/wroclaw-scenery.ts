@@ -381,6 +381,16 @@ export function wroclawScenery({
       decorations.push(
         rect(`schodki-${x}-${y}`, x, y, 0, 0, { kind: 'river-steps' }),
       );
+  // Ostrów Tumski (docs/05 §2): at dusk the lamplighter leaves his bench and
+  // lights the gas lamps along the cathedral pavement, then walks back.
+  const lamplighter = {
+    ...rect('latarnik-trasa', 2792, 1338, 0, 0, { kind: 'lamplighter' }),
+    polyline: [
+      { x: 0, y: 0 },
+      { x: 358, y: 0 },
+    ],
+  };
+  decorations.push(lamplighter);
 
   // Keep the original save IDs, including the first three campaign POIs.
   const collectibles: ReturnType<typeof rect>[] = [];
