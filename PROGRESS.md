@@ -2,6 +2,8 @@
 
 Stan na 19.12.2026.
 
+Zgłoszenie #335 — [Praga](docs/05_mapy.md) ma plac zabaw na trawniku między parkingiem osiedla a ścieżką przy szkole, a [Wyspa Słodowa](docs/05_mapy.md) małą scenę plenerową i cztery grupki młodzieży na trawie. To wyłącznie dekoracje widoczne z góry i z kierownicy, w dzień i w nocy. Nie trafiają do `WorldModel` i nie zasłaniają jezdni, chodników, przejść ani ścieżek, co sprawdza test. [Zrzuty](docs/screenshots/335/).
+
 M25b (#303) — [Miasteczko Ruchu](docs/05_mapy.md#ćwiczenia-w-miasteczku-m25b) ma [13/13 sytuacji i 7/7 modułów](docs/coverage.md#miasteczko-wspólny-hub). Doszły przejezdne pobocze, objazd przy B-9, kontrapas z B-2 i T-22 oraz ćwiczenie pierwszej pomocy w wolnej jeździe. Mapa nadal ma 80 × 60 kafli. Trzy porady czekają na nagranie.
 
 Zgłoszenie #336, część 1 — [Wrocław](docs/05_mapy.md) ma wiadukt kolejowy przy dworcu (Południe, nad ulicą na północ od skrzyżowania Dworzec) i wiadukt obwodnicy na nasypie (Zachód, obok strefy B-9). Pomost to blok 2.5D zawieszony dwa piętra nad jezdnią: widać go z góry i z kierownicy, a pod spodem przejeżdżają rowery i auta. Kolizje mają tylko filary i nasyp, stojące na trawie poza jezdnią, pasami, chodnikami i przejściami, co sprawdza `tests/viaducts.test.ts`. Detektory zasad i ruch AI się nie zmieniają. [Zrzuty](docs/screenshots/336/).

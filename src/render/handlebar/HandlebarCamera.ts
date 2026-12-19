@@ -21,12 +21,30 @@ import {
   cockpit,
   instruments,
   participant,
+  playgroundSprite,
   signalFace,
+  stageSprite,
   surface,
   tree,
   streetSign,
   crossingFace,
+  youthSprite,
 } from './art';
+import type { StandingDecoration } from '../ParkArt';
+
+/** Billboard size in metres for each upright map decoration. */
+const standingArt: Record<
+  string,
+  {
+    width: number;
+    height: number;
+    draw: (scale: number, variant: number) => HTMLCanvasElement;
+  }
+> = {
+  playground: { width: 6.4, height: 2.8, draw: playgroundSprite },
+  'open-air-stage': { width: 5, height: 3.5, draw: stageSprite },
+  'youth-group': { width: 1.9, height: 0.9, draw: youthSprite },
+};
 import { artGrid, spriteScale } from './grid';
 import { project } from './projection';
 import { Streets } from './Streets';
@@ -59,6 +77,7 @@ export class HandlebarCamera {
   private readonly sprites = new Map<string, Image>();
   private readonly variants = new Map<string, Variants>();
   private readonly trees: Vec2[];
+  private readonly standing: (Vec2 & { kind: string; variant: number })[];
   /** Aleja znaków boards, drawn once their album illustration has loaded. */
   private readonly boards: {
     exhibit: Exhibit;
@@ -85,6 +104,7 @@ export class HandlebarCamera {
     look: RiderLook,
     private collectionSheet: HTMLImageElement,
     private collectibles?: CityCollectibles,
+    standing: readonly StandingDecoration[] = [],
   ) {
     this.bar = cockpit(outfit, look);
     const m = world.metersPerPixel;
@@ -101,6 +121,9 @@ export class HandlebarCamera {
     this.trees = props
       .filter((p) => p.kind === 'tree')
       .map((p) => ({ x: p.x * m, y: p.y * m }));
+    this.standing = standing
+      .filter(({ kind }) => kind in standingArt)
+      .map((d) => ({ ...d, x: d.x * m, y: d.y * m }));
     for (const { code } of world.signs) {
       if (this.sprites.has(code)) continue;
       const image = signIllustration(code, '');
@@ -270,6 +293,16 @@ export class HandlebarCamera {
     });
     const foliage = this.sizes('tree', tree);
     for (const point of this.trees) add(point, foliage, 3, 4.5);
+    for (const decoration of this.standing) {
+      const { kind, variant } = decoration;
+      const { width, height, draw } = standingArt[kind]!;
+      add(
+        decoration,
+        this.sizes(kind + variant, (scale) => draw(scale, variant)),
+        width,
+        height,
+      );
+    }
     const actor = (
       point: Vec2,
       kind: AgentState['kind'],
