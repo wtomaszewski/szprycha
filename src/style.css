@@ -366,6 +366,31 @@ html[data-gamepad-navigation]
 .ride-status-icon[data-icon='lights'] {
   --icon-frame: 1;
 }
+/* docs/08 §Sterowanie: kontekstowe wyróżnienie świateł i „Zsiądź”.
+   Ciemny pierścień zapewnia kontrast ≥ 3:1 na każdym tle. */
+.control-cue {
+  border-color: var(--ui-accent);
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ui-bg);
+  color: var(--ui-accent);
+}
+.ride-equipment-state.control-cue {
+  border-radius: 4px;
+}
+.control-cue .ride-status-icon {
+  color: var(--ui-accent);
+}
+@keyframes control-cue {
+  to {
+    scale: 1.12;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduced-effects]) .control-cue {
+    animation: control-cue 0.6s ease-in-out infinite alternate;
+  }
+}
 .ride-status-icon[data-icon='day'] {
   --icon-frame: 2;
 }
@@ -642,6 +667,35 @@ html[data-gamepad-navigation]
   --icon-frame: 15;
   color: #b13e53;
   background: #ffffff;
+}
+.context-hint[data-rule='MSC-04'] {
+  --icon-frame: 1;
+}
+/* Brak piktogramu zejścia w arkuszu ikon: ten sam symbol co przycisk dotykowy. */
+.context-hint[data-rule='GDZIE-06']::before {
+  content: '⇅';
+  display: grid;
+  place-items: center;
+  background: none;
+  mask: none;
+  font:
+    bold 22px/1 system-ui,
+    sans-serif;
+}
+.context-hint[data-key] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.context-hint[data-key]::after {
+  content: attr(data-key);
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font:
+    bold 16px/1.25 monospace,
+    system-ui;
+  white-space: nowrap;
 }
 .campaign-navigation-status,
 .context-hint-status {

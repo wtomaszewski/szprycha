@@ -368,6 +368,7 @@ export const balanceSchema = z.strictObject({
       ttc_major_s: positive,
       sygnalizacja_min_przed_s: positive,
       obejrzenie_okno_s: positive,
+      swiatla_okno_reakcji_s: positive,
       stop_predkosc_ms: positive,
       stop_czas_s: positive,
       chodnik_predkosc_przy_pieszych_ms: positive,

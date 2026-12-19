@@ -15,18 +15,28 @@ export function lightsRequired(env: EnvState) {
 
 export class VisibilityDetector {
   private missing = false;
+  private required?: boolean;
+  private graceUntil = -Infinity;
   private praised = false;
   private frontWasOff?: boolean;
   private rearWasOff?: boolean;
 
+  /** @param grace Reaction time after conditions change during the ride. */
+  constructor(private readonly grace = 0) {}
+
   evaluate(rider: RiderState, at: number, env: EnvState) {
     const lights = rider.lights;
+    const required = lightsRequired(env);
+    // Dusk, fog or rain that begins during the ride leaves time to react.
+    // Conditions present from the first step of the ride do not.
+    if (required && this.required === false) this.graceUntil = at + this.grace;
+    this.required = required;
 
     const frontWasOff = this.frontWasOff;
     const rearWasOff = this.rearWasOff;
     this.frontWasOff = lights && !lights.front;
     this.rearWasOff = lights && !lights.rear;
-    if (!lights || rider.mode !== 'riding' || !lightsRequired(env)) {
+    if (!lights || rider.mode !== 'riding' || !required) {
       this.missing = false;
       return;
     }
@@ -39,7 +49,7 @@ export class VisibilityDetector {
           ? frontLight(rider, at, true)
           : verdict('MSC-04', 'good', at, rider, { front, rear });
       }
-    } else if (!this.missing && rider.speed > 0) {
+    } else if (!this.missing && rider.speed > 0 && at >= this.graceUntil) {
       this.missing = true;
       if (!front && !rear)
         return verdict('MSC-04', 'minor', at, rider, { front, rear });

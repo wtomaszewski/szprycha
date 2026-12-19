@@ -25,6 +25,8 @@ interface Sample extends Omit<Partial<RiderState>, 'pos' | 'helmet'> {
   y?: number;
   helmet?: 'fastened' | 'loose' | 'absent';
   phase?: SignalPhase;
+  /** Conditions from this input onward, e.g. dusk falling during the ride. */
+  env?: Partial<EnvState>;
 }
 interface Agent extends Omit<AgentState, 'pos' | 'heading' | 'speed'> {
   x: number;
@@ -252,6 +254,7 @@ function run(scenario: Scenario, ruleContent = content) {
       {
         ...envDefaults,
         ...scenario.env,
+        ...current.env,
         signalOverrides: phase
           ? { ...scenario.env?.signalOverrides, 'lights-S': phase }
           : scenario.env?.signalOverrides,

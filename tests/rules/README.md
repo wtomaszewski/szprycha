@@ -45,7 +45,7 @@ Osobny tryb `garaz` ma [scenariusze w Vitest](../missions/garage.test.ts). Obejm
 | MSC-01 | Otwarty przejazd, migający sygnał, ruch zapory, wyprzedzenie przed torami, postój na torach |
 | MSC-02 | Oczekiwanie, wjazd podczas wysiadania, przejazd tramwaju bez postoju |
 | MSC-03 | Ustąpienie przed chodnikiem, wyjazd bez postoju, deduplikacja z PIER-06, jazda obok bramy |
-| MSC-04 | Włączenie lamp podczas jazdy i przed ruszeniem, deduplikacja we mgle, dobra widoczność |
+| MSC-04 | Włączenie lamp podczas jazdy i przed ruszeniem, deduplikacja we mgle, dobra widoczność, okno reakcji po zmroku lub mgle w trakcie jazdy (`swiatla_okno_reakcji_s`), start po zmroku bez okna |
 | WYP-04 | Brak przedniej lampki, włączenie przy ograniczonej widoczności, prowadzenie roweru |
 | WYP-05 | Brak tylnej lampki, obie lampki włączone, prowadzenie roweru |
 

@@ -64,7 +64,7 @@ export class RuleEngine {
   private readonly platformCrossings: Crossing[];
   private readonly driveway = new DrivewayDetector();
   private praisedVest = false;
-  private readonly visibility = new VisibilityDetector();
+  private readonly visibility: VisibilityDetector;
   private readonly turningCrossing = new TurningCrossingDetector();
   private readonly bikeCrossing = new BikeCrossingDetector();
   private readonly emergency = new EmergencyYieldDetector();
@@ -122,6 +122,9 @@ export class RuleEngine {
       noEntry: weight('ZNAK-B2T22'),
     });
     this.passing = new PassingMonitor(world);
+    this.visibility = new VisibilityDetector(
+      settings.silnik.swiatla_okno_reakcji_s,
+    );
     this.railway = new RailwayDetector(world);
     this.platformCrossings = world.crossings.filter(
       ({ tramPlatform }) => tramPlatform,

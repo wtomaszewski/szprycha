@@ -1,9 +1,26 @@
 import { ui } from '../core/presentation';
 import type { Scheme } from '../gameplay/bicycle';
+import type { ContextHint } from '../gameplay/ContextHints';
 import type { InputDevice } from './DrivingControls';
 import { touchSymbols } from './TouchLayout';
 
 const storageKey = 'szprycha.controlHint.expanded';
+
+/** Keys for controls that context hints may point at, per input device. */
+const cueKeys = {
+  dismount: { keyboard: 'X', touch: touchSymbols.dismount, gamepad: 'A' },
+  lights: { keyboard: 'L', touch: touchSymbols.lights, gamepad: 'D ↑' },
+} as const satisfies Record<string, Record<InputDevice, string>>;
+const hintControls: Partial<Record<ContextHint, keyof typeof cueKeys>> = {
+  'GDZIE-06': 'dismount',
+  'MSC-04': 'lights',
+};
+
+/** Key from the current scheme shown next to a hint icon; touch pulses the button instead. */
+export function hintKey(device: InputDevice, rule: ContextHint) {
+  const control = hintControls[rule];
+  return control && device !== 'touch' ? cueKeys[control][device] : undefined;
+}
 const labels = ui.controlHint;
 
 export class ControlHint {
@@ -101,10 +118,7 @@ export function controlHintRows(
   if (!walking)
     row(key(labels.space, touchSymbols.brake, 'B / RT'), ui.driving.brake);
   if (!plac)
-    row(
-      key('X', touchSymbols.dismount, 'A'),
-      walking ? labels.mount : labels.dismount,
-    );
+    row(cueKeys.dismount[device], walking ? labels.mount : labels.dismount);
   if (!walking)
     row(
       key('Q E', touchSymbols.left + touchSymbols.right, 'LB RB'),
@@ -113,7 +127,7 @@ export function controlHintRows(
   row(key('C', touchSymbols.look, 'Y'), ui.driving.look);
   if (!plac && !walking) {
     row(key('F', touchSymbols.bell, 'X'), ui.driving.bell);
-    row(key('L', touchSymbols.lights, 'D ↑'), ui.driving.lights);
+    row(cueKeys.lights[device], ui.driving.lights);
   }
   row(key('Esc', 'Ⅱ', 'Start'), ui.driving.paused);
   return rows;

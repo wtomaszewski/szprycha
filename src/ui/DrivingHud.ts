@@ -118,7 +118,11 @@ export class DrivingHud {
     this.announcement.textContent = '';
   }
 
-  showHint(rule: ContextHint, at: number, x: number, y: number) {
+  showHint(rule: ContextHint, at: number, x: number, y: number, key?: string) {
+    if (this.hint.dataset.key !== key) {
+      if (key) this.hint.dataset.key = key;
+      else delete this.hint.dataset.key;
+    }
     if (this.hint.hidden || this.hint.dataset.rule !== rule) {
       this.hint.hidden = false;
 
@@ -171,6 +175,14 @@ export class DrivingHud {
       return glowing;
     }
     return false;
+  }
+
+  /** Highlights the lights indicator while conditions require lamps that are off. */
+  cueLights(on: boolean) {
+    // The icon is a mask, so highlight its group with the ✓/× state.
+    const group = this.lights.parentElement!;
+    if (group.classList.contains('control-cue') !== on)
+      group.classList.toggle('control-cue', on);
   }
 
   updateConditions(

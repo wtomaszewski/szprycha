@@ -449,8 +449,10 @@
     "internalRoadSign": "Droga wewnętrzna"
   },
   "contextHints": {
+    "GDZIE-06": "Przejście dla pieszych – zejdź z roweru i przeprowadź go.",
     "MAN-01": "Przed skrętem pokaż ręką kierunek.",
     "MAN-07": "Zanim ruszysz, obejrzyj się przez lewe ramię.",
+    "MSC-04": "Robi się ciemno lub słabo widać – włącz obie lampki.",
     "PIER-01": "Ustąp tym, którzy nadjeżdżają z prawej.",
     "PIER-08": "Ustąp tym, którzy już jadą po rondzie.",
     "ZNAK-STOP": "STOP! Zatrzymaj się przed linią."

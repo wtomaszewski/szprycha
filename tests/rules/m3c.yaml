@@ -643,3 +643,52 @@ scenarios:
     inputs:
       [{ t: 0.2, lights: { front: true, rear: true } }, { t: 0.4, speed: 2 }]
     expect: { MSC-04: [good], WYP-04: [], WYP-05: [] }
+
+  - name: MSC-04 zmrok w trakcie jazdy i włączenie lamp w oknie reakcji
+    duration: 7
+    player: { speed: 3, lights: { front: false, rear: false } }
+    inputs:
+      - { t: 1, env: { time: dusk } }
+      - { t: 3, lights: { front: true, rear: true } }
+    expect: { MSC-04: [good], WYP-04: [], WYP-05: [] }
+
+  - name: MSC-04 zmrok w trakcie jazdy nie daje błędu przed końcem okna
+    duration: 4.9
+    player: { speed: 3, lights: { front: false, rear: false } }
+    inputs: [{ t: 1, env: { time: dusk } }]
+    expect: { MSC-04: [], WYP-04: [], WYP-05: [] }
+
+  - name: MSC-04 brak reakcji po oknie od zmroku w trakcie jazdy
+    duration: 7
+    player: { speed: 3, lights: { front: false, rear: false } }
+    inputs: [{ t: 1, env: { time: dusk } }]
+    expect: { MSC-04: [minor], WYP-04: [], WYP-05: [] }
+    evidence: { MSC-04: { front: false, rear: false } }
+
+  - name: MSC-04 start po zmroku bez lamp nie dostaje okna reakcji
+    duration: 0.2
+    env: { time: dusk }
+    player: { speed: 3, lights: { front: false, rear: false } }
+    expect: { MSC-04: [minor], WYP-04: [], WYP-05: [] }
+
+  - name: MSC-04 mgła w trakcie jazdy i włączenie lamp w oknie reakcji
+    duration: 7
+    player: { speed: 3, lights: { front: false, rear: false } }
+    inputs:
+      - { t: 1, env: { weather: fog } }
+      - { t: 4.5, lights: { front: true, rear: true } }
+    expect: { MSC-04: [good], WYP-04: [], WYP-05: [] }
+
+  - name: MSC-04 mgła w trakcie jazdy bez reakcji po oknie
+    duration: 7
+    player: { speed: 3, lights: { front: false, rear: false } }
+    inputs: [{ t: 1, env: { weather: fog } }]
+    expect: { MSC-04: [minor], WYP-04: [], WYP-05: [] }
+
+  - name: WYP-05 zmrok w trakcie jazdy i tylko przednia lampa po oknie
+    duration: 7
+    player: { speed: 3, lights: { front: false, rear: false } }
+    inputs:
+      - { t: 1, env: { time: dusk } }
+      - { t: 2, lights: { front: true, rear: false } }
+    expect: { MSC-04: [], WYP-04: [], WYP-05: [minor] }

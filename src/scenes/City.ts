@@ -22,7 +22,11 @@ import {
   storyTemplates,
 } from '../gameplay/procedural/storyTemplates';
 import { localDay } from '../progression/mastery';
-import { ContextHints, type ContextHint } from '../gameplay/ContextHints';
+import {
+  ContextHints,
+  type ContextHint,
+  type ControlCues,
+} from '../gameplay/ContextHints';
 import { CityTutorial } from './CityTutorial';
 import type { TutorialStep } from '../gameplay/Tutorial';
 import {
@@ -158,6 +162,7 @@ import { activeDialog, gamepadMenu } from '../ui/KeyboardGamepad';
 import { radioControls } from '../ui/AudioControls';
 import { RuleFeedback } from '../ui/RuleFeedback';
 import { DrivingHud } from '../ui/DrivingHud';
+import { hintKey } from '../ui/ControlHint';
 import { GoalArrow } from '../ui/GoalArrow';
 import { showGarage } from '../ui/Garage';
 import { Minimap } from '../ui/Minimap';
@@ -190,6 +195,7 @@ import type {
 import type { Box } from '../rules/world/WorldModel';
 
 const standardDrivingZoom = 0.75;
+const noControlCues: ControlCues = { lights: false, dismount: false };
 const nativeCanvasZoomArea = 640 * 432;
 
 type RidePose = Omit<CampaignRide, 'after' | 'map'>;
@@ -291,6 +297,10 @@ export class City extends Scene {
   private trainingSigns: Sign[] = [];
   private contextHints!: ContextHints;
   private contextHint?: ContextHint;
+  private readonly controlCues: ControlCues = {
+    lights: false,
+    dismount: false,
+  };
   private content!: GameContent;
   private progress!: MissionProgress;
   private mapChunks: GameObjects.Image[] = [];
@@ -2407,6 +2417,7 @@ export class City extends Scene {
           )
         : [];
     this.contextHint = undefined;
+    this.controlCues.lights = this.controlCues.dismount = false;
     this.feedback.reset(this.rules.counts);
     this.listenForVerdicts();
   }
@@ -3120,20 +3131,25 @@ export class City extends Scene {
       this.stepWorld(collided, meters);
       const target =
         this.mission?.target?.position ?? this.campaignTarget?.center;
-      this.contextHint =
+      const hintsPaused = Boolean(
         this.tutorial ||
         this.water ||
         this.mission?.preparingBike ||
-        this.missionInterrupted
-          ? undefined
-          : this.contextHints.update(
-              this.rulesRider,
-              this.rules.zones.driveway ? undefined : this.rules.zones.lane,
-              this.rules.at,
-              this.environment,
-              this.progress.store.profile,
-              this.trafficEvents.detour?.waypoint(target) ?? target,
-            );
+        this.missionInterrupted,
+      );
+      this.contextHint = hintsPaused
+        ? undefined
+        : this.contextHints.update(
+            this.rulesRider,
+            this.rules.zones.driveway ? undefined : this.rules.zones.lane,
+            this.rules.at,
+            this.environment,
+            this.progress.store.profile,
+            this.trafficEvents.detour?.waypoint(target) ?? target,
+          );
+      this.controlCues.lights = !hintsPaused && this.contextHints.cues.lights;
+      this.controlCues.dismount =
+        !hintsPaused && this.contextHints.cues.dismount;
       if (this.water) {
         this.controls.handlebarActive = false;
         if (
@@ -3413,18 +3429,21 @@ export class City extends Scene {
       this.progress.store.profile.cameraMode === 'always',
       this.progress.store.profile.colorblind,
     );
-    if (
-      !this.contextHint ||
+    const hintsHidden = Boolean(
       reviewing ||
       this.mission?.result ||
       this.mission?.waitingForQuestion ||
       this.dialogue.open ||
-      this.questionDialog.open
-    )
-      this.hud.hideHint();
+      this.questionDialog.open,
+    );
+    this.controls.setCues(hintsHidden ? noControlCues : this.controlCues);
+    this.hud.cueLights(!hintsHidden && this.controlCues.lights);
+    const key =
+      this.contextHint && hintKey(this.controls.device, this.contextHint);
+    if (!this.contextHint || hintsHidden) this.hud.hideHint();
     else if (this.controls.handlebarActive && this.handlebar) {
       const { x, y } = this.handlebar.hintAnchor;
-      this.hud.showHint(this.contextHint, at, x, y);
+      this.hud.showHint(this.contextHint, at, x, y, key);
     } else {
       const zoom = this.scale.zoom;
       const dx = (r.x - camera.scrollX - camera.width / 2) * camera.zoom;
@@ -3432,7 +3451,7 @@ export class City extends Scene {
       const y =
         parseFloat(this.game.canvas.style.top) +
         (camera.height / 2 + dy) * zoom;
-      this.hud.showHint(this.contextHint, at, dx * zoom, Math.max(40, y));
+      this.hud.showHint(this.contextHint, at, dx * zoom, Math.max(40, y), key);
     }
     if (covered) this.updateSpeed(r);
     camera.setVisible(!covered || this.photoPending);

@@ -189,3 +189,157 @@ it('preserves actual rule evidence and points for identical controls', () => {
   }
   expect(replay(true)).toEqual(replay(false));
 });
+
+const ahead = (
+  x: number,
+  y: number,
+  heading: number,
+  speed = 3,
+  mode: RiderState['mode'] = 'riding',
+): RiderState => ({ ...approach(), pos: { x, y }, heading, speed, mode });
+const north = -Math.PI / 2;
+
+it('pulses and prompts dismounting before a pedestrian crossing on the course', () => {
+  // zebra-most: x 102–105 m, y 18–24 m, crossed along y.
+  const h = hints();
+  expect(h.update(ahead(103.5, 30, north), undefined, 0, env, many)).toBe(
+    'GDZIE-06',
+  );
+  expect(h.cues).toEqual({ lights: false, dismount: true });
+  // Beyond four seconds of riding, beside the stripes or riding along the road.
+  for (const rider of [
+    ahead(103.5, 40, north),
+    ahead(108, 30, north),
+    ahead(95, 21, 0),
+  ]) {
+    expect(h.update(rider, undefined, 1, env, many)).toBeUndefined();
+    expect(h.cues.dismount).toBe(false);
+  }
+  // A stop right in front still needs the button; on the stripes it is too late.
+  h.update(ahead(103.5, 26, north, 0), undefined, 2, env, many);
+  expect(h.cues.dismount).toBe(true);
+  h.update(ahead(103.5, 22, north), undefined, 3, env, many);
+  expect(h.cues.dismount).toBe(false);
+});
+
+it('does not cue dismounting when walking, at a bike crossing, or in an exam', () => {
+  const h = hints();
+  expect(
+    h.update(
+      ahead(103.5, 30, north, 1, 'walking_bike'),
+      undefined,
+      0,
+      env,
+      many,
+    ),
+  ).toBeUndefined();
+  expect(h.cues.dismount).toBe(false);
+  // przejazd-przy-moscie: a bike crossing at x 159–165 m, crossed along x.
+  expect(h.update(ahead(152, 16, 0), undefined, 1, env, many)).toBeUndefined();
+  expect(h.cues.dismount).toBe(false);
+  const exam = hints(true);
+  expect(
+    exam.update(ahead(103.5, 30, north), undefined, 0, env, many),
+  ).toBeUndefined();
+  expect(exam.cues.dismount).toBe(false);
+  const finish = hints();
+  expect(
+    finish.update(ahead(103.5, 30, north), undefined, 0, env, {
+      ...few,
+      hints: 'finish',
+    }),
+  ).toBeUndefined();
+  expect(finish.cues.dismount).toBe(false);
+});
+
+it('does not cue dismounting on a bike crossing beside the zebra', () => {
+  const data = JSON.parse(readFileSync('maps/warszawa.tmj', 'utf8')) as {
+    layers: { name: string; objects?: Record<string, unknown>[] }[];
+  };
+  const m = balans.silnik.kafel_m / 32;
+  data.layers
+    .find(({ name }) => name === 'crossings')!
+    .objects!.push({
+      name: 'test-przejazd-obok',
+      x: 105 / m,
+      y: 18 / m,
+      width: 2 / m,
+      height: 6 / m,
+      properties: [
+        { name: 'kind', value: 'bike' },
+        { name: 'axis', value: 'y' },
+      ],
+    });
+  const side = new WorldModel(data, balans.silnik.kafel_m);
+  const h = new ContextHints(side, balans, false);
+  expect(
+    h.update(ahead(106, 30, north), undefined, 0, env, many),
+  ).toBeUndefined();
+  expect(h.cues.dismount).toBe(false);
+  expect(h.update(ahead(103.5, 30, north), undefined, 1, env, many)).toBe(
+    'GDZIE-06',
+  );
+});
+
+it('shows the dismount hint on first encounters only but keeps the pulse', () => {
+  const h = hints();
+  const rider = ahead(103.5, 30, north);
+  expect(h.update(rider, undefined, 0, env, few)).toBe('GDZIE-06');
+  expect(h.update(rider, undefined, 0.1, env, few)).toBe('GDZIE-06');
+  h.update(ahead(103.5, 60, north), undefined, 1, env, few);
+  expect(h.update(rider, undefined, 2, env, few)).toBeUndefined();
+  expect(h.cues.dismount).toBe(true);
+  const bronze = balans.mastery.progi_odznak.braz;
+  expect(
+    hints().update(rider, undefined, 0, env, {
+      ...many,
+      mastery: { 'GDZIE-06': { value: bronze, goodToday: 0 } },
+    }),
+  ).toBeUndefined();
+});
+
+it('prompts for lights only when conditions change during the ride', () => {
+  const grace = balans.silnik.swiatla_okno_reakcji_s;
+  const off = { ...ahead(30, 60, 0), lights: { front: false, rear: false } };
+  const on = { ...off, lights: { front: true, rear: true } };
+  const dusk: EnvState = { ...env, time: 'dusk' };
+  const fog: EnvState = { ...env, weather: 'fog' };
+
+  // Already dark at the start: the rule applies at once, the button still pulses.
+  const dark = hints();
+  expect(dark.update(off, undefined, 0, dusk, many)).toBeUndefined();
+  expect(dark.cues.lights).toBe(true);
+
+  for (const changed of [dusk, fog]) {
+    const h = hints();
+    expect(h.update(off, undefined, 0, env, many)).toBeUndefined();
+    expect(h.cues.lights).toBe(false);
+    expect(h.update(off, undefined, 10, changed, many)).toBe('MSC-04');
+    expect(h.cues.lights).toBe(true);
+    expect(h.update(off, undefined, 10 + grace - 0.1, changed, many)).toBe(
+      'MSC-04',
+    );
+    expect(h.update(on, undefined, 10 + grace - 0.05, changed, many)).toBe(
+      undefined,
+    );
+    expect(h.cues.lights).toBe(false);
+    expect(h.update(off, undefined, 10 + grace, changed, many)).toBeUndefined();
+    expect(h.cues.lights).toBe(true);
+  }
+
+  const walking = hints();
+  walking.update(off, undefined, 0, env, many);
+  expect(
+    walking.update({ ...off, mode: 'walking_bike' }, undefined, 1, dusk, many),
+  ).toBeUndefined();
+
+  const recorded = hints();
+  recorded.update(off, undefined, 0, env, few);
+  recorded.record('MSC-04');
+  expect(recorded.update(off, undefined, 1, dusk, few)).toBeUndefined();
+  expect(recorded.cues.lights).toBe(true);
+  const exam = hints(true);
+  exam.update(off, undefined, 0, env, many);
+  expect(exam.update(off, undefined, 1, dusk, many)).toBeUndefined();
+  expect(exam.cues.lights).toBe(false);
+});

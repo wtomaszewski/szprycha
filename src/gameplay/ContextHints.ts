@@ -1,5 +1,7 @@
 import type { GameContent } from '../content/schemas';
 import type { ProgressProfile } from '../core/progressStore';
+import { lightsRequired } from '../rules/detectors/MSC-04';
+import { distanceInto } from '../rules/priority/ConflictGeometry';
 import type { EnvState, RiderState, Vec2 } from '../rules/types';
 import {
   distanceToLine,
@@ -9,8 +11,48 @@ import {
 } from '../rules/world/WorldModel';
 
 export type ContextHint =
-  'MAN-01' | 'MAN-07' | 'PIER-01' | 'PIER-08' | 'ZNAK-STOP';
+  | 'GDZIE-06'
+  | 'MAN-01'
+  | 'MAN-07'
+  | 'MSC-04'
+  | 'PIER-01'
+  | 'PIER-08'
+  | 'ZNAK-STOP';
 type Profile = Pick<ProgressProfile, 'mastery' | 'hints'>;
+
+/** Controls worth highlighting right now (docs/08 §Sterowanie). */
+export interface ControlCues {
+  lights: boolean;
+  dismount: boolean;
+}
+
+// Time to slow down and get off before the crossing, as for other approach hints.
+const DISMOUNT_LOOKAHEAD_S = 4;
+const DISMOUNT_MIN_M = 3;
+const DISMOUNT_MAX_M = 20;
+
+/** Kind of the first crossing the rider's current course enters. */
+function crossingAhead(world: WorldModel, rider: RiderState) {
+  const range = Math.min(
+    DISMOUNT_MAX_M,
+    Math.max(DISMOUNT_MIN_M, rider.speed * DISMOUNT_LOOKAHEAD_S),
+  );
+  const horizontal =
+    Math.abs(Math.cos(rider.heading)) > Math.abs(Math.sin(rider.heading));
+  let nearest = range;
+  let kind: WorldModel['crossings'][number]['kind'] | undefined;
+  for (const crossing of world.crossings) {
+    // Same course test as ZoneTracker: a crossing is entered along its axis.
+    if ((crossing.axis === 'x') !== horizontal) continue;
+    const distance = distanceInto(crossing, rider.pos, rider.heading);
+    if (distance < nearest || (distance === nearest && kind === 'pedestrian')) {
+      nearest = distance;
+      kind = crossing.kind;
+    }
+  }
+  // Already on the crossing: GDZIE-06 has been decided.
+  return nearest > 0 ? kind : undefined;
+}
 
 // SzprychaApp points to a waypoint, not a sequence of turns. Only suggest a
 // turn when the waypoint lies down a permitted side arm of this junction.
@@ -60,6 +102,9 @@ export class ContextHints {
   private stoppedAt?: number;
   private current?: ContextHint;
   private priorityShown = false;
+  private lightsWereRequired?: boolean;
+  private lightsCueUntil = -Infinity;
+  readonly cues: ControlCues = { lights: false, dismount: false };
 
   constructor(
     private readonly world: WorldModel,
@@ -91,16 +136,37 @@ export class ContextHints {
   ) {
     if (lane !== this.lane) {
       this.lane = lane;
-      this.stoppedAt = this.current = undefined;
+      this.stoppedAt = undefined;
+      // Crossings and lights do not belong to an approach lane.
+      if (this.current !== 'GDZIE-06' && this.current !== 'MSC-04')
+        this.current = undefined;
       this.priorityShown = false;
     }
-    const next =
-      !this.exam &&
-      profile.hints !== 'finish' &&
-      rider.mode === 'riding' &&
-      lane
-        ? this.select(rider, lane, at, env, profile, goal)
-        : undefined;
+    // Mirrors the MSC-04 reaction window: only a change during the ride.
+    const required = lightsRequired(env);
+    if (required && this.lightsWereRequired === false)
+      this.lightsCueUntil = at + this.balance.silnik.swiatla_okno_reakcji_s;
+    this.lightsWereRequired = required;
+    const enabled = !this.exam && profile.hints !== 'finish';
+    const riding = rider.mode === 'riding';
+    const lightsOff =
+      !!rider.lights && !(rider.lights.front && rider.lights.rear);
+    this.cues.lights = enabled && required && lightsOff;
+    this.cues.dismount =
+      enabled && riding && crossingAhead(this.world, rider) === 'pedestrian';
+    let next: ContextHint | undefined;
+    if (enabled && riding) {
+      if (this.cues.dismount && this.eligible('GDZIE-06', profile))
+        next = 'GDZIE-06';
+      else if (lane) next = this.select(rider, lane, at, env, profile, goal);
+      if (
+        !next &&
+        this.cues.lights &&
+        at < this.lightsCueUntil &&
+        this.eligible('MSC-04', profile)
+      )
+        next = 'MSC-04';
+    }
     if (next && next !== this.current) this.seen.add(next);
     this.current = next;
     return next;
