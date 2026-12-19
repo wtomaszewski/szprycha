@@ -85,6 +85,7 @@ import {
   placeTrafficObstacles,
 } from '../gameplay/trafficObstacles';
 import { Blocks, type Block } from '../render/Blocks';
+import { viaductDecks } from '../render/viaductArt';
 import { CityAtmosphere } from '../render/CityAtmosphere';
 import { NightLighting, loadCityEffects } from '../render/NightLighting';
 import { CityProps, readProps } from '../render/CityProps';
@@ -692,6 +693,10 @@ export class City extends Scene {
         landmarkId: typeof landmarkId === 'string' ? landmarkId : undefined,
       });
     }
+    // Viaduct decks hang over the road: drawn as blocks, never obstacles.
+    buildings.push(
+      ...viaductDecks(tilemap.getObjectLayer('map_decorations')?.objects ?? []),
+    );
     for (const o of tilemap.getObjectLayer('collisions')?.objects ?? []) {
       const kind = o.properties?.find(
         (p: { name: string }) => p.name === 'kind',

@@ -712,6 +712,15 @@ export function mipmaps(
 // At 256 texels/m even a 1:1 view from half a metre stays below 4 px/texel.
 export const facadeDensity = 256;
 export function facade(material: string | undefined, shade: boolean) {
+  if (material === 'viaduct' || material === 'embankment') {
+    // Plain surfaces keep a quarter of the texels: 0.1 MB instead of 1.6 MB.
+    const plain = surface(facadeDensity / 2, (3 * facadeDensity) / 4);
+    plain.scale(facadeDensity / 256, facadeDensity / 256);
+    const paint = brush(plain);
+    structureFace(paint, material === 'embankment');
+    if (shade) paint('#29366f44', 0, 0, 128, 192);
+    return mipmaps(plain, facadeDensity / 4, 2);
+  }
   const c = surface(2 * facadeDensity, 3 * facadeDensity);
   const box = brush(c);
   c.scale(facadeDensity / 64, facadeDensity / 64);
@@ -784,4 +793,29 @@ export function facade(material: string | undefined, shade: boolean) {
   box('#c0cbdc', 15, 159, 98, 2);
   if (shade) box('#29366f44', 0, 0, 128, 192);
   return mipmaps(c, facadeDensity, 4);
+}
+
+// Bare concrete of a viaduct beam or pillar, or the grassy embankment slope
+// with its crash barrier (#336). No lettering, logos or operator colours.
+function structureFace(box: ReturnType<typeof brush>, embankment: boolean) {
+  if (embankment) {
+    box('#38b764', 0, 0, 128, 192);
+    for (let y = 30; y < 192; y += 14)
+      for (let x = (y * 5) % 22; x < 128; x += 22) {
+        box('#3e8948', x, y, 10, 3);
+        box('#a7f070', x + 2, y - 2, 3, 2);
+      }
+    box('#c0cbdc', 0, 6, 128, 8);
+    box('#94b0c2', 0, 12, 128, 2);
+    for (const x of [10, 74]) box(dark, x, 14, 6, 18);
+    return;
+  }
+  box(steel, 0, 0, 128, 192);
+  box('#c0cbdc', 0, 0, 128, 18);
+  box('#566c86', 0, 18, 128, 5);
+  for (let y = 40; y < 192; y += 36) box('#c2c3c7', 0, y, 128, 2);
+  for (const x of [0, 64]) box('#566c86', x, 23, 2, 169);
+  for (let x = 6; x < 128; x += 26)
+    box('#566c8640', x, 24, 3, 40 + ((x * 7) % 50));
+  box(dark, 0, 184, 128, 8);
 }

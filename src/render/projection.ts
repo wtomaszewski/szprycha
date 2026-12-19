@@ -8,6 +8,8 @@ export interface Block {
   height: number;
   floors: number;
   landmarkId?: string;
+  /** Floors of open air under the block, e.g. a viaduct deck. */
+  elevation?: number;
 }
 
 export const FLOOR_PX = 12;

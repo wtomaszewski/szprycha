@@ -1,5 +1,6 @@
 import type { tiledMap } from './tiled-map.ts';
 import { pergolaPosts } from '../src/render/LandmarkArt.ts';
+import { wroclawViaducts } from './wroclaw-viaducts.ts';
 
 export function wroclawScenery({
   rect,
@@ -503,10 +504,11 @@ export function wroclawScenery({
     'Q017',
     'Q077',
   ]);
+  const viaducts = wroclawViaducts({ rect });
   return {
-    blocks,
+    blocks: [...blocks, ...viaducts.blocks],
     props,
-    map_decorations: decorations,
+    map_decorations: [...decorations, ...viaducts.decks],
     collectibles,
     pois: [
       ...collectibles

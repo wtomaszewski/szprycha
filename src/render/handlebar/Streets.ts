@@ -1,10 +1,29 @@
 import type { WorldModel } from '../../rules/world/WorldModel';
 import type { Vec2 } from '../../rules/types';
-import { facade, facadeDensity, mipmaps, surface } from './art';
+import { facade, mipmaps, surface } from './art';
 import { mipLevel } from './grid';
-import { castRay, frameWall, type Wall } from './projection';
+import { castRay, frameWall, near, type Wall } from './projection';
 
 const density = 16;
+// Packed ABGR for #333c57, the shaded concrete under a viaduct deck.
+const soffit = 0xff573c33;
+
+// Ray parameter where a ray leaves a deck's footprint (forward component 1).
+function farSide(pos: Vec2, dx: number, dy: number, deck: Wall) {
+  const tx = dx
+    ? ((dx > 0 ? deck.x + deck.width : deck.x) - pos.x) / dx
+    : Infinity;
+  const ty = dy
+    ? ((dy > 0 ? deck.y + deck.height : deck.y) - pos.y) / dy
+    : Infinity;
+  return Math.min(tx, ty);
+}
+
+const inside = (pos: Vec2, deck: Wall) =>
+  pos.x >= deck.x &&
+  pos.x <= deck.x + deck.width &&
+  pos.y >= deck.y &&
+  pos.y <= deck.y + deck.height;
 
 // Bake semantic layers once in metres. Only the visible scanlines are sampled.
 function pavement(world: WorldModel) {
@@ -117,11 +136,13 @@ export class Streets {
   private readonly skyContext = surface(1, 1);
   private readonly visible: Wall[] = [];
   private depths = new Float32Array(0);
-  constructor(
-    world: WorldModel,
-    private walls: Wall[],
-  ) {
+  private readonly walls: Wall[];
+  /** Viaduct decks: drawn over the scene, but never stop a ray or the camera. */
+  private readonly decks: Wall[];
+  constructor(world: WorldModel, walls: Wall[]) {
     this.ground = pavement(world);
+    this.walls = walls.filter(({ elevation }) => !elevation);
+    this.decks = walls.filter(({ elevation }) => elevation);
     for (const { wall } of walls)
       if (!this.facades.has(wall))
         this.facades.set(wall, [facade(wall, false), facade(wall, true)]);
@@ -196,16 +217,19 @@ export class Streets {
       farY = pos.y + far * f.y;
     const rx = (Math.abs(f.y) * far * w) / (2 * focal),
       ry = (Math.abs(f.x) * far * w) / (2 * focal);
-    this.visible.length = 0;
-    for (const wall of this.walls) {
-      if (
-        wall.x <= Math.max(pos.x, farX + rx) &&
-        wall.x + wall.width >= Math.min(pos.x, farX - rx) &&
-        wall.y <= Math.max(pos.y, farY + ry) &&
-        wall.y + wall.height >= Math.min(pos.y, farY - ry)
-      )
-        this.visible.push(wall);
-    }
+    const cull = (walls: readonly Wall[]) => {
+      this.visible.length = 0;
+      for (const wall of walls) {
+        if (
+          wall.x <= Math.max(pos.x, farX + rx) &&
+          wall.x + wall.width >= Math.min(pos.x, farX - rx) &&
+          wall.y <= Math.max(pos.y, farY + ry) &&
+          wall.y + wall.height >= Math.min(pos.y, farY - ry)
+        )
+          this.visible.push(wall);
+      }
+    };
+    cull(this.walls);
     for (let x = 0; x < w; x++) {
       const p = (x + 0.5 - w / 2) / focal;
       const { hit, depth, vertical, u } = castRay(
@@ -226,7 +250,7 @@ export class Streets {
       // (at most sqrt(2)) keeps a texel below four vertical pixels.
       const normal = Math.abs(vertical ? f.x - p * f.y : f.y + p * f.x);
       const level = mipLevel(
-        facadeDensity / (scale * Math.max(0.36, Math.min(1, normal))),
+        levels[0]!.density / (scale * Math.max(0.36, Math.min(1, normal))),
         levels.length - 1,
       );
       const texture = levels[level]!;
@@ -242,8 +266,70 @@ export class Streets {
         out[y * w + x] = texture.pixels[texY * texture.width + texX]!;
       }
     }
+    if (this.decks.length) {
+      cull(this.decks);
+      if (this.visible.length)
+        this.drawDecks(out, w, h, pos, f, focal, horizon, eye);
+    }
     c.putImageData(this.buffer, 0, 0);
     return this.depths;
+  }
+
+  // Decks span the gap between their clearance and their top, in front of
+  // the nearest building. Under a deck its soffit covers the top of the view.
+  private drawDecks(
+    out: Uint32Array,
+    w: number,
+    h: number,
+    pos: Vec2,
+    f: Vec2,
+    focal: number,
+    horizon: number,
+    eye: number,
+  ) {
+    for (let x = 0; x < w; x++) {
+      const p = (x + 0.5 - w / 2) / focal;
+      const dx = f.x - p * f.y,
+        dy = f.y + p * f.x;
+      const limit = this.depths[x]!;
+      for (const deck of this.visible) {
+        const clearance = deck.elevation! * 3;
+        // Screen rows of the soffit at depth d: horizon - above / d.
+        const above = (clearance - eye) * focal;
+        let from = near;
+        if (!inside(pos, deck)) {
+          const { hit, depth, vertical, u } = castRay(
+            pos,
+            dx,
+            dy,
+            [deck],
+            limit,
+          );
+          if (!hit) continue;
+          const scale = focal / depth;
+          const bottom = horizon + eye * scale;
+          const top = bottom - hit.floors * 3 * scale;
+          const levels = this.facades.get(hit.wall)![Number(vertical)]!;
+          const texture =
+            levels[mipLevel(levels[0]!.density / scale, levels.length - 1)]!;
+          const step = texture.density / scale;
+          const texX =
+            Math.floor((u - (vertical ? hit.y : hit.x)) * texture.density) &
+            (texture.width - 1);
+          const end = Math.min(h, Math.round(bottom - clearance * scale));
+          for (let y = Math.max(0, Math.round(top)); y < end; y++) {
+            const texY = Math.floor((y + 0.5 - top) * step) % texture.height;
+            out[y * w + x] = texture.pixels[texY * texture.width + texX]!;
+          }
+          from = depth;
+        }
+        if (above <= 0) continue;
+        const start = Math.max(0, Math.round(horizon - above / from));
+        const exit = Math.min(limit, farSide(pos, dx, dy, deck));
+        const end = Math.min(horizon, Math.round(horizon - above / exit));
+        for (let y = start; y < end; y++) out[y * w + x] = soffit;
+      }
+    }
   }
 
   private skyline(w: number, horizon: number, focal: number, pan: number) {
