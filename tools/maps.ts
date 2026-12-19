@@ -180,11 +180,17 @@ export async function validateMaps(root: string, content: GameContent) {
           );
       }
       if (goal.typ !== 'sfotografuj') continue;
-      const sign = world.signs.find(({ id }) => id === goal.znak);
-      if (!sign || !signCodes.has(sign.code))
-        throw new Error(
-          `Mission ${mission.id}: photographed sign ${goal.znak} is missing from the catalog`,
-        );
+      const photographed = [
+        goal.znak,
+        ...(goal.wabiki ?? []).map((d) => d.znak),
+      ];
+      for (const id of photographed) {
+        const sign = world.signs.find((entry) => entry.id === id);
+        if (!sign || !signCodes.has(sign.code))
+          throw new Error(
+            `Mission ${mission.id}: photographed sign ${id} is missing from the catalog`,
+          );
+      }
     }
     for (const { typ, przy, regula } of mission.zdarzenia_wymuszone) {
       const id = typ as TrafficEventId;

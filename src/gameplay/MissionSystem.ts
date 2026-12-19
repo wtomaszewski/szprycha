@@ -69,6 +69,20 @@ interface TickEffects {
   missingHabit?: { hintKey?: string };
 }
 
+interface PhotoSubject extends Vec2 {
+  id: string;
+  explanation?: string;
+}
+
+/**
+ * A photo taken during a photo goal. Without decoys it always shows the
+ * target. With decoys it shows the nearest sign: a decoy explains why it fits
+ * the place, and after the second decoy a hint points at the odd one out.
+ */
+export type MissionPhoto =
+  | { sign: string; correct: true; explanation?: string }
+  | { sign: string; correct: false; explanation: string; hint?: string };
+
 interface Checkpoint {
   spawn: MissionSpawn;
   goalIndex: number;
@@ -113,6 +127,12 @@ export class MissionSystem {
   private readonly roughSurfaces: readonly Zone[];
   private readonly fragileCargo?: { pickup: number; delivery: number };
   private readonly photos = new Set<string>();
+  /** Photo goals with decoys: the target first, then every decoy. */
+  private readonly photoSubjects = new Map<
+    MissionGoal,
+    { range: number; signs: PhotoSubject[] }
+  >();
+  private photoMistakes = 0;
   private choice?: { position: Vec2; correct: boolean };
   private readonly evaluatedChoices = new Set<number>();
   private fellInWater = false;
@@ -137,7 +157,8 @@ export class MissionSystem {
     private readonly balance: Pick<
       GameContent['balans'],
       'misja' | 'combo' | 'gwiazdki'
-    >,
+    > &
+      Partial<Pick<GameContent['balans'], 'album'>>,
     readonly race?: MissionRace,
     initialStreak = 0,
     private readonly options: { cleanTimeBonus?: boolean } = {},
@@ -165,11 +186,30 @@ export class MissionSystem {
     this.goals = definition.cele.map((goal) => {
       if ('poi' in goal && goal.poi) area = poi(goal.poi);
       if (goal.typ === 'sfotografuj') {
-        const sign = world.signs?.find(({ id }) => id === goal.znak);
-        if (!sign || !reachedMissionPoint(area, sign))
-          throw new Error(
-            `Mission ${definition.id}: sign ${goal.znak} is outside its photo POI`,
-          );
+        const subjects = [
+          { znak: goal.znak, wyjasnienie: goal.wyjasnienie },
+          ...(goal.wabiki ?? []),
+        ].map(({ znak, wyjasnienie }) => {
+          const sign = world.signs?.find(({ id }) => id === znak);
+          if (!sign || !reachedMissionPoint(area, sign))
+            throw new Error(
+              `Mission ${definition.id}: sign ${znak} is outside its photo POI`,
+            );
+          return {
+            id: znak,
+            x: sign.x,
+            y: sign.y,
+            explanation: wyjasnienie,
+          };
+        });
+        if (goal.wabiki) {
+          const range = balance.album?.zasieg_zdjecia_m;
+          if (range === undefined)
+            throw new Error(
+              `Mission ${definition.id}: decoys need the album photo range`,
+            );
+          this.photoSubjects.set(goal, { range, signs: subjects });
+        }
       }
       return { goal, area, position: this.chase?.rider.pos ?? boxCenter(area) };
     });
@@ -361,17 +401,60 @@ export class MissionSystem {
       speed === 0 &&
       !target.eventWaypoint &&
       reachedMissionPoint(target.area, position) &&
-      !this.photos.has(target.goal.znak)
+      !this.photos.has(target.goal.znak) &&
+      (!this.photoSubjects.has(target.goal) ||
+        Boolean(this.photoSubject(target.goal, position)))
     );
   }
 
-  photograph(position: Vec2, speed: number) {
-    const goal = this.goalTarget?.goal;
-    if (goal?.typ === 'sfotografuj' && this.canPhotograph(position, speed)) {
-      this.photos.add(goal.znak);
-      return true;
+  /** The nearest target or decoy within the album photo range. */
+  private photoSubject(goal: MissionGoal, position: Vec2) {
+    const subjects = this.photoSubjects.get(goal);
+    if (!subjects) return;
+    let closest: PhotoSubject | undefined;
+    let distance = subjects.range;
+    for (const sign of subjects.signs) {
+      const next = Math.hypot(sign.x - position.x, sign.y - position.y);
+      // A tie keeps the earlier sign: the target, then decoys in content order.
+      if (next < distance || (!closest && next === distance)) {
+        closest = sign;
+        distance = next;
+      }
     }
-    return false;
+    return closest;
+  }
+
+  /** Decoy photos so far. Two or more show the goal's hint. */
+  get photoHint() {
+    const goal = this.target?.goal;
+    return goal?.typ === 'sfotografuj' && this.photoMistakes >= 2
+      ? goal.podpowiedz
+      : undefined;
+  }
+
+  photograph(position: Vec2, speed: number): MissionPhoto | undefined {
+    const goal = this.goalTarget?.goal;
+    if (goal?.typ !== 'sfotografuj' || !this.canPhotograph(position, speed))
+      return;
+    // canPhotograph() already found a sign in range when the goal has decoys.
+    const subject = this.photoSubject(goal, position);
+    if (!subject || subject.id === goal.znak) {
+      this.photos.add(goal.znak);
+      this.photoMistakes = 0;
+      return {
+        sign: goal.znak,
+        correct: true,
+        ...(goal.wyjasnienie && { explanation: goal.wyjasnienie }),
+      };
+    }
+    this.photoMistakes++;
+    return {
+      sign: subject.id,
+      correct: false,
+      explanation: subject.explanation!,
+      ...(this.photoMistakes >= 2 &&
+        goal.podpowiedz && { hint: goal.podpowiedz }),
+    };
   }
 
   get elapsedSeconds() {

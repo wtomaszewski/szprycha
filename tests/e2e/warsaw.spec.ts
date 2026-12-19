@@ -218,7 +218,7 @@ const shortRoutes = {
     ...warsawRoutes['WAW-A1-05'].legal.slice(0, 3),
     { x: 3590, y: 764 },
   ],
-  'WAW-A1-06': warsawRoutes['WAW-A1-06'].legal.slice(0, 7),
+  'WAW-A1-06': warsawRoutes['WAW-A1-06'].legal.slice(0, 8),
 };
 
 for (const [index, id] of ids.entries()) {
@@ -363,7 +363,7 @@ for (const [index, id] of ids.entries()) {
       const photo = page.getByRole('button', {
         name: pl.missionUi.photograph,
       });
-      const [stop, junction, sidewalk, crossing, sign, ...clue] =
+      const [stop, junction, sidewalk, crossing, zebra, sign, ...clue] =
         shortRoutes[id];
       await routeWithGamepad(page, [stop!, junction!]);
       await expect(
@@ -378,11 +378,28 @@ for (const [index, id] of ids.entries()) {
         .toBeGreaterThan(3568);
       await expect(canvas(page)).toHaveAttribute('data-speed', '0');
       await setRideClockRate(page, 3);
-      await routeWithGamepad(page, [sidewalk!, crossing!, sign!]);
+      // The photo flag only makes the rider stop on the sidewalk, not on the zebra.
+      await routeWithGamepad(page, [
+        sidewalk!,
+        crossing!,
+        { ...zebra!, photo: true },
+      ]);
+      await expect(photo).toBeEnabled({ timeout: 20_000 });
+      // D-6 at the zebra fits the place: the goal stays open.
+      await photo.click();
+      await expect(
+        page.getByText(pl.misje[id].wabik_d6, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(pl.misje[id].cel3, { exact: true }),
+      ).toBeVisible();
+      await routeWithGamepad(page, [sign!]);
       await expect(photo).toBeEnabled({ timeout: 20_000 });
       await page.screenshot({ path: 'test-results/m4d-znak.png' });
       await photo.click();
-      await expect(page.getByText(pl.m5c.photoSaved)).toBeVisible();
+      await expect(
+        page.getByText(pl.misje[id].przestawiony, { exact: true }),
+      ).toBeVisible();
       await expect(
         page.getByText(pl.misje[id].cel4, { exact: true }),
       ).toBeVisible();
@@ -424,10 +441,13 @@ for (const [index, id] of ids.entries()) {
     if (id === 'WAW-A1-04')
       await expect(dialogue(page)).toContainText(pl.dialogi[id].koniec_tekst);
     if (id === 'WAW-A1-06') {
-      await dialogue(page)
-        .getByRole('button', { name: pl.dialogueUi.next })
-        .click();
-      await expect(dialogue(page)).toContainText(pl.dialogi[id].final);
+      await expect(dialogue(page)).toContainText(pl.dialogi[id].znak);
+      for (const line of [pl.dialogi[id].koniec_tekst, pl.dialogi[id].final]) {
+        await dialogue(page)
+          .getByRole('button', { name: pl.dialogueUi.next })
+          .click();
+        await expect(dialogue(page)).toContainText(line);
+      }
     }
     await routeWithGamepad(page, []);
     await skip(page);
@@ -475,11 +495,12 @@ async function checkSavedFinale(page: Page) {
   const content: GameContent = await (
     await page.request.get('/data/content.json')
   ).json();
-  const sign = content.znaki.znaki.find(({ kod }) => kod === 'A-7')!;
+  // The odd C-12 and the D-6 decoy photographed during WAW-A1-06.
+  const sign = content.znaki.znaki.find(({ kod }) => kod === 'C-12')!;
   await page.getByRole('button', { name: pl.m5c.album }).click();
   const album = page.getByRole('dialog', { name: pl.m5c.album });
   await expect(album).toContainText(
-    `${pl.m5c.albumProgress} 1 / ${content.znaki.znaki.length}`,
+    `${pl.m5c.albumProgress} 2 / ${content.znaki.znaki.length}`,
   );
   await expect(album.getByText(sign.dla_dziecka)).toBeVisible();
   const image = album.getByRole('img', { name: sign.nazwa });

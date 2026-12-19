@@ -2504,12 +2504,17 @@ export class City extends Scene {
     const { speed, walking } = this.rider;
     const milestones = this.progress.milestones(this.content);
     const { signPhotos } = this.progress.store.profile;
-    const goal = this.mission?.target?.goal;
-    if (
-      goal?.typ === 'sfotografuj' &&
-      this.mission?.photograph(position, speed)
-    ) {
-      const sign = this.world.signs.find(({ id }) => id === goal.znak);
+    const photo =
+      this.mission?.target?.goal.typ === 'sfotografuj'
+        ? this.mission.photograph(position, speed)
+        : undefined;
+    if (photo) {
+      // A decoy explains why it fits here; the odd one out explains itself.
+      if (photo.explanation)
+        this.message(localizedVoiceLine(photo.explanation));
+      if (!photo.correct && photo.hint)
+        this.message(localizedVoiceLine(photo.hint));
+      const sign = this.world.signs.find(({ id }) => id === photo.sign);
       if (
         sign &&
         milestones.signs.has(sign.code) &&

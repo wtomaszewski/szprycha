@@ -141,7 +141,8 @@ export const campaignRoutes = {
   ],
   'WAW-A2-06': [
     { x: 2550, y: 347 },
-    { x: 2856, y: 347, photo: true },
+    // B-9 bans bicycles from the bike path that C-13 marks: B-9 is the odd one.
+    { x: 2838, y: 347, photo: true },
     { x: 3174, y: 355 },
     { x: 3174, y: 595, walking: true },
     { x: 2880, y: 642 },

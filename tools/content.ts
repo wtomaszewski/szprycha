@@ -166,6 +166,13 @@ export async function readContent(root = process.cwd()) {
         ...(goal.typ === 'wybor'
           ? [goal.pytanie, ...goal.odpowiedzi, goal.wyjasnienie]
           : []),
+        ...(goal.typ === 'sfotografuj'
+          ? [
+              goal.wyjasnienie,
+              goal.podpowiedz,
+              ...(goal.wabiki ?? []).map((decoy) => decoy.wyjasnienie),
+            ]
+          : []),
       ]),
     ];
     for (const key of keys) {

@@ -365,7 +365,7 @@ export class TrainingRoad {
             .setDepth(7)
             .lineStyle(2, 0xe43b44)
             .lineBetween(x - 25, y + 8, x + 25, y - 8);
-      } else if (['A-9', 'A-10', 'A-11a', 'A-17'].includes(sign.code)) {
+      } else if (['A-9', 'A-10', 'A-11a', 'A-17', 'A-29'].includes(sign.code)) {
         signs
           .fillStyle(0x1a1c2c)
           .fillTriangle(x, y - 17, x - 20, y + 14, x + 20, y + 14)
@@ -391,6 +391,17 @@ export class TrainingRoad {
             .fillCircle(x + 3, y + 6, 2);
         else if (sign.code === 'A-11a')
           signs.fillStyle(0x1a1c2c).fillEllipse(x, y + 5, 15, 5);
+        else if (sign.code === 'A-29')
+          for (const [dy, color] of [
+            [-3, 0xe43b44],
+            [1, 0xfeae34],
+            [5, 0x38b764],
+          ] as const)
+            signs
+              .fillStyle(0x1a1c2c)
+              .fillCircle(x, y + dy, 2.5)
+              .fillStyle(color)
+              .fillCircle(x, y + dy, 1.6);
         else {
           signs
             .fillStyle(0x1a1c2c)

@@ -80,12 +80,42 @@ const missionGoal = z.discriminatedUnion('typ', [
       path: ['poprawna'],
       message: 'Answer index out of range',
     }),
-  z.strictObject({
-    ...goalFields,
-    typ: z.literal('sfotografuj'),
-    poi: id,
-    znak: id,
-  }),
+  z
+    .strictObject({
+      ...goalFields,
+      typ: z.literal('sfotografuj'),
+      poi: id,
+      znak: id,
+      /**
+       * Signs in the same photo zone that do fit the place. With decoys the
+       * photo shows the nearest sign, and only `znak` (the one that does not
+       * fit) completes the goal.
+       */
+      wabiki: z
+        .array(z.strictObject({ znak: id, wyjasnienie: key }))
+        .min(1)
+        .optional(),
+      /** Why `znak` does not fit, shown once it is found. */
+      wyjasnienie: key.optional(),
+      /** Shown after the second decoy photo. */
+      podpowiedz: key.optional(),
+    })
+    .refine(
+      ({ wabiki, wyjasnienie, podpowiedz }) =>
+        wabiki
+          ? Boolean(wyjasnienie && podpowiedz)
+          : !wyjasnienie && !podpowiedz,
+      {
+        path: ['wabiki'],
+        message: 'Decoys need an explanation and a hint, and only decoys do',
+      },
+    )
+    .refine(
+      ({ znak, wabiki = [] }) =>
+        new Set([znak, ...wabiki.map((decoy) => decoy.znak)]).size ===
+        wabiki.length + 1,
+      { path: ['wabiki'], message: 'Decoys must differ from the target' },
+    ),
   z.strictObject({
     ...goalFields,
     typ: z.literal('odbierz'),

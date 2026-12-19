@@ -123,6 +123,32 @@ it('leaves the photo objective open when the rider passes the sign without takin
   expect(run.target).toBe('foto_znak');
 });
 
+it('keeps the photo goal open after decoy photos and hints after the second one', () => {
+  const legal = warsawRoutes['WAW-A1-06'].legal;
+  const photo = legal.findIndex((point) => 'photo' in point && point.photo);
+  const decoys = [
+    { x: 3708, y: 373, walking: true, photo: true },
+    { x: 3776, y: 373, photo: true },
+  ];
+  const lost = runMissionRoute('WAW-A1-06', [
+    ...legal.slice(0, photo - 1),
+    ...decoys,
+  ]);
+  expect(lost.target).toBe('foto_znak');
+  expect(lost.mission.result).toBeUndefined();
+  expect(lost.mission.photoHint).toBe('misje.WAW-A1-06.podpowiedz');
+
+  const found = runMissionRoute('WAW-A1-06', [
+    ...legal.slice(0, photo - 1),
+    ...decoys,
+    ...legal.slice(photo),
+  ]);
+  expect(found.mission.result).toMatchObject({
+    status: 'completed',
+    photos: 1,
+  });
+});
+
 it('penalizes an unsignaled exit during the first delivery', () => {
   const id = 'WAW-A1-01';
   const route = warsawRoutes[id].legal.map((point) => ({
