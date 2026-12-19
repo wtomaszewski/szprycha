@@ -7,6 +7,7 @@ import { parse } from 'yaml';
 import manifest from '../../assets/manifest.json';
 import pl from '../../i18n/pl.json';
 import { signImageFile } from '../../src/content/signIllustrations';
+import { placeMap } from '../../src/content/signPlaces';
 import storedLocations from '../../src/content/signLocations.json';
 import { signHint } from '../../src/ui/SignHint';
 import { checkSignIllustrations } from '../../tools/content';
@@ -92,8 +93,10 @@ describe('Album hints', () => {
     expect(storedLocations).toEqual(await signLocations());
     const cities: Record<string, string> = pl.cityPicker;
     for (const places of Object.values(storedLocations))
-      for (const id of places)
-        expect(id === 'miasteczko' || Boolean(cities[id]), id).toBe(true);
+      for (const place of places) {
+        const { map } = placeMap(place);
+        expect(map === 'miasteczko' || Boolean(cities[map]), place).toBe(true);
+      }
   });
 
   test('name the place to look for a sign', () => {
@@ -103,7 +106,12 @@ describe('Album hints', () => {
     expect(signHint('B-20')).toBe(
       `${pl.m5c.albumWhere} ${pl.driving.title}, ${pl.cityPicker.warszawa}, ${pl.cityPicker.wroclaw} ${pl.m5c.albumElsewhere}`,
     );
-    // Not on any map yet: its board comes to Miasteczko Ruchu in M26b.
-    expect(signHint('P-13')).toBe(`${pl.m5c.albumWhere} ${pl.driving.title}`);
+    // No road situation for it in the game: a board in the Aleja znaków.
+    expect(signHint('P-13')).toBe(
+      `${pl.m5c.albumWhere} Miasteczko ruchu – Aleja znaków`,
+    );
+    expect(signHint('P-13')).toBe(
+      `${pl.m5c.albumWhere} ${pl.m5c.albumAlley.replace('{place}', pl.driving.title)}`,
+    );
   });
 });

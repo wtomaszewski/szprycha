@@ -92,7 +92,7 @@ import { RivalArt } from '../render/RivalArt';
 import { showError, translate, ui } from '../core/presentation';
 import { showSignalCountdowns, type CampaignRide } from '../core/progressStore';
 
-import { nearbyPhotoSubject } from '../gameplay/signPhoto';
+import { nearbyPhotoSubject, photoCenter } from '../gameplay/signPhoto';
 import {
   campaignCompleted,
   type ExamResult,
@@ -127,6 +127,7 @@ import {
 import type { GameContent } from '../content/schemas';
 import { RuleDebugOverlay } from '../render/RuleDebugOverlay';
 import { TrainingRoad } from '../render/TrainingRoad';
+import { ExhibitBoards } from '../render/ExhibitBoards';
 import { IntersectionManager } from '../rules/priority/IntersectionManager';
 import { RuleEngine } from '../rules/RuleEngine';
 import { lightsRequired } from '../rules/detectors/MSC-04';
@@ -633,6 +634,7 @@ export class City extends Scene {
         ? { key: mapId, width: this.worldWidth, height: this.worldHeight }
         : undefined,
     );
+    new ExhibitBoards(this, this.world);
     const spawn = tilemap
       .getObjectLayer('spawns')
       ?.objects.find((o) => o.name === 'player');
@@ -2516,7 +2518,11 @@ export class City extends Scene {
       signPhotos,
       this.content.balans.album.zasieg_zdjecia_m,
     );
-    if (sign) this.captureSign(sign);
+    if (sign)
+      this.captureSign({
+        code: sign.code,
+        ...photoCenter(sign, this.world.metersPerPixel),
+      });
     else if (showHint || walking) this.message('m5c.noPhoto');
     return Boolean(sign);
   }

@@ -865,6 +865,58 @@ for (const [kind, x, y, turn = 0] of [
   ['kiosk', 709, 974],
 ] as const)
   props.push(rect(`prop-${kind}-${x}-${y}`, x, y, 0, 0, { kind, turn }));
+// "Aleja znaków": educational boards for album signs with no real road
+// situation in the game, display data only (never in `signs`). Each object is
+// the foot of a board's legs on the sidewalks around block-west, next to the
+// tutorial start; the board rises above it. A header board opens and closes
+// the walk east along y = 22, south along x = 11 (boards lean over the lawn,
+// away from the kerb) and west along y = 39 (boards over the lawn), in album
+// group order A, B, C, D, T, P, S. Gaps keep the lamp, the corner tree and
+// the B-2/B-20 signs clear. The sidewalk on y = 22 is the board's full height,
+// so those boards cannot move further from the roadway.
+const alley = [
+  'A-1',
+  'A-2',
+  'A-5',
+  'A-6a',
+  'A-8',
+  'A-14',
+  'A-16',
+  'A-21',
+  'A-24',
+  'A-29',
+  'A-30',
+  'B-33',
+  'B-43',
+  'C-2',
+  'C-4',
+  'C-5',
+  'C-9',
+  'C-13a',
+  'C-16',
+  'D-2',
+  'D-6b',
+  'T-22',
+  'P-10',
+  'P-11',
+  'P-12',
+  'P-13',
+  'S-6',
+  'S-7',
+];
+const alleySpots = [
+  ...Array.from({ length: 8 }, (_, i) => [60 + i * 32, 23 * 32 - 1]),
+  ...Array.from({ length: 13 }, (_, i) => [11 * 32 + 4, 802 + i * 36]),
+  ...Array.from({ length: 7 }, (_, i) => [276 - i * 34, 39 * 32 + 4]),
+];
+objectLayer('exhibits', [
+  rect('aleja-poczatek', 22, 23 * 32 - 1, 0, 0, { header: true }),
+  ...alley.map((code, i) => {
+    const [x, y] = alleySpots[i]!;
+    return rect(`aleja-${code}`, x!, y!, 0, 0, { code });
+  }),
+  rect('aleja-koniec', 24, 39 * 32 + 4, 0, 0, { header: true }),
+]);
 await write(
   'miasteczko',
   14,

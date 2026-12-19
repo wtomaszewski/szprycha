@@ -46,6 +46,8 @@ async function openCity(
           'crossing_signals',
           'driveways',
           'parked_cars',
+          // Aleja znaków boards stand beside the compared blocks.
+          'exhibits',
         ].includes(layer.name)
       )
         layer.objects = [];

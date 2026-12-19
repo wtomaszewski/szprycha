@@ -7,8 +7,13 @@ const assets = import.meta.glob<string>('../../assets/generated/signs/*.png', {
   query: '?url',
 });
 
+/** URL of the generated album illustration of a sign. */
+export function signIllustrationUrl(code: string): string | undefined {
+  return assets[`../../assets/generated/signs/${signImageFile(code)}`];
+}
+
 export function signIllustration(code: string, alt: string) {
-  const src = assets[`../../assets/generated/signs/${signImageFile(code)}`];
+  const src = signIllustrationUrl(code);
   if (!src) return;
   const image = document.createElement('img');
   image.src = src;

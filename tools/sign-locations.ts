@@ -1,38 +1,40 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { format } from 'prettier';
-import { campaignCity } from '../src/content/missions.ts';
+import { parse } from 'yaml';
+import { placeMap } from '../src/content/signPlaces.ts';
 import { readMaps } from './maps.ts';
+import { signPlaces } from './sign-places.ts';
 
+export { checkSignPlaces, signPlaces } from './sign-places.ts';
 export const signLocationsFile = 'src/content/signLocations.json';
 
-/** Maps where each sign can be photographed, Miasteczko first. */
 export async function signLocations(root = '.') {
-  const order: readonly string[] = ['miasteczko', ...campaignCity.options];
-  const rank = (id: string) =>
-    order.includes(id) ? order.indexOf(id) : order.length;
-  const worlds = [...(await readMaps(root, 1))].sort(
-    ([a], [b]) => rank(a) - rank(b) || a.localeCompare(b),
-  );
-  const places = new Map<string, string[]>();
-  for (const [id, world] of worlds)
-    for (const sign of [...world.signs, ...world.signals]) {
-      if ('displayOnly' in sign && sign.displayOnly) continue;
-      const maps = places.get(sign.code) ?? [];
-      if (!maps.includes(id)) maps.push(id);
-      places.set(sign.code, maps);
-    }
-  return Object.fromEntries([...places].sort(([a], [b]) => a.localeCompare(b)));
+  return signPlaces(await readMaps(root, 1));
 }
 
 export async function writeSignLocations(root = '.') {
+  const worlds = await readMaps(root, 1);
+  const places = signPlaces(worlds);
   await writeFile(
     resolve(root, signLocationsFile),
-    await format(JSON.stringify(await signLocations(root)), {
-      parser: 'json',
-    }),
+    await format(JSON.stringify(places), { parser: 'json' }),
   );
+  const { znaki } = parse(
+    await readFile(resolve(root, 'content/znaki.yaml'), 'utf8'),
+  ) as { znaki: { kod: string }[] };
+  const missing = znaki.filter(({ kod }) => !places[kod]?.length);
+  const alley = znaki.filter(({ kod }) =>
+    places[kod]?.every((place) => placeMap(place).alley),
+  );
+  console.log(
+    `Album signs: ${znaki.length}, photographable: ${znaki.length - missing.length}, only in the Aleja znaków: ${alley.length}, missing: ${missing.length}`,
+  );
+  if (missing.length) {
+    console.log(`Missing: ${missing.map(({ kod }) => kod).join(', ')}`);
+    process.exitCode = 1;
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)

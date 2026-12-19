@@ -14,6 +14,7 @@ import {
   type TrafficEventId,
 } from '../src/gameplay/TrafficEvents.ts';
 import { WorldModel } from '../src/rules/world/WorldModel.ts';
+import { checkSignPlaces } from './sign-places.ts';
 
 export async function readMaps(root: string, metersPerTile: number) {
   const directory = resolve(root, 'maps');
@@ -139,6 +140,7 @@ export async function validateMaps(root: string, content: GameContent) {
     validateCollectionRoutes(city, world, content);
   }
   const signCodes = new Set(content.znaki.znaki.map(({ kod }) => kod));
+  checkSignPlaces(worlds, [...signCodes]);
   const examRoutes = campaignCity.options.map((city) =>
     examRoute(city, content.balans.licencja),
   );

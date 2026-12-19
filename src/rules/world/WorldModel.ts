@@ -306,6 +306,17 @@ const collectibleProperties = z.discriminatedUnion('kind', [
   }),
 ]);
 export type CityCollectible = Box & z.infer<typeof collectibleProperties>;
+/**
+ * A board in the "Aleja znaków", anchored at the foot of its legs. A `board`
+ * shows an album sign, a `header` names the alley. Display data only: it is
+ * not a road sign, so no lane, detector, mission or route ever reads it.
+ */
+export type Exhibit = Box &
+  ({ kind: 'board'; code: string } | { kind: 'header'; code?: undefined });
+const exhibitProperties = z.union([
+  z.strictObject({ code: z.string().min(1) }),
+  z.strictObject({ header: z.literal(true) }),
+]);
 
 export class WorldModel {
   readonly metersPerPixel: number;
@@ -319,6 +330,7 @@ export class WorldModel {
   readonly triggers: ReadonlyMap<string, Box>;
   readonly playerSpawn?: PointOfInterest;
   readonly collectibles: ReadonlyMap<string, CityCollectible>;
+  readonly exhibits: readonly Exhibit[];
   readonly crossings: readonly Crossing[];
   readonly trafficIslands: readonly Box[];
   readonly driveways: readonly Driveway[];
@@ -446,6 +458,15 @@ export class WorldModel {
       ...box(object),
       ...collectibleProperties.parse(properties(object)),
     }));
+    this.exhibits = [
+      ...namedAreas<Exhibit>('exhibits', (object) => {
+        if (object.width) throw new Error(`Exhibit is a point: ${object.name}`);
+        const props = exhibitProperties.parse(properties(object));
+        return 'code' in props
+          ? { ...box(object), kind: 'board' as const, code: props.code }
+          : { ...box(object), kind: 'header' as const };
+      }).values(),
+    ];
     this.zones = layer('zones')
       .flatMap((object) => {
         const props = properties(object);
