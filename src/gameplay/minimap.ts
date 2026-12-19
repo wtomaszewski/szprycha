@@ -17,19 +17,28 @@ export function showMinimap(
   return !!enabled && !exam && !handlebar;
 }
 
+// The SzprychaApp map (#325) ignores the HUD minimap setting and the
+// handlebar view, but the mock exam stays without a map (docs/08).
+export function showPhoneMap(exam: boolean) {
+  return !exam;
+}
+
 // Tiled contains overlapping surface patches. Keep just the street silhouettes.
+export function streetZones(zones: readonly Zone[]) {
+  return zones.filter(
+    (z) =>
+      [
+        'roadway',
+        'bike_path',
+        'bike_lane',
+        'shared_path',
+        'living_zone',
+      ].includes(z.kind) && z.sharedSide !== 'pedestrian',
+  );
+}
+
 export function streetOutline(zones: readonly Zone[]) {
-  return zones
-    .filter(
-      (z) =>
-        [
-          'roadway',
-          'bike_path',
-          'bike_lane',
-          'shared_path',
-          'living_zone',
-        ].includes(z.kind) && z.sharedSide !== 'pedestrian',
-    )
+  return streetZones(zones)
     .map(
       ({ x, y, width, height }) => `M${x} ${y}h${width}v${height}h${-width}Z`,
     )
@@ -55,6 +64,33 @@ export function projection(player: Vec2, points: readonly Vec2[]) {
     scale,
     x,
     y,
+    project: (p: Vec2) => ({ x: x + p.x * scale, y: y + p.y * scale }),
+  };
+}
+
+// SzprychaApp (#325): the whole map, north up. The longer side spans 144
+// units with an 8-unit margin, so every street corner stays in the viewBox.
+export function fullProjection(zones: readonly Zone[]) {
+  let left = Infinity,
+    right = -Infinity,
+    top = Infinity,
+    bottom = -Infinity;
+  for (const z of streetZones(zones)) {
+    left = Math.min(left, z.x);
+    right = Math.max(right, z.x + z.width);
+    top = Math.min(top, z.y);
+    bottom = Math.max(bottom, z.y + z.height);
+  }
+  if (left > right) left = right = top = bottom = 0;
+  const scale = 144 / Math.max(1, right - left, bottom - top);
+  const x = 8 - left * scale,
+    y = 8 - top * scale;
+  return {
+    scale,
+    x,
+    y,
+    width: Math.ceil((right - left) * scale + 16 - 1e-6),
+    height: Math.ceil((bottom - top) * scale + 16 - 1e-6),
     project: (p: Vec2) => ({ x: x + p.x * scale, y: y + p.y * scale }),
   };
 }

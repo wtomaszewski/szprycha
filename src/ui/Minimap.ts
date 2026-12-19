@@ -6,6 +6,34 @@ import type { Vec2 } from '../rules/types';
 import type { WorldModel } from '../rules/world/WorldModel';
 
 const svg = 'http://www.w3.org/2000/svg';
+
+// Shared by the HUD minimap and the SzprychaApp map (#325).
+export function mapDescription(
+  pos: Vec2,
+  heading: number,
+  target?: Vec2,
+  waypoint?: Vec2,
+  routed = false,
+) {
+  const describe = (point: Vec2) => {
+    const dx = point.x - pos.x;
+    const dy = point.y - pos.y;
+    return Math.hypot(dx, dy) < 0.5
+      ? ui.missionUi.atGoal
+      : compassDirection(Math.atan2(dy, dx));
+  };
+  return [
+    translate('minimap.heading', { direction: compassDirection(heading) }),
+    target
+      ? translate('minimap.goal', { direction: describe(target) })
+      : ui.minimap.free,
+    waypoint && translate('minimap.detour', { direction: describe(waypoint) }),
+    target && (routed ? ui.minimap.route : ui.minimap.markers),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 export class Minimap {
   private readonly root = document.createElementNS(svg, 'svg');
   private readonly streets = this.path('#57647c');
@@ -63,24 +91,13 @@ export class Minimap {
     if (time < this.next) return;
     this.next = time + 250;
     const { route, waypoint } = this.navigate(pos, target, detour);
-    const describe = (point: Vec2) => {
-      const dx = point.x - pos.x;
-      const dy = point.y - pos.y;
-      return Math.hypot(dx, dy) < 0.5
-        ? ui.missionUi.atGoal
-        : compassDirection(Math.atan2(dy, dx));
-    };
-    const description = [
-      translate('minimap.heading', { direction: compassDirection(heading) }),
-      target
-        ? translate('minimap.goal', { direction: describe(target) })
-        : ui.minimap.free,
-      waypoint &&
-        translate('minimap.detour', { direction: describe(waypoint) }),
-      target && (route.length ? ui.minimap.route : ui.minimap.markers),
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const description = mapDescription(
+      pos,
+      heading,
+      target,
+      waypoint,
+      route.length > 0,
+    );
     if (this.root.getAttribute('aria-description') !== description)
       this.root.setAttribute('aria-description', description);
     const points = [...route];

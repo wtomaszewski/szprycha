@@ -17,6 +17,7 @@ export class MissionPhone {
   private readonly weekly = document.createElement('div');
   private readonly collection = document.createElement('p');
   private readonly list = document.createElement('ul');
+  private readonly map = document.createElement('div');
   private starts: HTMLButtonElement[] = [];
 
   constructor(
@@ -58,8 +59,11 @@ export class MissionPhone {
     this.dailyHeading.textContent = ui.procedural.heading;
     this.dailyHeading.id = 'daily-orders-title';
     this.dailyList.setAttribute('aria-labelledby', this.dailyHeading.id);
+    this.map.className = 'phone-map-slot';
+    this.map.hidden = true;
     this.panel.append(
       header,
+      this.map,
       this.collection,
       this.weekly,
       this.storyHeading,
@@ -100,7 +104,11 @@ export class MissionPhone {
     story?: PhoneStory,
     collection?: string,
     challenge?: WeeklyChallenge,
+    map?: HTMLElement,
   ) {
+    // #325: the whole-map view is optional (absent in the exam and tutorial).
+    this.map.replaceChildren(...(map ? [map] : []));
+    this.map.hidden = !map;
     this.weekly.replaceChildren(...(challenge ? [weeklyCard(challenge)] : []));
     this.collection.hidden = !collection;
     this.collection.textContent = collection ?? '';
