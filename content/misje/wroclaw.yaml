@@ -783,3 +783,30 @@
   nagrody: { zetony: 30, xp: 440 }
   dialog_start: dialogi.WRO-B-07.start
   dialog_koniec: dialogi.WRO-B-07.koniec
+
+- id: WRO-B-08
+  miasto: wroclaw
+  akt: 3
+  poboczna: true
+  tytul: misje.WRO-B-08.tytul
+  opis: misje.WRO-B-08.opis
+  zleceniodawca: sierzant_ola
+  typ: pogoda
+  wymagania: { misje_ukonczone: [WRO-A3-03] }
+  start: { poi: zebra-polnoc, pogoda: gololedz }
+  ruch_ai: false
+  cele:
+    - { typ: odbierz, poi: zebra-polnoc, opis: misje.WRO-B-08.cel1, przedmiot: piasek }
+    - { typ: dojedz, poi: nadodrze-meta, opis: misje.WRO-B-08.cel2 }
+    - { typ: dojedz, poi: rynek-foto-a7, opis: misje.WRO-B-08.cel3 }
+    - { typ: oddaj, poi: bulwar-most, opis: misje.WRO-B-08.cel4, przedmiot: piasek }
+  checkpointy: [nadodrze-meta]
+  reguly_cwiczone: [GDZIE-04, GDZIE-05, MAN-08]
+  zdarzenia_wymuszone:
+    - { typ: cwiczenie_trasy, przy: zebra-polnoc, regula: MAN-08, komunikat: misje.WRO-B-08.slisko }
+    - { typ: piesi_na_chodniku, przy: nadodrze-meta, regula: GDZIE-05 }
+  par_s: 125
+  min_dobre_nawyki: 0
+  nagrody: { zetony: 30, xp: 440 }
+  dialog_start: dialogi.WRO-B-08.start
+  dialog_koniec: dialogi.WRO-B-08.koniec

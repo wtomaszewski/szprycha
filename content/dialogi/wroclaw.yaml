@@ -162,6 +162,13 @@ dialogi:
   - id: dialogi.WRO-B-07.koniec
     linie:
       - { postac: sierzant_ola, emocja: happy, tekst: dialogi.WRO-B-07.koniec_tekst }
+  - id: dialogi.WRO-B-08.start
+    linie:
+      - { postac: sierzant_ola, emocja: neutral, tekst: dialogi.WRO-B-08.start_tekst }
+  - id: dialogi.WRO-B-08.koniec
+    linie:
+      - { postac: sierzant_ola, emocja: happy, tekst: dialogi.WRO-B-08.koniec_tekst }
+      - { postac: sierzant_ola, emocja: neutral, tekst: dialogi.WRO-B-08.koniec_rada }
 
 zapowiedzi:
   - { regula: MAN-03, emocja: neutral, tekst: dialogi.wroclaw_zapowiedzi.MAN-03 }

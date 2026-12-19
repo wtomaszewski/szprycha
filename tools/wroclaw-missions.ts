@@ -103,6 +103,19 @@ export function wroclawMissionSites({
           event_only: true,
         },
       ),
+      // WRO-B-08: walkers on the icy pavement north of the Market Square.
+      polyline(
+        'piesi-oblodzony-chodnik',
+        [
+          [3240, 1648],
+          [2900, 1648],
+        ],
+        {
+          kind: 'pedestrian',
+          speed: 1.2,
+          event_only: true,
+        },
+      ),
       polyline(
         'rowerzysta-odrzanski',
         [

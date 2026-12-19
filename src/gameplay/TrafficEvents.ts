@@ -64,6 +64,7 @@ export const eventRules = {
   pieszy_przy_bramie: ['PIER-06', 'MSC-03'],
   spacerowicze: ['GDZIE-11', 'PIER-04'],
   turysci_na_starowce: ['GDZIE-05', 'MAN-08'],
+  piesi_na_chodniku: ['GDZIE-05', 'MAN-08'],
   rowerzysta_na_moscie: ['MAN-04'],
   polecenie_oli: ['SYG-03'],
   pojazd_uprzywilejowany: ['PIER-07'],
@@ -99,6 +100,7 @@ const forcedOnly = new Set<TrafficEventId>([
   'spacerowicze',
   'widzowie',
   'turysci_na_starowce',
+  'piesi_na_chodniku',
   'polecenie_oli',
 ]);
 export const eventIds = Object.keys(eventRules) as TrafficEventId[];
@@ -176,7 +178,8 @@ function routeSite(
       (id === 'spacerowicze' ||
       id === 'widzowie' ||
       id === 'pieszy_przy_bramie' ||
-      id === 'turysci_na_starowce'
+      id === 'turysci_na_starowce' ||
+      id === 'piesi_na_chodniku'
         ? route.kind === 'pedestrian'
         : id === 'rowerzysta_na_moscie' && route.kind === 'cyclist')
     ) {
@@ -254,6 +257,7 @@ function eventSite(
     case 'spacerowicze':
     case 'widzowie':
     case 'turysci_na_starowce':
+    case 'piesi_na_chodniku':
     case 'rowerzysta_na_moscie':
     case 'pojazd_uprzywilejowany':
     case 'pieszy_na_pasach':

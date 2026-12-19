@@ -605,6 +605,7 @@
     "pieszy_przy_bramie": "Pieszy nadchodzi w stronę bramy.",
     "rowerzysta_na_moscie": "Przed tobą wolniejszy rowerzysta. Przed wyprzedzaniem obejrzyj się i zostaw odstęp.",
     "turysci_na_starowce": "Turyści na rynku. Zwolnij i zostaw im miejsce.",
+    "piesi_na_chodniku": "Piesi na śliskim chodniku. Zwolnij do tempa kroku i ustąp im miejsca.",
     "polecenie_oli": "Sierżant Ola: stój przed linią, niezależnie od światła.",
     "olaRusza": "Sierżant Ola: możesz ruszyć.",
     "swiatla_palac": "Spójrz na sygnalizator, który obowiązuje na przejeździe dla rowerów.",
@@ -1641,6 +1642,15 @@
       "cel18": "Okrążenie 5/5. Kontynuuj jazdę wschodnią stroną.",
       "cel19": "Okrążenie 5/5. Przejedź północnym łukiem.",
       "cel20": "Okrążenie 5/5. Domknij okrążenie po zachodniej stronie."
+    },
+    "WRO-B-08": {
+      "tytul": "Szklanka na chodniku",
+      "opis": "Gołoledź! Zawieź worek piasku pod Most Tumski. Jezdnia jest śliska, więc możesz jechać chodnikiem, ale powoli i ustępując pieszym.",
+      "cel1": "Odbierz worek piasku do posypania chodnika.",
+      "cel2": "Przy wylocie ulicy na lodzie zsiądź i przeprowadź rower.",
+      "cel3": "Jedź chodnikiem w tempie kroku i ustępuj pieszym.",
+      "cel4": "Wjedź na drogę dla rowerów i oddaj piasek przy moście.",
+      "slisko": "Gołoledź! Hamujesz dużo dłużej. Jedź wolno, a gdy jest bardzo ślisko, prowadź rower."
     },
     "WAW-T-01": {
       "tytul": "Witaj w Szprysze",
@@ -2717,6 +2727,11 @@
       "start_tekst": "Zrób pięć pełnych okrążeń ronda przy Hali, zgodnie z kierunkiem ruchu i bez błędu.",
       "koniec_tekst": "Pięć czystych okrążeń. Dobra jazda!"
     },
+    "WRO-B-08": {
+      "start_tekst": "Gołoledź! Na jezdni łatwo o poślizg, więc dziś wyjątkowo możesz jechać chodnikiem. Jedź w tempie kroku i ustępuj pieszym.",
+      "koniec_tekst": "Piasek dotarł, a piesi szli bezpiecznie. Na chodniku liczy się wolna jazda i ustępowanie.",
+      "koniec_rada": "Gdy jest bardzo ślisko, najlepiej prowadź rower albo zostaw go w domu i idź pieszo."
+    },
     "postacie": {
       "kuba": "Kuba",
       "gracz": "Kurier Szprychy",
@@ -2977,7 +2992,11 @@
     "haptics": "Wibracje po błędzie i dobrym nawyku",
     "hints": "Podpowiedzi",
     "gameSpeed": "Tempo gry",
-    "gameSpeeds": { "100": "100%", "75": "75%", "50": "50%" },
+    "gameSpeeds": {
+      "100": "100%",
+      "75": "75%",
+      "50": "50%"
+    },
     "gameSpeedLocked": "Tempo gry może zmienić tylko rodzic w Strefie Rodzica.",
     "slowRide": "Przy wolniejszym tempie zachowujesz punkty, ale wynik nie trafia do rankingów, lig ani porównań czasów.",
     "hintLevels": {
@@ -3252,7 +3271,11 @@
     "city": "Miasto",
     "mission": "Misja",
     "league": "Liga",
-    "leagues": { "bronze": "Brąz", "silver": "Srebro", "gold": "Złoto" },
+    "leagues": {
+      "bronze": "Brąz",
+      "silver": "Srebro",
+      "gold": "Złoto"
+    },
     "yourLeague": "Twoja liga: {league}",
     "promotion": "Co tydzień najlepsze 20% aktywnych graczy z każdej ligi awansuje o poziom, aż do Złota.",
     "week": "Tydzień od {date}",

@@ -6,7 +6,7 @@ Sytuacje odpowiadają tabeli pokrycia w [dokumentacji map](05_mapy.md). Wiersz z
 
 W każdym mieście moduł jest pokryty, gdy wykryto co najmniej jedną jego regułę w misjach. Moduły wspólnego hubu są liczone informacyjnie, także z obiektów mapy. Raport przypisuje misje do mapy, na której się odbywają. Kolumna mapy obejmuje reguły powiązane z wykrytymi obiektami, a kolumna misji obejmuje reguły deklarowane i wykryte w celach, zdarzeniach oraz miejscach misji.
 
-**Misje ze zdarzeniem wymuszonym** 126/127. Bez zdarzenia wymuszonego — `WIE-A1-02`.
+**Misje ze zdarzeniem wymuszonym** 127/128. Bez zdarzenia wymuszonego — `WIE-A1-02`.
 
 Aby odtworzyć raport, uruchom `npm run coverage:maps`. Opcja `--strict` (po separatorze `--`) zapisuje raport i kończy się błędem, jeśli w którymkolwiek mieście brakuje mapy, sytuacji lub całego modułu albo brakuje pokrycia reguł placu.
 
@@ -192,7 +192,7 @@ Mapa [warszawa.tmj](../maps/warszawa.tmj)
 | --- | :---: | --- | --- |
 | M01 | ✓ | `WYP-04`, `WYP-05`, `WYP-06` | `KASK-01`, `WYP-04`, `WYP-05`, `WYP-06` |
 | M02 | ✓ | `GDZIE-01`, `GDZIE-02`, `GDZIE-03b`, `GDZIE-04`, `GDZIE-06`, `GDZIE-07`, `GDZIE-09`, `GDZIE-11` | `GDZIE-01`, `GDZIE-02`, `GDZIE-04`, `GDZIE-05`, `GDZIE-06`, `GDZIE-07`, `GDZIE-08`, `GDZIE-09`, `GDZIE-10`, `GDZIE-11` |
-| M03 | ✓ | `SYG-01`, `SYG-02`, `ZNAK-A7`, `ZNAK-B1`, `ZNAK-B2T22`, `ZNAK-B9`, `ZNAK-C13`, `ZNAK-D1`, `ZNAK-S2`, `ZNAK-STOP` | `SYG-01`, `SYG-02`, `SYG-03`, `ZNAK-A7`, `ZNAK-B1`, `ZNAK-B2T22`, `ZNAK-C13`, `ZNAK-S2`, `ZNAK-STOP` |
+| M03 | ✓ | `SYG-01`, `SYG-02`, `ZNAK-A7`, `ZNAK-B1`, `ZNAK-B2T22`, `ZNAK-B9`, `ZNAK-C13`, `ZNAK-D1`, `ZNAK-S2`, `ZNAK-STOP` | `SYG-01`, `SYG-02`, `SYG-03`, `ZNAK-B1`, `ZNAK-B2T22`, `ZNAK-B9`, `ZNAK-C13`, `ZNAK-S2`, `ZNAK-STOP` |
 | M04 | ✓ | `PIER-01`, `PIER-02`, `PIER-05`, `PIER-06`, `PIER-08`, `PIER-09`, `PIER-10` | `PIER-01`, `PIER-02`, `PIER-04`, `PIER-06`, `PIER-07`, `PIER-08`, `PIER-09`, `PIER-10` |
 | M05 | ✓ | `MAN-01`, `MAN-02`, `MAN-03`, `MAN-06`, `MAN-08` | `MAN-01`, `MAN-04`, `MAN-07`, `MAN-08` |
 | M06 | ✓ | `MSC-01`, `MSC-02`, `MSC-03`, `MSC-04` | `MSC-01`, `MSC-02`, `MSC-03`, `MSC-04`, `MSC-05` |
@@ -242,7 +242,7 @@ Mapa [wies.tmj](../maps/wies.tmj)
 
 Mapa [wroclaw.tmj](../maps/wroclaw.tmj)
 
-**Misje na mapie** `WRO-A1-01`, `WRO-A1-02`, `WRO-A1-03`, `WRO-A1-04`, `WRO-A1-05`, `WRO-A1-06`, `WRO-A2-01`, `WRO-A2-02`, `WRO-A2-03`, `WRO-A2-04`, `WRO-A2-05`, `WRO-A2-06`, `WRO-A3-01`, `WRO-A3-02`, `WRO-A3-03`, `WRO-A3-04`, `WRO-A3-05`, `WRO-A3-06`, `WRO-B-01`, `WRO-B-02`, `WRO-B-03`, `WRO-B-04`, `WRO-B-05`, `WRO-B-06`, `WRO-B-07`
+**Misje na mapie** `WRO-A1-01`, `WRO-A1-02`, `WRO-A1-03`, `WRO-A1-04`, `WRO-A1-05`, `WRO-A1-06`, `WRO-A2-01`, `WRO-A2-02`, `WRO-A2-03`, `WRO-A2-04`, `WRO-A2-05`, `WRO-A2-06`, `WRO-A3-01`, `WRO-A3-02`, `WRO-A3-03`, `WRO-A3-04`, `WRO-A3-05`, `WRO-A3-06`, `WRO-B-01`, `WRO-B-02`, `WRO-B-03`, `WRO-B-04`, `WRO-B-05`, `WRO-B-06`, `WRO-B-07`, `WRO-B-08`
 
 **`skrot.odcinek`** `WRO-A1-02` → `wro-skrot-solny` · `WRO-A1-03` → `wro-skrot-nadodrze` · `WRO-A1-04` → `wro-skrot-ostrow` · `WRO-A2-01` → `wro-skrot-kladka` · `WRO-A2-02` → `wro-skrot-zoo` · `WRO-A2-03` → `wro-skrot-bilet` · `WRO-A3-02` → `wro-skrot-zachod` · `WRO-A3-06` → `wro-skrot-ratusz`
 

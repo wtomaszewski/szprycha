@@ -7,6 +7,7 @@ export const effectFrame = {
   rain: 4,
   snow: 5,
   fog: 6,
+  wind: 7,
 };
 export const sceneDepth = {
   weatherGround: 3,

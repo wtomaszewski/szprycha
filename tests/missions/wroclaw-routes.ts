@@ -7,6 +7,7 @@ function at(x: number, y: number, options: Partial<Waypoint> = {}): Waypoint {
 const walking = { walking: true };
 const riding = { walking: false };
 const slow = { maxInput: 0.43 };
+const walkingPace = { maxInput: 0.3 };
 const corner = { signal: 'left', ...slow } as const;
 export const routes = {
   'WRO-T-01': [
@@ -214,6 +215,18 @@ export const sideRoutes = {
     at(4432, 1614, slow),
     at(4432, 1760, slow),
   ]).flat(),
+  // Black ice: slow on the pavement, walk across the side street's mouth and
+  // pass the walkers at a walking pace before joining the riverside path.
+  'WRO-B-08': [
+    at(3448, 1682, walkingPace),
+    at(3384, 1682, walkingPace),
+    at(3340, 1682, walking),
+    at(3256, 1682, walking),
+    at(3200, 1682, { ...walkingPace, ...riding }),
+    at(2816, 1682, walkingPace),
+    at(2816, 1540, walkingPace),
+    at(2624, 1536),
+  ],
 } satisfies Record<string, Waypoint[]>;
 
 export const shortcuts = {
