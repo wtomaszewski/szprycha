@@ -30,6 +30,8 @@ export class NightLighting {
   private activeHeadlights = 0;
   private lastReflection = -Infinity;
   private lastTime = -Infinity;
+  /** Lamps (indices into `CityProps.lamps`) still waiting for the lamplighter. */
+  unlit: ReadonlySet<number> = new Set();
 
   constructor(
     private readonly scene: Scene,
@@ -145,9 +147,10 @@ export class NightLighting {
         .setPosition(x, y)
         .setDisplaySize(2 * halfWidth + 4, 2 * halfHeight + 4);
 
-    for (const { lamp, glow, dx, dy } of this.lamps) {
+    for (const [index, { lamp, glow, dx, dy }] of this.lamps.entries()) {
       const visible =
         night &&
+        !this.unlit.has(index) &&
         Math.abs(lamp.x - x) < halfWidth + 64 &&
         Math.abs(lamp.y - y) < halfHeight + 64;
       if (glow.visible !== visible) glow.setVisible(visible);

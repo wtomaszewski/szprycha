@@ -4,6 +4,8 @@ Stan na 19.12.2026.
 
 M25b (#303) — [Miasteczko Ruchu](docs/05_mapy.md#ćwiczenia-w-miasteczku-m25b) ma [13/13 sytuacji i 7/7 modułów](docs/coverage.md#miasteczko-wspólny-hub). Doszły przejezdne pobocze, objazd przy B-9, kontrapas z B-2 i T-22 oraz ćwiczenie pierwszej pomocy w wolnej jeździe. Mapa nadal ma 80 × 60 kafli. Trzy porady czekają na nagranie.
 
+Zgłoszenie #336, część 2 — na [Ostrowie Tumskim](docs/05_mapy.md) mieszka Latarnik. O zmierzchu wychodzi spod ławki przy katedrze, idzie chodnikiem i zapala pięć latarni gazowych, jedną po drugiej, a potem wraca. Widać go z góry i z kierownicy. Kolejność i czas wynikają wyłącznie z czasu od zmierzchu (`src/gameplay/lamplighter.ts`, test `tests/lamplighter.test.ts`). Pozostałe latarnie świecą po zmroku jak dotąd. Latarnik nie trafia do `WorldModel`, więc nie zmienia detektorów zasad ani ruchu AI. [Zrzuty](docs/screenshots/336/).
+
 Wygląd postaci (#302) — Warsztat oferuje cztery bezpłatne warianty z podglądem. Profil v23 zapisuje wybór lokalnie. Garaż i jazda korzystają z tej samej palety.
 
 M25a (#298) — [Miasteczko Ruchu](docs/05_mapy.md#ćwiczenia-w-miasteczku-m25a) ma mini-rondo, wspólną drogę przy szkole, strefę zamieszkania i wyjazd D-47. [Pokrycie](docs/coverage.md#miasteczko-wspólny-hub) wzrosło z 7 do 11 z 13 sytuacji. Mapa zachowała rozmiar 80 × 60 kafli i trasy samouczka. Sześć porad czeka na nagranie.

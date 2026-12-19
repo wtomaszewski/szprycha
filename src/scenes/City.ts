@@ -45,6 +45,15 @@ import { CANVAS, Scene, GameObjects, Loader } from 'phaser';
 import { drawMapDecorations } from '../render/MapDecorations';
 import type { PalaceReflection } from '../render/LandmarkArt';
 import type { TownHallGoats } from '../render/TownHallGoats';
+import { Lamplighter } from '../render/Lamplighter';
+import {
+  lamplighterAt,
+  lamplighterRoute,
+  planLamplighter,
+  unlitLamps,
+  type LamplighterPlan,
+  type LamplighterState,
+} from '../gameplay/lamplighter';
 import { DistrictGates } from '../render/DistrictGates';
 import giewontUrl from '../../assets/generated/giewont.png?url';
 import {
@@ -108,6 +117,7 @@ import { SchoolQuizEntrance } from '../gameplay/schoolQuiz';
 import { quizPanel } from '../ui/QuizPanel';
 import { MissionRace } from '../gameplay/MissionRace';
 import {
+  duskStartsAt,
   missionEnvironment,
   missionTime,
 } from '../gameplay/missionEnvironment';
@@ -286,6 +296,14 @@ export class City extends Scene {
   private traffic!: TrafficParticipants;
   private citySound!: CitySound;
   private townHallGoats?: TownHallGoats;
+  /** Ostrów Tumski lamplighter (#336): lights the gas lamps on his route at dusk. */
+  private lamplighter?: {
+    plan: LamplighterPlan;
+    art: Lamplighter;
+    state: LamplighterState;
+    dark: Set<number>;
+  };
+  private previewNightSince?: number;
   private palaceReflection?: PalaceReflection;
   private sirenArt!: GameObjects.Graphics;
   private readonly activeAgents: AgentState[] = [];
@@ -733,6 +751,19 @@ export class City extends Scene {
     this.props = new CityProps(this, props);
     this.blocks = new Blocks(this, buildings, mapId, this.world);
     this.lighting = new NightLighting(this, this.props, scenery.neons);
+    const lamplighter = lamplighterRoute(
+      tilemap.getObjectLayer('map_decorations')?.objects ?? [],
+    );
+    if (lamplighter)
+      this.lamplighter = {
+        plan: planLamplighter(
+          lamplighter,
+          props.filter(({ kind }) => kind === 'lamp'),
+        ),
+        art: new Lamplighter(this),
+        state: { x: 0, y: 0, heading: 0, pose: 'idle', lit: 0 },
+        dark: new Set(),
+      };
     this.atmosphere = new CityAtmosphere(this, this.blocks, props, (at) =>
       this.citySound.pigeon(at),
     );
@@ -3458,6 +3489,38 @@ export class City extends Scene {
     return weather === 'clear' && this.controls.rain ? 'rain_light' : weather;
   }
 
+  // Time since dusk follows the ride clock, so replays light the same lamps.
+  private updateLamplighter(
+    frame: ReplayFrame,
+    night: boolean,
+    reduced: boolean,
+  ) {
+    const lamplighter = this.lamplighter;
+    if (!lamplighter) return;
+    const { at } = frame;
+    if (!this.controls.previewNight || at < (this.previewNightSince ?? at))
+      this.previewNightSince = undefined;
+    if (this.controls.previewNight) this.previewNightSince ??= at;
+    const since =
+      frame.environment.time !== 'day'
+        ? Math.min(at, duskStartsAt(this.world, this.mission?.definition))
+        : this.previewNightSince;
+    const elapsed = since === undefined ? undefined : at - since;
+    const { plan, art, state, dark } = lamplighter;
+    lamplighterAt(plan, elapsed, undefined, state);
+    this.lighting.unlit = unlitLamps(plan, state.lit, dark);
+    const step = reduced ? 0 : Math.floor((elapsed ?? 0) * 4);
+    art.update(this.cameras.main, state, step, night);
+    const m = this.world.metersPerPixel;
+    if (this.handlebar)
+      this.handlebar.lamplighter = {
+        x: state.x * m,
+        y: state.y * m,
+        pose: state.pose,
+        step,
+      };
+  }
+
   private night(frame: ReplayFrame) {
     return this.controls.previewNight || frame.environment.time !== 'day';
   }
@@ -3554,6 +3617,7 @@ export class City extends Scene {
     } else this.minimap?.hide();
     if (this.controls.handlebarActive)
       this.handlebar ??= this.createHandlebar?.();
+    this.updateLamplighter(frame, night, reduced);
     const covered = this.handlebar?.draw(
       this.controls.root,
       frame,
