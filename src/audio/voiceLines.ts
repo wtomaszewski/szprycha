@@ -19,6 +19,7 @@ export const voiceNoticeIds = [
   'driving.collision',
   'driving.coachHint',
   'driving.trainingAidHint',
+  'driving.schoolQuizHint',
   'driving.shortcutHint',
   'driving.slowDown',
   'driving.blocked',

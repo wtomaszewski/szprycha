@@ -104,6 +104,8 @@ import {
 } from '../gameplay/exam/exam';
 import { examRoute } from '../gameplay/exam/route';
 import { aidApproach, trainingFirstAid } from '../gameplay/trainingFirstAid';
+import { SchoolQuizEntrance } from '../gameplay/schoolQuiz';
+import { quizPanel } from '../ui/QuizPanel';
 import { MissionRace } from '../gameplay/MissionRace';
 import {
   missionEnvironment,
@@ -158,7 +160,7 @@ import { RiderArt } from '../render/RiderArt';
 import { pixelScroll } from '../render/pixelCamera';
 import { audio } from '../audio/GameAudio';
 import { CitySound } from '../audio/CitySound';
-import { activeDialog, gamepadMenu } from '../ui/KeyboardGamepad';
+import { activeDialog, cancelDialog, gamepadMenu } from '../ui/KeyboardGamepad';
 import { radioControls } from '../ui/AudioControls';
 import { RuleFeedback } from '../ui/RuleFeedback';
 import { DrivingHud } from '../ui/DrivingHud';
@@ -308,6 +310,9 @@ export class City extends Scene {
   private ground?: ReturnType<typeof drawMapGround>;
   private mission?: MissionSystem;
   private firstAid?: { exercise: MissionSystem; area: Box };
+  private school?: SchoolQuizEntrance;
+  private schoolQuiz?: ReturnType<typeof quizPanel>;
+  private schoolMarker?: GameObjects.Graphics;
   private minimap?: Minimap;
   private phoneMap?: PhoneMap;
   private campaignArrow?: GoalArrow;
@@ -583,6 +588,7 @@ export class City extends Scene {
     this.missionHud = undefined;
     this.missionHudAt = -Infinity;
     this.missionMarker = undefined;
+    this.schoolMarker = undefined;
     this.displayedTarget = undefined;
     this.rulesRider.helmet.fastened =
       definition?.start.kask_zapiety ?? pose?.helmet ?? true;
@@ -1099,8 +1105,11 @@ export class City extends Scene {
     }
     this.resetRules();
     this.firstAid = undefined;
-    if (mapId === defaultMap && !definition && !tutorial && !examRide)
+    this.school = undefined;
+    if (mapId === defaultMap && !definition && !tutorial && !examRide) {
       this.resetFirstAid();
+      this.resetSchool();
+    }
     if (
       mapId === this.city &&
       (this.rankingCity || dailyOrder) &&
@@ -1222,6 +1231,10 @@ export class City extends Scene {
       this.questionDialog.close();
       this.garage?.remove();
       this.garage = undefined;
+      this.schoolQuiz?.dialog.close();
+      this.schoolQuiz?.dialog.remove();
+      this.schoolQuiz = undefined;
+      this.school = undefined;
       this.dialogue.destroy();
       this.dailyClientSprites?.destroy();
       this.dailyClientSprites = undefined;
@@ -1587,13 +1600,14 @@ export class City extends Scene {
         detour: this.trafficEvents.detour,
         starts,
         found: this.collectibles?.found,
+        school: this.school?.door,
       },
       this.progress.store.profile.completed,
     );
   }
 
   private overlayKeyboard(event: KeyboardEvent) {
-    if (this.garage?.open) return true;
+    if (this.garage?.open || this.schoolQuiz?.dialog.open) return true;
     if (this.questionDialog.open) {
       // Feedback keeps the ride paused, but a direction held here carries into the ride.
       if (this.questionDialog.awaitingResume)
@@ -1640,6 +1654,12 @@ export class City extends Scene {
     };
     if (this.garage?.open) {
       navigate();
+      return true;
+    }
+    const school = this.schoolQuiz?.dialog;
+    if (school?.open) {
+      if (justPressed(1)) cancelDialog(school);
+      else navigate();
       return true;
     }
     if (this.review) {
@@ -2328,6 +2348,7 @@ export class City extends Scene {
     this.traffic.reset(this.rankingRide?.seed);
     this.trafficEvents.reset(this.rankingRide?.seed);
     if (this.firstAid) this.resetFirstAid();
+    if (this.school) this.resetSchool();
     this.environment.officerOrders = undefined;
     this.citySound.reset();
     this.syncActorObstacles();
@@ -2389,6 +2410,85 @@ export class City extends Scene {
       area: this.world.triggers.get(aidApproach)!,
     };
     this.markStop(mission.start);
+  }
+
+  // #329: the school forecourt in Miasteczko opens the same quiz as the menu.
+  private resetSchool() {
+    this.school = SchoolQuizEntrance.find(this.world);
+    if (!this.school) return;
+    const scale = 1 / this.world.metersPerPixel;
+    const { area } = this.school;
+    const x = area.x * scale,
+      y = area.y * scale,
+      width = area.width * scale,
+      height = area.height * scale;
+    this.schoolMarker ??= this.add.graphics().setDepth(8);
+    const board = { x: x + width + 6, y: y + 6 };
+    this.schoolMarker
+      .clear()
+      // Forecourt outline, like the first aid stop marker.
+      .lineStyle(5, 0x1a1c2c)
+      .strokeRect(x + 4, y + 4, width - 8, height - 8)
+      .lineStyle(2, 0xffcd75)
+      .strokeRect(x + 4, y + 4, width - 8, height - 8)
+      // Notice board on two posts: a green panel with a question mark.
+      .fillStyle(0x1a1c2c)
+      .fillRect(board.x + 2, board.y + 16, 3, 12)
+      .fillRect(board.x + 17, board.y + 16, 3, 12)
+      .fillRect(board.x - 1, board.y - 1, 24, 19)
+      .fillStyle(0x38b764)
+      .fillRect(board.x + 1, board.y + 1, 20, 15)
+      .fillStyle(0xf4f4f4)
+      .fillRect(board.x + 8, board.y + 3, 6, 2)
+      .fillRect(board.x + 13, board.y + 4, 2, 3)
+      .fillRect(board.x + 10, board.y + 7, 3, 2)
+      .fillRect(board.x + 10, board.y + 9, 2, 2)
+      .fillRect(board.x + 10, board.y + 12, 2, 2);
+  }
+
+  private showSchoolQuiz() {
+    const school = this.school;
+    if (!school || this.mission || this.examRide || this.tutorial) return false;
+    const step = school.step(
+      this.rulesRider.pos,
+      this.rider.speed,
+      this.rider.walking,
+    );
+    if (step === 'hint') {
+      if (this.progress.store.profile.hints !== 'finish')
+        this.message('driving.schoolQuizHint');
+      return false;
+    }
+    if (step !== 'open') return false;
+    if (activeDialog() || this.phone.open || this.dialogue.open) {
+      school.retry();
+      return false;
+    }
+    this.rider.speed = 0;
+    this.controls.clear();
+    this.publishRiderPosition(this.rider);
+    this.updateDrivingHud(this.rider, this.controls.actions);
+    this.schoolQuiz ??= this.createSchoolQuiz();
+    this.schoolQuiz.openModule();
+    return true;
+  }
+
+  private createSchoolQuiz() {
+    const panel = quizPanel(this.progress, this.content, {
+      closeLabel: ui.quiz.backToRide,
+      exam: {
+        available: () =>
+          this.progress.unlocks(this.content).has('egzamin_licencji'),
+        // The same path as the campaign panel and the menu exam button.
+        open: () => this.scene.start('MainMenu', { openExam: true }),
+      },
+    });
+    panel.dialog.addEventListener('close', () => {
+      this.controls.clear();
+      this.controls.focusRide();
+    });
+    document.body.append(panel.dialog);
+    return panel;
   }
 
   private markStop(position: Vec2) {
@@ -3068,6 +3168,7 @@ export class City extends Scene {
       this.dialogue.open ||
         this.questionDialog.open ||
         !!this.garage?.open ||
+        !!this.schoolQuiz?.dialog.open ||
         this.missionInterrupted,
     );
     if (this.review) {
@@ -3081,6 +3182,7 @@ export class City extends Scene {
     if (
       quiet ||
       this.garage?.open ||
+      this.schoolQuiz?.dialog.open ||
       this.dialogue.open ||
       this.questionDialog.open ||
       this.missionInterrupted ||
@@ -3235,7 +3337,8 @@ export class City extends Scene {
       if (
         this.showMissionChoice() ||
         this.showCollectibleQuestion() ||
-        this.showControlQuestion()
+        this.showControlQuestion() ||
+        this.showSchoolQuiz()
       ) {
         this.progress.store.rideTempo.clearFraction();
         break;
@@ -3439,6 +3542,7 @@ export class City extends Scene {
         this.world,
         profile.completed,
         this.collectibles?.found,
+        this.school?.door,
       );
       this.minimap.draw(
         this.time.now,

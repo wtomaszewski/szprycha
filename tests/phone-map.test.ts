@@ -115,3 +115,30 @@ it('has no map in the mock exam', () => {
   expect(showPhoneMap(true)).toBe(false);
   expect(showPhoneMap(false)).toBe(true);
 });
+
+it('marks the school with the quiz in Miasteczko (#329)', async () => {
+  const { SchoolQuizEntrance } = await import('../src/gameplay/schoolQuiz');
+  const world = new WorldModel(
+    JSON.parse(readFileSync('maps/miasteczko.tmj', 'utf8')),
+    1.5,
+  );
+  const school = SchoolQuizEntrance.find(world)!.door;
+  const view = fullProjection(world.zones);
+  const pos = { x: school.x, y: school.y - 30 };
+  const model = phoneMapModel(view, navigation(world, []), {
+    pos,
+    heading: 0,
+    school,
+  });
+  expect(model.legend).toContain('school');
+  expect(model.school).toEqual(view.project(school));
+  expect(model.description).toContain(
+    pl.phone.map.school.replace('{direction}', pl.missionUi.compass[2]!),
+  );
+  const without = phoneMapModel(view, navigation(world, []), {
+    pos,
+    heading: 0,
+  });
+  expect(without.legend).not.toContain('school');
+  expect(without.school).toBeUndefined();
+});
