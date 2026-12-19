@@ -163,3 +163,7 @@ Plansze Alei znaków rysuje `src/render/ExhibitBoards.ts` w kodzie gry: ciemny o
 ## Audyt po M26 (#317)
 
 Plansze Alei znaków rysuje teraz wspólny moduł `src/render/exhibitBoardArt.ts`, z którego korzystają `src/render/ExhibitBoards.ts` (widok z góry) i `src/render/handlebar/HandlebarCamera.ts` (widok z kierownicy). Pas z kodem ma barwę `#1a1c2c`, a kod `#f4f4f4`. Napis tablic nagłówkowych ma barwę `#1a1c2c`. Wszystkie te kolory pochodzą z `assets/palette.hex`. W widoku z kierownicy plansza ma dłuższe nóżki z tego samego rysunku. Sylwetki w Albumie to nadal ilustracje z `assets/generated/signs/` z filtrem CSS. Zrzuty w `docs/screenshots/317/` wykonano lokalnie w Chromium za pomocą Playwright. Bez nowych plików graficznych, plików z sieci i zależności.
+
+## Plac zabaw na Pradze i scena na Wyspie Słodowej (#335)
+
+Plac zabaw, scenę plenerową i grupki młodzieży rysuje w kodzie gry `src/render/ParkArt.ts` (widok z góry) oraz `src/render/handlebar/art.ts` (widok z kierownicy), w kolorach z `assets/palette.hex` i odcieniach używanych już przez rabaty i kładki z `src/render/LandmarkArt.ts` i `src/render/MapDecorations.ts`. Rozmieszczenie zapisują `tools/gen-warsaw-map.ts` i `tools/wroclaw-scenery.ts` w warstwie `map_decorations`. Bez logotypów, nazw firm, plików z sieci i nowych zależności. Zrzuty w `docs/screenshots/335/` wykonano lokalnie w Chromium za pomocą Playwright.
