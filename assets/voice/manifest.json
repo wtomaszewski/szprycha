@@ -898,6 +898,18 @@
       "text": "Zrób pięć pełnych okrążeń ronda przy Hali, zgodnie z kierunkiem ruchu i bez błędu.",
       "hash": "28e7a8c0c3df2445eb259b7655be07570cabca83058b4e18109863a5197ac8ae"
     },
+    "dialogi.WRO-B-08.koniec_rada": {
+      "text": "Gdy jest bardzo ślisko, najlepiej prowadź rower albo zostaw go w domu i idź pieszo.",
+      "hash": "2a5d8f9ac2169f6c9ac0b8158929be50c668e7cb4764c22da594f2cd88d7cc8a"
+    },
+    "dialogi.WRO-B-08.koniec_tekst": {
+      "text": "Piasek dotarł, a piesi szli bezpiecznie. Na chodniku liczy się wolna jazda i ustępowanie.",
+      "hash": "9da34f0b996b53b60b346bdc469f7fa8ca316bce9e92a257a08b8de981f35e32"
+    },
+    "dialogi.WRO-B-08.start_tekst": {
+      "text": "Gołoledź! Na jezdni łatwo o poślizg, więc dziś wyjątkowo możesz jechać chodnikiem. Jedź w tempie kroku i ustępuj pieszym.",
+      "hash": "24acf2b7148c45ecde9840d1b5b64dbc4a7db7a8efd506c0b452a0c314fa6642"
+    },
     "dialogi.WRO-T-01.koniec_tekst": {
       "text": "Dzwonek w górę! Zanim ruszymy na Rynek, odwiedź Kazika.",
       "hash": "9c3c0c37ccbcc59e56bf4c7243f456634acd20f4d6b55fca073d5503d26f2a57"
