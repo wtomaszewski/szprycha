@@ -2404,6 +2404,7 @@ export class City extends Scene {
       this.world,
       this.content.balans,
       !!this.examRide,
+      () => this.rules.lightsGraceUntil,
     );
     this.trainingSigns =
       this.mapId === defaultMap &&

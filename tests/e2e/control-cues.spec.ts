@@ -73,15 +73,28 @@ test('pulses the lights and dismount buttons, statically with reduced effects', 
       : test.info().outputPath('phone-cues.png'),
   });
 
-  // Reduced effects keep a static frame instead of the pulse.
-  await page.evaluate(() =>
-    document.documentElement.toggleAttribute('data-reduced-effects', true),
-  );
-  for (const button of [lights, dismount]) {
-    await expect(button).toHaveCSS('animation-name', 'none');
-    await expect(button).toHaveCSS('outline-style', 'solid');
-    await expect(button).toHaveCSS('outline-width', '3px');
-  }
+  // Reduced effects in the game and reduced motion in the system both keep a
+  // static frame instead of the pulse.
+  const staticFrame = async () => {
+    for (const button of [lights, dismount]) {
+      await expect(button).toHaveCSS('animation-name', 'none');
+      await expect(button).toHaveCSS('outline-style', 'solid');
+      await expect(button).toHaveCSS('outline-width', '3px');
+    }
+  };
+  const reducedEffects = (on: boolean) =>
+    page.evaluate(
+      (on) =>
+        document.documentElement.toggleAttribute('data-reduced-effects', on),
+      on,
+    );
+  await reducedEffects(true);
+  await staticFrame();
+  await reducedEffects(false);
+  await expect(lights).toHaveCSS('animation-name', 'control-cue');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await staticFrame();
+  // Taps below stay with reduced motion: a pulsing button is never "stable".
 
   await lights.click();
   await tick(2);

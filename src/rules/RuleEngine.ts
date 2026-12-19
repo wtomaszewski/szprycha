@@ -171,9 +171,15 @@ export class RuleEngine {
     const engine = new RuleEngine(this.world, this.content, this.manager);
     engine.tick = this.tick;
     engine.praisedVest = this.praisedVest;
+    engine.visibility.continueFrom(this.visibility);
     Object.assign(engine.counts, this.counts);
     engine.recent.push(...this.recent);
     return engine;
+  }
+
+  /** End of the MSC-04 reaction window, shared with the lights hint. */
+  get lightsGraceUntil() {
+    return this.visibility.graceUntil;
   }
 
   onVerdict(listener: Listener) {

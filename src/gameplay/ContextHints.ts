@@ -4,8 +4,10 @@ import { lightsRequired } from '../rules/detectors/MSC-04';
 import { distanceInto } from '../rules/priority/ConflictGeometry';
 import type { EnvState, RiderState, Vec2 } from '../rules/types';
 import {
+  contains,
   distanceToLine,
   lateralOffset,
+  type Crossing,
   type Lane,
   type WorldModel,
 } from '../rules/world/WorldModel';
@@ -30,6 +32,32 @@ export interface ControlCues {
 const DISMOUNT_LOOKAHEAD_S = 4;
 const DISMOUNT_MIN_M = 3;
 const DISMOUNT_MAX_M = 20;
+// Only a course at most 30° from the crossing's axis leads onto the stripes.
+const DISMOUNT_COURSE_COS = Math.cos(Math.PI / 6);
+// A course must hold briefly, so a sweep of the heading does not flash the cue.
+const DISMOUNT_HOLD_S = 0.25;
+
+/**
+ * Distance to a pedestrian crossing entered through a stripe end (the face
+ * across its axis), 0 when already on it, or Infinity. A ray that grazes the
+ * side of the zebra while the rider follows the road does not count.
+ */
+function intoStripes(crossing: Crossing, pos: Vec2, dx: number, dy: number) {
+  if (contains(crossing, pos)) return 0;
+  const alongX = crossing.axis === 'x';
+  const along = alongX ? dx : dy;
+  if (Math.abs(along) < DISMOUNT_COURSE_COS) return Infinity;
+  const start = alongX ? crossing.x : crossing.y;
+  const size = alongX ? crossing.width : crossing.height;
+  const distance =
+    ((along > 0 ? start : start + size) - (alongX ? pos.x : pos.y)) / along;
+  if (distance < 0) return Infinity;
+  const side = alongX ? crossing.y : crossing.x;
+  const hit = (alongX ? pos.y : pos.x) + (alongX ? dy : dx) * distance;
+  return hit >= side && hit < side + (alongX ? crossing.height : crossing.width)
+    ? distance
+    : Infinity;
+}
 
 /** Kind of the first crossing the rider's current course enters. */
 function crossingAhead(world: WorldModel, rider: RiderState) {
@@ -37,14 +65,21 @@ function crossingAhead(world: WorldModel, rider: RiderState) {
     DISMOUNT_MAX_M,
     Math.max(DISMOUNT_MIN_M, rider.speed * DISMOUNT_LOOKAHEAD_S),
   );
-  const horizontal =
-    Math.abs(Math.cos(rider.heading)) > Math.abs(Math.sin(rider.heading));
+  const dx = Math.cos(rider.heading);
+  const dy = Math.sin(rider.heading);
+  const horizontal = Math.abs(dx) > Math.abs(dy);
   let nearest = range;
-  let kind: WorldModel['crossings'][number]['kind'] | undefined;
+  let kind: Crossing['kind'] | undefined;
   for (const crossing of world.crossings) {
-    // Same course test as ZoneTracker: a crossing is entered along its axis.
-    if ((crossing.axis === 'x') !== horizontal) continue;
-    const distance = distanceInto(crossing, rider.pos, rider.heading);
+    let distance: number;
+    if (crossing.kind === 'pedestrian')
+      distance = intoStripes(crossing, rider.pos, dx, dy);
+    else {
+      // Any other crossing on the course, e.g. a bike crossing beside the
+      // zebra, comes first. Same course test as ZoneTracker.
+      if ((crossing.axis === 'x') !== horizontal) continue;
+      distance = distanceInto(crossing, rider.pos, rider.heading);
+    }
     if (distance < nearest || (distance === nearest && kind === 'pedestrian')) {
       nearest = distance;
       kind = crossing.kind;
@@ -102,14 +137,16 @@ export class ContextHints {
   private stoppedAt?: number;
   private current?: ContextHint;
   private priorityShown = false;
-  private lightsWereRequired?: boolean;
-  private lightsCueUntil = -Infinity;
+  private dismountSince?: number;
+  private lightsHintShown = false;
   readonly cues: ControlCues = { lights: false, dismount: false };
 
   constructor(
     private readonly world: WorldModel,
     private readonly balance: GameContent['balans'],
     private readonly exam: boolean,
+    /** MSC-04 reaction window from the rule engine, so both always agree. */
+    private readonly lightsGraceUntil: () => number,
   ) {}
 
   // Missions defer profile updates until the end of the attempt.
@@ -142,18 +179,26 @@ export class ContextHints {
         this.current = undefined;
       this.priorityShown = false;
     }
-    // Mirrors the MSC-04 reaction window: only a change during the ride.
-    const required = lightsRequired(env);
-    if (required && this.lightsWereRequired === false)
-      this.lightsCueUntil = at + this.balance.silnik.swiatla_okno_reakcji_s;
-    this.lightsWereRequired = required;
     const enabled = !this.exam && profile.hints !== 'finish';
     const riding = rider.mode === 'riding';
     const lightsOff =
       !!rider.lights && !(rider.lights.front && rider.lights.rear);
-    this.cues.lights = enabled && required && lightsOff;
-    this.cues.dismount =
+    this.cues.lights = enabled && lightsRequired(env) && lightsOff;
+    const ahead =
       enabled && riding && crossingAhead(this.world, rider) === 'pedestrian';
+    if (!ahead) this.dismountSince = undefined;
+    else if (this.dismountSince === undefined || at < this.dismountSince)
+      this.dismountSince = at;
+    this.cues.dismount =
+      this.dismountSince !== undefined &&
+      at - this.dismountSince >= DISMOUNT_HOLD_S;
+    // A lane hint may cover the whole reaction window. Then the lights hint
+    // follows it once, for as long as the window lasts.
+    const graceUntil = this.lightsGraceUntil();
+    const lightsWindow =
+      at < graceUntil ||
+      (!this.lightsHintShown &&
+        at < graceUntil + this.balance.silnik.swiatla_okno_reakcji_s);
     let next: ContextHint | undefined;
     if (enabled && riding) {
       if (this.cues.dismount && this.eligible('GDZIE-06', profile))
@@ -162,11 +207,12 @@ export class ContextHints {
       if (
         !next &&
         this.cues.lights &&
-        at < this.lightsCueUntil &&
+        lightsWindow &&
         this.eligible('MSC-04', profile)
       )
         next = 'MSC-04';
     }
+    if (next === 'MSC-04') this.lightsHintShown = true;
     if (next && next !== this.current) this.seen.add(next);
     this.current = next;
     return next;
