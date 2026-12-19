@@ -1,5 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { isGeneratedNickname } from '../../src/content/nicknames';
 import {
   ProgressStore,
@@ -51,6 +51,15 @@ function addLocalData(p: ProgressProfile) {
   p.gameSpeedLocked = true;
   p.colorblind = true;
   p.stickers = ['sezon'];
+  p.firstSituations = { 'KASK-01': { n: 10, bad: 0b11 } };
+}
+
+function expectNoSituations(fetcher: Mock<typeof fetch>) {
+  for (const [, init] of fetcher.mock.calls) {
+    const body = String(init?.body ?? '');
+    expect(body).not.toContain('firstSituations');
+    expect(body).not.toMatch(/"(n|bad)":/);
+  }
 }
 
 async function fixture(remote = versions) {
@@ -256,6 +265,7 @@ describe('ranking consent and uploads', () => {
             : [],
         );
         expect(calls().filter((call) => call.method === 'POST')).toEqual(posts);
+        expectNoSituations(fetcher);
         fetcher.mockClear();
         await client.flush();
         expect(fetcher).not.toHaveBeenCalled();
@@ -600,6 +610,11 @@ it('syncs only the five weakest ranked rule IDs with consent and membership', as
         ...profile.rankedMastery,
         'PIER-01': { value: 0, goodToday: 0 },
       };
+      // Local errors-drop log (#323) never leaves the device.
+      profile.firstSituations = {
+        'KASK-01': { n: 10, bad: 0b11111 },
+        'WYP-04': { n: 3, bad: 0b101 },
+      };
     });
     client.setEnabled(true);
     connect();
@@ -640,6 +655,7 @@ it('syncs only the five weakest ranked rule IDs with consent and membership', as
     });
     await client.flush();
     expect(fetcher).toHaveBeenCalledTimes(3);
+    expectNoSituations(fetcher);
   } finally {
     client.stop();
     vi.unstubAllGlobals();

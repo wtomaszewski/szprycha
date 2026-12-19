@@ -21,6 +21,7 @@ import type { GameContent } from '../content/schemas';
 import { placRecordsSchema } from '../gameplay/plac/placRecords';
 import { storyTemplates } from '../gameplay/procedural/storyTemplates';
 import { leitnerBoxes } from '../gameplay/quiz/leitner';
+import { recordSituation, situationLogSchema } from '../progression/errorDrop';
 import { applyProfileMastery, localDay } from '../progression/mastery';
 import type { Milestones } from '../progression/milestones';
 import { reputationXp, showsLegend } from '../progression/reputation';
@@ -237,7 +238,7 @@ const campaignRideSchema = z.strictObject({
 export const hintLevels = ['many', 'few', 'finish'] as const;
 export type HintLevel = (typeof hintLevels)[number];
 
-const profileVersion = 23;
+const profileVersion = 24;
 const profileSchema = krakowProfileSchema.extend({
   version: z.literal(profileVersion),
   riderLook: z.literal(riderLooks).catch(0),
@@ -295,6 +296,8 @@ const profileSchema = krakowProfileSchema.extend({
     .partialRecord(campaignCity, campaignRideSchema)
     .optional()
     .catch(undefined),
+  // First ten road verdicts per rule (#323). Local only, never sent to rankings.
+  firstSituations: z.record(id, situationLogSchema).optional().catch(undefined),
 });
 
 function addStories(
@@ -400,6 +403,7 @@ class RideBatch {
         this.balances[i]!,
         day,
       );
+      recordSituation((profile.firstSituations ??= {}), rule, this.kinds[i]!);
     }
     profile.progression.longestSeries = Math.max(
       profile.progression.longestSeries,
@@ -537,6 +541,14 @@ function decodeProfile(
       raw.version === 22)
   )
     raw = { ...raw, version: profileVersion, riderLook: 0 };
+  // v24 only adds the optional situation log (#323). Older riders start without one.
+  else if (
+    raw &&
+    typeof raw === 'object' &&
+    'version' in raw &&
+    raw.version === 23
+  )
+    raw = { ...raw, version: profileVersion };
   const current = profileSchema.safeParse(raw);
   if (current.success) return { profile: current.data, reset: false };
   const krakow = krakowProfileSchema.safeParse(raw);
@@ -1056,6 +1068,7 @@ export class ProgressStore {
           rideDay,
           this.unusedMastery,
         );
+        recordSituation((this.profile.firstSituations ??= {}), ruleId, kind);
         if (persistent) {
           batch.ruleIds.push(ruleId);
           batch.kinds.push(kind);

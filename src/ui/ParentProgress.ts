@@ -2,6 +2,11 @@ import { Capacitor } from '@capacitor/core';
 import type { GameContent } from '../content/schemas';
 import { translate, ui } from '../core/presentation';
 import type { MissionProgress } from '../gameplay/MissionProgress';
+import {
+  errorDropSummary,
+  situationLimit,
+  situationWindow,
+} from '../progression/errorDrop';
 import { weakestRules } from '../progression/mastery';
 import { licenceDate, showCertificate } from './Certificate';
 import { moduleLevels } from './SkillMap';
@@ -27,6 +32,64 @@ export function practiceRules(progress: MissionProgress, content: GameContent) {
     if (detektor === 'plac') places.push(ui.exam.practice);
     return { id, description: dla_dziecka, places };
   });
+}
+
+const shownLearningRules = 3;
+
+function percent(value: number) {
+  return `${Math.round(value * 100)}%`;
+}
+
+function mistakes(count: number) {
+  const form = new Intl.PluralRules('pl').select(count);
+  return translate(`parentZone.learningErrors.${form}`, {
+    count: String(count),
+  });
+}
+
+/** Local errors-drop measure (docs/01, #323). Texts only, no DOM. */
+export function learningReport(
+  progress: MissionProgress,
+  content: GameContent,
+) {
+  const threshold = content.balans.postep.spadek_bledow_min;
+  const rules = content.przepisy.przepisy;
+  const { measured, learning, share } = errorDropSummary(
+    progress.store.profile.firstSituations,
+    rules.map(({ id }) => id),
+    threshold,
+  );
+  const half = String(situationWindow);
+  if (share === undefined)
+    return {
+      rules: [],
+      summary: translate('parentZone.learningEmpty', {
+        count: String(situationLimit),
+      }),
+    };
+  return {
+    rules: learning
+      .slice(0, shownLearningRules)
+      .map(({ ruleId, first, next }) => ({
+        id: ruleId,
+        description: rules.find(({ id }) => id === ruleId)!.dla_dziecka,
+        change: translate('parentZone.learningRule', {
+          count: half,
+          first: mistakes(first),
+          next: mistakes(next),
+        }),
+      })),
+    summary: translate(
+      `parentZone.learningShare.${measured === 1 ? 'one' : 'other'}`,
+      {
+        percent: percent(threshold),
+        learning: String(learning.length),
+        measured: String(measured),
+        share: percent(share),
+      },
+    ),
+    note: translate('parentZone.learningNote', { count: half }),
+  };
 }
 
 export function certificateAccess(
@@ -99,5 +162,25 @@ export function parentProgress(
     text('h4', labels.practice),
     rules.childElementCount ? rules : text('p', labels.empty),
   );
+
+  const learning = learningReport(progress, content);
+  const learned = document.createElement('section');
+  learned.className = 'parent-learning';
+  const heading = text('h4', labels.learning);
+  heading.id = 'parent-learning-title';
+  learned.setAttribute('aria-labelledby', heading.id);
+  learned.append(heading, text('p', learning.summary));
+  if (learning.rules.length) {
+    const list = document.createElement('ol');
+    for (const { description, change } of learning.rules) {
+      const item = document.createElement('li');
+      item.textContent = description;
+      item.append(text('small', change));
+      list.append(item);
+    }
+    learned.append(list);
+  }
+  if (learning.note) learned.append(text('small', learning.note));
+  section.append(learned);
   return section;
 }

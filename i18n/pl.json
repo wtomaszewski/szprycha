@@ -3092,6 +3092,19 @@
     "progress": "Postępy",
     "practice": "Warto poćwiczyć",
     "empty": "Po pierwszych ćwiczeniach pojawią się tu przepisy do powtórki.",
+    "learning": "Uczy się na błędach",
+    "learningEmpty": "Gdy dziecko spotka ten sam przepis {count} razy, zobaczysz tu, jak ubywa pomyłek.",
+    "learningRule": "Pierwsze {count} sytuacji: {first} · kolejne {count}: {next}",
+    "learningErrors": {
+      "one": "{count} błąd",
+      "few": "{count} błędy",
+      "many": "{count} błędów"
+    },
+    "learningShare": {
+      "one": "Błędów ubyło o co najmniej {percent} w {learning} z {measured} przepisu ({share}).",
+      "other": "Błędów ubyło o co najmniej {percent} w {learning} z {measured} przepisów ({share})."
+    },
+    "learningNote": "Liczymy przepisy z pomyłką w pierwszych {count} sytuacjach. Te dane zostają na urządzeniu.",
     "mission": "Misja „{title}”",
     "garage": "Garaż",
     "passed": "Licencja Szprychy zdobyta. Złoty dzwonek czeka w Warsztacie.",

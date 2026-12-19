@@ -312,6 +312,7 @@ export const balanceSchema = z.strictObject({
         'Badge thresholds must increase',
       ),
   }),
+  postep: z.strictObject({ spadek_bledow_min: ratio.positive() }),
   leitner_odstepy_dni: z
     .array(count)
     .length(5)

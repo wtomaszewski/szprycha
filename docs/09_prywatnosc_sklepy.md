@@ -1,7 +1,7 @@
 # 09 — Prywatność dzieci, bezpieczeństwo i sklepy
 
 ## Zasady (privacy by design)
-1. **Domyślnie zero danych osobowych.** Profil = nick z generatora + avatar + postęp, przechowywane lokalnie (IndexedDB / Capacitor Preferences).
+1. **Domyślnie zero danych osobowych.** Profil = nick z generatora + avatar + postęp (w tym lokalny [miernik spadku błędów](#spadek-błędów-w-regule-323)), przechowywane lokalnie (IndexedDB / Capacitor Preferences).
 2. **Wiek** pytamy tylko jako przedział („mam mniej niż 10 lat / 10–15 / 16+”) wyłącznie w celu dopasowania treści (np. KASK-01, jazda pod opieką) — przechowywany lokalnie.
 3. **Brak zewnętrznej analityki, reklam, SDK społecznościowych, czatu, wolnego tekstu.** Jeżeli potrzebna telemetria błędów — własny, anonimowy endpoint, bez identyfikatorów urządzenia, wyłączalny, tylko po zgodzie rodzica.
 4. **Rankingi online (M10)** — włączane przez rodzica w Strefie Rodzica. Na serwer trafia: losowy identyfikator profilu (UUID generowany lokalnie), nick z generatora, avatar id, wyniki. Brak e-maila, imienia, lokalizacji.
@@ -12,6 +12,10 @@
 ### Statystyki tygodnia (#299)
 
 Profil v22 zapisuje lokalnie datę poniedziałku, XP, liczbę ukończonych misji, dystans, rekord serii i identyfikatory reguł z postępem w bieżącym tygodniu. Z poprzedniego tygodnia pozostają tylko sumy i rekord, w tym sama liczba reguł. Gra nie wysyła tych zestawień na serwer, również przy włączonych rankingach. Usunięcie profilu w Strefie Rodzica usuwa oba zestawienia.
+
+### Spadek błędów w regule (#323)
+
+Profil v24 zapisuje lokalnie wyniki pierwszych 10 sytuacji każdego przepisu podczas jazdy: liczbę sytuacji i maskę bitową pomyłek. Po dziesiątej sytuacji zapis się nie zmienia. Starsze profile zaczynają bez zapisu. Strefa Rodzica, dostępna za bramką, porównuje liczbę błędów w sytuacjach 1–5 i 6–10 i pokazuje przepisy, w których błędów ubyło co najmniej o próg `postep.spadek_bledow_min` z `content/balans.yaml` (obecnie 50%). Dziecko nie widzi tego zestawienia. Gra nie wysyła zapisu ani wyniku na serwer, również przy włączonych rankingach i w klasie. Profil sesyjny, działający bez dostępu do pamięci urządzenia, trzyma zapis tylko w pamięci do zamknięcia gry. Usunięcie profilu z urządzenia usuwa zapis.
 
 ### Przepisy do powtórki w klasie (#254)
 
@@ -39,7 +43,7 @@ Po włączeniu rankingów gra może przesłać flagę widoczności tytułu „Le
 
 | Zakres | Dane i warunek |
 | --- | --- |
-| Tylko lokalnie | Indeks profili, zakupy i wyposażenie Warsztatu, żetony, naklejki, zestawy Sezonu i ich postęp, szczegóły wyzwań i kart quizu, ustawienia minimapy, kamery, podpowiedzi, tempa i blokad rodzica, tryb dla daltonistów. Tytuł w wyborze profilu gra wylicza przy odczycie. |
+| Tylko lokalnie | Indeks profili, zakupy i wyposażenie Warsztatu, żetony, naklejki, zestawy Sezonu i ich postęp, szczegóły wyzwań i kart quizu, ustawienia minimapy, kamery, podpowiedzi, tempa i blokad rodzica, tryb dla daltonistów. Wyniki pierwszych 10 sytuacji każdego przepisu do miernika spadku błędów (#323). Tytuł w wyborze profilu gra wylicza przy odczycie. |
 | Ranking po zgodzie dla wybranego profilu | UUID w nagłówku autoryzacji. `POST /v1/scores` przesyła wygenerowany nick, identyfikator awatara i wynik określony przez [schemat](../src/content/rankings.ts). Obejmuje on typ, wersję, ziarno, skrót danych wejściowych i pola właściwe dla tablicy, np. czas i błędy lub tydzień i XP. Przejazd w zwolnionym tempie nie kwalifikuje się. Stałe `speedPercent: 100` w wyniku przejazdu potwierdza normalne tempo. |
 | Legenda | Tylko gdy `GET /v1/rules` zwróci `legend` w `features` i gracz ma Licencję, wynik może zawierać dodatkowe pole logiczne `legend`. Zmianę widoczności przesyła też `PUT /v1/profile/title` z samą flagą. Serwer bez tej funkcji nie otrzymuje flagi ani osobnego żądania. |
 | Klasa po dołączeniu | Kod przy dołączaniu, później identyfikator członkostwa, wygenerowany nick, XP i zbiorcze wyniki modułów M01–M08. Od #255 także do 5 identyfikatorów przepisów do powtórki. Szczegółowa historia odpowiedzi i poziomy poszczególnych reguł pozostają lokalne. |

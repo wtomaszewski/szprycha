@@ -515,3 +515,9 @@ Na kolejną prośbę użytkownika kamera miasta ma zoom 0,75: widoczny obszar je
 - Pas z kodem i napis tablic nagłówkowych korzystają z atramentu i bieli palety. Nocą kontrast kodu wzrósł w widoku z góry z 3,17:1 do 4,49:1, a w widoku z kierownicy z 2,42:1 do 3,24:1. Progi sprawdza `tests/exhibit-boards.test.ts`.
 - Kafle Albumu można wybrać klawiszem Tab i krzyżakiem pada. Mają widoczną ramkę i nie chowają się pod nagłówkiem panelu. Czytnik odczytuje kod, opis wyglądu znaku z `quiz.signAlt` i podpowiedź „Gdzie szukać”. Kod nieznalezionego znaku ma rozmiar tekstu do czytania. Sylwetka ma 48 px i kontrast powyżej 4,5:1. Na wąskim telefonie Album ma jedną kolumnę, więc podpowiedzi nie dzielą słów.
 - Pełny opis sklepu wspomina 55 znaków w Albumie i Aleję znaków. Kwestie lektora bez zmian. Zrzuty w `docs/screenshots/317/`.
+
+### #323 — miernik spadku błędów w Strefie Rodzica
+
+- Miernik z [docs/01](docs/01_wizja_i_zakres.md#mierniki-sukcesu): profil v24 zapisuje w `firstSituations` wyniki pierwszych 10 werdyktów każdego przepisu z jazdy (`{ n, bad }`, maska bitowa pomyłek). Kolejne werdykty nadal zmieniają mastery, ale nie zapis. Migracja z v23 zachowuje profil bez zmian i zaczyna od pustego zapisu. Uszkodzony zapis przepada bez resetu profilu.
+- `src/progression/errorDrop.ts` (bez Phasera) liczy błędy w sytuacjach 1–5 (A) i 6–10 (B) oraz spadek (A−B)/A dla przepisów z A>0. Próg `postep.spadek_bledow_min` (0,5) jest w `content/balans.yaml`. Agregat to odsetek takich przepisów, w których spadek osiągnął próg.
+- [Strefa Rodzica](docs/09_prywatnosc_sklepy.md#spadek-błędów-w-regule-323) pokazuje sekcję „Uczy się na błędach”: do 3 przepisów z największym spadkiem z opisem `dla_dziecka`, agregat albo jedno zdanie, gdy danych jest za mało. Dane nie trafiają do rankingów ani klasy, co sprawdza test klienta rankingów.
