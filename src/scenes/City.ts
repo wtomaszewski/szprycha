@@ -902,6 +902,7 @@ export class City extends Scene {
           .get('collections-close')
           .getSourceImage() as HTMLImageElement,
         this.collectibles,
+        scenery.standing,
       );
     this.controls.onQualityChanged = () =>
       this.controls.setLowQuality(this.lowQuality());

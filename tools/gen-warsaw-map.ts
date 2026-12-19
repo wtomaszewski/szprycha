@@ -1094,6 +1094,9 @@ const decorations = [
   },
   rect('rabata-stadion-poludnie', 1646, 3250, 62, 36, { kind: 'planted-bed' }),
   rect('rabata-stadion-wschod', 2120, 2776, 64, 34, { kind: 'planted-bed' }),
+  // Housing-estate playground on the grass between the parked cars and the
+  // school path (docs/05 §4). Scenery only: no zone, collision or route.
+  rect('plac-zabaw-osiedle', 796, 1194, 184, 48, { kind: 'playground' }),
 ];
 objectLayer('map_decorations', decorations);
 objectLayer('props', [

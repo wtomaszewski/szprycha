@@ -8,6 +8,13 @@ import {
   drawPlantedBed,
   PalaceReflection,
 } from './LandmarkArt';
+import {
+  drawOpenAirStage,
+  drawPlayground,
+  drawYouthGroup,
+  standingKinds,
+  type StandingDecoration,
+} from './ParkArt';
 
 export function drawMapDecorations(
   scene: Scene,
@@ -19,6 +26,7 @@ export function drawMapDecorations(
   let townHallGoats: TownHallGoats | undefined;
   let palaceReflection: PalaceReflection | undefined;
   const peacocks: { x: number; y: number }[] = [];
+  const standing: StandingDecoration[] = [];
   const scenery = scene.add.graphics().setDepth(4);
   const centers: { x: number; y: number }[] = [];
   for (const {
@@ -35,6 +43,12 @@ export function drawMapDecorations(
       (p: { name: string }) => p.name === 'color',
     )?.value;
     const color = typeof tint === 'number' ? tint : undefined;
+    const pick = properties?.find(
+      (p: { name: string }) => p.name === 'variant',
+    )?.value;
+    const variant = typeof pick === 'number' ? pick : 0;
+    if (typeof kind === 'string' && standingKinds.includes(kind))
+      standing.push({ kind, x: x + width / 2, y: y + height / 2, variant });
     if (kind === 'giewont') {
       scene.add
         .image(x, y, 'zakopane-giewont')
@@ -109,6 +123,19 @@ export function drawMapDecorations(
     } else if (kind === 'planted-bed') {
       drawPlantedBed(scenery, { x, y, width, height });
       centers.push({ x: x + width, y: y + height });
+    } else if (kind === 'playground') {
+      drawPlayground(scenery, { x, y, width, height });
+      centers.push({ x: x + width, y: y + height });
+    } else if (kind === 'open-air-stage') {
+      drawOpenAirStage(scenery, { x, y, width, height });
+      centers.push({ x: x + width, y: y + height });
+      // Stage lights glow after dusk, like the neons.
+      neons.push(
+        { x: x + width / 4, y: y + 12, color: 0xff77a8 },
+        { x: x + (3 * width) / 4, y: y + 12, color: 0x73eff7 },
+      );
+    } else if (kind === 'youth-group') {
+      drawYouthGroup(scenery, x, y, variant);
     } else if (kind === 'field-rows') {
       scenery.fillStyle(0x76513b).fillRect(x, y, width, height);
       for (let dx = 8; dx < width - 8; dx += 12) {
@@ -369,6 +396,7 @@ export function drawMapDecorations(
   return {
     neons,
     peacocks,
+    standing,
     townHallGoats,
     palaceReflection,
     chunks: cacheMapGraphics(

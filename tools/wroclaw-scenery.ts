@@ -358,6 +358,22 @@ export function wroclawScenery({
       cycling: true,
     }),
     rect('pingwin-afrykarium', 5136, 2488, 0, 0, { kind: 'penguin' }),
+    // Wyspa Słodowa (docs/05 §2): a small open-air stage and teenagers on the
+    // grass, clear of the shared path and the footbridge.
+    rect('scena-slodowa', 3460, 1160, 136, 76, { kind: 'open-air-stage' }),
+    ...(
+      [
+        [3318, 1198],
+        [3734, 1220],
+        [3880, 1204],
+        [3660, 1362],
+      ] as const
+    ).map(([x, y], variant) =>
+      rect(`mlodziez-slodowa-${variant + 1}`, x, y, 0, 0, {
+        kind: 'youth-group',
+        variant,
+      }),
+    ),
   ];
   for (const y of [1498, 1628])
     for (const x of [490, 1312, 2320, 3130, 4072, 5020])

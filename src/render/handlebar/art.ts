@@ -409,6 +409,91 @@ export function tree(scale: number) {
   return c.canvas;
 }
 
+// Map decorations seen from the saddle: front views of the same scenery
+// that MapDecorations draws from above.
+export function playgroundSprite(scale: number) {
+  const { c, box } = spriteArt(64, 28, scale);
+  // Swing frame on the left, with two seats.
+  box(dark, 2, 6, 2, 22);
+  box(dark, 24, 6, 2, 22);
+  box(steel, 2, 5, 24, 2);
+  for (const x of [8, 17]) {
+    box(steel, x, 7, 1, 13);
+    box(steel, x + 3, 7, 1, 13);
+    box(gold, x - 1, 20, 6, 2);
+  }
+  // Slide with a ladder and a little roof.
+  box(ink, 32, 8, 12, 2);
+  box('#41a6f6', 33, 10, 10, 8);
+  box(red, 31, 4, 14, 4);
+  box(dark, 32, 18, 2, 10);
+  box(dark, 42, 18, 2, 10);
+  for (let y = 12; y < 28; y += 4) box(steel, 30, y, 3, 1);
+  for (let i = 0; i < 14; i++) box('#ef7d57', 44 + i, 12 + i, 2, 3);
+  // Sandpit edge and a low white fence in front.
+  box('#b86f50', 46, 24, 16, 3);
+  box('#f0dca8', 47, 24, 14, 1);
+  for (let x = 0; x < 64; x += 5) box(white, x, 23, 1, 5);
+  box(white, 0, 24, 64, 1);
+  return c.canvas;
+}
+
+export function stageSprite(scale: number) {
+  const { c, box, oval } = spriteArt(48, 34, scale);
+  box(ink, 0, 0, 48, 4);
+  box('#566c86', 1, 1, 46, 2);
+  for (const [i, color] of ['#ff77a8', mint, gold, '#a7f070'].entries())
+    box(color, 6 + i * 11, 4, 4, 2);
+  box(ink, 0, 0, 3, 34);
+  box(ink, 45, 0, 3, 34);
+  box(dark, 3, 4, 42, 20);
+  box('#29366f', 4, 5, 40, 18);
+  // Drums, a microphone and two speakers on the deck.
+  oval(white, 17, 19, 4, 3);
+  oval(steel, 17, 19, 2, 1);
+  oval(gold, 11, 14, 2, 1);
+  oval(gold, 23, 14, 2, 1);
+  box(ink, 31, 11, 1, 12);
+  box(steel, 30, 10, 3, 2);
+  for (const x of [5, 37]) {
+    box(ink, x, 13, 6, 10);
+    oval('#566c86', x + 3, 16, 2);
+    oval('#566c86', x + 3, 20, 1.5);
+  }
+  box('#b86f50', 3, 23, 42, 3);
+  box('#5a3a2e', 3, 26, 42, 8);
+  box(steel, 20, 28, 8, 2);
+  box(steel, 20, 31, 8, 2);
+  return c.canvas;
+}
+
+const youthJackets = [
+  '#ef7d57',
+  '#41a6f6',
+  '#a7f070',
+  '#b13e53',
+  gold,
+  '#5d275d',
+];
+export function youthSprite(scale: number, variant: number) {
+  const { c, box, oval } = spriteArt(30, 14, scale);
+  box(variant % 2 ? '#3b5dc9' : '#b13e53', 2, 11, 26, 3);
+  const count = 3 + (variant % 2);
+  for (let i = 0; i < count; i++) {
+    const x = 4 + Math.round((22 * i) / (count - 1));
+    box(ink, x - 3, 5, 6, 7);
+    box(youthJackets[(variant + i * 2) % youthJackets.length]!, x - 2, 6, 4, 5);
+    oval(ink, x, 3, 3);
+    box('#e8c39e', x - 2, 2, 4, 3);
+    box(i % 2 ? '#5a3a2e' : ink, x - 2, 0.5, 4, 1.5);
+  }
+  if (variant % 2 === 0) {
+    oval('#b86f50', 6, 10, 3, 2);
+    box('#5a3a2e', 6, 9, 7, 1);
+  }
+  return c.canvas;
+}
+
 // The album plate loses its one-pixel strokes when projected at a distance.
 export function bicyclePlate() {
   const c = surface(32, 18);
