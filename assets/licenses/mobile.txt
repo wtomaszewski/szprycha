@@ -18,7 +18,7 @@ This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
 Apache Cordova code in the Capacitor iOS compatibility framework
-Sources: https://github.com/ionic-team/capacitor/tree/8.6.2/ios/CapacitorCordova
+Sources: https://github.com/ionic-team/capacitor/tree/8.7.1/ios/CapacitorCordova
          https://github.com/apache/cordova-ios/blob/master/NOTICE
 
 Apache Cordova

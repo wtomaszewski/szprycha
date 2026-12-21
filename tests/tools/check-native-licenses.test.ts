@@ -113,7 +113,7 @@ it('includes native dependency versions, attributions and full license texts in 
   expect(notices).toContain(
     'androidx.appcompat:appcompat @ 1.7.1 (Apache-2.0)',
   );
-  expect(notices).toContain('capacitor-swift-pm.git @ 8.6.2 (MIT, Apache-2.0)');
+  expect(notices).toContain('capacitor-swift-pm.git @ 8.7.1 (MIT, Apache-2.0)');
   expect(notices).toContain(
     'org.jetbrains.kotlin:kotlin-stdlib @ 2.0.21 (Apache-2.0)',
   );

@@ -49,8 +49,10 @@ export default defineConfig({
       env: offlineConfig,
     },
     {
+      // Vite 8.4 ignores outDir and port when detecting duplicate commands.
+      // This variant has its own output directory and preview port.
       command:
-        'npm run build -- --outDir node_modules/.cache/rankings-e2e && npm run preview -- --outDir node_modules/.cache/rankings-e2e --port 4175 --strictPort',
+        'npm run build -- --bypass-lock --outDir node_modules/.cache/rankings-e2e && npm run preview -- --bypass-lock --outDir node_modules/.cache/rankings-e2e --port 4175 --strictPort',
       url: 'http://127.0.0.1:4175',
       timeout: 120_000,
       reuseExistingServer: false,
