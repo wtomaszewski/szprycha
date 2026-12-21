@@ -3,17 +3,17 @@
   "dependencies": [
     {
       "coordinate": ":capacitor-android",
-      "version": "8.6.2",
+      "version": "8.7.1",
       "scope": "runtime",
       "licenses": ["MIT"],
-      "source": "https://github.com/ionic-team/capacitor/tree/8.6.2/android"
+      "source": "https://github.com/ionic-team/capacitor/tree/8.7.1/android"
     },
     {
       "coordinate": ":capacitor-cordova-android-plugins",
-      "version": "8.6.2",
+      "version": "8.7.1",
       "scope": "runtime",
       "licenses": ["MIT"],
-      "source": "https://registry.npmjs.org/@capacitor/cli/8.6.2"
+      "source": "https://registry.npmjs.org/@capacitor/cli/8.7.1"
     },
     {
       "coordinate": ":capacitor-haptics",
@@ -80,10 +80,10 @@
     },
     {
       "coordinate": "https://github.com/ionic-team/capacitor-swift-pm.git",
-      "version": "8.6.2",
+      "version": "8.7.1",
       "scope": "runtime",
       "licenses": ["MIT", "Apache-2.0"],
-      "source": "https://github.com/ionic-team/capacitor-swift-pm/blob/8.6.2/Package.swift"
+      "source": "https://github.com/ionic-team/capacitor-swift-pm/blob/8.7.1/Package.swift"
     },
     {
       "coordinate": "npm:@capacitor/haptics",

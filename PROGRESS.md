@@ -1,6 +1,8 @@
 # Postęp projektu
 
-Stan na 19.12.2026.
+Stan na 21.12.2026.
+
+Zgłoszenie #342 — aktualizacja zależności npm bez zmian wersji głównych. Podniesiono `@capacitor/android`, `@capacitor/core`, `@capacitor/ios` i `@capacitor/cli` do 8.7.1 oraz `vite`, `vitest`, `@playwright/test`, `@axe-core/playwright`, `eslint`, `typescript-eslint`, `eslint-config-prettier`, `globals`, `prettier`, `opentype.js`, `fake-indexeddb`, `tsx` i `@types/node`. Serwer pozostaje przy aktualnym `zod` 4.6.7.
 
 Zgłoszenie #340 — hulajnogi elektryczne AI z M18 mają cichy, syntetyczny szum silnika (`escooter` w `src/audio/effects.ts`). Gra, gdy widoczna hulajnoga jest bliżej niż 160 px, najwyżej co 1,2 s i głośniej z bliska. Detektory zasad i ruch AI się nie zmieniają. Testy w `tests/audio/citySound.test.ts`.
 
